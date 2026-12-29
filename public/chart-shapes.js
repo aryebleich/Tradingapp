@@ -3,17 +3,23 @@
 // { x(t), y(p), t(x), p(y), left, right, top, bottom, first, last, at(line, t) }.
 export const TOOLS = {
   trend: ['Trend line', 2], ray: ['Ray (goes on to the right)', 2], ext: ['Extended line (both ways)', 2], hline: ['Horizontal line', 1], vline: ['Vertical line', 1],
-  channel: ['Parallel channel: two points, then its width', 3], rect: ['Box', 2], arrow: ['Arrow', 2], text: ['Text note', 1], fib: ['Fibonacci retracement', 2],
+  channel: ['Parallel channel: two points, then its width', 3], rect: ['Box', 2], arrow: ['Arrow', 2], text: ['Text note', 1], fib: ['Fibonacci retracement', 2], fibx: ['Fibonacci extension: start and end of the move, then where the pullback ended', 3],
 };
 export const SLOPED = new Set(['trend', 'ray', 'ext', 'channel']), WIDTHS = [1, 2, 3, 4], COLORS = ['#2563eb', '#0f766e', '#7c3aed', '#c2410c', '#be123c', '#a16207', '#475569'];
-export const FIBS = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
+export const FIBS = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1], FIBX = [0.618, 1, 1.618, 2.618], MAX_LEVELS = 12;
+// C-15, C-16: each drawing can have its own levels (`lv`). A retracement counts back from its second point, an extension goes on from its third.
+export const isFib = t => t === 'fib' || t === 'fibx';
+export const levelsOf = d => (d.lv?.length ? d.lv : d.type === 'fibx' ? FIBX : FIBS);
+export const cleanLevels = l => { const v = [...new Set((Array.isArray(l) ? l : []).map(Number).filter(x => Number.isFinite(x) && x >= -10 && x <= 20).map(x => Math.round(x * 1e4) / 1e4))].sort((a, b) => a - b).slice(0, MAX_LEVELS); return v.length ? v : null; };
+/** The price of a level, or null while its points are still being placed. */
+export const levelPrice = (d, r) => (d.type === 'fibx' ? (d.c ? d.c.p + (d.b.p - d.a.p) * r : null) : d.b.p + (d.a.p - d.b.p) * r);
 
 /** The two ends of a sloped line in pixels. An end before the loaded bars is put on the first bar, at the price the line has there. */
 function ends(d, S) {
   let { a, b } = d; const line = a.t <= b.t ? { a, b } : { a: b, b: a };
   const inside = q => { if (S.first == null || q.t >= S.first || a.t === b.t) return q; const p = S.at?.(line, S.first); return p == null ? q : { t: S.first, p }; };
   if (S.first != null && a.t < S.first && b.t < S.first) {
-    if (!['ray', 'ext', 'fib'].includes(d.type)) return null; // it ended before the first bar shown
+    if (!['ray', 'ext', 'fib', 'fibx'].includes(d.type)) return null; // it ended before the first bar shown
     const p1 = S.at?.(line, S.first), p2 = S.at?.(line, S.last); if (p1 == null || p2 == null) return null;
     return a.t <= b.t ? [S.x(S.first), S.y(p1), S.x(S.last), S.y(p2)] : [S.x(S.last), S.y(p2), S.x(S.first), S.y(p1)];
   }
@@ -26,7 +32,8 @@ export function pieces(d, S) {
   if (d.type === 'text') return [];
   const e = ends(d, S); if (!e) return []; const [x1, y1, x2, y2] = e;
   if (d.type === 'rect') return [[x1, y1, x2, y1], [x2, y1, x2, y2], [x2, y2, x1, y2], [x1, y2, x1, y1]];
-  if (d.type === 'fib') return FIBS.map(r => { const y = S.y(d.b.p + (d.a.p - d.b.p) * r); return [Math.min(x1, x2), y, S.right, y]; });
+  if (d.type === 'fib') return levelsOf(d).map(r => { const y = S.y(levelPrice(d, r)); return [Math.min(x1, x2), y, S.right, y]; });
+  if (d.type === 'fibx') { if (!d.c) return [e]; const cx = S.x(d.c.t), x0 = Math.min(Math.max(S.left, cx), S.right - 90); return [...levelsOf(d).map(r => { const y = S.y(levelPrice(d, r)); return [x0, y, S.right, y]; }), e, [x2, y2, cx, S.y(d.c.p)]]; }
   const go = ([X1, Y1, X2, Y2], back, on) => { const m = X2 === X1 ? null : (Y2 - Y1) / (X2 - X1); if (m == null) return [X1, Y1, X2, Y2]; const far = X2 > X1 ? S.right : S.left, near = X2 > X1 ? S.left : S.right; return [back ? near : X1, back ? Y1 + m * (near - X1) : Y1, on ? far : X2, on ? Y1 + m * (far - X1) : Y2]; };
   const main = go(e, d.type === 'ext', d.type === 'ray' || d.type === 'ext');
   if (d.type !== 'channel') return [main]; if (!d.c) return [main];
@@ -50,21 +57,24 @@ export function under(list, x, y, S, { sel = null, px = 6, grip = 0 } = {}) {
 /** The shape after a point (or, with k null, all of it) moved by dx, dy pixels from where it was. */
 export function moved(d, k, dx, dy, S) { const o = { ...d }; for (const q of k ? [k] : ['a', 'b', 'c']) if (d[q]) o[q] = { t: d.type === 'hline' ? d[q].t : S.t(S.x(d[q].t) + dx), p: d.type === 'vline' ? d[q].p : S.p(S.y(d[q].p) + dy) }; return o; }
 /** The nearest open, high, low or close of the bar, when it is within px pixels. */
-export function snap(bar, p, S, px = 12) { if (!bar) return p; const y = S.y(p); let best = p, dd = px; for (const v of [bar.o, bar.h, bar.l, bar.c]) { const q = Math.abs(S.y(v) - y); if (q < dd) { dd = q; best = v; } } return best; }
+export function snap(bar, p, S, px = 12, only = null) { if (!bar) return p; const y = S.y(p); let best = p, dd = px; for (const v of only || [bar.o, bar.h, bar.l, bar.c]) { const q = Math.abs(S.y(v) - y); if (q < dd) { dd = q; best = v; } } return best; }
 /** What a price alert on this drawing watches: { price } for a level, { line } for a slope, null for the rest. near: the pointer's price. */
 export function alertOf(d, near) {
   if (d.type === 'hline') return { price: d.a.p };
   if (['trend', 'ray', 'ext'].includes(d.type)) return { line: { a: d.a, b: d.b } };
   if (d.type === 'channel') { const k = d.c && d.b.t !== d.a.t ? d.c.p - (d.a.p + (d.b.p - d.a.p) * (d.c.t - d.a.t) / (d.b.t - d.a.t)) : 0, up = { a: { t: d.a.t, p: d.a.p + k }, b: { t: d.b.t, p: d.b.p + k } }, mid = q => (q.a.p + q.b.p) / 2, me = { a: d.a, b: d.b }; return { line: near != null && Math.abs(mid(up) - near) < Math.abs(mid(me) - near) ? up : me }; }
   if (d.type === 'rect') return { price: near != null && Math.abs(d.a.p - near) < Math.abs(d.b.p - near) ? d.a.p : d.b.p };
-  if (d.type === 'fib') { const L = FIBS.map(r => d.b.p + (d.a.p - d.b.p) * r); return { price: L.reduce((m, v) => (Math.abs(v - near) < Math.abs(m - near) ? v : m), L[0]) }; }
+  if (isFib(d.type)) { const L = levelsOf(d).map(r => levelPrice(d, r)).filter(v => v > 0); return !L.length ? null : { price: L.reduce((m, v) => (Math.abs(v - near) < Math.abs(m - near) ? v : m), L[0]) }; }
   return null;
 }
 export function drawShape(g, S, d, { color, font = 11, fmt, card = '#fff', sel = false, grip = 5 }) {
   const col = d.col || color, P = pieces(d, S); g.save(); g.strokeStyle = g.fillStyle = col; g.lineWidth = d.w || 1.5; if (d.dash) g.setLineDash([6, 4]);
   const stroke = s => { g.beginPath(); g.moveTo(s[0], s[1]); g.lineTo(s[2], s[3]); g.stroke(); };
   if (d.type === 'text') { const b = textBox(d, S); g.setLineDash([]); g.font = `${font + 1}px Inter, system-ui, sans-serif`; b.w = Math.min(260, g.measureText(d.txt || '').width + 14); g.fillStyle = card; g.globalAlpha = 0.92; g.beginPath(); g.roundRect(b.x, b.y, b.w, b.h, 5); g.fill(); g.globalAlpha = 1; g.lineWidth = 1; g.stroke(); g.fillStyle = col; g.textAlign = 'left'; g.fillText(d.txt || '', b.x + 7, b.y + 16, 246); }
-  else if (d.type === 'fib') { g.textAlign = 'left'; P.forEach((s, i) => { g.globalAlpha = i === 0 || i === FIBS.length - 1 ? 1 : 0.6; stroke(s); g.fillText(`${(FIBS[i] * 100).toFixed(1)}%  ${fmt(d.b.p + (d.a.p - d.b.p) * FIBS[i])}`, s[0] + 4, s[1] - 3); }); g.globalAlpha = 1; }
+  else if (isFib(d.type)) {
+    const V = levelsOf(d); g.textAlign = 'left';
+    P.forEach((s, i) => { const r = d.type === 'fibx' && !d.c ? undefined : V[i]; if (r === undefined) { g.globalAlpha = 0.7; g.setLineDash([3, 4]); stroke(s); g.setLineDash(d.dash ? [6, 4] : []); return; } g.globalAlpha = r === 0 || r === 1 ? 1 : 0.6; stroke(s); g.globalAlpha = 1; g.fillText(`${+(r * 100).toFixed(2)}%  ${fmt(levelPrice(d, r))}`, s[0] + 4, s[1] - 3); }); g.globalAlpha = 1;
+  }
   else {
     if ((d.type === 'rect' || (d.type === 'channel' && P[1])) && P.length) { const q = d.type === 'rect' ? [P[0][0], P[0][1], P[1][0], P[0][1], P[1][2], P[1][3], P[2][2], P[2][3]] : [P[0][0], P[0][1], P[0][2], P[0][3], P[1][2], P[1][3], P[1][0], P[1][1]]; g.globalAlpha = 0.1; g.beginPath(); for (let i = 0; i < 8; i += 2) i ? g.lineTo(q[i], q[i + 1]) : g.moveTo(q[i], q[i + 1]); g.fill(); g.globalAlpha = 1; }
     P.forEach((s, i) => { if (d.type === 'channel' && i === 2) { g.setLineDash([3, 4]); g.lineWidth = 1; g.globalAlpha = 0.7; } stroke(s); }); g.globalAlpha = 1; g.setLineDash([]);

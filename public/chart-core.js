@@ -87,15 +87,17 @@ export function quietMarket(bars, info, sym, now = Date.now()) {
 }
 
 // ---------- the look (C-01, C-02, C-06, CH-04) ----------
-export const TYPES = { candles: ['Candles', 'Open, high, low and close of each bar.'], hollow: ['Hollow candles', 'Hollow when the bar closed above its open. The color compares with the close before.'], volume: ['Candles by volume', 'The more shares a bar traded, the stronger its color.'], bars: ['Bars (OHLC)', 'A line from low to high with ticks for open and close.'], line: ['Line', 'One price of each bar, joined.'], area: ['Area', 'A line with the space below filled.'], baseline: ['Baseline', 'Above or below a price you choose.'] };
+export const TYPES = { candles: ['Candles', 'Open, high, low and close of each bar.'], hollow: ['Hollow candles', 'Hollow when the bar closed above its open. The color compares with the close before.'], volume: ['Candles by volume', 'The more shares a bar traded, the stronger its color.'], bars: ['Bars (OHLC)', 'A line from low to high with ticks for open and close.'], line: ['Line', 'One price of each bar, joined.'], area: ['Area', 'A line with the space below filled.'], baseline: ['Baseline', 'Above or below a price you choose.'],
+  heikin: ['Heikin-Ashi', 'Averaged candles that smooth a trend. The crosshair shows the averaged and the real prices; orders and alerts always use real prices.'], renko: ['Renko', 'A brick each time the price moves by one brick size. Time is left out: a quiet week may add nothing.'], pnf: ['Point and figure', 'Columns of X while the price rises and O while it falls. A number or letter is the first box of a month (1 = January, C = December).'] };
 export const SOURCES = { close: 'Close', open: 'Open', high: 'High', low: 'Low', hl2: 'Middle (H+L)/2', hlc3: 'Typical (H+L+C)/3', ohlc4: 'Average (O+H+L+C)/4' };
-export const LOOK = { type: 'candles', src: 'close', base: null, scale: 'lin', ext: true, gaps: false, up: null, down: null, wickUp: null, wickDown: null, edgeUp: null, edgeDown: null, line: null, bg: null, gridColor: null, grid: 'normal', cross: 'dash', font: 0, water: false, left: true };
-const PICK = { type: Object.keys(TYPES), src: Object.keys(SOURCES), scale: ['lin', 'log', 'pct'], grid: ['off', 'normal', 'strong'], cross: ['dash', 'dots', 'solid', 'off'] }, COLOR = ['up', 'down', 'wickUp', 'wickDown', 'edgeUp', 'edgeDown', 'line', 'bg', 'gridColor'];
+export const LOOK = { type: 'candles', src: 'close', base: null, scale: 'lin', ext: true, gaps: false, up: null, down: null, wickUp: null, wickDown: null, edgeUp: null, edgeDown: null, line: null, bg: null, gridColor: null, grid: 'normal', cross: 'dash', font: 0, water: false, left: true, boxBy: 'atr', boxPts: null, boxPct: 1, boxAtr: 14, boxFrom: 'close', rev: 3, sig: false };
+const PICK = { type: Object.keys(TYPES), src: Object.keys(SOURCES), scale: ['lin', 'log', 'pct'], grid: ['off', 'normal', 'strong'], cross: ['dash', 'dots', 'solid', 'off'], boxBy: ['atr', 'pts', 'pct'], boxFrom: ['close', 'hl'] }, COLOR = ['up', 'down', 'wickUp', 'wickDown', 'edgeUp', 'edgeDown', 'line', 'bg', 'gridColor'];
 export function cleanLook(v) {
   const o = { ...LOOK }; if (!v || typeof v !== 'object') return o;
   for (const k in PICK) if (PICK[k].includes(v[k])) o[k] = v[k];
   for (const k of COLOR) if (HEX.test(v[k] || '')) o[k] = v[k].toLowerCase();
-  for (const k of ['ext', 'gaps', 'water', 'left']) if (typeof v[k] === 'boolean') o[k] = v[k];
+  for (const k of ['ext', 'gaps', 'water', 'left', 'sig']) if (typeof v[k] === 'boolean') o[k] = v[k];
+  const num = (k, lo, hi, whole) => { const n = +v[k]; if (v[k] != null && v[k] !== '' && Number.isFinite(n) && n >= lo && n <= hi) o[k] = whole ? Math.round(n) : n; }; num('boxPts', 1e-6, 1e6); num('boxPct', 0.01, 50); num('boxAtr', 2, 100, true); num('rev', 1, 10, true);
   if (Number.isFinite(+v.base) && +v.base > 0) o.base = +v.base; if (Number.isFinite(+v.font)) o.font = Math.max(-1, Math.min(4, Math.round(+v.font)));
   return o;
 }

@@ -39,9 +39,9 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 | --- | --- | --- | --- |
 | C-01 | Real-time interactive charts | done | Real-time prices need the data switch; otherwise delayed, with a label. A trading halt is not in the price source, so the chart only says that no trades came in |
 | C-02 | Advanced candlestick charts | done |  |
-| C-03 | Heikin-Ashi charts | to check | |
-| C-04 | Renko charts | to check | |
-| C-05 | Point-and-figure charts | to check | |
+| C-03 | Heikin-Ashi charts | done |  |
+| C-04 | Renko charts | done | An ATR size can move older bricks a little as prices come in; the settings say so |
+| C-05 | Point-and-figure charts | done | Buy and Sell labels are off by default |
 | C-06 | Line, area and bar charts | done |  |
 | C-07 | Multiple chart layouts | done | 8 charts on the paid plan, 1 on Starter |
 | C-08 | Multi-timeframe analysis | partly | 1 minute to 1 month and any own minutes or hours. Seconds wait for the data switch |
@@ -51,8 +51,8 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 | C-12 | RSI | done |  |
 | C-13 | MACD | done |  |
 | C-14 | Bollinger Bands | done | %B and band width are in the indicator list |
-| C-15 | Fibonacci retracement tools | to check | |
-| C-16 | Fibonacci extension tools | to check | |
+| C-15 | Fibonacci retracement tools | done | Points go to highs and lows by themselves |
+| C-16 | Fibonacci extension tools | done |  |
 | C-17 | Support and resistance detection | to check | |
 | C-18 | Trendline drawing tools | done |  |
 | C-19 | Volume profile charts | to check | |

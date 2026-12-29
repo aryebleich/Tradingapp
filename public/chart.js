@@ -5,6 +5,7 @@
 import { detect, PATTERNS } from './patterns.js';
 import { analyze, oiLevelLines, OI_LINE_NOTE } from './chartai.js';
 import { canvasNote } from './i18n.js';
+import * as T from './chart-types.js';
 import { freshBadge } from './fresh.js';
 import { INDICATORS, byId, computeKept, sma } from './indicators.js';
 import { fontPx } from './display.js';
@@ -78,7 +79,7 @@ const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } cat
 const DEF = { tf: '1Day', layout: 1, symbols: ['SPY', 'QQQ', 'AAPL', 'BTC/USD', 'MSFT', 'NVDA', 'IWM', 'TLT'] };
 const START = () => [K.cleanStudy({ id: 'sma', params: { length: 20 } }), K.cleanStudy({ id: 'sma', params: { length: 50 } }), K.cleanStudy({ id: 'rsi' })];
 const svg = d => `<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const TOOLBAR = [['none', '<path d="M5 3l10 7-4.5 1L8 16z"/>', 'Pointer: move the chart, pick a drawing'], ['trend', '<path d="M4 15L16 5"/><circle cx="4" cy="15" r="1.6"/><circle cx="16" cy="5" r="1.6"/>'], ['ray', '<path d="M4 14L18 5"/><circle cx="4" cy="14" r="1.6"/><circle cx="11" cy="9.5" r="1.6"/>'], ['ext', '<path d="M2 16L18 4"/><circle cx="7" cy="12.2" r="1.6"/><circle cx="13" cy="7.8" r="1.6"/>'], ['hline', '<path d="M2 10h16"/>'], ['vline', '<path d="M10 2v16"/>'], ['channel', '<path d="M3 12L14 4M6 17L17 9"/>'], ['rect', '<rect x="3.5" y="5.5" width="13" height="9"/>'], ['fib', '<path d="M3 4h14M3 8h14M3 11h14M3 16h14"/>'], ['arrow', '<path d="M4 16L15 5M8.5 5H15v6.5"/>'], ['text', '<path d="M5 5h10M10 5v11"/>'], ['trade', '<path d="M10 3v14M13.5 6.5C12.500 5 7 4.600 7 7.500s6.500 1.800 6.500 5S7.500 15 6.500 13.500"/>', 'Click to trade: sets the limit price'], ['alert', '<path d="M5.500 14h9l-1.200-1.800V9a3.300 3.300 0 0 0-6.600 0v3.200zM8.800 16.500h2.400"/>', 'Price alert: click a price (or right-click or long-press with any tool)'], ['erase', '<path d="M8 15.500l-4-4 6.500-7 5 4.800-5.800 6.200zM8 15.500h8.500"/>', 'Erase drawing']];
+const TOOLBAR = [['none', '<path d="M5 3l10 7-4.5 1L8 16z"/>', 'Pointer: move the chart, pick a drawing'], ['trend', '<path d="M4 15L16 5"/><circle cx="4" cy="15" r="1.6"/><circle cx="16" cy="5" r="1.6"/>'], ['ray', '<path d="M4 14L18 5"/><circle cx="4" cy="14" r="1.6"/><circle cx="11" cy="9.5" r="1.6"/>'], ['ext', '<path d="M2 16L18 4"/><circle cx="7" cy="12.2" r="1.6"/><circle cx="13" cy="7.8" r="1.6"/>'], ['hline', '<path d="M2 10h16"/>'], ['vline', '<path d="M10 2v16"/>'], ['channel', '<path d="M3 12L14 4M6 17L17 9"/>'], ['rect', '<rect x="3.5" y="5.5" width="13" height="9"/>'], ['fib', '<path d="M3 4h14M3 8h14M3 11h14M3 16h14"/>'], ['fibx', '<path d="M3 15L8 7l3 4M12 3h5M12 7h5M12 11h5"/>'], ['arrow', '<path d="M4 16L15 5M8.5 5H15v6.5"/>'], ['text', '<path d="M5 5h10M10 5v11"/>'], ['trade', '<path d="M10 3v14M13.5 6.5C12.500 5 7 4.600 7 7.500s6.500 1.800 6.500 5S7.500 15 6.500 13.500"/>', 'Click to trade: sets the limit price'], ['alert', '<path d="M5.500 14h9l-1.200-1.800V9a3.300 3.300 0 0 0-6.600 0v3.200zM8.800 16.500h2.400"/>', 'Price alert: click a price (or right-click or long-press with any tool)'], ['erase', '<path d="M8 15.500l-4-4 6.500-7 5 4.800-5.800 6.200zM8 15.500h8.500"/>', 'Erase drawing']];
 const GRID = { 1: '<rect x="3" y="4" width="14" height="12"/>', 2: '<path d="M3 4h14v12H3zM10 4v12"/>', 3: '<path d="M3 4h14v12H3zM10 4v12M10 10h7"/>', 4: '<path d="M3 4h14v12H3zM10 4v12M3 10h14"/>', 6: '<path d="M3 4h14v12H3zM7.700 4v12M12.300 4v12M3 10h14"/>', 8: '<path d="M3 4h14v12H3zM6.500 4v12M10 4v12M13.500 4v12M3 10h14"/>' };
 
 async function chartPage(view, q) {
@@ -252,7 +253,7 @@ async function chartPage(view, q) {
     const v = e.target.value; if (!v) return tfButtons(); if (v !== 'own') return setTf(v);
     P.ask({ title: 'Your own timeframe', label: 'Length of one bar', hint: 'Minutes from 1 to 59 (3m, 45m) or hours from 1 to 23 (2h, 6h).', ok: 'Use it' }, H).then(t => { try { if (t == null) return tfButtons(); const tf = K.parseTf(t); if (!K.TF_MAIN.includes(tf)) cfg.ownTf = [...new Set([tf, ...(cfg.ownTf || [])])].slice(0, 6); setTf(tf); } catch (er) { tfButtons(); panels[active].say(er.message); } });
   };
-  H.$('#ctype', view).value = cfg.look.type; H.$('#ctype', view).onchange = e => { cfg.look.type = e.target.value; applied(false); };
+  H.$('#ctype', view).value = cfg.look.type; H.$('#ctype', view).onchange = e => { cfg.look.type = e.target.value; applied(false); panel.refresh(); };
   H.$$('[data-tool]', view).forEach(b => (b.onclick = () => setTool(b.dataset.tool)));
   H.$('#undo', view).onclick = () => { panels[active].pick(null); panels[active].store?.undo(); undoState(); }; H.$('#redo', view).onclick = () => { panels[active].pick(null); panels[active].store?.redo(); undoState(); };
   H.$('#magnet', view).onclick = e => { cfg.magnet = !cfg.magnet; cfg.magSet = true; save(); panels[active].tbar = null; panels[active].draw(); e.currentTarget.classList.toggle('on', cfg.magnet); e.currentTarget.setAttribute('aria-pressed', String(cfg.magnet)); };
@@ -304,7 +305,7 @@ async function chartPage(view, q) {
   // Replay: the active chart is cut back to a point in its history, then plays forward bar by bar.
   const rpBar = H.$('#rpBar', view); let rpTimer = null;
   const rpPanel = () => panels[active];
-  const rpShow = () => { const p = rpPanel(); H.$('#rpAt', view).textContent = p?.full && p.bars?.length ? `${tlabel(p.bars.at(-1).t, p.tf, true)} · ${p.bars.length} of ${p.full.length}` : ''; };
+  const rpShow = () => { const p = rpPanel(); H.$('#rpAt', view).textContent = p?.full && p.bars?.length ? `${tlabel(p.real.at(-1).t, p.tf, true)} · ${p.real.length} of ${p.full.length}` : ''; };
   const rpStop = () => { clearInterval(rpTimer); rpTimer = null; H.$('#rpPlay', view).textContent = '⏵ Play'; };
   H.$('#rpBtn', view).onclick = () => { rpBar.hidden = false; rpPanel().replay(+H.$('#rpPos', view).value / 100); rpShow(); };
   H.$('#rpPos', view).oninput = e => { rpStop(); rpPanel().replay(+e.target.value / 100); rpShow(); };
@@ -324,8 +325,8 @@ async function chartPage(view, q) {
     scErr.textContent = ''; keep('qp_script', src.value);
     const p = panels[active]; if (!p.bars.length) { scErr.textContent = 'The chart has no prices yet'; return; }
     try {
-      const r = runScript(src.value, p.bars), bt = r.entries.length ? scriptBacktest(r, p.bars) : null;
-      p.script = { r, bt, src: src.value, len: p.bars.length }; p.draw();
+      const r = runScript(src.value, p.bars), bt = r.entries.length && !p.brick ? scriptBacktest(r, p.bars) : null; // bricks are not prices anyone traded at: no backtest on them
+      p.script = { r, bt, src: src.value, len: p.barKey() }; p.draw();
       scOut.innerHTML = `<p class="mu">${H.esc(r.title)} on ${H.esc(p.sym)}: ${r.plots.length} line${r.plots.length === 1 ? '' : 's'}${r.alerts.length ? `, ${r.alerts.length} alert${r.alerts.length === 1 ? '' : 's'}` : ''}${r.inputs.length ? ' · inputs: ' + r.inputs.map(x => `${H.esc(x.title)} ${x.value}`).join(', ') : ''}</p>` + (bt ? `<div class="stats">${[['Return', bt.totalReturn + '%', bt.totalReturn >= 0 ? 'pos' : 'neg'], ['Buy and hold', bt.buyHold + '%'], ['Trades', bt.trades.length], ['Win rate', bt.winRate == null ? '-' : bt.winRate + '%'], ['Profit factor', bt.profitFactor ?? (bt.trades.length ? '∞' : '-')], ['Largest drop', bt.maxDrawdown + '%', 'neg']].map(([k, v, c]) => `<div class="stat"><span>${k}</span><b class="${c || ''}">${v}</b></div>`).join('')}</div>
         <div class="tablewrap"><table class="slim"><tr><th>Side</th><th>In</th><th class="num">Price</th><th>Out</th><th class="num">Price</th><th class="num">Result</th></tr>${bt.trades.slice(-30).reverse().map(t => `<tr><td>${t.dir}</td><td>${tlabel(t.entryT, p.tf, true)}</td><td class="num">${fmt(t.entry)}</td><td>${tlabel(t.exitT, p.tf, true)}</td><td class="num">${fmt(t.exit)}</td><td class="num ${t.ret >= 0 ? 'pos' : 'neg'}">${t.ret}%</td></tr>`).join('') || '<tr><td colspan="6" class="mu">No trades in this period</td></tr>'}</table></div><p class="mu small-print">Past results on these prices, not a promise of future results.</p>` : '');
     } catch (e) { scErr.textContent = e.message; }
@@ -406,7 +407,7 @@ async function chartPage(view, q) {
   // ALERT-03: set or remove a price alert from the chart. The scheduler and the live stream send it.
   panels.forEach(p => (p.onAlert = (price, near, { moveTo = null, line = null } = {}) => {
     setActive(p.i);
-    const box = H.$('.calert', p.el), sym = p.sym, last = p.bars.at(-1)?.c;
+    const box = H.$('.calert', p.el), sym = p.sym, last = p.real.at(-1)?.c;
     const close = () => { box.hidden = true; box.innerHTML = ''; };
     box.hidden = false;
     if (!H.me()) { box.innerHTML = '<span>Sign in to set price alerts.</span> <button type="button" class="ghost" data-x>Close</button>'; H.$('[data-x]', box).onclick = close; return; }
@@ -459,7 +460,7 @@ const DASH = { dash: [3, 3], dots: [1, 3], solid: [] };
 
 class Panel {
   constructor(el, i, page) {
-    Object.assign(this, { el, i, page, cfg: page.cfg, tool: page.tool, bars: [], view: { end: 0, n: 120 }, drag: null, temp: null, mouse: null, alerts: [], trends: [], moving: null, sel: null, gen: 0, htf: new Map(), touches: new Map(), yr: null });
+    Object.assign(this, { el, i, page, cfg: page.cfg, tool: page.tool, bars: [], real: [], ha: null, brick: null, view: { end: 0, n: 120 }, drag: null, temp: null, mouse: null, alerts: [], trends: [], moving: null, sel: null, gen: 0, htf: new Map(), touches: new Map(), yr: null });
     this.cv = H.$('canvas', el);
     const cv = this.cv;
     cv.addEventListener('wheel', e => { if (!this.bars.length) return; e.preventDefault(); const G = this.geom(), m = this.pt(e); if (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return this.pan((e.deltaX || e.deltaY) / G.bw); if (m.x > G.w - G.axis) return this.zoomY(e.deltaY > 0 ? 1.1 : 0.9, G); this.zoom(e.deltaY > 0 ? 1.15 : 0.87, m.x, G); }, { passive: false });
@@ -500,15 +501,25 @@ class Panel {
     this.entry = e; const raw = e.bars, b = this.cfg.look.ext ? raw : K.regularOnly(raw, this.info, this.sym);
     if (this.full && !reset) { this.full = b; return; }
     const was = this.bars, live = this.live, end = this.view.end, at = was.length && !live ? this.tOfSlot(end - 1) : null, off = at == null ? 0 : end - 1 - this.slotOfT(at);
-    this.full = null; this.bars = b; this.ohlc = e.ohlc; this.sl = K.slots(b, this.info, this.cfg.look.gaps); this.ses = null; this.auto = null;
-    if (reset || !was.length) { const n0 = Math.max(this.phone() ? 60 : 0, this.cfg.layout > 1 ? 90 : 140), v = K.keepRange(b, range, Math.min(n0, Math.max(20, Math.floor(this.cv.clientWidth / 4) || n0))), s0 = this.slot(Math.max(0, v.end - v.n)) || 0, s1 = (this.slot(Math.max(0, v.end - 1)) || 0) + 1; this.view = { end: s1, n: Math.max(10, s1 - s0) }; if (v.end >= b.length) this.view.end += this.margin(); }
+    const kind = !!this.brick, seen = was.length ? this.range() : null;
+    this.full = null; this.ohlc = e.ohlc; this.lay(b); if (was.length && kind !== !!this.brick) { reset = true; range ||= seen; } // bars and bricks are counted differently: the same dates, fitted again
+    if (!this.bars.length) { this.lastTotal = 0; this.draw(); return; }
+    if (reset || !was.length) { const n0 = Math.max(this.phone() ? 60 : 0, this.cfg.layout > 1 ? 90 : 140), v = K.keepRange(this.bars, range, Math.min(n0, Math.max(20, Math.floor(this.cv.clientWidth / 4) || n0))), s0 = this.slot(Math.max(0, v.end - v.n)) || 0, s1 = (this.slot(Math.max(0, v.end - 1)) || 0) + 1; this.view = { end: s1, n: Math.max(10, s1 - s0) }; if (v.end >= this.bars.length) this.view.end += this.margin(); }
     else this.view.end = at == null ? this.total + (end - this.lastTotal || this.margin()) : this.slotOfT(at) + 1 + off;
+    if (this.brick && this.view.n > this.total * 1.15) { this.view.n = Math.max(20, this.total); this.view.end = this.total + this.margin(); } // few columns fill the chart
     this.lastTotal = this.total; this.draw();
   }
+  /** The real bars, and what is drawn from them (chart-types.js). `bars` is what the time axis counts: the bars, or the bricks. */
+  lay(b) {
+    const L = this.cfg.look; this.real = b; this.brick = T.BRICKS.has(L.type) && b.length ? T.shape(L.type, b, L) : null; this.bars = this.brick ? this.brick.rows : b;
+    this.ha = L.type === 'heikin' && this.ohlc ? T.heikin(b) : null; this.sl = this.brick ? null : K.slots(b, this.info, L.gaps); this.ses = null; this.auto = null;
+  }
+  /** Changes when the bars a script was run on are not the ones on screen anymore. */
+  barKey() { return `${this.brick ? this.cfg.look.type : ''}:${this.bars.length}`; }
   phone() { return (this.cv.clientWidth || 999) < 520; }
   tick(how) {
     if (this.full) return; const e = this.entry;
-    if (how === 'new') { const live = this.live, m = this.view.end - this.total; if (e.bars !== this.bars) this.bars = K.regularOnly(e.bars, this.info, this.sym); this.sl = K.slots(this.bars, this.info, this.cfg.look.gaps); this.ses = null; if (live) this.view.end = this.total + Math.max(1, m); this.lastTotal = this.total; }
+    if (how === 'new' || this.brick || this.ha) { const live = this.live, m = this.view.end - this.total; this.lay(e.bars !== this.real ? K.regularOnly(e.bars, this.info, this.sym) : this.real); if (live) this.view.end = this.total + Math.max(1, m); this.lastTotal = this.total; }
     this.tickAt = Date.now(); this.status(); this.draw();
   }
   // ---------- moving and zooming ----------
@@ -522,22 +533,21 @@ class Panel {
   back() { if (this.full || this.busy || !this.entry?.ohlc || this.entry.done) return; this.busy = true; older(H.api, this.entry).then(n => { this.busy = false; if (n && this.cv.isConnected) this.sameEntry(p => p.take(p.entry)); }); }
   sameEntry(f) { (this.page.panels || [this]).forEach(p => p.entry === this.entry && f(p)); }
   replay(frac) {
-    if (!this.bars?.length && !this.full?.length) return; // nothing loaded yet: no replay (QA-03: it threw on an empty chart)
-    if (!this.full) this.full = this.bars;
+    if (!this.real?.length && !this.full?.length) return; // nothing loaded yet: no replay (QA-03: it threw on an empty chart)
+    if (!this.full) this.full = this.real;
     // At least 20 bars, but never more than there are (a short history ran view.end past the data; QA-03).
     const k = Math.min(this.full.length, Math.max(20, Math.round(this.full.length * frac)));
-    this.bars = this.full.slice(0, k); this.reslot(); this.view = { end: this.total, n: Math.min(this.total, this.view.n || 120) }; this.draw();
+    this.lay(this.full.slice(0, k)); this.view = { end: this.total, n: Math.min(this.total, this.view.n || 120) }; this.draw();
   }
   stepReplay(d) {
     if (!this.full) return false;
-    const k = Math.min(this.full.length, Math.max(20, this.bars.length + d));
-    if (k === this.bars.length) return false;
+    const k = Math.min(this.full.length, Math.max(20, this.real.length + d));
+    if (k === this.real.length) return false;
     const atEnd = this.live;
-    this.bars = this.full.slice(0, k); this.reslot(); if (atEnd) this.view.end = this.total; this.draw();
+    this.lay(this.full.slice(0, k)); if (atEnd) this.view.end = this.total; this.draw();
     return k < this.full.length;
   }
-  endReplay() { if (this.full) { this.bars = this.full; this.full = null; this.reslot(); this.view = { end: this.total, n: Math.min(this.total, this.view.n || 120) }; this.view.end += this.margin(); this.lastTotal = this.total; this.draw(); } }
-  reslot() { this.sl = K.slots(this.bars, this.info, this.cfg.look.gaps); this.ses = null; this.auto = null; }
+  endReplay() { if (this.full) { const b = this.full; this.full = null; this.lay(b); this.view = { end: this.total, n: Math.min(this.total, this.view.n || 120) }; this.view.end += this.margin(); this.lastTotal = this.total; this.draw(); } }
   // ---------- indicators ----------
   /** The indicators to draw, each { st, k, r }. A longer timeframe is worked out on its own bars and laid on these. */
   studies() {
@@ -554,15 +564,15 @@ class Panel {
   loadHtf(tf) { const id = this.gen; this.htf.set(tf, { bars: null }); history(H.api, this.sym, tf).then(e => { if (id === this.gen) { this.htf.set(tf, e); this.draw(); } }).catch(() => {}); }
   // Support/resistance, trendlines and patterns of the bars shown, worked out here (no request).
   autoLayer() {
-    const b = this.bars, key = b.length + ':' + (b.at(-1)?.t || 0);
+    const b = this.real, key = b.length + ':' + (b.at(-1)?.t || 0);
     if (this.auto?.key === key) return this.auto.layer;
     const a = analyze(b, { from: Math.max(0, b.length - 260) }), T = i => b[Math.max(0, Math.min(b.length - 1, i))].t;
     const layer = { zones: a.zones.map(z => ({ ...z, from: T(z.from) })), trendlines: a.trendlines.map(l => ({ ...l, a: { t: T(l.a.i), p: l.a.p }, b: { t: T(l.b.i), p: l.b.p } })), patterns: a.patterns.map(p => ({ ...p, points: p.points.map(q => ({ t: T(q.i), p: q.p })), from: T(p.from), to: T(p.to) })) };
     this.auto = { key, layer }; return layer;
   }
   /** Candle patterns and the bull or bear trend: worked out again when a bar is added, not with every price. */
-  marks() { const b = this.bars, key = `${b.length}:${b[0].t}:${b.at(-1).t}`; if (this.mk?.key !== key) this.mk = { key, pats: this.ohlc ? detect(b, Math.max(0, b.length - 400)) : [], reg: regimes(b.map(x => x.c)) }; return this.mk; }
-  sessions() { return (this.ses ||= this.info.intraday ? this.bars.map(b => K.session(b.t, this.info, this.sym)) : []); }
+  marks() { const b = this.real, key = `${b.length}:${b[0].t}:${b.at(-1).t}`; if (this.mk?.key !== key) this.mk = { key, pats: this.ohlc ? detect(b, Math.max(0, b.length - 400)) : [], reg: regimes(b.map(x => x.c)) }; return this.mk; }
+  sessions() { return (this.ses ||= this.info.intraday && !this.brick ? this.bars.map(b => K.session(b.t, this.info, this.sym)) : []); }
   oiLines() {
     const sym = this.sym;
     if (!sym || /[/-]/.test(sym) || !H.me()) return [];
@@ -626,7 +636,7 @@ class Panel {
   }
   async refresh() { const id = this.gen; try { const e = await history(H.api, this.sym, this.tf); if (id !== this.gen) return; this.failed = ''; this.take(e); for (const tf of this.htf.keys()) history(H.api, this.sym, tf).then(x => { if (id === this.gen) this.htf.set(tf, x); }).catch(() => {}); } catch (e) { this.failed = e.message; } this.status(); }
   /** The look or the indicators changed. */
-  restyle() { if (this.entry && !this.full) this.take(this.entry); else if (this.full) this.reslot(); this.draw(); }
+  restyle() { if (this.entry && !this.full) this.take(this.entry); else if (this.full) { const live = this.live; this.lay(this.real); if (live) this.view.end = this.total; this.bound(); } this.draw(); }
   // ALERT-03: the member's active price alerts for this symbol, drawn as dashed lines.
   async loadAlerts() {
     if (!H.me()) { this.alerts = []; this.trends = []; return; }
@@ -649,7 +659,8 @@ class Panel {
     const V = this.view, s0 = V.end - V.n, bw = (w - axis - axisL) / Math.max(V.n, 1);
     let from = this.indexAt(Math.floor(s0)), to = this.indexAt(Math.ceil(V.end)) + 1; from = Math.max(0, from); to = Math.max(from + 1, Math.min(this.bars.length, to));
     const base = (this.bars[from]?.c || 1), F = L.scale === 'log' ? Math.log : v => v, U = L.scale === 'log' ? Math.exp : v => v;
-    let lo = Infinity, hi = -Infinity; for (let i = from; i < to; i++) { const b = this.bars[i]; if (b.l < lo) lo = b.l; if (b.h > hi) hi = b.h; }
+    let lo = Infinity, hi = -Infinity; for (let i = from; i < to; i++) { const b = this.ha?.[i] || this.bars[i]; if (b.l < lo) lo = b.l; if (b.h > hi) hi = b.h; }
+    if (this.brick) { const q = this.brick.L; lo = Math.max(1e-9, q.at(q.of(lo) - 1)); hi = q.at(q.of(hi) + 1); }
     if (L.type === 'baseline' && L.base && L.base > lo * 0.5 && L.base < hi * 2) { lo = Math.min(lo, L.base); hi = Math.max(hi, L.base); }
     if (!(hi > lo)) { hi = (hi || 1) * 1.01; lo = (lo || 1) * 0.99; }
     lo = F(lo); hi = F(hi); const pad = (hi - lo) * 0.06; lo -= pad; hi += pad; if (this.yr) [lo, hi] = this.yr;
@@ -671,16 +682,16 @@ class Panel {
     g.scale(dpr, dpr);
     const css = getComputedStyle(document.documentElement), seen = {}, C = k => (seen[k] ??= css.getPropertyValue(k).trim());
     if (L.bg) { g.fillStyle = L.bg; g.fillRect(0, 0, w, h); }
-    if (!this.bars.length) { g.fillStyle = C('--mu'); canvasNote(g, this.failed && !this.want ? 'No prices to show.' : 'Loading chart...'); return; }
+    if (!this.bars.length) { g.fillStyle = C('--mu'); canvasNote(g, this.brick ? 'The price has not moved one full box yet. Choose a smaller one in the chart settings.' : this.failed && !this.want ? 'No prices to show.' : 'Loading chart...'); return; }
     // A script follows the bars (replay): it is run again when their number changes.
-    if (this.script && this.script.len !== this.bars.length) { try { const r = runScript(this.script.src, this.bars); this.script = { ...this.script, r, bt: r.entries.length ? scriptBacktest(r, this.bars) : null, len: this.bars.length }; } catch { this.script = null; } }
-    const G = this.geom(), b = this.bars, ind = this.cfg.ov, daily = this.tf === '1Day' || this.tf === '1Week', F = (n = 11) => { g.font = `${fontPx(n + L.font)}px Inter, system-ui, sans-serif`; }, muted = L.bg ? inkOn(L.bg) : C('--mu'), right = G.w - G.axis;
+    if (this.script && this.script.len !== this.barKey()) { try { const r = runScript(this.script.src, this.bars); this.script = { ...this.script, r, bt: r.entries.length && !this.brick ? scriptBacktest(r, this.bars) : null, len: this.barKey() }; } catch { this.script = null; } }
+    const G = this.geom(), b = this.bars, R = this.real, ind = this.cfg.ov, daily = this.tf === '1Day' || this.tf === '1Week', F = (n = 11) => { g.font = `${fontPx(n + L.font)}px Inter, system-ui, sans-serif`; }, muted = L.bg ? inkOn(L.bg) : C('--mu'), right = G.w - G.axis;
     const upC = L.up || C('--gr'), dnC = L.down || C('--rd'), ses = this.sessions(), tint = C('--mu'); F();
     // hours before and after the session, in a lighter shade
     if (ses.length) { g.fillStyle = tint; g.globalAlpha = 0.07; shade(g, G, i => ses[i]); g.globalAlpha = 1; }
     // grid + price axis: round price levels that follow the prices on screen, labelled on both sides
     g.strokeStyle = L.gridColor || C('--bd'); g.fillStyle = muted; g.lineWidth = 1;
-    const zy = Math.max(G.top + 9, Math.min(G.priceH - 9, G.Y(b.at(-1).c)));
+    const zy = Math.max(G.top + 9, Math.min(G.priceH - 9, G.Y(R.at(-1).c)));
     for (const { p, s } of G.ticks) {
       const y = G.Y(p); if (y < G.top || y > G.priceH) continue;
       if (L.grid !== 'off') { g.globalAlpha = L.grid === 'strong' ? 1 : 0.5; g.beginPath(); g.moveTo(G.axisL, y); g.lineTo(right, y); g.stroke(); g.globalAlpha = 1; }
@@ -702,7 +713,7 @@ class Panel {
       g.globalAlpha = 1;
     }
     // Bull and bear: shaded background, the 200-day average, crosses and 20% turns.
-    if (ind.regime && daily) {
+    if (ind.regime && daily && !this.brick) {
       const R = this.marks().reg;
       g.fillStyle = 'rgba(34,197,94,.07)'; shade(g, G, i => R.state[i] === 'bull'); g.fillStyle = 'rgba(239,68,68,.08)'; shade(g, G, i => R.state[i] === 'bear');
       line(g, G, R.s200, '#64748b', 1.6); F(10.5); g.textAlign = 'center';
@@ -728,7 +739,7 @@ class Panel {
     // An RSI divergence is also drawn between the two prices.
     for (const { st, k, r } of ST) for (const m of r.marks || []) if (m.div && m.i >= G.from && m.j < G.to) { g.strokeStyle = m.up ? C('--gr') : C('--rd'); g.lineWidth = 1.6; g.beginPath(); g.moveTo(G.X(m.j), G.Y(m.up ? b[m.j].l : b[m.j].h)); g.lineTo(G.X(m.i), G.Y(m.up ? b[m.i].l : b[m.i].h)); g.stroke(); }
     // pattern markers
-    if (ind.pat) {
+    if (ind.pat && !this.brick) {
       const done = new Set();
       for (const p of this.marks().pats) {
         if (p.i < G.from || p.i >= G.to || done.has(p.i) || p.bias === 'neutral') continue; done.add(p.i);
@@ -760,11 +771,13 @@ class Panel {
     for (const a of this.trends) drawTrendAlert(g, G, a, b, this.sym);
     g.restore();
     // last price tag
-    const z = b.at(-1), ly = Math.max(G.top + 9, Math.min(G.priceH - 9, G.Y(z.c)));
+    const z = R.at(-1), ly = Math.max(G.top + 9, Math.min(G.priceH - 9, G.Y(z.c)));
     const tag = (y, text, bg, ink) => { g.fillStyle = bg; g.fillRect(right + 1, y - 9, G.axis - 2, 18); if (G.axisL) g.fillRect(1, y - 9, G.axisL - 2, 18); g.fillStyle = ink; g.textAlign = 'left'; g.fillText(text, right + 6, y + 4); if (G.axisL) { g.textAlign = 'right'; g.fillText(text, G.axisL - 6, y + 4); g.textAlign = 'left'; } }, ptext = p => (L.scale === 'pct' ? `${p >= G.base ? '+' : ''}${((p / G.base - 1) * 100).toFixed(2)}%` : fmt(p));
     tag(ly, ptext(z.c), z.c >= z.o ? C('--gr') : C('--rd'), '#fff');
     // the bar being read: the pointer's, the keyboard's, or the one under the pointer of a linked chart
     let at = -1; if (this.kb != null) at = Math.max(0, Math.min(b.length - 1, this.kb)); else if (this.mouse) at = Math.max(G.from, Math.min(G.to - 1, G.I(this.mouse.x))); else if (this.ext != null) { at = CS.barAt(b, this.ext); if (at < G.from || at >= G.to) at = -1; }
+    // what kind of chart this is, always on it; for averaged candles also the averages of the bar being read
+    if (this.ha || this.brick) { F(); const h = this.ha?.[at < 0 ? b.length - 1 : at], t = T.typeNote(L.type, this.brick?.L, L, fmt) + (h && right - G.axisL > 480 ? `  O ${fmt(h.o)}  H ${fmt(h.h)}  L ${fmt(h.l)}  C ${fmt(h.c)}` : h ? `  C ${fmt(h.c)}` : ''); g.textAlign = 'left'; g.globalAlpha = 0.88; g.fillStyle = L.bg || C('--card'); g.fillRect(G.axisL + 4, G.top + 2, g.measureText(t).width + 10, 18); g.globalAlpha = 1; g.fillStyle = muted; g.fillText(t, G.axisL + 9, G.top + 15); }
     // panes below the price
     let y0 = G.priceH;
     ST.filter(x => x.r.def.pane === 'sub').slice(0, 6).forEach(({ st, k, r }) => { studyPane(g, G, y0, r, C, { col: j => P.colorOf(st, k, j), w: st.w, at, muted, F }); y0 += G.sub; });
@@ -775,16 +788,17 @@ class Panel {
       const X = G.X(at), own = this.mouse && this.kb == null, y = own ? this.mouse.y : this.kb != null ? G.Y(x0.c) : -1;
       if (L.cross !== 'off') { g.strokeStyle = muted; g.lineWidth = 1; g.setLineDash(DASH[L.cross]); g.beginPath(); g.moveTo(X, 0); g.lineTo(X, G.h - 18); if (y > 0 && y < G.priceH) { g.moveTo(G.axisL, y); g.lineTo(right, y); } g.stroke(); g.setLineDash([]); }
       if (y > 0 && y < G.priceH) tag(y, ptext(G.P(y)), C('--tx'), C('--card'));
-      const tl = tlabel(x0.t, this.tf, true), tw = g.measureText(tl).width + 12, tx = Math.max(G.axisL + tw / 2, Math.min(right - tw / 2, X)); g.fillStyle = C('--tx'); g.fillRect(tx - tw / 2, G.h - 19, tw, 18); g.fillStyle = C('--card'); g.textAlign = 'center'; g.fillText(tl, tx, G.h - 6); g.textAlign = 'left';
-      const pat = ind.pat ? this.marks().pats.filter(p => p.i === at).map(p => PATTERNS[p.name]) : [], ch = at ? (x0.c / b[at - 1].c - 1) * 100 : 0;
-      ro.textContent = `${tl}  O ${fmt(x0.o)}  H ${fmt(x0.h)}  L ${fmt(x0.l)}  C ${fmt(x0.c)}${this.ohlc ? '  V ' + compact(x0.v) : ''}  ${ch >= 0 ? '+' : ''}${ch.toFixed(2)}%${ses[at] ? ses[at] === 'pre' ? '  · before the open' : '  · after hours' : ''}${at === b.length - 1 && this.isOpenBar() ? '  · bar still open' : ''}${pat.length ? '  · ' + pat.join(', ') : ''}${ind.ev && this.evMap?.get(at) && this.dayMarks() ? '  · ' + this.evMap.get(at).map(x => x.t).join(', ') : ''}${ind.ord ? this.orders.at(at) : ''}`;
-    } else { const ch = b.length > 1 ? (z.c / b.at(-2).c - 1) * 100 : 0; ro.textContent = `${fmt(z.c)}  ${ch >= 0 ? '+' : ''}${ch.toFixed(2)}%${this.isOpenBar() ? '  · bar still open' : ''}`; }
+      const tl = this.brick ? `${tlabel(x0.t0, this.tf, true)} to ${tlabel(x0.end ?? x0.t, this.tf, true)}` : tlabel(x0.t, this.tf, true), tw = g.measureText(tl).width + 12, tx = Math.max(G.axisL + tw / 2, Math.min(right - tw / 2, X)); g.fillStyle = C('--tx'); g.fillRect(tx - tw / 2, G.h - 19, tw, 18); g.fillStyle = C('--card'); g.textAlign = 'center'; g.fillText(tl, tx, G.h - 6); g.textAlign = 'left';
+      const H0 = this.ha?.[at], pat = ind.pat && !this.brick ? this.marks().pats.filter(p => p.i === at).map(p => PATTERNS[p.name]) : [], ch = at ? (x0.c / b[at - 1].c - 1) * 100 : 0;
+      ro.textContent = this.brick ? `${tl}  ${L.type === 'renko' ? `Brick ${x0.up ? 'up' : 'down'} ${fmt(x0.o)} to ${fmt(x0.c)}` : `${x0.up ? 'X' : 'O'} column, ${x0.hi - x0.lo + 1} ${x0.hi === x0.lo ? 'box' : 'boxes'}, ${fmt(x0.l)} to ${fmt(x0.h)}${L.sig && x0.sig != null ? `, ${x0.up ? 'buy' : 'sell'} signal at ${fmt(this.brick.L.at(x0.sig))}` : ''}`}${x0.v ? '  V ' + compact(x0.v) : ''}  Real price now ${fmt(z.c)}${ind.ord ? this.orders.at(at) : ''}` : `${tl}  ${H0 ? 'Real ' : ''}O ${fmt(x0.o)}  H ${fmt(x0.h)}  L ${fmt(x0.l)}  C ${fmt(x0.c)}${this.ohlc ? '  V ' + compact(x0.v) : ''}  ${ch >= 0 ? '+' : ''}${ch.toFixed(2)}%${H0 ? `  · Averaged O ${fmt(H0.o)}  H ${fmt(H0.h)}  L ${fmt(H0.l)}  C ${fmt(H0.c)}` : ''}${ses[at] ? ses[at] === 'pre' ? '  · before the open' : '  · after hours' : ''}${at === b.length - 1 && this.isOpenBar() ? '  · bar still open' : ''}${pat.length ? '  · ' + pat.join(', ') : ''}${ind.ev && this.evMap?.get(at) && this.dayMarks() ? '  · ' + this.evMap.get(at).map(x => x.t).join(', ') : ''}${ind.ord ? this.orders.at(at) : ''}`;
+    } else { const ch = R.length > 1 ? (z.c / R.at(-2).c - 1) * 100 : 0; ro.textContent = `${fmt(z.c)}  ${ch >= 0 ? '+' : ''}${ch.toFixed(2)}%${this.isOpenBar() ? '  · bar still open' : ''}`; }
     this.loupe(g, G, C, ptext); this.bar();
   }
-  isOpenBar() { return !this.full && this.ohlc && K.forming(this.bars.at(-1), this.info, this.sym); }
+  isOpenBar() { return !this.full && this.ohlc && K.forming(this.real.at(-1), this.info, this.sym); }
   /** The prices in the chosen style (C-02, C-06). A bar that is still open is drawn lighter, and so is one with no volume. */
   price(g, G, C, { upC, dnC, ses, vmax }) {
-    const L = this.cfg.look, b = this.bars, val = P.priceOf(L.src), type = this.ohlc ? L.type : ['area', 'baseline'].includes(L.type) ? L.type : 'line', open = this.isOpenBar(), right = G.w - G.axis;
+    if (this.brick) return this.bricks(g, G, C, { upC, dnC });
+    const L = this.cfg.look, b = this.ha || this.bars, val = P.priceOf(L.src), type = this.ohlc ? L.type : ['area', 'baseline'].includes(L.type) ? L.type : 'line', open = this.isOpenBar(), right = G.w - G.axis;
     if (type === 'line' || type === 'area' || type === 'baseline') {
       const col = L.line || C('--ac'), base = type === 'baseline' ? (L.base || val(b[G.from])) : null, yB = base == null ? G.priceH : Math.max(G.top, Math.min(G.priceH, G.Y(base)));
       const path = () => { g.beginPath(); for (let i = G.from; i < G.to; i++) i > G.from ? g.lineTo(G.X(i), G.Y(val(b[i]))) : g.moveTo(G.X(i), G.Y(val(b[i]))); }, close = () => { g.lineTo(G.X(G.to - 1), yB); g.lineTo(G.X(G.from), yB); g.closePath(); g.fill(); };
@@ -811,10 +825,23 @@ class Panel {
     }
     g.globalAlpha = 1; g.lineWidth = 1;
   }
+  /** Renko bricks, or columns of X and O. */
+  bricks(g, G, C, { upC, dnC }) {
+    const L = this.cfg.look, b = this.bars, q = this.brick.L; g.save();
+    if (L.type === 'renko') for (let i = G.from; i < G.to; i++) { const x = b[i], y1 = G.Y(x.h), y2 = G.Y(x.l), w = Math.max(1, G.bw * 0.92); g.fillStyle = g.strokeStyle = x.up ? upC : dnC; g.globalAlpha = x.up ? 0.35 : 0.95; g.fillRect(G.X(i) - w / 2, y1, w, Math.max(1, y2 - y1)); g.globalAlpha = 1; if (w > 3) g.strokeRect(G.X(i) - w / 2 + 0.5, y1 + 0.5, w - 1, Math.max(1, y2 - y1 - 1)); }
+    else for (let i = G.from; i < G.to; i++) {
+      const x = b[i], X = G.X(i), px = Math.abs(G.Y(q.at(x.lo)) - G.Y(q.at(x.lo + 1))), r = Math.min(G.bw * 0.42, px * 0.42), col = x.up ? upC : dnC; g.strokeStyle = col; g.lineWidth = Math.max(1, Math.min(2.2, r * 0.3));
+      if (r < 2) { g.lineWidth = Math.max(1, G.bw * 0.5); g.beginPath(); g.moveTo(X, G.Y(q.at(x.hi)) - px / 2); g.lineTo(X, G.Y(q.at(x.lo)) + px / 2); g.stroke(); }
+      else for (let k = x.lo; k <= x.hi; k++) { const y = G.Y(q.at(k)), m = x.marks.find(z => z.k === k); if (y < G.top - px || y > G.priceH + px) continue; if (m && r >= 5) { g.fillStyle = C('--tx'); g.font = `700 ${Math.min(14, r * 2)}px Inter, system-ui, sans-serif`; g.textAlign = 'center'; g.fillText(T.MONTH_MARK[m.m], X, y + Math.min(14, r * 2) * 0.36); continue; } g.beginPath(); if (x.up) { g.moveTo(X - r, y - r); g.lineTo(X + r, y + r); g.moveTo(X + r, y - r); g.lineTo(X - r, y + r); } else g.arc(X, y, r, 0, 7); g.stroke(); }
+      if (L.sig && x.sig != null && G.bw >= 5) { g.fillStyle = col; g.font = `700 ${fontPx(10)}px Inter, system-ui, sans-serif`; g.textAlign = 'center'; g.fillText(x.up ? 'Buy' : 'Sell', X, x.up ? G.Y(q.at(x.hi)) - px / 2 - 5 : G.Y(q.at(x.lo)) + px / 2 + 13); }
+    }
+    g.restore(); g.lineWidth = 1;
+  }
   pt(e) { const r = this.cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
   /** The time and price under the pointer; with the magnet on, the nearest open, high, low or close of that bar. */
   spot(m, G) {
-    const s = G.S(m.x), i = this.indexAt(s), p = G.P(Math.max(G.top, Math.min(G.priceH, m.y))), q = this.page.magnet() && s < this.total ? SH.snap(this.bars[i], p, { y: G.Y }, this.finger ? 24 : 12) : p;
+    // A Fibonacci tool always goes to the high or low of the bar when it is near one; the magnet does it for every tool.
+    const s = G.S(m.x), i = this.indexAt(s), x = this.bars[i], p = G.P(Math.max(G.top, Math.min(G.priceH, m.y))), fib = SH.isFib(this.temp?.type || this.edit?.d.type || this.tool()), q = (fib || this.page.magnet()) && s < this.total ? SH.snap(x, p, { y: G.Y }, this.finger ? 24 : 12, fib ? [x.h, x.l] : null) : p;
     return { t: q !== p && this.finger ? this.bars[i].t : this.tOfSlot(s), p: q };
   }
   // ---------- MB-02: the magnifier. While a finger places or moves a point, what is under it shows enlarged in the far corner. ----------
@@ -834,7 +861,7 @@ class Panel {
     if (tool === 'hline' || tool === 'vline') return this.add({ type: tool, a: at });
     if (tool === 'text') P.ask({ title: 'Text note', label: 'Your note', max: 120, ok: 'Add the note' }, H).then(txt => (txt ? this.add({ type: 'text', a: at, txt }) : this.page.done()));
   }
-  add(d) { const st = this.page.style, n = { id: K.uid(), ...d, ...(st.col ? { col: st.col } : {}), ...(st.w ? { w: st.w } : {}) }; delete n.follow; delete n.step; if (this.drawings.length >= CS.MAX_DRAWINGS) return this.say(`Up to ${CS.MAX_DRAWINGS} drawings per symbol. Erase one first.`); this.store.set([...this.drawings, n]); this.temp = null; this.page.done(); this.pick(n.id); }
+  add(d) { const st = this.page.style, n = { id: K.uid(), ...d, ...(st.col ? { col: st.col } : {}), ...(st.w ? { w: st.w } : {}), ...(SH.isFib(d.type) && SH.cleanLevels(st[d.type]) ? { lv: SH.cleanLevels(st[d.type]) } : {}) }; delete n.follow; delete n.step; if (this.drawings.length >= CS.MAX_DRAWINGS) return this.say(`Up to ${CS.MAX_DRAWINGS} drawings per symbol. Erase one first.`); this.store.set([...this.drawings, n]); this.temp = null; this.page.done(); this.pick(n.id); }
   change(id, f) { const l = this.drawings, d = l.find(x => x.id === id); if (d) this.store.set(l.map(x => (x === d ? f(d) : x))); }
   down(e) {
     this.page.focus(this.i);
@@ -866,7 +893,7 @@ class Panel {
     this.temp = { type: tool, a: at, b: at, step: 'b' }; this.placed = m; if (touch) { this.look = m; this.draw(); }
   }
   /** One more point of the drawing in progress. */
-  point(at) { const t = this.temp; if (t.step === 'b') { if (t.a.t === t.b.t && Math.abs(t.a.p - at.p) < 1e-9) return; t.b = at; if (t.type !== 'channel') return this.add(t); t.step = 'c'; t.c = at; t.follow = true; } else { t.c = at; this.add(t); } }
+  point(at) { const t = this.temp; if (t.step === 'b') { if (t.a.t === t.b.t && Math.abs(t.a.p - at.p) < 1e-9) return; t.b = at; if (SH.TOOLS[t.type][1] < 3) return this.add(t); t.step = 'c'; t.c = at; t.follow = true; } else { t.c = at; this.add(t); } }
   move(e) {
     const m = this.pt(e), touch = e.pointerType === 'touch', G = this.bars.length ? this.geom() : null; if (!G) return;
     if (touch && this.touches.has(e.pointerId)) this.touches.set(e.pointerId, m);
@@ -915,18 +942,18 @@ class Panel {
     const el = H.$('.cdraw', this.el), d = this.sel && this.drawings.find(x => x.id === this.sel), touch = COARSE.matches; el.classList.toggle('away', !!(this.look || this.edit?.on));
     if (!d && touch && this.tool() !== 'none' && this.page.active() === this.i) return this.placing(el);
     if (!d) { if (!el.hidden) { el.hidden = true; el.innerHTML = ''; this.tbar = null; } if (this.sel) this.sel = null; return; }
-    const key = JSON.stringify([d.id, d.col, d.w, d.dash, d.lock, d.only, touch && [this.store.steps?.canUndo, this.store.steps?.canRedo]]); if (this.tbar === key) return; const had = el.contains(document.activeElement) ? document.activeElement.dataset.a : null; this.tbar = key; el.hidden = false;
+    const key = JSON.stringify([d.id, d.col, d.w, d.dash, d.lock, d.only, d.lv, touch && [this.store.steps?.canUndo, this.store.steps?.canRedo]]); if (this.tbar === key) return; const had = el.contains(document.activeElement) ? document.activeElement.dataset.a : null; this.tbar = key; el.hidden = false;
     const b = (a, label, text, on) => `<button type="button" class="ghost small${on ? ' on' : ''}" data-a="${a}" title="${label}" aria-label="${label}"${on == null ? '' : ` aria-pressed="${on}"`}>${text}</button>`;
-    el.innerHTML = `${touch ? this.undoHtml() : ''}<label class="cdcol" title="Color"><input type="color" data-c value="${d.col || '#2563eb'}" aria-label="Color"></label><select data-w aria-label="Width" title="Width">${SH.WIDTHS.map(w => `<option value="${w}"${(d.w || 2) === w ? ' selected' : ''}>${w} px</option>`).join('')}</select>${b('dash', 'Dashed', '┄', !!d.dash)}${b('lock', d.lock ? 'Unlock' : 'Lock', d.lock ? '🔒' : '🔓', !!d.lock)}${b('only', `Show only on ${this.info.label}. Off: on every timeframe`, `Only ${this.info.label}`, !!d.only)}${b('dup', 'Duplicate', '⧉')}${SH.alertOf(d, d.a.p) ? b('alert', 'Alert me when the price gets here', '🔔') : ''}${d.type === 'text' ? b('txt', 'Edit the text', '✎') : ''}${b('del', 'Delete', '🗑')}`;
+    el.innerHTML = `${touch ? this.undoHtml() : ''}<label class="cdcol" title="Color"><input type="color" data-c value="${d.col || '#2563eb'}" aria-label="Color"></label><select data-w aria-label="Width" title="Width">${SH.WIDTHS.map(w => `<option value="${w}"${(d.w || 2) === w ? ' selected' : ''}>${w} px</option>`).join('')}</select>${b('dash', 'Dashed', '┄', !!d.dash)}${b('lock', d.lock ? 'Unlock' : 'Lock', d.lock ? '🔒' : '🔓', !!d.lock)}${b('only', `Show only on ${this.info.label}. Off: on every timeframe`, `Only ${this.info.label}`, !!d.only)}${b('dup', 'Duplicate', '⧉')}${SH.alertOf(d, d.a.p) ? b('alert', 'Alert me when the price gets here', '🔔') : ''}${SH.isFib(d.type) ? b('lv', 'Levels: change them, or set an alert on one', '% Levels') : ''}${d.type === 'text' ? b('txt', 'Edit the text', '✎') : ''}${b('del', 'Delete', '🗑')}`;
     const set = f => this.change(d.id, f), flip = k => set(x => { const y = { ...x }; if (y[k]) delete y[k]; else y[k] = true; return y; }), style = o => { Object.assign(this.page.style, o); keep('qp_drawstyle', this.page.style); };
     H.$('[data-c]', el).onchange = e => { style({ col: e.target.value }); set(x => ({ ...x, col: e.target.value })); }; H.$('[data-w]', el).onchange = e => { style({ w: +e.target.value }); set(x => ({ ...x, w: +e.target.value })); };
-    const act = { undo: () => this.page.press('undo'), redo: () => this.page.press('redo'), dash: () => flip('dash'), lock: () => flip('lock'), only: () => flip('only'), del: () => { if (d.lock) return this.say('This drawing is locked. Unlock it first.'); this.store.set(this.drawings.filter(x => x.id !== d.id)); this.pick(null); }, dup: () => { const G = this.geom(), n = { ...SH.moved(d, null, 24, 24, this.scale(G)), id: K.uid() }; delete n.lock; this.store.set([...this.drawings, n]); this.pick(n.id); }, alert: () => { const G = this.geom(), a = SH.alertOf(d, this.mouse ? G.P(this.mouse.y) : this.bars.at(-1).c); this.onAlert?.(CS.alertPrice(a.price ?? this.bars.at(-1).c), null, a.line ? { line: a.line } : {}); }, txt: () => P.ask({ title: 'Text note', label: 'Your note', max: 120, value: d.txt, ok: 'Save' }, H).then(t => t && set(x => ({ ...x, txt: t }))) };
+    const act = { undo: () => this.page.press('undo'), redo: () => this.page.press('redo'), dash: () => flip('dash'), lock: () => flip('lock'), only: () => flip('only'), del: () => { if (d.lock) return this.say('This drawing is locked. Unlock it first.'); this.store.set(this.drawings.filter(x => x.id !== d.id)); this.pick(null); }, dup: () => { const G = this.geom(), n = { ...SH.moved(d, null, 24, 24, this.scale(G)), id: K.uid() }; delete n.lock; this.store.set([...this.drawings, n]); this.pick(n.id); }, lv: () => P.levels({ d, fmt, last: this.real.at(-1).c, onAlert: p => this.onAlert?.(CS.alertPrice(p), null, {}) }, H).then(r => { if (!r) return; if (r.keep) style({ [d.type]: r.lv }); set(x => { const y = { ...x, lv: r.lv }; if (!r.lv) delete y.lv; return y; }); }), alert: () => { const G = this.geom(), z = this.real.at(-1).c, a = SH.alertOf(d, this.mouse ? G.P(this.mouse.y) : z); this.onAlert?.(CS.alertPrice(a.price ?? z), null, a.line ? { line: a.line } : {}); }, txt: () => P.ask({ title: 'Text note', label: 'Your note', max: 120, value: d.txt, ok: 'Save' }, H).then(t => t && set(x => ({ ...x, txt: t }))) };
     H.$$('[data-a]', el).forEach(x => (x.onclick = act[x.dataset.a])); if (had) H.$(`[data-a="${had}"]`, el)?.focus();
   }
   undoHtml() { const s = this.store?.steps, b = (a, t, x, on) => `<button type="button" class="ghost small" data-a="${a}" aria-label="${t}" title="${t}"${on ? '' : ' disabled'}>${x}</button>`; return b('undo', 'Undo', '↶', s?.canUndo) + b('redo', 'Redo', '↷', s?.canRedo); }
   /** On a touch screen, while a drawing tool is on: what to do next, undo, the magnet and a way out, under the thumb. */
   placing(el) {
-    const t = this.tool(), n = SH.TOOLS[t]?.[1], say = t === 'erase' ? 'Tap a drawing to erase it' : t === 'alert' ? 'Tap the price for your alert' : t === 'trade' ? 'Tap the price for your order' : this.temp?.step === 'c' ? 'Now tap the width' : this.temp?.follow ? 'Now tap the second point' : n > 1 ? 'Drag, or tap the first point' : 'Hold and slide to the place, then let go', mag = this.page.magnet();
+    const t = this.tool(), n = SH.TOOLS[t]?.[1], say = t === 'erase' ? 'Tap a drawing to erase it' : t === 'alert' ? 'Tap the price for your alert' : t === 'trade' ? 'Tap the price for your order' : this.temp?.step === 'c' ? (t === 'fibx' ? 'Now tap where the pullback ended' : 'Now tap the width') : this.temp?.follow ? 'Now tap the second point' : n > 1 ? 'Drag, or tap the first point' : 'Hold and slide to the place, then let go', mag = this.page.magnet();
     const key = JSON.stringify([t, say, mag, this.store?.steps?.canUndo, this.store?.steps?.canRedo]); if (this.tbar === key) return; this.tbar = key; el.hidden = false;
     el.innerHTML = `<span class="cdsay" role="status">${say}</span>${this.undoHtml()}<button type="button" class="ghost small${mag ? ' on' : ''}" data-a="magnet" aria-pressed="${mag}" title="Snap to the candles" aria-label="Snap to the candles">🧲</button><button type="button" class="ghost small" data-a="stop">Cancel</button>`;
     const act = { undo: () => this.page.press('undo'), redo: () => this.page.press('redo'), magnet: () => this.page.press('magnet'), stop: () => this.page.stop() }; H.$$('[data-a]', el).forEach(x => (x.onclick = act[x.dataset.a]));

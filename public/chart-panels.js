@@ -4,6 +4,7 @@
 import { INDICATORS, GROUPS, byId, limits, cleanParams } from './indicators.js';
 import * as K from './chart-core.js';
 import * as CS from './chartsync.js';
+import * as SH from './chart-shapes.js';
 
 const PAL = ['#f59e0b', '#3b82f6', '#8b5cf6', '#0ea5e9', '#f97316', '#14b8a6', '#e11d48', '#84cc16'];
 /** The color of line j of the k-th indicator: the member's own, or one from the list. */
@@ -11,6 +12,24 @@ export const colorOf = (st, k, j = 0) => st.c?.[j] || PAL[(k + (byId(st.id)?.fil
 export const priceOf = s => ({ close: b => b.c, open: b => b.o, high: b => b.h, low: b => b.l, hl2: b => (b.h + b.l) / 2, hlc3: b => (b.h + b.l + b.c) / 3, ohlc4: b => (b.o + b.h + b.l + b.c) / 4 }[s] || (b => b.c));
 
 /** One line of text in our own dialog; null when cancelled. */
+/** C-15, C-16: the levels of a Fibonacci drawing, each with its price and its own alert. Gives { lv, keep } or null. */
+export function levels({ d, fmt, last, onAlert }, H) {
+  return new Promise(res => {
+    const m = document.createElement('dialog'), std = SH.levelsOf({ type: d.type }), row = r => { const p = SH.levelPrice(d, r); return `<li><label><input type="number" step="any" min="-1000" max="2000" inputmode="decimal" value="${+(r * 100).toFixed(2)}" aria-label="Level in percent"> %</label><b class="num" data-p>${p > 0 ? H.esc(fmt(p)) : '-'}</b><button type="button" class="ghost small" data-al>Alert</button><button type="button" class="ghost small" data-rm aria-label="Remove this level" title="Remove">×</button></li>`; };
+    m.className = 'secure cfib'; m.setAttribute('aria-labelledby', 'lvH');
+    m.innerHTML = `<form method="dialog"><h2 id="lvH">${d.type === 'fibx' ? 'Extension' : 'Retracement'} levels</h2><p class="mu small-print">The last price is ${H.esc(fmt(last))}. An alert tells you when the price reaches that level.</p><ul class="cfl"></ul><div class="row"><button type="button" class="ghost small" data-add>Add a level</button><button type="button" class="ghost small" data-std>Usual levels</button></div><label class="chk"><input type="checkbox" name="keep">Use these levels for new drawings</label><p class="err" role="alert"></p><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="ghost" value="no" formnovalidate>Cancel</button><button value="yes">Save levels</button></div></form>`;
+    const $ = s => m.querySelector(s), ul = $('.cfl'), err = $('.err'), val = li => parseFloat(li.querySelector('input').value) / 100, read = () => SH.cleanLevels([...ul.children].map(val));
+    const fill = l => { ul.innerHTML = l.map(row).join(''); }; fill(SH.levelsOf(d));
+    ul.oninput = e => { const li = e.target.closest('li'), p = SH.levelPrice(d, val(li)); li.querySelector('[data-p]').textContent = p > 0 ? fmt(p) : '-'; };
+    let alertAt = null; ul.onclick = e => { const li = e.target.closest('li'); if (e.target.matches('[data-rm]')) { li.remove(); return; } if (e.target.matches('[data-al]')) { const p = SH.levelPrice(d, val(li)); if (!(p > 0)) { err.textContent = 'This level has no price above zero.'; return; } alertAt = p; $('[value=yes]').click(); } };
+    $('[data-add]').onclick = () => { if (ul.children.length >= SH.MAX_LEVELS) { err.textContent = `Up to ${SH.MAX_LEVELS} levels.`; return; } ul.insertAdjacentHTML('beforeend', row((read()?.at(-1) ?? 0) + 0.5)); ul.lastElementChild.querySelector('input').select(); };
+    $('[data-std]').onclick = () => fill(std);
+    $('[value=yes]').onclick = e => { if (!read()) { e.preventDefault(); alertAt = null; err.textContent = 'Add at least one level.'; } };
+    m.querySelector('form').onkeydown = e => { if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); $('[value=yes]').click(); } };
+    m.onclose = () => { const lv = read(), ok = m.returnValue === 'yes' && lv, keep = $('[name=keep]').checked; m.remove(); res(ok ? { lv: String(lv) === String(std) ? null : lv, keep } : null); if (ok && alertAt) onAlert(alertAt); };
+    (document.fullscreenElement || document.body).append(m); m.showModal();
+  });
+}
 export function ask({ title, label, hint = '', value = '', max = 40, ok = 'Save' }, H) {
   return new Promise(res => {
     const d = document.createElement('dialog'); d.className = 'secure'; d.setAttribute('aria-labelledby', 'askH');
@@ -50,18 +69,20 @@ export function settings({ H, el, cfg, lib, applied, active, useTemplate, render
   const tick = (id, label, v) => `<label class="chk"><input type="checkbox" data-chk="${id}"${v ? ' checked' : ''}>${label}</label>`;
   const hex = n => { const g = document.createElement('canvas').getContext('2d'); g.fillStyle = getComputedStyle(document.documentElement).getPropertyValue(n).trim(); return /^#[0-9a-f]{6}$/i.test(g.fillStyle) ? g.fillStyle : '#888888'; };
 
+  // C-04, C-05: the size of a brick or a box, and what fills it.
+  const boxFields = L => { const n = (k, label, v, a) => `<label>${label}<input type="number" inputmode="decimal" data-num="${k}" value="${v ?? ''}" ${a}></label>`; return `${pick('boxBy', L.type === 'renko' ? 'Brick size' : 'Box size', [['atr', 'From the usual move (ATR)'], ['pts', 'A price amount'], ['pct', 'A percent']], L.boxBy)}${L.boxBy === 'atr' ? n('boxAtr', 'Bars in the ATR', L.boxAtr, 'min="2" max="100" step="1"') : L.boxBy === 'pts' ? n('boxPts', 'Amount', L.boxPts, 'min="0" step="any" placeholder="From the ATR"') : n('boxPct', 'Percent', L.boxPct, 'min="0.01" max="50" step="any"')}${pick('boxFrom', 'Built from', [['close', 'Closing prices'], ['hl', 'Highs and lows']], L.boxFrom)}${L.type === 'pnf' ? n('rev', 'Boxes for a turn', L.rev, 'min="1" max="10" step="1"') + tick('sig', 'Mark a new high or low against the column before (Buy, Sell)', L.sig) + (L.sig ? '<p class="mu small-print">Buy and Sell are the names this method gives a breakout. They are not advice.</p>' : '') : ''}<p class="mu small-print">An ATR size changes a little as new prices come in, so older ${L.type === 'renko' ? 'bricks' : 'columns'} can move. A fixed amount stays put.</p>`; };
   // ---------- the look (C-01, C-02, C-06, CH-04) ----------
   function look() {
-    const L = cfg.look, line = ['line', 'area', 'baseline'].includes(L.type), up = hex('--gr'), dn = hex('--rd');
+    const L = cfg.look, line = ['line', 'area', 'baseline'].includes(L.type), box = ['renko', 'pnf'].includes(L.type), up = hex('--gr'), dn = hex('--rd');
     open('look', 'Chart settings', `<fieldset><legend>Prices</legend>${pick('type', 'Chart type', Object.entries(K.TYPES).map(([k, [t]]) => [k, t]), L.type)}<p class="mu small-print">${esc(K.TYPES[L.type][1])}</p>
-        ${line ? pick('src', 'Price shown', Object.entries(K.SOURCES), L.src) : ''}${L.type === 'baseline' ? `<label>Baseline price<input type="number" step="any" min="0" inputmode="decimal" data-num="base" value="${L.base ?? ''}" placeholder="First price on screen"></label>` : ''}
+        ${line ? pick('src', 'Price shown', Object.entries(K.SOURCES), L.src) : ''}${L.type === 'baseline' ? `<label>Baseline price<input type="number" step="any" min="0" inputmode="decimal" data-num="base" value="${L.base ?? ''}" placeholder="First price on screen"></label>` : ''}${box ? boxFields(L) : ''}
         ${pick('scale', 'Price scale', [['lin', 'Regular'], ['log', 'Logarithmic (equal percent, equal height)'], ['pct', 'Percent from the first bar on screen']], L.scale)}
         ${tick('ext', 'Show hours before and after the session', L.ext)}${tick('gaps', 'Show time gaps (nights, weekends, holidays)', L.gaps)}${tick('left', 'Price scale on the left too (wide screens)', L.left)}</fieldset>
-      <fieldset><legend>Colors</legend>${line && L.type !== 'baseline' ? color('line', 'Line', L.line, hex('--ac')) : ''}${color('up', 'Up', L.up, up)}${color('down', 'Down', L.down, dn)}${line || L.type === 'bars' ? '' : color('wickUp', 'Wick, up', L.wickUp, L.up || up) + color('wickDown', 'Wick, down', L.wickDown, L.down || dn) + color('edgeUp', 'Border, up', L.edgeUp, L.up || up) + color('edgeDown', 'Border, down', L.edgeDown, L.down || dn)}${color('bg', 'Background', L.bg, hex('--card'))}${color('gridColor', 'Grid', L.gridColor, hex('--bd'))}</fieldset>
+      <fieldset><legend>Colors</legend>${line && L.type !== 'baseline' ? color('line', 'Line', L.line, hex('--ac')) : ''}${color('up', 'Up', L.up, up)}${color('down', 'Down', L.down, dn)}${line || box || L.type === 'bars' ? '' : color('wickUp', 'Wick, up', L.wickUp, L.up || up) + color('wickDown', 'Wick, down', L.wickDown, L.down || dn) + color('edgeUp', 'Border, up', L.edgeUp, L.up || up) + color('edgeDown', 'Border, down', L.edgeDown, L.down || dn)}${color('bg', 'Background', L.bg, hex('--card'))}${color('gridColor', 'Grid', L.gridColor, hex('--bd'))}</fieldset>
       <fieldset><legend>Screen</legend>${pick('grid', 'Grid', [['off', 'Off'], ['normal', 'Normal'], ['strong', 'Strong, with time lines']], L.grid)}${pick('cross', 'Crosshair', [['dash', 'Dashed'], ['dots', 'Dotted'], ['solid', 'Solid'], ['off', 'Off']], L.cross)}<label>Text size<input type="range" min="-1" max="4" step="1" data-num="font" value="${L.font}"></label>${tick('water', 'Symbol in the background', L.water)}</fieldset>
       <div class="row"><button type="button" class="ghost" data-reset>Reset to defaults</button><button type="button" data-tpl>Save as template</button></div><div class="err" role="alert"></div>`);
     const set = (k, v, again) => { cfg.look = K.cleanLook({ ...cfg.look, [k]: v }); applied(); if (again) look(); };
-    $$('[data-sel]', el).forEach(x => (x.onchange = () => set(x.dataset.sel, x.value, x.dataset.sel === 'type'))); $$('[data-chk]', el).forEach(x => (x.onchange = () => set(x.dataset.chk, x.checked)));
+    $$('[data-sel]', el).forEach(x => (x.onchange = () => set(x.dataset.sel, x.value, ['type', 'boxBy'].includes(x.dataset.sel)))); $$('[data-chk]', el).forEach(x => (x.onchange = () => set(x.dataset.chk, x.checked)));
     $$('[data-num]', el).forEach(x => (x.oninput = () => set(x.dataset.num, x.value === '' ? null : +x.value))); $$('[data-col]', el).forEach(x => { x.oninput = () => set(x.dataset.col, x.value); x.onchange = () => look(); }); $$('[data-clr]', el).forEach(x => (x.onclick = () => set(x.dataset.clr, null, true)));
     $('[data-reset]', el).onclick = () => { cfg.look = K.cleanLook({ type: cfg.look.type }); applied(); look(); }; $('[data-tpl]', el).onclick = () => newTemplate();
   }
@@ -121,5 +142,5 @@ export function settings({ H, el, cfg, lib, applied, active, useTemplate, render
       Object.assign(cfg, { layout: t.layout, tf: t.tf, tfs: [...t.tfs], groups: [...t.groups], link: { ...cfg.link, ...t.link }, symbols: cfg.symbols.map((s, i) => t.symbols[i] || s) }); save(); render();
     }));
   }
-  return { look, study, saved, close };
+  return { look, study, saved, close, refresh: () => kind === 'look' && look() };
 }

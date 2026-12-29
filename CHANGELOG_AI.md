@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-30 · Claude · PRO-11, part 1: Heikin-Ashi, Renko, point and figure, Fibonacci levels
+
+- **Three chart types on the main chart:** Heikin-Ashi (C-03), Renko (C-04) and point and figure (C-05). The chart always says what it is. The crosshair on averaged candles shows the real and the averaged prices; orders, alerts and the price tag always use real prices.
+- **Bricks and boxes** by the usual move (ATR), a price amount or a percent, from closes or highs and lows, with 1 to 10 boxes for a turn. Point and figure has month marks and optional Buy and Sell labels for a breakout, off by default. Nothing is loaded again when a size changes. A script runs on them, but without a backtest, because nobody traded at brick prices.
+- **Fibonacci:** every retracement has its own levels with prices (C-15), a new three-point extension tool (C-16), points that go to the high or low of the bar, and an alert for any level.
+- New: public/chart-types.js, test/chart-types.test.js. Rollback: revert the commit; saved charts fall back to candles.
+
 ## 2026-12-29 · Claude · BROK-02: add a broker, and choose one
 
 - **On top of Brokers:** "Add a broker" with search, the brokers that can be linked now first, then the ones where an account can be opened now and linked later. It remembers where the member stopped, on that device.
