@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-29 · Claude · Closed positions leave the app's lists at once (Android 4.41)
+
+- Agreed with the security inspection session (POS-07): it builds GET /api/positions/held on the server and the website; the app part is this session's.
+- Repo.kt Held and WatchHeld, used by Home and Activity: while the screen is open and the app is in front, it asks which symbols the account still holds at the server's pace (every, at least 2 seconds), compares symbols without "/" and in capitals, drops only rows that were on screen before the question, then reads the account again so cash and totals follow. An account that answered error, any non-200 answer or a missing account never removes a row; 404 (the server doesn't have it yet) waits 2 minutes, 429 one minute, other errors 15 seconds.
+- Safe to ship before the server part is live: until then nothing changes.
+- HeldTest.
+
 ## 2026-12-29 · Claude · Account alerts and the email-confirmation switch in the Android app (Android 4.40)
 
 - The owner asked to keep bringing the other sessions' changes to the app, to make sure new members confirm their email at sign-up, and that this session works only on the native app.

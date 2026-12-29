@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": "MOBILE-37",
       "state": "active",
-      "updated": "2026-12-29 18:26",
+      "updated": "2026-12-29 18:54",
       "lastSha": null,
-      "next": "Android session (native app only): MOBILE-37. 4.40: Account alerts (WATCH-01) and the email-confirmation switch in Admin; next the Workspace (WS-01)",
+      "next": "Android session (native app only): MOBILE-37. 4.41: closed positions leave the lists at once (POS-07, app part); next the Workspace (WS-01)",
       "reset": null
     },
     {
@@ -39,7 +39,7 @@
         "priority": null,
         "suggested": "Claude",
         "claimedBy": "Claude",
-        "updated": "2026-12-29 18:26",
+        "updated": "2026-12-29 18:54",
         "task": "Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, \"Choose what this shows\" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native."
       },
       {
@@ -2950,6 +2950,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-29 18:54 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-37",
+      "state": "active (POS-07 app part)",
+      "last_sha": "see git log (the Android 4.41 commit on main).",
+      "changed": "Android 4.41: Repo.kt Held and WatchHeld on Home and Activity, for GET /api/positions/held (the server part is the security inspection session's, branch claude/sharp-maxwell-c5vz64).",
+      "checks": "Android unit tests (HeldTest), 80 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
+      "blockers": "none; the app waits for the server address and changes nothing until it is live.",
+      "next_action": "when /api/positions/held is on main, check a close on the paper account in the app; then the Workspace (WS-01) as a native screen."
+    },
+    {
       "at": "2026-12-29 18:52 UTC",
       "assistant": "Codex",
       "task": "MOBILE-28",
@@ -3047,17 +3058,6 @@
       "checks": "Android unit tests (PanelsTest), 77 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
       "blockers": "none.",
       "next_action": "the website's Workspace (WS-01) in the app: read public/workspace*.js and bring its saved layouts and chart types to a native screen."
-    },
-    {
-      "at": "2026-12-29 13:16 UTC",
-      "assistant": "Claude",
-      "task": "PRO-09",
-      "state": "done",
-      "last_sha": "see git log (the PRO-09 commit on main).",
-      "changed": "new src/core/sync.js, public/sync.js, watch-core.js, quickadd.js, home-core.js, home-cards.js, ws-windows.js, public/pages/watchlists.js (moved out of trading.js); src/market/watchlists.js, src/core/settings.js, public/pages/workspace.js, ws-core.js, chart.js, sw.js, app.js; test/sync.test.js.",
-      "checks": "npm test, clean-check, npm audit, the browser suite, the phone suite, and two screens of one member side by side at 1280 and 360 px, light and dark. Not tried: a second monitor, a real phone, the Android app next to the website, a real market day.",
-      "blockers": "none. The next-earnings column needs the Finnhub key.",
-      "next_action": "PRO-10: compare M-01 to M-05 in docs/PRO_SPEC.md with public/pages/research.js, the calendar page and src/market first."
     }
   ]
 }

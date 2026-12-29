@@ -1169,3 +1169,16 @@ class EmailConfirmTest {
         assertNull(EmailConfirm.parse(JSONObject("""{"missing":null}""")).missing)
     }
 }
+
+class HeldTest {
+    @Test fun dropsOnlyWhatTheAccountNoLongerHolds() {
+        val d = JSONObject("""{"accounts":{"paper":{"held":{"AAPL":5,"MSFT":-2,"BTC/USD":0.5,"X":0}},"alpaca":{"error":true}},"every":3000}""")
+        assertEquals(setOf("AAPL", "MSFT", "BTCUSD"), Held.parse(d, "paper"))
+        assertNull(Held.parse(d, "alpaca")); assertNull(Held.parse(d, "schwab")); assertNull(Held.parse(JSONObject("{}"), "paper"))
+        assertEquals(emptySet<String>(), Held.parse(JSONObject("""{"accounts":{"paper":{"held":{}}}}"""), "paper"))
+        assertEquals(setOf("TSLA"), Held.gone(listOf("AAPL", "BTCUSD", "TSLA"), Held.parse(d, "paper")!!))
+        assertEquals(emptySet<String>(), Held.gone(listOf("btc/usd"), setOf("BTCUSD")))
+        assertEquals(3000L, Held.every(d)); assertEquals(2000L, Held.every(JSONObject("""{"every":100}"""))); assertEquals(4000L, Held.every(JSONObject("{}")))
+        assertEquals(120_000L, Held.backoff(404)); assertEquals(60_000L, Held.backoff(429)); assertEquals(15_000L, Held.backoff(500))
+    }
+}
