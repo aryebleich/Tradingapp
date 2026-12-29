@@ -41,6 +41,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-29 21:47",
         "task": "Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, \"Choose what this shows\" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native."
+      },
+      {
+        "id": "BROK-02",
+        "state": "active",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-29 22:37",
+        "task": "Owner request (2026-12-29): a better flow to add a broker, on top of Brokers, and a path to choose one with exact steps to open an account (Fidelity and others) and link it. Done when a member can search or be guided to a broker, sees what to prepare, how to open it, how to link it and how to end the access, with sources and the date checked; at 360 px, with tests"
       }
     ],
     "paused": [],
