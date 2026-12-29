@@ -1347,6 +1347,8 @@ const MIGRATIONS = [
   'CREATE TABLE IF NOT EXISTS verified_days (user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, account TEXT NOT NULL, day TEXT NOT NULL, equity REAL NOT NULL, flow REAL NOT NULL DEFAULT 0, PRIMARY KEY (user_id, account, day))',
   // SNAP-02: orders left waiting at a linked broker, until they end and the member is told.
   'CREATE TABLE IF NOT EXISTS snap_watch (account TEXT NOT NULL, order_id TEXT NOT NULL, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, symbol TEXT NOT NULL, side TEXT NOT NULL, qty REAL NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (account, order_id))',
+  // BROK-01: when each linked account last answered, and what it said when it didn't.
+  'CREATE TABLE IF NOT EXISTS broker_health (user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, account TEXT NOT NULL, ok_at INTEGER, err_at INTEGER, err TEXT, PRIMARY KEY (user_id, account))',
   'CREATE TABLE IF NOT EXISTS snap_events (id TEXT PRIMARY KEY, type TEXT, at INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS snap_gone (uid TEXT PRIMARY KEY, client TEXT NOT NULL, at INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS snap_months (month TEXT NOT NULL, member INTEGER NOT NULL, PRIMARY KEY (month, member))',

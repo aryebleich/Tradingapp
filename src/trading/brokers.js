@@ -391,7 +391,8 @@ async function sendOrder(userId, account, symbol, side, q, n, source, order) {
       if (side === 'sell' && !order.allowShort && (held <= 0 || qty > held)) throw Object.assign(new Error(held > 0 ? `You can sell up to ${held} ${symbol} in this account.` : `You do not own any ${symbol} in this account; selling would open a short position.`), { status: 409 });
       if (kind === 'sell_short' && !b.shorts) throw new Error(`${b.name} does not support short selling here`);
       if (kind === 'sell_short' && !(await marginOn(userId, account))) throw needMargin();
-      const r = await b.place(c, { symbol, side: kind, qty, ...(lim ? { type: 'limit', limit_price: lim.price, tif: lim.tif } : { type: 'market' }) }, save);
+      const r = await b.place(c, { symbol, side: kind, qty, ...(lim ? { type: 'limit', limit_price: lim.price, tif: lim.tif } : { type: 'market' }) }, save)
+        .catch(e => { if (!String(e.message).includes(b.name)) e.message = `${b.name}: ${e.message}`; throw e; }); // BROK-01: which broker said no
       await intent(r.id, account);
       return { id: r.id, status: r.status, symbol, side, qty, broker: account, live: !!c.live, ...(lim ? { type: 'limit', limitPrice: lim.price } : {}) };
     });

@@ -468,3 +468,22 @@ html.lv2 #view .dash-title { margin-bottom: var(--s3); }
 @media (pointer: coarse) and (max-width: 371px) { html.lv2 #view .dash-ranges { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; } } /* seven of 44 px don't fit in one row */
 html.lv2 .card code { overflow-wrap: anywhere; } /* long web addresses in the setup notes, 320 px */
 @media (max-width: 345px) { html.lv2 #tabs a { letter-spacing: -.065em; } } /* "Workspace" whole at 320 px */
+
+/* BROK-01: Brokers, and the broker picker on Trade, Positions and Orders. */
+.bk-logo { flex: none; width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; font-weight: 750; font-size: var(--t-sm); background: color-mix(in srgb, var(--bk, var(--mu)) 16%, var(--card)); color: color-mix(in srgb, var(--bk, var(--mu)) 60%, var(--tx)); }
+.bk-logo[data-bk="alpaca"] { --bk: #d9a900; } .bk-logo[data-bk="schwab"] { --bk: #0a84c6; } .bk-logo[data-bk="tradier"] { --bk: #2563eb; } .bk-logo[data-bk="tastytrade"] { --bk: #c2410c; } .bk-logo[data-bk="tradestation"] { --bk: #0f766e; } .bk-logo[data-bk="paper"] { --bk: #7c3aed; }
+.bk-top, .bk-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; } .bk-head { align-items: center; } .bk-top h2 { margin: 0; } .bk-top .abbig { margin: 4px 0 0; }
+.bk-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; } .bk-h { margin: 22px 0 10px; }
+.bk-list { list-style: none; margin: 12px 0; padding: 0; }
+.bk-acct { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 6px 14px; align-items: center; padding: 14px 0; border-top: 1px solid var(--bd); }
+.bk-acct.vo { border-inline-start: 3px dashed var(--bd); padding-inline-start: 10px; }
+.bk-who b, .bk-sync, .bk-val span { display: block; } .bk-who { overflow-wrap: anywhere; } .bk-sync, .bk-val span { font-size: var(--t-sm); } .bk-val { text-align: end; font-variant-numeric: tabular-nums; } .bk-val b { font-size: var(--t-lg); }
+.bk-do { display: flex; gap: 6px; }
+.bk-def { display: grid; gap: 6px; max-width: 420px; }
+.bk-name { display: flex; align-items: center; gap: 10px; min-width: 0; } html.lv2 #view .bk-name h3 { margin: 0; color: var(--tx); } .bk-card .libhead { align-items: center; margin-bottom: 10px; }
+.bk-can { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; margin: 0 0 14px; font-size: var(--t-sm); } .bk-can div { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-top: 1px solid var(--bd); } .bk-can .wide { grid-column: 1 / -1; } .bk-can dt { color: var(--mu); } .bk-can dd { margin: 0; text-align: end; } .bk-yes { color: var(--ok, var(--gr)); }
+.bk-card .bk-form summary { cursor: pointer; font-weight: 650; padding: 8px 0; } .bk-card > .bk-row, .bk-card > details { margin-top: 6px; }
+html.lv2 #view .bk-bar { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px; margin: 10px 0 14px; padding-bottom: 2px; scrollbar-width: none; align-items: center; } .bk-bar > * { flex: none; white-space: nowrap; } .bk-more { padding: 8px; }
+.bk-gh { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; } .bk-gh > div:nth-child(2) { flex: 1; min-width: 0; overflow-wrap: anywhere; } .bk-gh h2 { margin: 0; } .bk-gh .num { display: grid; gap: 6px; justify-items: end; }
+@media (max-width: 720px) { .bk-acct { grid-template-columns: auto minmax(0, 1fr) auto; } .bk-do { grid-column: 1 / -1; } .bk-do button { flex: 1; } }
+@media (max-width: 420px) { .bk-can { grid-template-columns: 1fr; } .bk-acct { gap: 8px 10px; } }

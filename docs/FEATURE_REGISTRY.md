@@ -12,11 +12,11 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 399 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 400 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
-| 1. Professional trading terminal | 45 | 8 | 0 |
+| 1. Professional trading terminal | 46 | 8 | 0 |
 | 2. Brightolio AI | 19 | 1 | 0 |
 | 3. Advanced market scanners | 18 | 6 | 0 |
 | 4. Automated trading ecosystem | 20 | 4 | 0 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 399 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 26 | 8 | 1 |
-| **All** | **251** | **108** | **40** |
+| **All** | **252** | **108** | **40** |
 
 ### The 20 biggest gaps
 
@@ -121,6 +121,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | T-50 | Automatic journal (BTOOL-01): trades made at linked brokers are added every day, with a review of the week on Sunday; the AI gets counts, never amounts; off until the owner's switch | done | src/wealth/autojournal.js, public/pages/analytics.js, /api/auto-journal, test/brokertools3.test.js | — | Portfolio | Pro | member | 4/2 |
 | T-51 | Verified results (BTOOL-01): members who join show percentages from all their real accounts together, deposits taken out, three days late, under an alias; off until the owner's switch | done | src/trading/verified.js, public/pages/social.js, /api/verified, tables verified_days and verified_members, test/brokertools3.test.js | — | Social | Free | member | 4/2 |
 | T-52 | Linked brokers, part 2 (SNAP-02): stop and stop-limit orders, AI bots that prepare orders the member confirms, a notice when a waiting order ends (each behind its own switch, off); view-only accounts and positions marked everywhere, without trade buttons; the broker sign-in in a browser tab in the Android app | done | src/ai/ownbots.js, src/ext/snaptrade.js, src/ai/aibots.js, public/pages/simple.js, public/pages/allbrokers.js, /api/aibots, table snap_watch, test/snaptrade2.test.js | — | AutoTrade | Pro | member | 4/2 |
+| T-54 | Brokers (BROK-01): a card for every broker with its state and what it supports, balances and last answer, the account that opens first, a broker picker on Trade, Positions and Orders, and all brokers in one list | done | src/ext/brokerhub.js, public/pages/brokers.js, public/pages/brokerbar.js (#/brokers), /api/broker-hub, table broker_health, test/brokerhub.test.js | — | Terminal | Free | — | 4/2 |
 | T-53 | Workspace: map of my positions, what I hold, gain and loss, account value, eight more charts, any number of boards (WS-03) | done | public/ws-panels.js, public/ws-core.js, public/ws-charts.js, public/pages/workspace.js; test/workspace.test.js | Saved Scanner panels, order lines, sharing a layout (WS-02) | Terminal | Pro | — | 4/2 |
 
 ## 2. Brightolio AI
@@ -770,6 +771,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | assetprofile.js | ASSET-01 |
 | analytics.js | P-03 |
 | bell.js | AL-01 |
+| brokerbar.js | T-54 |
 | brokers.js | T-14 |
 | build.js | AT-01 |
 | optbuild.js | E-41 |

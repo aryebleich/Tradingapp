@@ -87,6 +87,7 @@ import * as PT from './src/messaging/paytexts.js'; // PAY-04
 import * as BP from './src/billing/bankpay.js'; // PAY-03
 import { creatorsRouter, creatorsAdmin, decide as decideCreator } from './src/billing/creators.js';
 import { brokerToolsRouter } from './src/ext/brokertools.js';
+import { brokerHubRouter } from './src/ext/brokerhub.js';
 import { toolsAdmin, setTool } from './src/admin/brokertools.js';
 import { planRouter } from './src/trading/orderplan.js';
 import { journalRouter } from './src/wealth/autojournal.js';
@@ -907,6 +908,7 @@ api.use('/akoya', akoyaRouter); // AKO-01
 api.use('/snaptrade', snapRouter); // SNAP-01
 api.use('/debit-card', cardRouter); // CARD-01
 api.use('/broker-tools', brokerToolsRouter); // BTOOL-01
+api.use('/broker-hub', brokerHubRouter); // BROK-01
 api.use('/creators', creatorsRouter); // GROW-08
 api.use('/order-plans', planRouter);
 api.use('/auto-journal', journalRouter);

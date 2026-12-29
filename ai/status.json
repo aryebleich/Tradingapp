@@ -412,6 +412,15 @@
     ],
     "done": [
       {
+        "id": "BROK-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-29 17:49",
+        "task": "Owner request (2026-12-29): brokers as an own section, always shown, more professional, and tied into Positions, Orders, Trade and Net Worth. Done when each broker has a card with its state, what it supports, balance and sync time; a default account can be picked; Positions and Orders filter by broker; and it is live with tests"
+      },
+      {
         "id": "NAV-03",
         "state": "done",
         "priority": null,
@@ -2941,6 +2950,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-29 18:00 UTC",
+      "assistant": "Claude",
+      "task": "BROK-01",
+      "state": "done",
+      "last_sha": "see git log (the BROK-01 commit on main).",
+      "changed": "new src/ext/brokerhub.js (/api/broker-hub), public/pages/brokerbar.js; rewritten public/pages/brokers.js; the menu (Brokers is its own entry with Every broker and Bright Cash); Net Worth counts real accounts only; option positions at linked brokers count 100 shares a contract.",
+      "checks": "npm test, clean-check, npm audit, the browser and phone suites, the pages at 320, 390 and 1280 px and in dark mode, against stand-ins for Tradier and SnapTrade. Not tried with a real broker account.",
+      "blockers": "none. Android session: GET /api/accounts?all=1 can carry isDefault: true; CatalogScreen.kt has the new name \"My brokers\". The app's own Brokers screen was not touched.",
+      "next_action": "PRO-11: compare C-03 to C-05 in docs/PRO_SPEC.md with public/chart.js and public/chart-core.js first."
+    },
+    {
       "at": "2026-12-29 17:47 UTC",
       "assistant": "Claude",
       "task": "MOBILE-37",
@@ -3038,17 +3058,6 @@
       "checks": "see the run",
       "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
       "next_action": "Claude or Grok: take MOBILE-37 from ai/task-mobile-37"
-    },
-    {
-      "at": "2026-12-29 09:22 UTC",
-      "assistant": "Claude",
-      "task": "PRO-07",
-      "state": "done",
-      "last_sha": "see git log (the PRO-07 commit on main).",
-      "changed": "new public/scan-core.js (figures, conditions, ready-made scans; shared by page and server), src/market/scanstate.js (a year of bars per stock as a small state), marketscan.js (nightly build, today's prices on top, scans, breadth, options), savedscans.js (save, folders, share, schedule, alerts), public/pages/scan.js (the page); build.js, scanner.js, db.js, jobs.js; test/marketscan.test.js.",
-      "checks": "npm test, clean-check, npm audit, the mobile suite on the scanner page, 320 to 1280 px, light and dark, and a made-up market of 5,500 stocks (20 MB of memory, a few milliseconds a scan). Not tried: real live prices through a full market day, and a real alert by phone, email or text.",
-      "blockers": "none. The first whole-market list is built a few minutes after the deploy; sectors and filing dates fill in over the first nights, implied volatility rank after 60 trading days.",
-      "next_action": "PRO-08, options core: compare O-01 to O-17, P-09, X-03 and MB-04 in docs/PRO_SPEC.md with public/pages/optionsdesk.js and optionslab.js first."
     }
   ]
 }

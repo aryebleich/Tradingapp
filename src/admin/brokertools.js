@@ -32,7 +32,7 @@ export const needTool = (id, user) => { if (!toolFor(id, user)) throw bad('This 
 export const pagesHidden = user => { const by = {}; for (const [id, t] of Object.entries(TOOLS)) if (t.page) by[t.page] ||= toolFor(id, user); by.debitcard = cardFor(user); return Object.keys(by).filter(p => !by[p]); }; // debitcard: CARD-01
 export function toolsAdmin() {
   return { title: 'Tools across brokers', about: 'Each switch shows a tool to members. You always see them, so you can try each one first.',
-    tools: Object.entries(TOOLS).map(([id, t]) => ({ id, name: t.name, what: t.what, on: toolOn(id), tag: t.orders ? 'Places orders' : null, page: t.open || '#/accounts/' + t.page })) };
+    tools: Object.entries(TOOLS).map(([id, t]) => ({ id, name: t.name, what: t.what, on: toolOn(id), tag: t.orders ? 'Places orders' : null, page: t.open || '#/brokers/' + t.page })) };
 }
 export async function setTool(admin, id, on, ip) {
   if (!Object.hasOwn(TOOLS, id) || typeof on !== 'boolean') throw bad('Unknown switch');

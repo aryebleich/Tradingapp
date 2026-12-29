@@ -4,6 +4,7 @@ import express from 'express';
 import { extraAlpaca } from '../alpaca/connections.js';
 import { audit } from '../core/db.js';
 import { requireUser } from '../core/auth.js';
+import { getSetting } from '../core/settings.js';
 import { EXT, catalog, getExtCred, saveExtCred, removeExtCred, withExt } from './brokers.js';
 import { snapAccounts } from './snaptrade.js';
 import { finishState } from '../core/connect-state.js';
@@ -21,7 +22,10 @@ export async function accountsFor(userId, { manual = false } = {}) {
     const c = await getExtCred(userId, b.id);
     out.push({ id: b.id, name: b.name, live: !!c?.live, connected: !!c });
   }
-  if (manual) out.push(...await snapAccounts(userId));
+  if (manual) {
+    out.push(...await snapAccounts(userId));
+    const d = await getSetting(userId, 'defaultAccount', null), x = d && out.find(a => a.id === d && a.connected); if (x) x.isDefault = true; // BROK-01
+  }
   return out;
 }
 

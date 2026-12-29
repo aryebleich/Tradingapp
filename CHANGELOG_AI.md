@@ -4,6 +4,15 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-29 · Claude · BROK-01: Brokers is its own section
+
+- Brokers is always in the menu, under Workspace. Your accounts with value, cash, holdings and when each last answered, one total, and buttons to its Positions, Orders and Trade. Pick the account that opens first on every device. A card for each broker: connected, needs action, not connected or coming soon, and what works there (stocks, options, crypto, order types, real or practice).
+- Trade, Positions and Orders have a broker picker. Positions and Orders can show all brokers at once, by broker or by symbol. As on Every broker, the free plan shows one account in the total and Pro adds them up.
+- Net Worth lists each brokerage account. Fixed: test money was counted in the net worth, an account linked twice could count twice, and a broker that didn't answer was left out without a word.
+- Fixed: options held at Tradier, tastytrade, Schwab and TradeStation showed the wrong value or profit, because a contract is for 100 shares.
+- An order a broker refuses now names the broker. The brokers page no longer shows members a note about the server's setup.
+- The old addresses still work. Tests: test/brokerhub.test.js and a browser step. Rollback: revert the commit; the table broker_health can stay.
+
 ## 2026-12-29 · Claude · Market replay in the Android app (Android 4.39)
 
 - Scheduled run. The website's Market replay (REPLAY-01) practice mode is now native: ReplayScreen.kt on GET /api/market-replay (symbol and day) and /market-replay/surprise.

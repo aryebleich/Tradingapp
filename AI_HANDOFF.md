@@ -20,7 +20,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
 | MOBILE-37 | Claude | active | main | 2026-12-29 17:47 UTC | the website's account alerts and daily report (WATCH-01, public/watch-core.js and watchwords.js) as a native screen. |
-| BROK-01 | Claude | active | main | 2026-12-29 17:49 | — |
+| BROK-01 | Claude | active | main | 2026-12-29 18:00 UTC | PRO-11: compare C-03 to C-05 in docs/PRO_SPEC.md with public/chart.js and public/chart-core.js first. |
 | MOBILE-28 | Codex | ready | ai/task-mobile-28 | 2026-12-28 19:05 UTC | Claude or Grok: take MOBILE-28 from ai/task-mobile-28 |
 | FREEZE-03 | Claude | blocked | main | 2026-12-28 13:46 UTC | Owner: copy the "Fix first" line from Admin → Hosting → Last 7 days into Admin → AI team → Ask AI. |
 | TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 UTC | Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green |
@@ -99,6 +99,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| BROK-01 | done | P1 | Claude | — | 2026-12-29 17:49 | Owner request (2026-12-29): brokers as an own section, always shown, more professional, and tied into Positions, Orders, Trade and Net Worth. Done when each broker has a card with its state, what it supports, balance and sync time; a default account can be picked; Positions and Orders filter by broker; and it is live with tests | — |
 | NAV-03 | done | P2 | Claude | — | 2026-12-29 17:49 | Owner request (2026-12-29): the All my money section is now called Net Worth. Done when the menu, page, links, search and the Android list say so, and it is live | — |
 | NAV-02 | done | P1 | Claude | — | 2026-12-29 17:35 | Owner request (2026-12-29): Charts and Options in a better place in the menu, because they have no sub-sections. Done when the single pages stand together at the top and only groups follow, with a browser step, and it is live | — |
 | MAIL-02 | done | P1 | Claude | — | 2026-12-29 16:27 | Owner request (2026-12-29): manage email and send it from Admin. Admin → Email: write to one person or a group with a preview and the number of people, templates, sent emails with their state, one member's email. Done when group news goes only to members who asked, nothing goes out without a preview, and it is live with tests | — |
@@ -404,10 +405,16 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-29 16:27 UTC | MAIL-02 and NAV-01 done | PRO-11 (advanced charts) |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-29 18:00 UTC | NAV-02, NAV-03 and BROK-01 done | PRO-11 (advanced charts) |
 
 ## Hand-offs
 
+### 2026-12-29 18:00 UTC · Claude · BROK-01 · done
+- **Last SHA:** see `git log` (the BROK-01 commit on main).
+- **Changed:** new src/ext/brokerhub.js (/api/broker-hub), public/pages/brokerbar.js; rewritten public/pages/brokers.js; the menu (Brokers is its own entry with Every broker and Bright Cash); Net Worth counts real accounts only; option positions at linked brokers count 100 shares a contract.
+- **Checks:** npm test, clean-check, npm audit, the browser and phone suites, the pages at 320, 390 and 1280 px and in dark mode, against stand-ins for Tradier and SnapTrade. Not tried with a real broker account.
+- **Blockers:** none. Android session: GET /api/accounts?all=1 can carry `isDefault: true`; CatalogScreen.kt has the new name "My brokers". The app's own Brokers screen was not touched.
+- **Next action:** PRO-11: compare C-03 to C-05 in docs/PRO_SPEC.md with public/chart.js and public/chart-core.js first.
 ### 2026-12-29 17:47 UTC · Claude · MOBILE-37 · active (Market replay)
 - **Last SHA:** see `git log` (the Android 4.39 commit on main).
 - **Changed:** Android 4.39: ReplayScreen.kt (REPLAY-01 practice on a past day with pretend money); Markets → Market replay.

@@ -11,7 +11,7 @@ import { rateLimit } from '../core/auth.js';
 const KEY = 'sections_off';
 // [group, [[entry, name, [[page, name], ...tabs]]]]. An entry without tabs is one page.
 export const SECTIONS = [
-  ['Home', [['dashboard', 'Home'], ['start', 'Get started'], ['trade', 'Trade'], ['positions', 'Positions'], ['workspace', 'Workspace', [['workspace', 'Workspace (several charts)'], ['watchlists', 'Watchlists']]], ['chart', 'Charts', [['chart', 'Chart'], ['marketreplay', 'Market replay']]], ['options', 'Options', [['options', 'Options desk'], ['optionslab', 'Options lab']]], ['funding', 'Plans & billing'], ['extras', 'My tools']]],
+  ['Home', [['dashboard', 'Home'], ['start', 'Get started'], ['trade', 'Trade'], ['positions', 'Positions'], ['workspace', 'Workspace', [['workspace', 'Workspace (several charts)'], ['watchlists', 'Watchlists']]], ['brokers', 'Brokers', [['brokers', 'My brokers'], ['allbrokers', 'Every broker'], ['brightcash', 'Bright Cash']]], ['chart', 'Charts', [['chart', 'Chart'], ['marketreplay', 'Market replay']]], ['options', 'Options', [['options', 'Options desk'], ['optionslab', 'Options lab']]], ['funding', 'Plans & billing'], ['extras', 'My tools']]],
   ['Trading tools', [
     ['orders', 'Orders'],
     ['daytrader', 'Day trading hub'],
@@ -44,7 +44,7 @@ export const SECTIONS = [
     ['spend', 'Invest as you spend'],
     ['retirement', 'Retirement & IRAs']]],
   ['Account', [
-    ['accounts', 'Accounts', [['accounts', 'All accounts'], ['account', 'Alpaca account'], ['brokers', 'Other brokerages'], ['allbrokers', 'Every broker'], ['brightcash', 'Bright Cash'], ['debitcard', 'Test card']]],
+    ['accounts', 'Accounts', [['accounts', 'All accounts'], ['account', 'Alpaca account'], ['debitcard', 'Test card']]],
     ['insights', 'Performance', [['insights', 'Insights & journal'], ['longterm', 'Long-term view'], ['execution', 'Execution & routing'], ['brief', 'Weekly brief']]],
     ['riskview', 'Risk', [['riskview', 'Portfolio & risk'], ['risk', 'Risk controls'], ['margin', 'Margin center'], ['diversify', 'Diversification']]],
     ['tax', 'Taxes', [['tax', 'Taxes'], ['taxpilot', 'Tax autopilot']]],

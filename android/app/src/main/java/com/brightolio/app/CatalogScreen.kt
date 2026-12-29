@@ -165,7 +165,7 @@ object Catalog {
         G("Account & help", listOf(
             P("accounts", "All accounts"),
             P("account", "Alpaca account"),
-            P("brokers", "Other brokerages"),
+            P("brokers", "My brokers"),
             P("allbrokers", "Every broker"),
             P("brightcash", "Bright Cash"),
             P("debitcard", "Test card"),

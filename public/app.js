@@ -11,7 +11,6 @@ import { isOff, watchLinks, OFF_PAGE } from './sections.js'; // SECT-01
 import { withShedRetry, SHED_TEXT, fetchWithin } from './shed-retry.js';
 import { guardRender, startFreezeGuard } from './freeze-guard.js';
 import { chartStates, RICH_STATES, richStates, blendedColors } from './chartstates.js';
-import { registerBrokers } from './pages/brokers.js';
 import { registerProtect, getPasskey } from './pages/protect.js';
 import { registerAddons } from './pages/addons.js';
 import * as OD from './pages/orderdesk.js';
@@ -399,8 +398,8 @@ const state = { account: (() => { try { return localStorage.getItem('qp_account'
 async function defaultAccount() {
   let chosen = ''; try { chosen = localStorage.getItem('qp_account') || ''; } catch { chosen = state.account; }
   if (chosen) { if (!state.account) state.account = chosen; return; }
-  const list = await accounts().catch(() => []);
-  state.account = list.some(a => a.id === 'alpaca' && a.connected) ? 'alpaca' : 'paper';
+  const list = await accounts(false, true).catch(() => []);
+  state.account = list.find(a => a.isDefault && a.connected)?.id || (list.some(a => a.id === 'alpaca' && a.connected) ? 'alpaca' : 'paper'); // isDefault: chosen on the Brokers page (BROK-01)
 }
 
 // ---------- chart: the equity line, colored by gain/loss state (chartstates.js), drawing itself in ----------
@@ -615,7 +614,7 @@ const ADDON_PAGES = { brief: 'brief', taxpilot: 'taxPilot' };
 // The menu (U-02): Home and its few pages always show, then one group per job. A tool is in one group only.
 // Trading tools starts open; the others open with their arrow. A group with a single page is a plain link.
 const EVERYDAY = ['dashboard', 'trade', 'positions', 'orders', 'workspace']; // loaded first in the background
-const CORE = [['dashboard', 'Home'], ['start', 'Get started'], ['trade', 'Trade'], ['positions', 'Positions'], ['workspace', 'Workspace'], ['chart', 'Charts'], ['options', 'Options'], ['funding', 'Plans & billing']]; // always shown, never in a folded group (owner requests, NAV-01); every single page stands here, so only groups follow (NAV-02)
+const CORE = [['dashboard', 'Home'], ['start', 'Get started'], ['trade', 'Trade'], ['positions', 'Positions'], ['workspace', 'Workspace'], ['brokers', 'Brokers'], ['chart', 'Charts'], ['options', 'Options'], ['funding', 'Plans & billing']]; // always shown, never in a folded group (owner requests, NAV-01); every single page stands here, so only groups follow (NAV-02)
 // The owner's own business books (Admin only): payroll, invoices, bookkeeping and the rest.
 const BIZ_NAV = ['My business', [['business', 'Business dashboard'], ['invoices', 'Invoices & payments'], ['books', 'Bookkeeping'], ['bank', 'Bank & receipts'], ['inventory', 'Inventory'], ['payroll', 'Payroll'], ['bizreports', 'Financial reports']]];
 // The menu is organized by what members want to do (docs/archive/STRUCTURE_AUDIT.md). Pages that do one job
@@ -655,7 +654,8 @@ const HUBS = {
   riskview: ['Risk', [['riskview', 'Portfolio & risk'], ['risk', 'Risk controls'], ['margin', 'Margin center'], ['diversify', 'Diversification']]],
   tax: ['Taxes', [['tax', 'Taxes'], ['taxpilot', 'Tax autopilot']]],
   money: ['Net Worth', [['money', 'Net Worth'], ['private', 'Private markets'], ['currencies', 'Currencies']]],
-  accounts: ['Accounts', [['accounts', 'All accounts'], ['account', 'Alpaca account'], ['brokers', 'Other brokerages'], ['allbrokers', 'Every broker'], ['brightcash', 'Bright Cash'], ['debitcard', 'Test card']]],
+  accounts: ['Accounts', [['accounts', 'All accounts'], ['account', 'Alpaca account'], ['debitcard', 'Test card']]],
+  brokers: ['Brokers', [['brokers', 'My brokers'], ['allbrokers', 'Every broker'], ['brightcash', 'Bright Cash']]],
   security: ['Security & protection', [['security', 'Security & help'], ['protection', 'Investor protection']]],
 };
 // Old address → the merged page that now holds it (#/aibots → #/bots/aibots).
@@ -933,6 +933,7 @@ async function render(opts) {
   const [route, q] = (location.hash.slice(2) || 'dashboard').split('?');
   // A page that was merged into another: its old address opens its tab there (bookmarks keep working).
   if (route === 'chart/workspace') { location.replace('#/workspace'); return; } // its address until WS-01
+  { const [h, t] = route.split('/'); if (t && HUBS[h] && pageOf(route) === route && (HUBS[t] || MERGED_INTO[t])) { location.replace(`#/${t}${q !== undefined ? '?' + q : ''}`); return; } } // a tab that moved to another page (accounts/brokers, BROK-01)
   if (MERGED_INTO[route]) { location.replace(`#/${MERGED_INTO[route]}/${route}${q !== undefined ? '?' + q : ''}`); return; }
   const page = pageOf(route), entry = entryOf(route);
   if (ME && !PREFETCH) freshHide();
@@ -1481,7 +1482,7 @@ function toggleModePop(force) {
   let pop = $('#modePop'); const b = $('#modeBtn');
   if (pop && force !== true) { pop.remove(); b.setAttribute('aria-expanded', 'false'); return; }
   if (!pop) { pop = document.createElement('div'); pop.id = 'modePop'; pop.className = 'modepop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Trading mode'); document.body.append(pop); }
-  pop.innerHTML = `<div class="grp">Trading mode</div>${modeSwitch()}<p class="mu small-print">Paper is practice money. Live sends orders to your brokerage account.</p><a href="#/brokers" class="small-print">Brokerage accounts →</a>`;
+  pop.innerHTML = `<div class="grp">Trading mode</div>${modeSwitch()}<p class="mu small-print">Paper is practice money. Live sends orders to your brokerage account.</p><a href="#/brokers" class="small-print">Brokers →</a>`;
   const r = b.getBoundingClientRect();
   pop.style.top = `${r.bottom + 8}px`; pop.style.insetInlineStart = `${Math.max(8, Math.min(innerWidth - 268, document.dir === 'rtl' ? innerWidth - r.right : r.left))}px`;
   b.setAttribute('aria-expanded', 'true');
@@ -2190,7 +2191,6 @@ const adminTabs = current => `<div class="chips admintabs">${adminGroup(current)
 for (const [k] of ADMIN_TABS.filter(([k]) => !['admin-system', 'admin-analytics', 'admin-trust', 'admin-data', 'admin-comms', 'admin-email', 'admin-brokerage', 'admin-upgrades', 'admin-admins', 'admin-keys', 'admin-sections'].includes(k))) routes[k] = view => (ME?.role === 'admin' ? adminPage(view, k) : routes.dashboard(view, new URLSearchParams()));
 
 lazyRoutes(() => import('./pages/strategies.js'), 'registerStrategies', { accounts, accountOptions, acctLabel, $, $$, esc, money, cls, date, api, form, act, render, drawChart, onLeave, me: () => ME }, ["strategies", "strategy"]);
-registerBrokers(routes, { $, $$, esc, money, api, form, act, render, accounts });
 lazyRoutes(() => import('./pages/sp500.js'), 'registerSp500', { accounts, accountOptions, acctLabel, $, $$, esc, money, cls, api, form, act, render, drawChart, me: () => ME }, ["sp500"]);
 lazyRoutes(() => import('./pages/pairs.js'), 'registerPairs', { accounts, accountOptions, acctLabel, $, $$, esc, money, cls, api, form, act, render, drawChart, me: () => ME, secureConfirm, onLeave, related: (items, here) => relatedHtml(items, here || '') }, ["pairs", "statarb", "livepairs"]);
 lazyRoutes(() => import('./pages/signals.js'), 'registerSignals', { accounts, accountOptions, acctLabel, $, $$, esc, money, date, api, form, act, render, me: () => ME }, ["signals"]);
@@ -2223,7 +2223,12 @@ async function alpacaReady(view) { const m = await import('./pages/trading.js');
 // Alpaca account, simple pages (pages/simple.js) for practice money and the other brokerages.
 for (const k of ['trade', 'positions', 'orders']) {
   const full = routes[k];
-  routes[k] = async (view, q) => { await accounts(); return /^alpaca/.test(state.account) ? full(view, q) : (await import('./pages/simple.js'))[k](view, q, { ...shared, ticketHtml, wireQuickTicket }); };
+  routes[k] = async (view, q) => {
+    await accounts(); const bar = import('./pages/brokerbar.js'), all = k !== 'trade' && q.get('broker') === 'all'; // BROK-01: the broker picker, and all brokers in one list
+    if (all) await (await bar)[k === 'orders' ? 'allOrders' : 'allPositions'](view, q, shared);
+    else await (/^alpaca/.test(state.account) ? full(view, q) : (await import('./pages/simple.js'))[k](view, q, { ...shared, ticketHtml, wireQuickTicket }));
+    await (await bar).brokerBar(view, k, shared, all).catch(() => {});
+  };
 }
 // The tabs on top of every Marketplace page.
 const marketTabs = on => hubTabs(on); // the Marketplace tabs are a merged page's tabs (HUBS.marketplace)
@@ -2255,6 +2260,7 @@ registerProtect(routes, shared);
 lazyRoutes(() => import('./pages/owner.js'), 'registerOwner', shared, ["admin-upgrades", "admin-prices", "admin-business", "admin-alpaca", "admin-money", "admin-phone", "admin-phoneaccts", "admin-ai", "admin-readme", "admin-admins", "admin-keys", "admin-security"]);
 lazyRoutes(() => import('./pages/alts.js'), 'registerAlts', shared, ["private"]);
 lazyRoutes(() => import('./pages/money.js'), 'registerMoney', shared, ["money"]);
+lazyRoutes(() => import('./pages/brokers.js'), 'registerBrokers', shared, ["brokers"]); // BROK-01
 lazyRoutes(() => import('./pages/allbrokers.js'), 'registerAllBrokers', shared, ["allbrokers", "brightcash"]); // BTOOL-01
 lazyRoutes(() => import('./pages/rules.js'), 'registerRules', shared, ["rules"]);
 lazyRoutes(() => import('./pages/trust-admin.js'), 'registerTrustAdmin', shared, ["admin-trust"]);
