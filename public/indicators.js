@@ -45,34 +45,54 @@ const dmi = (b, n) => {
 };
 const cumsum = s => { let t = 0; return s.map(v => (t += v ?? 0)); };
 const one = (name, values) => [{ name, values }];
+// The price an indicator is worked out from (C-11 to C-14): the close unless the member picks another.
+const FROM = { close: C, open: O, high: H, low: L, hl2: HL2, hlc3: HLC3, ohlc4: OHLC4 }, SRC = { choices: { source: Object.keys(FROM) } };
+export const src = (b, p) => (FROM[p?.source] || C)(b);
+/** Where line a crosses line b (or a fixed level): [{ i, up }], i = the first bar on the other side. */
+export function crossings(a, b) {
+  const v = i => (Array.isArray(b) ? b[i] : b), out = []; let was = 0;
+  for (let i = 0; i < a.length; i++) { if (a[i] == null || v(i) == null) { was = 0; continue; } const s = Math.sign(a[i] - v(i)); if (s && was && s !== was) out.push({ i, up: s > 0 }); if (s) was = s; } return out;
+}
+/** Price and an oscillator that disagree at two turning points 5 to 60 bars apart. i = the later turn; it is only known `k` bars after it (seen). */
+export function divergences(b, v, k = 5) {
+  const out = [], turn = (f, i, low) => { for (let j = i - k; j <= i + k; j++) if (j !== i && (low ? f(j) < f(i) : f(j) > f(i))) return false; return true; };
+  for (const low of [true, false]) { let was = null; const f = j => (low ? b[j].l : b[j].h);
+    for (let i = k; i < b.length - k; i++) { if (v[i] == null || v[i - k] == null || !turn(f, i, low)) continue; if (was != null && i - was >= k && i - was <= 60) { const px = low ? f(i) < f(was) : f(i) > f(was), os = low ? v[i] > v[was] : v[i] < v[was]; if (px && os) out.push({ i, j: was, seen: i + k, up: low, y: v[i], y0: v[was], div: true }); } was = i; } }
+  return out.sort((x, y) => x.i - y.i);
+}
+/** Bars where the bands are as narrow as they have been in the last 125 bars. */
+const squeezeOf = l => { const w = l[0].values.map((u, i) => (u == null || l[2].values[i] == null || !l[1].values[i] ? null : (u - l[2].values[i]) / l[1].values[i])), m = lowest(w, 125); return w.map((x, i) => x != null && Number.isFinite(m[i]) && x <= m[i] * 1.0001); };
 
 // ---------- the library: id, name, group, pane (price = drawn on the candles, sub = own pane), defaults ----------
 // levels: guide lines for the sub pane. calc(bars, params) returns lines.
 const I = [];
-const def = (id, name, group, pane, params, calc, extra = {}) => I.push({ id, name, group, pane, params, calc, ...extra });
+const def = (id, name, group, pane, params, calc, extra = {}) => I.push({ id, name, group, pane, params: extra.choices?.source ? { ...params, source: params.source || 'close' } : params, calc, ...extra });
 // Moving averages and trend overlays
-def('sma', 'Simple moving average (SMA)', 'Moving averages', 'price', { length: 20 }, (b, p) => one(`SMA ${p.length}`, sma(C(b), p.length)));
-def('ema', 'Exponential moving average (EMA)', 'Moving averages', 'price', { length: 20 }, (b, p) => one(`EMA ${p.length}`, ema(C(b), p.length)));
-def('wma', 'Weighted moving average (WMA)', 'Moving averages', 'price', { length: 20 }, (b, p) => one(`WMA ${p.length}`, wma(C(b), p.length)));
-def('hma', 'Hull moving average (HMA)', 'Moving averages', 'price', { length: 21 }, (b, p) => one(`HMA ${p.length}`, hma(C(b), p.length)));
-def('dema', 'Double EMA (DEMA)', 'Moving averages', 'price', { length: 20 }, (b, p) => one(`DEMA ${p.length}`, dema(C(b), p.length)));
-def('tema', 'Triple EMA (TEMA)', 'Moving averages', 'price', { length: 20 }, (b, p) => one(`TEMA ${p.length}`, tema(C(b), p.length)));
+def('sma', 'Simple moving average (SMA)', 'Moving averages', 'price', { length: 20 }, (b, p) => one(`SMA ${p.length}`, sma(src(b, p), p.length)), SRC);
+def('ema', 'Exponential moving average (EMA)', 'Moving averages', 'price', { length: 20 }, (b, p) => one(`EMA ${p.length}`, ema(src(b, p), p.length)), SRC);
+def('wma', 'Weighted moving average (WMA)', 'Moving averages', 'price', { length: 20 }, (b, p) => one(`WMA ${p.length}`, wma(src(b, p), p.length)), SRC);
+def('hma', 'Hull moving average (HMA)', 'Moving averages', 'price', { length: 21 }, (b, p) => one(`HMA ${p.length}`, hma(src(b, p), p.length)), SRC);
+def('dema', 'Double EMA (DEMA)', 'Moving averages', 'price', { length: 20 }, (b, p) => one(`DEMA ${p.length}`, dema(src(b, p), p.length)), SRC);
+def('tema', 'Triple EMA (TEMA)', 'Moving averages', 'price', { length: 20 }, (b, p) => one(`TEMA ${p.length}`, tema(src(b, p), p.length)), SRC);
 def('trima', 'Triangular moving average', 'Moving averages', 'price', { length: 20 }, (b, p) => one(`TRIMA ${p.length}`, sma(sma(C(b), Math.ceil(p.length / 2)), Math.floor(p.length / 2) + 1)));
 def('kama', 'Kaufman adaptive moving average (KAMA)', 'Moving averages', 'price', { length: 10, fast: 2, slow: 30 }, (b, p) => one('KAMA', kama(C(b), p.length, p.fast, p.slow)));
 def('vwma', 'Volume-weighted moving average', 'Moving averages', 'price', { length: 20 }, (b, p) => one(`VWMA ${p.length}`, vwma(b, p.length)));
 def('alma', 'Arnaud Legoux moving average (ALMA)', 'Moving averages', 'price', { length: 9, offset: 0.85, sigma: 6 }, (b, p) => one('ALMA', alma(C(b), p.length, p.offset, p.sigma)));
-def('smma', 'Smoothed moving average (SMMA / RMA)', 'Moving averages', 'price', { length: 14 }, (b, p) => one(`SMMA ${p.length}`, rma(C(b), p.length)));
-def('zlema', 'Zero-lag EMA', 'Moving averages', 'price', { length: 20 }, (b, p) => one(`ZLEMA ${p.length}`, zlema(C(b), p.length)));
+def('smma', 'Smoothed moving average (SMMA / RMA)', 'Moving averages', 'price', { length: 14 }, (b, p) => one(`SMMA ${p.length}`, rma(src(b, p), p.length)), SRC);
+def('zlema', 'Zero-lag EMA', 'Moving averages', 'price', { length: 20 }, (b, p) => one(`ZLEMA ${p.length}`, zlema(src(b, p), p.length)), SRC);
 def('t3', 'Tillson T3', 'Moving averages', 'price', { length: 5, factor: 0.7 }, (b, p) => one('T3', t3(C(b), p.length, p.factor)));
 def('mcginley', 'McGinley dynamic', 'Moving averages', 'price', { length: 14 }, (b, p) => one('McGinley', mcginley(C(b), p.length)));
 def('lsma', 'Least squares moving average', 'Moving averages', 'price', { length: 25 }, (b, p) => one('LSMA', linreg(C(b), p.length)));
-def('ribbon', 'Moving average ribbon (20/50/100/200)', 'Moving averages', 'price', {}, b => [20, 50, 100, 200].map(n => ({ name: `EMA ${n}`, values: ema(C(b), n) })));
+const MAS = { EMA: ema, SMA: sma, WMA: wma, HMA: hma, DEMA: dema, TEMA: tema };
+def('ribbon', 'Moving average ribbon (20/50/100/200)', 'Moving averages', 'price', { l1: 20, l2: 50, l3: 100, l4: 200, l5: 0, l6: 0, average: 'EMA', source: 'close' }, (b, p) => { const l = [p.l1, p.l2, p.l3, p.l4, p.l5, p.l6].filter(n => n > 0); return (l.length ? l : [20]).map(n => ({ name: `${p.average} ${n}`, values: MAS[p.average](src(b, p), n) })); }, { choices: { average: Object.keys(MAS), ...SRC.choices } });
 def('golden', 'Golden / death cross (50/200 SMA)', 'Moving averages', 'price', {}, b => [{ name: 'SMA 50', values: sma(C(b), 50) }, { name: 'SMA 200', values: sma(C(b), 200) }]);
 def('alligator', 'Williams Alligator', 'Trend', 'price', {}, b => [[13, 8, 'Jaw'], [8, 5, 'Teeth'], [5, 3, 'Lips']].map(([n, s, name]) => ({ name, values: shift(rma(HL2(b), n), s) })));
 def('ichimoku', 'Ichimoku cloud', 'Trend', 'price', { conversion: 9, base: 26, spanB: 52 }, (b, p) => { const mid = n => zip(highest(H(b), n), lowest(L(b), n), (h, l) => (h + l) / 2), t = mid(p.conversion), k = mid(p.base); return [{ name: 'Conversion', values: t }, { name: 'Base', values: k }, { name: 'Span A', values: shift(zip(t, k, (a, c) => (a + c) / 2), p.base) }, { name: 'Span B', values: shift(mid(p.spanB), p.base) }]; });
 def('psar', 'Parabolic SAR', 'Trend', 'price', { step: 0.02, max: 0.2 }, (b, p) => { const out = []; let up = true, sar = b[0]?.l, ep = b[0]?.h, af = p.step; b.forEach((x, i) => { if (!i) { out.push(null); return; } sar = sar + af * (ep - sar); if (up) { if (x.l < sar) { up = false; sar = ep; ep = x.l; af = p.step; } else if (x.h > ep) { ep = x.h; af = Math.min(p.max, af + p.step); } } else if (x.h > sar) { up = true; sar = ep; ep = x.h; af = p.step; } else if (x.l < ep) { ep = x.l; af = Math.min(p.max, af + p.step); } out.push(sar); }); return one('SAR', out); }, { dots: true });
 def('supertrend', 'SuperTrend', 'Trend', 'price', { length: 10, factor: 3 }, (b, p) => { const a = atr(b, p.length), out = []; let up = null, dn = null, dir = 1; b.forEach((x, i) => { if (a[i] == null) { out.push(null); return; } const m = (x.h + x.l) / 2, u = m - p.factor * a[i], d = m + p.factor * a[i]; up = up == null || b[i - 1].c < up ? u : Math.max(u, up); dn = dn == null || b[i - 1].c > dn ? d : Math.min(d, dn); if (x.c > dn) dir = 1; else if (x.c < up) dir = -1; out.push(dir > 0 ? up : dn); }); return one('SuperTrend', out); });
-def('vwap', 'VWAP (session)', 'Trend', 'price', {}, b => { const out = []; let pv = 0, vv = 0, day = null; for (const x of b) { const d = x.t ? new Date(x.t).toISOString().slice(0, 10) : null; if (d !== day) { pv = 0; vv = 0; day = d; } pv += (x.h + x.l + x.c) / 3 * (x.v || 0); vv += x.v || 0; out.push(vv ? pv / vv : null); } return one('VWAP', out); });
+// VWAP starts again each session, week or month, or runs from one bar the member picked (anchor, a time). A stock's day
+// is counted from 05:00 UTC, which no session (4 AM to 8 PM New York) crosses; crypto, which also trades on weekends, from midnight UTC.
+def('vwap', 'VWAP (session, week or anchored)', 'Trend', 'price', { from: 'session', anchor: 0 }, (b, p = { from: 'session' }) => { const off = b.some(x => x.t && [0, 6].includes(new Date(x.t).getUTCDay()) && new Date(x.t).getUTCHours() > 5) ? 0 : 5 * 36e5, out = []; let pv = 0, vv = 0, was = null; const key = t => (!t ? null : p.from === 'week' ? Math.floor(((t - off) / 864e5 + 3) / 7) : p.from === 'month' ? new Date(t - off).toISOString().slice(0, 7) : p.from === 'anchor' ? t >= p.anchor : Math.floor((t - off) / 864e5)); for (const x of b) { const k = key(x.t); if (k !== was) { pv = 0; vv = 0; was = k; } pv += (x.h + x.l + x.c) / 3 * (x.v || 0); vv += x.v || 0; out.push(vv && k !== false ? pv / vv : null); } return one(p.from === 'session' ? 'VWAP' : p.from === 'week' ? 'Weekly VWAP' : p.from === 'month' ? 'Monthly VWAP' : 'Anchored VWAP', out); }, { choices: { from: ['session', 'week', 'month', 'anchor'] } });
 def('pivots', 'Pivot points (classic)', 'Support & resistance', 'price', {}, b => { const P = b.map((x, i) => (i ? (b[i - 1].h + b[i - 1].l + b[i - 1].c) / 3 : null)); return [{ name: 'Pivot', values: P }, { name: 'R1', values: P.map((p, i) => (p == null ? null : 2 * p - b[i - 1].l)) }, { name: 'S1', values: P.map((p, i) => (p == null ? null : 2 * p - b[i - 1].h)) }]; });
 def('chandelier', 'Chandelier exit', 'Support & resistance', 'price', { length: 22, mult: 3 }, (b, p) => { const a = atr(b, p.length); return [{ name: 'Long exit', values: zip(highest(H(b), p.length), a, (h, x) => h - p.mult * x) }, { name: 'Short exit', values: zip(lowest(L(b), p.length), a, (l, x) => l + p.mult * x) }]; });
 def('hh', 'Highest high', 'Support & resistance', 'price', { length: 20 }, (b, p) => one(`High ${p.length}`, highest(H(b), p.length)));
@@ -84,7 +104,7 @@ def('ohlc4', 'Average price (OHLC/4)', 'Price', 'price', {}, b => one('OHLC/4', 
 def('heikin', 'Heikin-Ashi close', 'Price', 'price', {}, b => one('HA close', OHLC4(b)));
 // Bands and channels
 const band = (mid, w, k) => [{ name: 'Upper', values: zip(mid, w, (m, x) => m + k * x) }, { name: 'Middle', values: mid }, { name: 'Lower', values: zip(mid, w, (m, x) => m - k * x) }];
-def('bb', 'Bollinger Bands', 'Bands & channels', 'price', { length: 20, mult: 2 }, (b, p) => band(sma(C(b), p.length), stdev(C(b), p.length), p.mult), { fill: true });
+def('bb', 'Bollinger Bands', 'Bands & channels', 'price', { length: 20, mult: 2, source: 'close', squeeze: 1 }, (b, p) => band(sma(src(b, p), p.length), stdev(src(b, p), p.length), p.mult), { fill: true, ...SRC, flags: { squeeze: 'Mark a squeeze (the narrowest bands in 125 bars)' }, more: (b, p, l) => (p.squeeze ? { zones: squeezeOf(l) } : {}) });
 def('keltner', 'Keltner Channels', 'Bands & channels', 'price', { length: 20, mult: 2 }, (b, p) => band(ema(C(b), p.length), atr(b, p.length), p.mult), { fill: true });
 def('donchian', 'Donchian Channels', 'Bands & channels', 'price', { length: 20 }, (b, p) => { const h = highest(H(b), p.length), l = lowest(L(b), p.length); return [{ name: 'Upper', values: h }, { name: 'Middle', values: zip(h, l, (a, c) => (a + c) / 2) }, { name: 'Lower', values: l }]; }, { fill: true });
 def('envelope', 'Moving average envelope', 'Bands & channels', 'price', { length: 20, percent: 2.5 }, (b, p) => { const m = sma(C(b), p.length); return [{ name: 'Upper', values: map(m, v => v * (1 + p.percent / 100)) }, { name: 'Middle', values: m }, { name: 'Lower', values: map(m, v => v * (1 - p.percent / 100)) }]; }, { fill: true });
@@ -95,10 +115,10 @@ def('lrc', 'Linear regression channel', 'Bands & channels', 'price', { length: 5
 def('stderr', 'Standard error bands', 'Bands & channels', 'price', { length: 21, mult: 2 }, (b, p) => band(linreg(C(b), p.length), map(stdev(C(b), p.length), s => s / Math.sqrt(p.length)), p.mult));
 def('pricechannel', 'Price channel', 'Bands & channels', 'price', { length: 20 }, (b, p) => [{ name: 'Upper', values: shift(highest(H(b), p.length), 1) }, { name: 'Lower', values: shift(lowest(L(b), p.length), 1) }]);
 // Momentum (own pane)
-def('rsi', 'Relative strength index (RSI)', 'Momentum', 'sub', { length: 14 }, (b, p) => one(`RSI ${p.length}`, rsi(C(b), p.length)), { levels: [30, 70], range: [0, 100] });
+def('rsi', 'Relative strength index (RSI)', 'Momentum', 'sub', { length: 14, upper: 70, lower: 30, smooth: 0, source: 'close', divergence: 0 }, (b, p) => { const r = rsi(src(b, p), p.length); return [{ name: `RSI ${p.length}`, values: r }, ...(p.smooth > 1 ? [{ name: `Average ${p.smooth}`, values: sma(r, p.smooth) }] : [])]; }, { levels: [30, 70], range: [0, 100], ...SRC, flags: { divergence: 'Mark divergences between price and RSI' }, more: (b, p, l) => ({ levels: [p.lower, p.upper], ...(p.divergence ? { marks: divergences(b, l[0].values) } : {}) }) });
 def('stoch', 'Stochastic', 'Momentum', 'sub', { k: 14, smooth: 3, d: 3 }, (b, p) => { const k = sma(stochK(b, p.k), p.smooth); return [{ name: '%K', values: k }, { name: '%D', values: sma(k, p.d) }]; }, { levels: [20, 80], range: [0, 100] });
 def('stochrsi', 'Stochastic RSI', 'Momentum', 'sub', { length: 14, k: 3, d: 3 }, (b, p) => { const r = rsi(C(b), p.length), hh = highest(r, p.length), ll = lowest(r, p.length), raw = r.map((v, i) => (v == null || hh[i] == null ? null : hh[i] === ll[i] ? 50 : (v - ll[i]) / (hh[i] - ll[i]) * 100)), k = sma(raw, p.k); return [{ name: '%K', values: k }, { name: '%D', values: sma(k, p.d) }]; }, { levels: [20, 80], range: [0, 100] });
-def('macd', 'MACD', 'Momentum', 'sub', { fast: 12, slow: 26, signal: 9 }, (b, p) => { const m = zip(ema(C(b), p.fast), ema(C(b), p.slow), (a, c) => a - c), s = ema(m, p.signal); return [{ name: 'MACD', values: m }, { name: 'Signal', values: s }, { name: 'Histogram', values: zip(m, s, (a, c) => a - c), hist: true }]; }, { levels: [0] });
+def('macd', 'MACD', 'Momentum', 'sub', { fast: 12, slow: 26, signal: 9, source: 'close', crosses: 1 }, (b, p) => { const m = zip(ema(src(b, p), p.fast), ema(src(b, p), p.slow), (a, c) => a - c), s = ema(m, p.signal); return [{ name: 'MACD', values: m }, { name: 'Signal', values: s }, { name: 'Histogram', values: zip(m, s, (a, c) => a - c), hist: true, pace: true }]; }, { levels: [0], ...SRC, flags: { crosses: 'Mark where the lines cross each other and zero' }, more: (b, p, l) => (p.crosses ? { marks: [...crossings(l[0].values, l[1].values).map(x => ({ ...x, y: l[0].values[x.i] })), ...crossings(l[0].values, 0).map(x => ({ ...x, y: 0, zero: true }))] } : {}) });
 def('ppo', 'Percentage price oscillator (PPO)', 'Momentum', 'sub', { fast: 12, slow: 26, signal: 9 }, (b, p) => { const m = zip(ema(C(b), p.fast), ema(C(b), p.slow), (a, c) => (a / c - 1) * 100); return [{ name: 'PPO', values: m }, { name: 'Signal', values: ema(m, p.signal) }]; }, { levels: [0] });
 def('apo', 'Absolute price oscillator', 'Momentum', 'sub', { fast: 10, slow: 21 }, (b, p) => one('APO', zip(ema(C(b), p.fast), ema(C(b), p.slow), (a, c) => a - c)), { levels: [0] });
 def('roc', 'Rate of change (ROC)', 'Momentum', 'sub', { length: 12 }, (b, p) => one(`ROC ${p.length}`, roc(C(b), p.length)), { levels: [0] });
@@ -191,11 +211,22 @@ def('closepos', 'Close position in the bar (0 = low, 1 = high)', 'Statistics', '
 export const INDICATORS = I;
 export const byId = id => I.find(x => x.id === id);
 export const GROUPS = [...new Set(I.map(x => x.group))];
+// The settings of an indicator, checked: only its own, choices from their list, numbers inside sane limits.
+const FINE = /mult|factor|step|max|offset|sigma|percent/;
+export const limits = (d, k) => (d.flags?.[k] ? [0, 1, 1] : /^(upper|lower)$/.test(k) ? [0, 100, 1] : k === 'anchor' ? [0, 1e14, 1] : FINE.test(k) ? [k === 'step' ? 0.001 : 0.01, k === 'offset' ? 1 : 100, k === 'step' ? 0.001 : k === 'offset' ? 0.01 : 0.1] : [/^(l\d|smooth)$/.test(k) && d.params[k] <= 200 && ['ribbon', 'rsi'].includes(d.id) ? 0 : 1, 1000, 1]);
+export function cleanParams(id, params) {
+  const d = byId(id), p = { ...d.params };
+  for (const [k, v] of Object.entries(params || {})) {
+    if (!Object.hasOwn(p, k)) continue; if (d.choices?.[k]) { if (d.choices[k].includes(v)) p[k] = v; continue; }
+    if (v === '' || v === null || !isFinite(+v)) continue; const [lo, hi, st] = limits(d, k), n = Math.min(hi, Math.max(lo, +v)); p[k] = st >= 1 && !['upper', 'lower'].includes(k) ? Math.round(n) : n;
+  }
+  if (id === 'rsi' && p.lower >= p.upper) { p.lower = 30; p.upper = 70; } return p;
+}
 // One indicator on the bars, with its settings merged over the defaults.
 export function compute(id, bars, params = {}) {
   const d = byId(id); if (!d) throw new Error(`Unknown indicator ${id}`);
-  const p = { ...d.params }; for (const [k, v] of Object.entries(params || {})) if (k in p && isFinite(+v)) p[k] = +v;
-  return { def: d, params: p, lines: d.calc(bars, p) };
+  const p = cleanParams(id, params), lines = d.calc(bars, p);
+  return { def: d, params: p, lines, levels: d.levels || [], ...(d.more?.(bars, p, lines) || {}) };
 }
 // P-10: the same answer kept per set of bars, indicator and settings, so panels and redraws share it. It is worked
 // out again only when a bar arrives or the last one changes (the whole library takes a fraction of a frame each).

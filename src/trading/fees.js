@@ -12,7 +12,7 @@ import { ONE_PLAN, ON_SALE, tierOf } from '../billing/sale.js';
 export const PLANS = {
   free: { name: 'Starter', monthly: 0, yearly: 0, perfFee: 0.20, tagline: 'Learn and practice', features: ['$100,000 paper account', 'Live trading on your own brokerage (your own orders)', '1 chart per layout, every indicator', 'Strategy library by hand + 1 automatic strategy on paper', 'Unlimited backtests', '1 alert webhook (paper)', '2 scanners, checked hourly', 'AI assistant: 30 messages a day', '100 credits every month'] },
   pro: { name: 'Pro', perfFee: 0.10, popular: true, tagline: 'Automate your real accounts', features: ['Everything in Starter', 'Automated trading on your connected brokerage', '2-chart layouts', '5 automatic strategies with Reality Check auto-throttle', '10 alert webhooks', 'Scanners every 5 minutes, portfolios & signal mirroring', 'AI assistant: 300 messages a day', 'Optimizer, walk-forward testing & code lab', 'Trading and alerts by text and phone, QuantConnect and bank-card linking', '1,000 credits every month'] },
-  elite: { name: 'Elite', perfFee: 0.05, tagline: 'For active traders', features: ['Everything in Pro', '4-chart layouts and pop-out windows', '25 automatic strategies & 25 webhooks', 'Option income bots & multi-leg orders', 'Market-neutral pairs (long + short)', 'Tax-loss harvesting & Schedule D', 'AI assistant: 1,000 messages a day', '3,000 credits every month'] },
+  elite: { name: 'Elite', perfFee: 0.05, tagline: 'For active traders', features: ['Everything in Pro', '8-chart layouts and pop-out windows', '25 automatic strategies & 25 webhooks', 'Option income bots & multi-leg orders', 'Market-neutral pairs (long + short)', 'Tax-loss harvesting & Schedule D', 'AI assistant: 1,000 messages a day', '3,000 credits every month'] },
   ultimate: { name: 'Ultimate', perfFee: 0.025, tagline: 'For serious capital', features: ['Everything in Elite', '100 automatic strategies & 100 webhooks', 'Unlimited scanners and AI agents', 'AI assistant: 3,000 messages a day', 'Priority support', '10,000 credits every month'] },
 };
 for (const k of ['pro', 'elite', 'ultimate']) Object.defineProperties(PLANS[k], {
@@ -21,7 +21,7 @@ for (const k of ['pro', 'elite', 'ultimate']) Object.defineProperties(PLANS[k], 
   currency: { enumerable: true, get: () => priceOf(`plan:${k}:month`)?.currency || priceOf(`plan:${k}:year`)?.currency || null },
 });
 // One paid plan for now (src/billing/sale.js): Pro lists everything it holds, with the limits the server applies.
-if (ONE_PLAN) Object.assign(PLANS.pro, { tagline: 'Everything, in one plan', features: ['Everything in Starter', 'Automated trading on your connected brokerage', '4-chart layouts and pop-out windows', '100 automatic strategies & 100 webhooks', '50 scanners every 5 minutes and 25 AI agents', 'Portfolios & signal mirroring, with Reality Check auto-throttle', 'Option income bots & multi-leg orders', 'Market-neutral pairs (long + short)', 'Tax-loss harvesting & Schedule D', 'AI assistant: 3,000 messages a day', 'Optimizer, walk-forward testing & code lab', 'Trading and alerts by text and phone, QuantConnect and bank-card linking', '10,000 credits every month', 'Priority support'] });
+if (ONE_PLAN) Object.assign(PLANS.pro, { tagline: 'Everything, in one plan', features: ['Everything in Starter', 'Automated trading on your connected brokerage', '8-chart layouts and pop-out windows', '100 automatic strategies & 100 webhooks', '50 scanners every 5 minutes and 25 AI agents', 'Portfolios & signal mirroring, with Reality Check auto-throttle', 'Option income bots & multi-leg orders', 'Market-neutral pairs (long + short)', 'Tax-loss harvesting & Schedule D', 'AI assistant: 3,000 messages a day', 'Optimizer, walk-forward testing & code lab', 'Trading and alerts by text and phone, QuantConnect and bank-card linking', '10,000 credits every month', 'Priority support'] });
 // Teams and firms: sales-led, no self-serve checkout (DECISIONS.md MP-3). Shown on Plans & billing.
 export const INSTITUTIONAL = { name: 'Institutional', get from() { return amountOf('plan:institutional:month'); }, get currency() { return priceOf('plan:institutional:month')?.currency || null; }, tagline: 'For teams and firms', features: ['Everything in Ultimate', 'Team workspaces and roles (as they are built)', 'Higher API limits', 'Single sign-on and audit exports (as they are built)', 'An annual contract and a named contact'] };
 // The plan comparison table (Starter, Pro, Elite, Ultimate): true / false for a tick or a dash, or the
@@ -32,7 +32,7 @@ const COMPARE_ALL = [
   ['Strategy library and backtests', true, true, true, true],
   ['Automatic strategies', '1 (paper)', '5', '25', '100'],
   ['Alert webhooks', '1 (paper)', '10', '25', '100'],
-  ['Charts per layout', '1', '2', '4', '4'],
+  ['Charts per layout', '1', '2', '8', '8'],
   ['Scanners', '2, hourly', '50, every 5 minutes', '50, every 5 minutes', '50, every 5 minutes'],
   ['AI assistant messages a day', '30', '300', '1,000', '3,000'],
   ['Credits every month', '100', '1,000', '3,000', '10,000'],

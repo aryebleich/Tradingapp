@@ -83,9 +83,10 @@ test('the chart page uses the links and saves drawings to the account', () => {
   const c = fs.readFileSync('public/chart.js', 'utf8');
   assert.match(c, /get tf\(\) \{ return CS\.paneTf\(this\.cfg, this\.i\); \}/);
   assert.match(c, /data-link="\$\{k\}"/); assert.match(c, /aria-pressed/);
-  assert.match(c, /H\.api\('\/chart\/drawings', \{ method: 'PUT'/);
+  const st = fs.readFileSync('public/chart-store.js', 'utf8');
+  assert.match(st, /this\.api\('\/chart\/drawings', \{ method: 'PUT', body: \{ symbol: this\.sym, tf: this\.tf, drawings: sent, base: this\.at \} \}/);
+  assert.match(c, /storeOf\(sym, tf\)/); assert.doesNotMatch(c, /localStorage\.setItem\('qp_draw:/);
   assert.match(c, /CS\.barAt\(b, this\.ext\)/);
-  assert.doesNotMatch(c, /keep\(this\.dkey, this\.drawings\);\s*this\.draw/, 'every drawing change goes through saveDrawings');
 });
 
 test('saved per user, symbol and timeframe; another user never sees them; an empty list removes the row', async () => {
@@ -98,7 +99,9 @@ test('saved per user, symbol and timeframe; another user never sees them; an emp
   const saved = await DR.saveDrawings(u1, 'AAPL', '1Day', line);
   assert.equal(saved.drawings.length, 1, 'the bad shape is dropped before it is stored');
   assert.equal((await DR.getDrawings(u1, 'AAPL', '1Day')).drawings.length, 1);
-  assert.equal((await DR.getDrawings(u1, 'AAPL', '1Hour')).drawings.length, 0, 'per timeframe');
+  assert.equal((await DR.getDrawings(u1, 'AAPL', '1Hour')).drawings.length, 1, 'on every timeframe (CH-03)');
+  await DR.saveDrawings(u1, 'AAPL', '1Day', [{ ...line[0], only: true }]);
+  assert.equal((await DR.getDrawings(u1, 'AAPL', '1Hour')).drawings.length, 0, 'kept on one timeframe when the member asks');
   assert.equal((await DR.getDrawings(u2, 'AAPL', '1Day')).drawings.length, 0, 'never another user\'s');
   await DR.saveDrawings(u1, 'AAPL', '1Day', []);
   assert.equal(await one('SELECT 1 x FROM chart_drawings WHERE user_id = ?', u1), undefined);
@@ -130,5 +133,5 @@ test('chart alerts: side, filter, hit and rounding', () => {
 
 test('chart: the alert tool, right-click and long-press are wired', () => {
   const src = fs.readFileSync(new URL('../public/chart.js', import.meta.url), 'utf8');
-  for (const s of ["data-tool=\"${k}\"", "['alert', '🔔'", "addEventListener('contextmenu'", 'this.loadAlerts()', "H.api('/alerts', { method: 'POST'", 'drawAlert(g, G, a)']) assert.ok(src.includes(s), s);
+  for (const s of ["data-tool=\"${k}\"", "['alert', '<path", "addEventListener('contextmenu'", 'this.loadAlerts()', "H.api('/alerts', { method: 'POST'", 'drawAlert(g, G, a)']) assert.ok(src.includes(s), s);
 });

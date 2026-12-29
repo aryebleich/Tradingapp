@@ -5,8 +5,10 @@
 import { all, one, run, now } from '../core/db.js';
 import { nyTime } from '../core/time.js';
 import { cleanLine, lineAt } from '../../public/trendline.js';
+import { cleanCond, condText } from '../../public/chart-core.js';
+import { firedAt, openFor } from './ind-alerts.js';
 
-export const KINDS = { price: 'Price', pct_close: 'Move from the previous close', pct_open: 'Move from today\'s open', sma: 'Moving average', trend: 'Trend line' };
+export const KINDS = { price: 'Price', pct_close: 'Move from the previous close', pct_open: 'Move from today\'s open', sma: 'Moving average', trend: 'Trend line', ind: 'Indicator' };
 export const SMA_DAYS = [20, 50, 200];
 export const QUIET_MIN = { min: 15, max: 7 * 1440, dflt: 1440 };
 
@@ -17,6 +19,8 @@ export function parseAlert(b = {}) {
   if (!/^[A-Z][A-Z0-9.]{0,9}(\/[A-Z]{3,4})?$/.test(symbol)) throw bad('Enter a ticker, for example AAPL.');
   const kind = Object.hasOwn(KINDS, b.kind || 'price') ? (b.kind || 'price') : null;
   if (!kind) throw bad('Pick what the alert watches.');
+  // C-11 to C-14: a condition on an indicator (src/market/ind-alerts.js). `line` holds it; price is its level, if it has one.
+  if (kind === 'ind') { const c = cleanCond(b.cond), q = Math.round(+b.quiet_min || QUIET_MIN.dflt), rep = b.repeat === true || b.repeat === '1' ? 1 : 0; return { symbol, kind, op: (c.div ? c.div === 'bull' : c.op === 'up') ? 'above' : 'below', price: c.b?.v > 0 ? c.b.v : 0, repeat: rep, quiet_min: rep ? Math.min(Math.max(q, QUIET_MIN.min), QUIET_MIN.max) : null, line: JSON.stringify(c) }; }
   if (!['above', 'below'].includes(b.op)) throw bad('Pick above or below (up or down).');
   // ALERT-04: a line drawn on the chart; price keeps where the line was when the alert was set.
   const line = kind === 'trend' ? cleanLine(b.line, symbol) : null;
@@ -46,6 +50,7 @@ export function evaluate(a, ctx) {
     const hit = a.op === 'above' ? ch >= a.price : ch <= -a.price;
     return hit ? `${a.symbol} is ${ch >= 0 ? 'up' : 'down'} ${Math.abs(ch).toFixed(2)}% from ${from} (${f2(px)}; your alert: ${a.op === 'above' ? 'up' : 'down'} ${a.price}%)` : null;
   }
+  if (kind === 'ind') return ctx.fired ? `${a.symbol}: ${condText(JSON.parse(a.line))} (${f2(ctx.px)} at that close)` : null;
   if (kind === 'sma') {
     const m = ctx.sma?.[a.price];
     if (!(m > 0)) return null;
@@ -81,14 +86,23 @@ export async function moveAlert(userId, id, { price, op } = {}) {
 export const quiet = (a, t = now()) => !!(a.repeat && a.last_fired_at && t - a.last_fired_at < (a.quiet_min || QUIET_MIN.dflt) * 60e3);
 
 // The 5-minute check during market hours (src/core/scheduler.js). deps make it testable.
-export async function runPriceAlerts({ lastPrice, dailyBars, notify, t = now() }) {
-  const list = (await all('SELECT * FROM alerts WHERE active = 1')).filter(a => !quiet(a, t));
-  const ctxs = new Map(); let fired = 0;
+export async function runPriceAlerts({ lastPrice, dailyBars, tfBars, notify, t = now(), closed = false }) {
+  // Market closed: only indicator alerts that can still finish a bar are read. On a weekend or holiday that is crypto alone.
+  const sql = !closed ? 'SELECT * FROM alerts WHERE active = 1' : openFor('SPY', t) ? "SELECT * FROM alerts WHERE active = 1 AND kind = 'ind'" : "SELECT * FROM alerts WHERE active = 1 AND kind = 'ind' AND symbol LIKE '%/%'";
+  const list = (await all(sql)).filter(a => !quiet(a, t));
+  const ctxs = new Map(), kept = new Map(); let fired = 0;
   for (const a of list) {
+    if (a.kind === 'ind') {
+      let c; try { c = JSON.parse(a.line); } catch { continue; } if (!tfBars) continue;
+      const k = `${a.symbol}|${c.tf}${c.tf === '1Day' ? '|' + a.user_id : ''}`; if (!kept.has(k)) kept.set(k, tfBars(a.symbol, c.tf, a.user_id).catch(() => []));
+      const hit = firedAt(a, c, await kept.get(k), t); if (!hit || !(await claim(a, t))) continue;
+      await run('UPDATE alerts SET line = ? WHERE id = ?', JSON.stringify({ ...c, seen: hit.t }), a.id); fired++;
+      await notify(a.user_id, `Alert: ${evaluate(a, { px: hit.c, fired: true })}${a.repeat ? '' : '. This alert is now off.'}`).catch(() => {}); continue;
+    }
     const key = a.symbol + ':' + (a.user_id);
     if (!ctxs.has(key)) {
       const px = await lastPrice(a.symbol, a.user_id).catch(() => null);
-      const needBars = list.some(x => x.symbol === a.symbol && !['price', 'trend'].includes(x.kind || 'price'));
+      const needBars = list.some(x => x.symbol === a.symbol && !['price', 'trend', 'ind'].includes(x.kind || 'price'));
       const bars = needBars && px ? await dailyBars(a.symbol, 320, a.user_id).catch(() => []) : [];
       ctxs.set(key, px ? contextFrom(bars, px, t) : null);
     }

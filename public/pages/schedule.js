@@ -3,11 +3,13 @@
 // these pages opens (lazyRoutes in app.js). `h` is the app's page kit: ME, CFG and the theme are read
 // through it (they change while the app runs), the rest are the app's own helpers.
 let h, routes, $, $$, accountOptions, accounts, act, api, esc, form, isPaid, money, num, render, reviewAndSchedule, unlockLabel, whenHtml, wireWhen;
+import { condText } from '../chart-core.js';
 // ALERT-02: an alert in plain words.
 const alertText = a => {
   const k = a.kind || 'price', S = `<b>${esc(a.symbol)}</b>`;
   if (k === 'price') return `${S} ${a.op} ${money(a.price)}`;
   if (k === 'trend') return `${S} crosses ${a.op} a <a href="#/chart?symbol=${encodeURIComponent(a.symbol)}">trend line</a> you drew (${money(a.price)} when set)`;
+  if (k === 'ind') { try { return `${S}: ${esc(condText(JSON.parse(a.line)))} (<a href="#/chart?symbol=${encodeURIComponent(a.symbol)}">chart</a>)`; } catch { return `${S}: an indicator alert`; } }
   if (k === 'sma') return `${S} crosses ${a.op} its ${+a.price}-day average`;
   return `${S} ${a.op === 'above' ? 'up' : 'down'} ${+a.price}% from ${k === 'pct_close' ? "yesterday's close" : "today's open"}`;
 };

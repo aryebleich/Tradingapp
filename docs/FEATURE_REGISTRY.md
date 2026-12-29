@@ -12,11 +12,11 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 388 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 389 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
-| 1. Professional trading terminal | 44 | 9 | 0 |
+| 1. Professional trading terminal | 45 | 8 | 0 |
 | 2. Brightolio AI | 19 | 1 | 0 |
 | 3. Advanced market scanners | 18 | 6 | 0 |
 | 4. Automated trading ecosystem | 20 | 4 | 0 |
@@ -31,11 +31,11 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 388 features.
 | 13. Brightolio Academy | 2 | 9 | 2 |
 | 14. Professional trade journal | 10 | 2 | 1 |
 | 15. Advanced alerts and monitoring | 14 | 1 | 1 |
-| 16. Brightolio Enterprise | 18 | 14 | 5 |
+| 16. Brightolio Enterprise | 19 | 14 | 5 |
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 26 | 8 | 1 |
-| **All** | **241** | **107** | **40** |
+| **All** | **243** | **106** | **40** |
 
 ### The 20 biggest gaps
 
@@ -70,10 +70,10 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | ID | Feature | Status | Where | Missing to be professional | Product | Tier | Flag | V/E |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T-01 | Real-time market data | partial | src/market/streams.js, src/alpaca/stream.js, src/market/datasources.js, public/fresh.js (one freshness label: Real-time, Delayed up to 15 min, End of day, with the source, on trade, chart, scanner and stock pages) | Consolidated (SIP) quotes for paying users need an exchange license; today real time is the IEX feed or the member's own broker feed | Terminal | Free | licensed | 5/4 |
-| T-02 | Advanced interactive charts | done | public/chart.js, #/chart | Tick and second charts, saved chart templates | Terminal | Free | — | 5/3 |
+| T-02 | Advanced interactive charts | done | public/chart.js, #/chart | Tick and second charts | Terminal | Free | — | 5/3 |
 | T-03 | Hundreds of technical indicators | partial | public/chart.js (14 built in), public/script.js (custom indicators) | A library of 100+ ready indicators with search | Terminal | Pro | — | 4/3 |
-| T-04 | Custom drawing tools | partial | public/chart.js (trend line, horizontal line, box, Fibonacci, price-alert lines (ALERT-03)), saved to the account per symbol and timeframe (src/market/chartdrawings.js, public/chartsync.js; CHART-01) | Channels, text, measure, pitchfork | Terminal | Free | — | 3/2 |
-| T-05 | Multiple synchronized charts | done | public/chart.js and public/chartsync.js (1/2/4-chart layouts; linked symbol, timeframe or one per pane, and crosshair; the symbol link reaches pop-out windows; CHART-01) | — | Terminal | Pro | — | 4/2 |
+| T-04 | Custom drawing tools | done | public/chart.js (trend line, ray, extended, horizontal and vertical lines, channel, box, arrow, text, Fibonacci, undo and redo, price-alert lines (ALERT-03)), saved to the account per symbol and timeframe (src/market/chartdrawings.js, public/chartsync.js; CHART-01) | Fibonacci extensions (PRO-11) | Terminal | Free | — | 3/2 |
+| T-05 | Multiple synchronized charts | done | public/chart.js and public/chartsync.js (1 to 8-chart layouts in colored groups; linked symbol, timeframe or one per pane, and crosshair; the symbol link reaches pop-out windows; CHART-01) | — | Terminal | Pro | — | 4/2 |
 | T-06 | Level II market data | partial | public/chart.js order-book ladder (depth for crypto, top of book for stocks) | Level II for stocks needs an exchange depth license | Terminal | Elite | licensed | 3/4 |
 | T-07 | Market depth visualization | partial | public/chart.js ladder | A depth chart; stock depth needs the Level II license | Terminal | Elite | licensed | 3/3 |
 | T-08 | Time and sales | done | public/pages/tape.js (TAPE-01: on the Trade page under the price ladder; the latest trades newest first with time, price, size and exchange, the tick test colours each print, size filters All/100+/1K+/10K+ for stocks and All/0.1+/1+/10+ for crypto, a summary of volume, VWAP and uptick share, pauses while looked at, refreshes only while visible; the free IEX feed is named), src/alpaca/data.js tape, GET /api/alpaca/data/tape | — | Terminal | Pro | member | 4/2 |
@@ -472,6 +472,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | E-34 | Website fixes (PRO-01): stand-alone sign-in pages, phone menu, About page, broker labels, company descriptions and search | done | src/admin/seo.js, src/market/stockpage.js, src/market/company-summaries.js, public/site.js, scripts/pages.py; test/website-fixes.test.js | Check the summaries against issuer pages; price chart needs OWN-06 | Enterprise | Free | — | 4/2 |
 | E-35 | Speed (PRO-02): saved numbers, one live-price connection, open on the last page | done | public/live-prices.js, public/app.js, public/sw.js, public/indicators.js, public/freeze-guard.js; test/live-prices.test.js, test/sw.test.js | Measure on a real low-end phone | Enterprise | Free | — | 4/2 |
 | E-36 | Design and navigation (PRO-03): display settings, menu by job, wider search, order checks | done | public/display.js, public/pages/search.js, public/riskpreview.js, src/trading/ordererrors.js, src/core/design-tokens.js; test/display.test.js | Replace the last page-own colors as pages are worked on | Enterprise | Free | — | 4/2 |
+| E-37 | Chart core (PRO-04): 7 price styles, own timeframes, drawings with undo, templates, 1 to 8 linked charts, indicator alerts | done | public/chart.js, chart-core.js, chart-data.js, chart-shapes.js, chart-store.js, chart-panels.js, src/market/ind-alerts.js; test/chart-core.test.js | Bars shorter than a minute (needs the data switch); a default template per account or workspace | Enterprise | Free | — | 4/2 |
 | DATA-01 | Licensed data: non-professional attestation and monthly usage count | done | src/market/datalicense.js (the exchanges' five questions and a typed-name signature, professional answers refused, a per-member monthly count per licensed feed written once a minute; GET /api/datalicense/me, POST /attest rate-limited, GET /admin admin only with a CSV), the check in every member data route (src/routes/alpaca.js dataLimit), public/data-attest.js (the questions dialog after a 428, the report card on #/admin-data), tables data_attestations and data_usage, the gate dataLicensing (L-DATA1, off), test/datalicense.test.js | — | Intelligence | Free | legal | 4/2 |
 
 ## 17. Brightolio Developer Cloud

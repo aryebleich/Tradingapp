@@ -25,7 +25,7 @@ YI = {
     'AI assistant: 300 messages a day': 'AI אסיסטענט: 300 מעסעדזשעס א טאג',
     'Optimizer, walk-forward testing &amp; code lab': 'אפטימייזער, פאראויס טעסטינג און קאוד לאבאראטאריע',
     'For active traders': 'פאר אקטיווע טרעידערס',
-    '4-chart layouts and pop-out windows': 'לעיאוטס מיט 4 טשארטס און ארויסגענומענע פענצטער',
+    '8-chart layouts and pop-out windows': 'לעיאוטס מיט 8 טשארטס און ארויסגענומענע פענצטער',
     '25 automatic strategies &amp; 25 webhooks': '25 אויטאמאטישע סטראטעגיעס און 25 וועבהוקס',
     'Option income bots &amp; multi-leg orders': 'אפשאן אינקאם באטס און מולטי-לעג ארדערס',
     'Tax-loss harvesting &amp; Schedule D': 'שטייער-פארלוסט האַרוועסטינג און Schedule D',

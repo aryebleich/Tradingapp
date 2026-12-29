@@ -192,7 +192,7 @@ PLANS = [
  ('Pro', 'Automate your real accounts', '—', '—', '/month', '/year', None,
   ['Everything in Starter', 'Automated trading on your connected brokerage', '2-chart layouts', '5 automatic strategies with Reality Check auto-throttle', '10 alert webhooks', 'Scanners every 5 minutes, portfolios &amp; signal mirroring', 'AI assistant: 300 messages a day', 'Optimizer, walk-forward testing &amp; code lab', 'Trading and alerts by text and phone, QuantConnect and bank-card linking', '1,000 credits every month'], 'Start 14-day free trial', True),
  ('Elite', 'For active traders', '—', '—', '/month', '/year', None,
-  ['Everything in Pro', '4-chart layouts and pop-out windows', '25 automatic strategies &amp; 25 webhooks', 'Option income bots &amp; multi-leg orders', 'Market-neutral pairs (long + short)', 'Tax-loss harvesting &amp; Schedule D', 'AI assistant: 1,000 messages a day', '3,000 credits every month'], 'Start 14-day free trial', False),
+  ['Everything in Pro', '8-chart layouts and pop-out windows', '25 automatic strategies &amp; 25 webhooks', 'Option income bots &amp; multi-leg orders', 'Market-neutral pairs (long + short)', 'Tax-loss harvesting &amp; Schedule D', 'AI assistant: 1,000 messages a day', '3,000 credits every month'], 'Start 14-day free trial', False),
  ('Ultimate', 'For serious capital', '—', '—', '/month', '/year', None,
   ['Everything in Elite', '100 automatic strategies &amp; 100 webhooks', 'Unlimited scanners and AI agents', 'AI assistant: 3,000 messages a day', '10,000 credits every month', 'Priority support'], 'Start 14-day free trial', False),
 ]
@@ -201,7 +201,7 @@ PLANS = [
 ONE_PLAN = True
 if ONE_PLAN:
     PLANS = [PLANS[0], ('Pro', 'Everything, in one plan', '—', None, '/month', None, None,
-      ['Everything in Starter', 'Automated trading on your connected brokerage', '4-chart layouts and pop-out windows', '100 automatic strategies &amp; 100 webhooks', '50 scanners every 5 minutes and 25 AI agents', 'Portfolios &amp; signal mirroring, with Reality Check auto-throttle', 'Option income bots &amp; multi-leg orders', 'Market-neutral pairs (long + short)', 'Tax-loss harvesting &amp; Schedule D', 'AI assistant: 3,000 messages a day', 'Optimizer, walk-forward testing &amp; code lab', 'Trading and alerts by text and phone, QuantConnect and bank-card linking', '10,000 credits every month', 'Priority support'], 'Start 14-day free trial', True)]
+      ['Everything in Starter', 'Automated trading on your connected brokerage', '8-chart layouts and pop-out windows', '100 automatic strategies &amp; 100 webhooks', '50 scanners every 5 minutes and 25 AI agents', 'Portfolios &amp; signal mirroring, with Reality Check auto-throttle', 'Option income bots &amp; multi-leg orders', 'Market-neutral pairs (long + short)', 'Tax-loss harvesting &amp; Schedule D', 'AI assistant: 3,000 messages a day', 'Optimizer, walk-forward testing &amp; code lab', 'Trading and alerts by text and phone, QuantConnect and bank-card linking', '10,000 credits every month', 'Priority support'], 'Start 14-day free trial', True)]
 
 # Why it is different: (kind of tool, what it usually leaves out, what Brightolio adds)
 DIFFERENT = [
@@ -227,7 +227,7 @@ MATRIX = [
  ('Strategy library and backtests', True, True, True, True),
  ('Automatic strategies', '1 (paper)', '5', '25', '100'),
  ('Alert webhooks', '1 (paper)', '10', '25', '100'),
- ('Charts per layout', '1', '2', '4', '4'),
+ ('Charts per layout', '1', '2', '8', '8'),
  ('Scanners', '2, hourly', '50, every 5 minutes', '50, every 5 minutes', '50, every 5 minutes'),
  ('AI assistant messages a day', '30', '300', '1,000', '3,000'),
  ('Credits every month', '100', '1,000', '3,000', '10,000'),

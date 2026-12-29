@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "PRO-04",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-29 04:26",
-        "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Chart core: C-01, C-02, C-06 to C-08, C-11 to C-14, C-18, CH-01 to CH-07, P-04. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -465,6 +455,15 @@
       }
     ],
     "done": [
+      {
+        "id": "PRO-04",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-29 04:52",
+        "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Chart core: C-01, C-02, C-06 to C-08, C-11 to C-14, C-18, CH-01 to CH-07, P-04. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
+      },
       {
         "id": "PRO-03",
         "state": "done",
@@ -2887,6 +2886,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-29 04:52 UTC",
+      "assistant": "Claude",
+      "task": "PRO-04",
+      "state": "done",
+      "last_sha": "see git log (the PRO-04 commit on main).",
+      "changed": "public/chart.js (rebuilt), chart-core.js, chart-data.js, chart-shapes.js, chart-store.js, chart-panels.js and src/market/ind-alerts.js (new), public/chartsync.js, indicators.js, src/market/chartdrawings.js, price-alerts.js, src/alpaca/data.js, src/core/scheduler.js, src/core/settings.js, the plan texts (8 charts per layout).",
+      "checks": "npm test, clean-check, the browser suite, and the Chart page at 360, 390 and 1280 px, light and dark, with touch, keyboard and sample prices. Not tried: a real phone, real prices through a trading session, a real trading halt.",
+      "blockers": "none. Left for later: bars shorter than a minute (C-08, need the data switch), a default template per account or per workspace (CH-01).",
+      "next_action": "PRO-05, order basics on paper, starting with its IDs in docs/PRO_SPEC.md compared with src/trading/paperorders.js and public/pages/orderdesk.js."
+    },
+    {
       "at": "2026-12-29 04:11 UTC",
       "assistant": "Claude",
       "task": "PRO-03",
@@ -2984,17 +2994,6 @@
       "checks": "npm test, clean-check, both pages in a browser: required, a member past the deadline, a wrong and a right code, back to optional.",
       "blockers": "none.",
       "next_action": "in the Android app, open the Security screen when an answer is 403 with mfaSetupRequired (Api.kt, SecurityScreen.kt); today it only shows the message."
-    },
-    {
-      "at": "2026-12-28 23:41 UTC",
-      "assistant": "Claude",
-      "task": "TREND-07",
-      "state": "done",
-      "last_sha": "see git log (the TREND-07 commit on main).",
-      "changed": "src/market/panels.js (lookBack), public/panels.js, src/market/scanner.js (loadBars takes a number of days); docs.",
-      "checks": "npm test, clean-check, npm audit, the Scanner at 390 and 1280 px, light and dark. Not seen with live market prices yet.",
-      "blockers": "none.",
-      "next_action": "WS-02, starting with the saved panels as a Workspace panel (public/pages/workspace.js, GET /api/scanners/panels/:id/list). TREND-08 and GOAL-01 are suggested for Codex."
     }
   ]
 }

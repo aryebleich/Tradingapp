@@ -37,24 +37,24 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 
 | ID | Feature | Status | Notes |
 | --- | --- | --- | --- |
-| C-01 | Real-time interactive charts | to check | |
-| C-02 | Advanced candlestick charts | to check | |
+| C-01 | Real-time interactive charts | done | Real-time prices need the data switch; otherwise delayed, with a label. A trading halt is not in the price source, so the chart only says that no trades came in |
+| C-02 | Advanced candlestick charts | done |  |
 | C-03 | Heikin-Ashi charts | to check | |
 | C-04 | Renko charts | to check | |
 | C-05 | Point-and-figure charts | to check | |
-| C-06 | Line, area and bar charts | to check | |
-| C-07 | Multiple chart layouts | to check | |
-| C-08 | Multi-timeframe analysis | to check | |
+| C-06 | Line, area and bar charts | done |  |
+| C-07 | Multiple chart layouts | done | 8 charts on the paid plan, 1 on Starter |
+| C-08 | Multi-timeframe analysis | partly | 1 minute to 1 month and any own minutes or hours. Seconds wait for the data switch |
 | C-09 | Indicator library | to check | |
 | C-10 | Custom indicator creation | to check | |
-| C-11 | Moving averages | to check | |
-| C-12 | RSI | to check | |
-| C-13 | MACD | to check | |
-| C-14 | Bollinger Bands | to check | |
+| C-11 | Moving averages | done | Alerts on bars of 5 minutes or longer |
+| C-12 | RSI | done |  |
+| C-13 | MACD | done |  |
+| C-14 | Bollinger Bands | done | %B and band width are in the indicator list |
 | C-15 | Fibonacci retracement tools | to check | |
 | C-16 | Fibonacci extension tools | to check | |
 | C-17 | Support and resistance detection | to check | |
-| C-18 | Trendline drawing tools | to check | |
+| C-18 | Trendline drawing tools | done |  |
 | C-19 | Volume profile charts | to check | |
 | C-20 | Price pattern recognition | to check | |
 
@@ -170,7 +170,7 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 | P-01 | Instant startup | done | Not yet: numbers saved after the tab closes (kept for the tab only, for privacy) |
 | P-02 | Freeze prevention | done | Pauses logged in Admin → Hosting |
 | P-03 | Real-time data streaming | done | One stream per tab (Server-Sent Events); positions beyond 30 update with the page |
-| P-04 | Fast multi-chart loading | to check | |
+| P-04 | Fast multi-chart loading | done |  |
 | P-05 | Low resource use | done | Tried with a slowed processor; a real low-end phone is still to do |
 | P-06 | Instant workspace switching | to check | |
 | P-07 | Fast order submission | to check | |
@@ -197,13 +197,13 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 
 | ID | Feature | Status | Notes |
 | --- | --- | --- | --- |
-| CH-01 | Instant chart configuration | to check | |
-| CH-02 | Reliable drawing tools | to check | |
-| CH-03 | Smart trendlines | to check | |
-| CH-04 | Complete chart customization | to check | |
-| CH-05 | Instant chart rendering | to check | |
-| CH-06 | Synchronized charts | to check | |
-| CH-07 | Easy indicator configuration | to check | |
+| CH-01 | Instant chart configuration | partly | Default for every chart, stocks, ETFs and crypto. Per account, per workspace and for options: not yet |
+| CH-02 | Reliable drawing tools | done |  |
+| CH-03 | Smart trendlines | done |  |
+| CH-04 | Complete chart customization | done |  |
+| CH-05 | Instant chart rendering | done |  |
+| CH-06 | Synchronized charts | done | Charts of the same symbol share their drawings |
+| CH-07 | Easy indicator configuration | done |  |
 | CH-08 | No-code indicator builder | to check | |
 | CH-09 | Advanced time intervals | to check | |
 | CH-10 | Historical analysis and replay | to check | |

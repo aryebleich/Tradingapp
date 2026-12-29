@@ -148,8 +148,8 @@ export async function handleCommand(user, text, { pinVerified = false, liveAllow
       return `Alert set: we'll text you when ${sym} goes ${op} ${money(price)}${now$ ? ` (now ${money(now$)})` : ''}.`;
     }
     case 'ALERTS': {
-      const list = await all('SELECT symbol, op, price FROM alerts WHERE user_id = ? AND active = 1 ORDER BY id DESC LIMIT 10', user.id);
-      return list.length ? 'Your alerts:\n' + list.map(a => `${a.symbol} ${a.op} ${money(a.price)}`).join('\n') : 'No alerts yet. Text ALERT AAPL 250 to add one.';
+      const list = await all('SELECT symbol, op, price, kind, line FROM alerts WHERE user_id = ? AND active = 1 ORDER BY id DESC LIMIT 10', user.id), { condText } = await import('../../public/chart-core.js');
+      return list.length ? 'Your alerts:\n' + list.map(a => { if (a.kind === 'ind') { try { return `${a.symbol}: ${condText(JSON.parse(a.line))}`; } catch { return `${a.symbol}: an indicator`; } } return `${a.symbol} ${a.op} ${money(a.price)}`; }).join('\n') : 'No alerts yet. Text ALERT AAPL 250 to add one.';
     }
     case 'UPGRADE': return voice ? 'You can upgrade in the app, under Plans and billing.' : (await import('./paytexts.js')).upgradeReply(user); // PAY-04
     case 'PLAN': {

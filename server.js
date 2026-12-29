@@ -1472,6 +1472,7 @@ api.get('/alerts', U, async (req, res) => res.json(await all('SELECT * FROM aler
 api.post('/alerts', U, wrap(async (req, res) => {
   const a = (await import('./src/market/price-alerts.js')).parseAlert(req.body || {});
   if (Number((await one('SELECT COUNT(*) AS n FROM alerts WHERE user_id = ? AND active = 1', req.user.id))?.n || 0) >= 200) throw Object.assign(new Error('You have 200 active alerts; delete some first.'), { status: 400 });
+  if (a.kind === 'ind' && Number((await one("SELECT COUNT(*) AS n FROM alerts WHERE user_id = ? AND active = 1 AND kind = 'ind'", req.user.id))?.n || 0) >= 50) throw Object.assign(new Error('You have 50 active indicator alerts; delete some first.'), { status: 400 });
   await run('INSERT INTO alerts (user_id, symbol, op, price, kind, repeat, quiet_min, line, created_at) VALUES (?,?,?,?,?,?,?,?,?)', req.user.id, a.symbol, a.op, a.price, a.kind, a.repeat, a.quiet_min, a.line ?? null, now());
   (await import('./src/market/streams.js')).resetAlertCache?.();
   res.json({ ok: true });

@@ -390,7 +390,7 @@ const dataLimit = async req => {
   if (!rateLimit('data:' + req.user.id, 240, 60e3)) throw Object.assign(new Error('Too many market data requests'), { status: 429 });
   await (await import('../market/datalicense.js')).checkData(req.user);
 };
-router.get('/data/bars', async (req, res) => { await dataLimit(req); res.json(await D.bars(req.query.symbols, { timeframe: req.query.timeframe, start: req.query.start, end: req.query.end, limit: req.query.limit })); });
+router.get('/data/bars', async (req, res) => { await dataLimit(req); res.json(await D.barsKept(req.query.symbols, { timeframe: req.query.timeframe, start: req.query.start, end: req.query.end, limit: req.query.limit })); });
 router.get('/data/orderbook', async (req, res) => {
   await dataLimit(req);
   const sym = symParam(req.query.symbol);

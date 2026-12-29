@@ -4,6 +4,19 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-29 · Claude · PRO-04: the chart core (C-01, C-02, C-06 to C-08, C-11 to C-14, C-18, CH-01 to CH-07, P-04)
+
+- C-01: the last bar moves with live prices. Scale: regular, logarithmic or percent; hours outside the session shaded or hidden; time gaps shown or hidden; drag the price scale to stretch it. One line under the chart says when the market is closed, the connection dropped (with the last update), saved prices are shown, or a busy chart had no trades for ten minutes. Phones: pinch, long-press crosshair with an alert offer, full screen sideways.
+- C-02, C-06: candles, hollow candles, candles by volume, bars, line, area and baseline, with colors for bodies, wicks and borders. The open bar is lighter and dashed.
+- C-07, CH-06: 1, 2, 3, 4, 6 and 8 charts; colored groups that follow each other's symbol, timeframe, crosshair and dates; named layouts. Phones show one chart at a time. Paid plans go from 4 to 8 charts per layout.
+- C-08: any bar from 1 to 59 minutes or 1 to 23 hours; the dates stay when the timeframe changes; an indicator can run on longer bars (finished ones only).
+- C-11 to C-14, CH-07: price source, levels, smoothing, divergences, crossovers, squeeze, weekly, monthly and anchored VWAP, an editable ribbon. Settings with sliders and colors change the chart live. Alerts on indicators, checked on finished bars of 5 minutes or longer.
+- C-18, CH-02, CH-03: ray, extended line, vertical line, channel, arrow and text join the old tools; drag, lock, duplicate, colors, magnet, undo and redo. Drawings show on every timeframe or one, and merge when two devices draw at once (before, the last one to save won).
+- CH-01, CH-04: templates on the account, with a default for every chart, stocks, ETFs or crypto.
+- CH-05, P-04: price history is kept on the device and shared between charts; only new bars are asked for, and a split or dividend reloads it. Sign-out deletes it.
+- Fixed on the way: the chart's order ticket sent a market order when a limit price was typed for an account other than Alpaca, and used the browser's own confirm box. It now sends the limit and shows the full review. Lines that finished loading with a badge in them kept a grey loading bar.
+- Tests: test/chart-core.test.js. Rollback: revert the commit (drawings saved for every timeframe stay in the table under "all").
+
 ## 2026-12-29 · Claude · PRO-03: design and navigation (U-01, U-02, U-04, U-06, U-09)
 
 - U-01: about 35 different font sizes became one scale of 12, and 20 corner sizes became 5. Green and red now mean gains and losses (and buy and sell); done, connected and switched on are teal. Three line-height tokens had a wrong unit; fixed.
