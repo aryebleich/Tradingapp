@@ -6,7 +6,7 @@ import { detect, PATTERNS } from './patterns.js';
 import { analyze, oiLevelLines, OI_LINE_NOTE } from './chartai.js';
 import { canvasNote } from './i18n.js';
 import { freshBadge } from './fresh.js';
-import { INDICATORS, GROUPS, byId, compute } from './indicators.js';
+import { INDICATORS, GROUPS, byId, computeKept } from './indicators.js';
 import * as CS from './chartsync.js';
 import { lineAt, cleanLine, sameLine } from './trendline.js';
 import { run as runScript, backtest as scriptBacktest, EXAMPLE as SCRIPT_EXAMPLE } from './script.js';
@@ -384,7 +384,7 @@ class Panel {
   studies() {
     const key = this.bars.length + ':' + (this.bars.at(-1)?.t || 0) + ':' + JSON.stringify(this.cfg.studies);
     if (this.memo?.key === key) return this.memo.out;
-    const out = this.cfg.studies.map(st => { try { return compute(st.id, this.bars, st.params); } catch { return null; } }).filter(Boolean);
+    const out = this.cfg.studies.map(st => { try { return computeKept(st.id, this.bars, st.params); } catch { return null; } }).filter(Boolean);
     this.memo = { key, out }; return out;
   }
   get tf() { return CS.paneTf(this.cfg, this.i); }
@@ -473,16 +473,24 @@ class Panel {
     const ticks = niceTicks(lo, hi, Math.max(4, Math.min(9, Math.floor((priceH - top) / 50))));
     return { w, h, axis, axisL, top, priceH, sub, from, to, n, bw, lo, hi, ticks, X: i => axisL + (i - from + 0.5) * bw, Y: p => top + (1 - (p - lo) / (hi - lo)) * (priceH - top), P: y => lo + (1 - (y - top) / (priceH - top)) * (hi - lo), I: x => Math.floor((x - axisL) / bw) + from };
   }
-  draw() {
+  // P-02: however many times a wheel, a drag or a price asks, the chart is drawn once per screen refresh.
+  draw() { this.raf ||= requestAnimationFrame(() => { this.raf = 0; if (this.cv.isConnected) this.paint(); }); }
+  paint() {
     const cv = this.cv, dpr = devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
     if (!w || !h) return;
-    cv.width = w * dpr; cv.height = h * dpr;
-    const g = cv.getContext('2d'); g.scale(dpr, dpr);
-    const css = getComputedStyle(document.documentElement), C = k => css.getPropertyValue(k).trim();
+    // The canvas is resized only when its size changed; each color is looked up once per drawing, not once per candle.
+    const W = Math.floor(w * dpr), Hh = Math.floor(h * dpr), g = cv.getContext('2d');
+    if (cv.width !== W || cv.height !== Hh) { cv.width = W; cv.height = Hh; } else g.reset ? g.reset() : (cv.width = W);
+    g.scale(dpr, dpr);
+    const css = getComputedStyle(document.documentElement), seen = {}, C = k => (seen[k] ??= css.getPropertyValue(k).trim());
     if (!this.bars.length) { g.fillStyle = C('--mu'); canvasNote(g, 'Loading chart...'); return; }
     // A script follows the bars (replay): it is run again when their number changes.
     if (this.script && this.script.len !== this.bars.length) { try { const r = runScript(this.script.src, this.bars); this.script = { ...this.script, r, bt: r.entries.length ? scriptBacktest(r, this.bars) : null, len: this.bars.length }; } catch { this.script = null; } }
-    const G = this.geom(), b = this.bars, c = b.map(x => x.c), ind = this.cfg.ind;
+    const G = this.geom(), b = this.bars, ind = this.cfg.ind;
+    // Closes and the built-in averages, RSI and MACD are kept until a bar arrives or the last one changes (P-10).
+    const z = b.at(-1), stamp = `${b.length}:${z.t}:${z.c}`;
+    if (this.calc?.b !== b || this.calc.stamp !== stamp) this.calc = { b, stamp, m: {}, c: b.map(x => x.c) };
+    const c = this.calc.c, m0 = this.calc.m, K = (k, f) => (m0[k] ??= f());
     g.font = '11px Inter, system-ui, sans-serif';
     // grid + price axis
     g.strokeStyle = C('--bd'); g.fillStyle = C('--mu'); g.lineWidth = 1; g.textAlign = 'left';
@@ -507,7 +515,7 @@ class Panel {
     }
     // Bollinger
     g.save(); g.beginPath(); g.rect(G.axisL, G.top, G.w - G.axis - G.axisL, G.priceH - G.top); g.clip();
-    if (ind.bb) { const bb = bands(c); g.fillStyle = C('--ac'); g.globalAlpha = 0.08; g.beginPath(); let s = false; for (let i = G.from; i < G.to; i++) if (bb[i]) { s ? g.lineTo(G.X(i), G.Y(bb[i].u)) : g.moveTo(G.X(i), G.Y(bb[i].u)); s = true; } for (let i = G.to - 1; i >= G.from; i--) if (bb[i]) g.lineTo(G.X(i), G.Y(bb[i].l)); g.fill(); g.globalAlpha = 1; }
+    if (ind.bb) { const bb = K('bb', () => bands(c)); g.fillStyle = C('--ac'); g.globalAlpha = 0.08; g.beginPath(); let s = false; for (let i = G.from; i < G.to; i++) if (bb[i]) { s ? g.lineTo(G.X(i), G.Y(bb[i].u)) : g.moveTo(G.X(i), G.Y(bb[i].u)); s = true; } for (let i = G.to - 1; i >= G.from; i--) if (bb[i]) g.lineTo(G.X(i), G.Y(bb[i].l)); g.fill(); g.globalAlpha = 1; }
     // Bull and bear: shaded background, the 200-day average, crosses and 20% turns.
     if (ind.regime && this.reg && (this.tf === '1Day' || this.tf === '1Week')) {
       const R = this.reg;
@@ -531,9 +539,9 @@ class Panel {
         g.fillRect(X - bw / 2, y1, bw, Math.max(1, y2 - y1));
       }
     } else line(g, G, c, C('--ac'), 2);
-    if (ind.sma20) line(g, G, sma(c, 20), '#f59e0b');
-    if (ind.sma50) line(g, G, sma(c, 50), '#3b82f6');
-    if (ind.ema20) line(g, G, ema(c, 20), '#ec4899');
+    if (ind.sma20) line(g, G, K('s20', () => sma(c, 20)), '#f59e0b');
+    if (ind.sma50) line(g, G, K('s50', () => sma(c, 50)), '#3b82f6');
+    if (ind.ema20) line(g, G, K('e20', () => ema(c, 20)), '#ec4899');
     const ST = this.studies(), PAL = ['#8b5cf6', '#0ea5e9', '#f97316', '#14b8a6', '#e11d48', '#84cc16', '#a855f7', '#06b6d4'];
     ST.filter(r => r.def.pane === 'price').forEach((r, k) => {
       const col = PAL[k % PAL.length];
@@ -576,8 +584,8 @@ class Panel {
     g.fillStyle = b.at(-1).c >= b.at(-1).o ? C('--gr') : C('--rd'); g.fillRect(G.w - G.axis + 1, ly - 9, G.axis - 2, 18); if (G.axisL) g.fillRect(1, ly - 9, G.axisL - 2, 18); g.fillStyle = '#fff'; g.textAlign = 'left'; g.fillText(fmt(last), G.w - G.axis + 6, ly + 4); if (G.axisL) { g.textAlign = 'right'; g.fillText(fmt(last), G.axisL - 6, ly + 4); g.textAlign = 'left'; }
     // sub panes
     let y0 = G.priceH;
-    if (ind.rsi) { sub(g, G, y0, rsi(c), 0, 100, [30, 70], C, 'RSI 14'); y0 += G.sub; }
-    if (ind.macd) { const m = macd(c), vals = m.slice(G.from, G.to).flatMap(x => [x.m, x.s]).filter(v => v != null), a = Math.max(...vals.map(Math.abs), 1e-9); sub(g, G, y0, m, -a, a, [0], C, 'MACD 12/26/9'); y0 += G.sub; }
+    if (ind.rsi) { sub(g, G, y0, K('rsi', () => rsi(c)), 0, 100, [30, 70], C, 'RSI 14'); y0 += G.sub; }
+    if (ind.macd) { const m = K('macd', () => macd(c)), vals = m.slice(G.from, G.to).flatMap(x => [x.m, x.s]).filter(v => v != null), a = Math.max(...vals.map(Math.abs), 1e-9); sub(g, G, y0, m, -a, a, [0], C, 'MACD 12/26/9'); y0 += G.sub; }
     ST.filter(r => r.def.pane === 'sub').slice(0, 4).forEach(r => { studyPane(g, G, y0, r, C); y0 += G.sub; });
     if (this.script && !this.script.r.overlay && this.script.r.plots.length) { const R = this.script.r; studyPane(g, G, y0, { def: { levels: R.hlines.map(h => h.price) }, lines: R.plots.map(pl => ({ name: pl.title, values: pl.values })) }, C); y0 += G.sub; }
     // crosshair + readout

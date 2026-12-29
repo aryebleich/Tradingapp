@@ -12,6 +12,7 @@ let build = null;
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 const offlineCopy = async (key, r) => { if (r.ok) await (await caches.open(OFFLINE)).put(key, r.clone()); return r; };
+const SHELL_MS = 600, saved = async key => (await (await caches.open(OFFLINE)).match(key)) || null;
 const fromOffline = async key => {
   const hit = await (await caches.open(OFFLINE)).match(key);
   if (!hit) return Response.error();
@@ -23,11 +24,17 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
   if (e.request.mode === 'navigate') {
     const app = u.pathname === '/app' || u.pathname === '/app/';
-    e.respondWith(fetch(e.request).then(async r => {
+    // P-01: the app page saved on the last visit opens when the network takes longer than a moment (or answers
+    // with a server error during a restart); the fresh page is still fetched and saved for the next visit.
+    let opened = false; // the saved page is on screen: its files stay until the next visit
+    const net = fetch(e.request).then(async r => {
+      if (app && r.status >= 500) return (await saved('/app')) || r;
       const b = r.headers.get('X-QP-Build');
-      if (b && b !== build) { if (build !== null || !(await (await caches.open(CACHE)).match('/__build/' + b))) await caches.delete(CACHE); build = b; await (await caches.open(CACHE)).put('/__build/' + b, new Response('')); }
+      if (!opened && b && b !== build) { if (build !== null || !(await (await caches.open(CACHE)).match('/__build/' + b))) await caches.delete(CACHE); build = b; await (await caches.open(CACHE)).put('/__build/' + b, new Response('')); }
       return app ? offlineCopy('/app', r) : r;
-    }).catch(() => (app ? fromOffline('/app') : Response.error())));
+    }).catch(() => (app ? fromOffline('/app') : Response.error()));
+    if (app) e.waitUntil?.(net.catch(() => {}));
+    e.respondWith(app ? Promise.race([net, new Promise(done => setTimeout(async () => { const c = await saved('/app'); if (c) { opened = true; done(c); } }, SHELL_MS))]) : net);
     return;
   }
   if (KEEP_OFFLINE.test(u.pathname)) {

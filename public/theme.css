@@ -2481,3 +2481,6 @@ body.ws-busy { user-select: none; -webkit-user-select: none; } body.ws-busy ifra
 #authTop { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 980px; margin: 0 auto; padding: calc(18px + env(safe-area-inset-top)) 18px 4px; }
 #authTop .brand { display: inline-flex; align-items: center; gap: 9px; font-size: 21px; color: var(--tx); text-decoration: none; } #authTop .brand span { color: var(--ac); } #authTop .authhome { font-size: 14px; }
 #view .btnlike { display: block; } #view .btnlike button { width: 100%; }
+#savedNote { position: fixed; inset-inline-start: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 40; width: max-content; max-width: calc(100vw - 24px); padding: 7px 12px; border: 1px solid var(--bd); border-radius: 10px; background: var(--card); color: var(--tx); font-size: 13px; box-shadow: 0 4px 14px rgb(0 0 0 / .12); display: flex; gap: 8px; align-items: center; } #savedNote button { margin: 0; }
+[dir=rtl] #savedNote { transform: translateX(50%); }
+@media (max-width: 899px) { #savedNote { bottom: calc(76px + env(safe-area-inset-bottom)); } }

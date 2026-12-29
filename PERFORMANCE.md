@@ -144,3 +144,10 @@ Measured in Chromium with a 4x CPU slowdown (about a mid-range phone). Each of t
 
 - `sharedSoon` (src/core/shared-cache.js): the shared cache with one short wait for the whole load. When the source is late or down it gives the last good answer with `late: true` and its time; a load that is already late is not waited for again.
 - Server times, provider hanging after a good answer. /api/desk/quote: 24.0 s, then 8.0 s before; 3.5 s, then 7 ms after. With no earlier answer: a clear 503 after 3.5 s, then at once. /api/market/overview/world with nothing cached: about 4 s.
+
+### 2026-12-29, PRO-02 (local, headless Chrome, processor slowed 4 times)
+
+- **Longest pause while a page loads:** dashboard 83 ms, four charts 132 ms, market overview 55 ms, workspace and watchlists none over 50 ms.
+- **Indicators, 5,000 bars, full speed:** all 129 together 443 ms before, 192 ms after; slowest 168 ms before, 11 ms after.
+- **A page opened before:** drawn from saved numbers about 0.15 s after the app starts.
+- Not measured: a real low-end phone, and live prices during market hours.

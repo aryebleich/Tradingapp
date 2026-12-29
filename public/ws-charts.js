@@ -1,7 +1,7 @@
 // WS-01: draws every chart type of the Workspace on a canvas. draw(cv, d, view, o) → what the pointer is over.
 // d: { sym, tf, bars, ohlc, others: [{ sym, bars }] }; view: { n, end } = the bars on screen; o: { kind, ind, log, vol, mouse, ext }.
 import * as W from './ws-core.js';
-import { compute } from './indicators.js';
+import { computeKept } from './indicators.js';
 const PAL = ['#2563eb', '#f97316', '#8b5cf6', '#14b8a6', '#e11d48', '#ca8a04'], MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const FREE = new Set(['renko', 'linebreak', 'kagi', 'pnf']), WHOLE = new Set(['seasonality', 'calendar', 'periods', 'weekday']), CLOSES = new Set(['line', 'dots', 'step', 'area', 'baseline', 'columns']);
 export const px = v => (v == null ? '-' : v.toLocaleString('en-US', { minimumFractionDigits: Math.abs(v) >= 1000 ? 0 : Math.abs(v) >= 1 ? 2 : 4, maximumFractionDigits: Math.abs(v) >= 1000 ? 0 : Math.abs(v) >= 1 ? 2 : 4 }));
@@ -69,7 +69,7 @@ export function draw(cv, d, view, o) {
   }
   // ---------- charts with a price scale ----------
   const base = ['compare'].includes(kind), stat = ['ratio', 'drawdown', 'volatility', 'changes', 'lead', 'rollcorr', 'volume'].includes(kind), pct = base || ['drawdown', 'volatility', 'changes', 'lead'].includes(kind), ZERO = ['changes', 'lead', 'volume'].includes(kind), overlays = kind === 'candles' || (!base && !stat && !FREE.has(kind) && kind !== 'heikin');
-  const inds = overlays ? o.ind.map(id => { try { return compute(id, d.bars); } catch { return null; } }).filter(Boolean) : [], subs = inds.filter(r => r.def.pane === 'sub').slice(0, h > 260 ? 3 : h > 180 ? 1 : 0), onPrice = inds.filter(r => r.def.pane === 'price');
+  const inds = overlays ? o.ind.map(id => { try { return computeKept(id, d.bars); } catch { return null; } }).filter(Boolean) : [], subs = inds.filter(r => r.def.pane === 'sub').slice(0, h > 260 ? 3 : h > 180 ? 1 : 0), onPrice = inds.filter(r => r.def.pane === 'price');
   const rib = kind === 'ribbon' ? W.RIBBON.map(k => W.ema(d.bars.map(x => x.c), k).slice(from, end)) : null, chan = kind === 'channel' ? W.channel(vis.map(x => x.c)) : null;
   const AX = o.mini ? 0 : 54, sh = subs.length ? Math.min(74, (h - 100) / (subs.length + 1)) : 0, ph = h - (o.mini ? 2 : 20) - subs.length * sh, plotW = w - AX, bw = plotW / n;
   let series = null; if (base) series = [{ sym: d.sym, bars: d.bars }, ...d.others].map(s => { const m = new Map(s.bars.map(x => [x.t, x.c])); let first = null, last = null; const c = vis.map(x => { const v = m.get(x.t) ?? last; if (v != null) { first ??= v; last = v; } return v == null ? null : (v / first - 1) * 100; }); return { sym: s.sym, c }; });

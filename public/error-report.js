@@ -26,6 +26,7 @@ export const shortStack = s => String(s || '').slice(0, 6000).replace(/https?:\/
 export function reportFor(err, { uncaught = false, message = '' } = {}) {
   if (err?.status || err?.shed) return null;
   const name = err?.name || '', text = String(err?.message || message || '').slice(0, 400);
+  if (/^ResizeObserver loop/.test(text)) return null; // the browser's own note: a size settles one frame later, nothing broke
   if (!text || NETWORK.test(text) || (!uncaught && !CODE_ERRORS.test(name))) return null;
   return { source: 'web', message: name && !text.startsWith(name) ? `${name}: ${text}` : text, stack: shortStack(err?.stack) };
 }

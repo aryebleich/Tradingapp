@@ -1,16 +1,17 @@
 // FREEZE-01: the page never looks frozen, and real freezes get reported.
 // 1. A page still on its loading outline after 8 seconds gets a bar: "Still loading…" with Try again,
 //    Reload and Dashboard, so nobody is left waiting on a blank page (the menu keeps working meanwhile).
-// 2. Long tasks (moments the screen could not react, 200 ms or more) and slow loads are counted by page
-//    and sent to the server now and then (POST /api/client-perf, signed in only: counts and times, no text).
+// 2. Long tasks (moments the screen could not react) and slow loads are counted by page: each one of 200 ms
+//    or more with its length, the shorter ones from 50 ms up (P-02) as a number of hitches; they are
+//    sent to the server now and then (POST /api/client-perf, signed in only: counts and times, no text).
 //    Admin → Hosting shows the worst pages next to the server's slowest routes.
-export const STUCK_MS = 8000, TASK_MS = 200, SLOW_MS = 3000, FLUSH_MS = 300e3;
+export const STUCK_MS = 8000, TASK_MS = 200, HITCH_MS = 50, SLOW_MS = 3000, FLUSH_MS = 300e3;
 const routeOf = () => ((location.hash.slice(2) || 'dashboard').split(/[?/]/)[0] || 'dashboard').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40) || 'dashboard';
 
 // Pure: the counts waiting to be sent, by page.
 export const emptyStore = () => ({ pages: {} });
-const slot = (s, r) => (s.pages[r] ||= { tasks: [], stuck: 0, slow: [] });
-export const noteTask = (s, r, d) => { if (d >= TASK_MS) { const p = slot(s, r); if (p.tasks.length < 50) p.tasks.push(Math.round(d)); } };
+const slot = (s, r) => (s.pages[r] ||= { tasks: [], hitches: 0, stuck: 0, slow: [] });
+export const noteTask = (s, r, d) => { if (d >= TASK_MS) { const p = slot(s, r); if (p.tasks.length < 50) p.tasks.push(Math.round(d)); } else if (d >= HITCH_MS) slot(s, r).hitches++; };
 export const noteStuck = (s, r) => { slot(s, r).stuck++; };
 export const noteSlow = (s, r, d) => { if (d >= SLOW_MS) { const p = slot(s, r); if (p.slow.length < 10) p.slow.push(Math.round(d)); } };
 export const take = s => { const out = Object.keys(s.pages).length ? { pages: s.pages } : null; s.pages = {}; return out; };

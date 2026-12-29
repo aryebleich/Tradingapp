@@ -8,13 +8,16 @@ export const sma = (s, n) => s.map((_, i) => { if (i < n - 1) return null; let t
 export const ema = (s, n, alpha = 2 / (n + 1)) => { const out = []; let e = null, c = 0; for (const v of s) { if (v == null) { out.push(e == null || c < n ? null : e); continue; } e = e == null ? v : v * alpha + e * (1 - alpha); c++; out.push(c < n ? null : e); } return out; };
 export const rma = (s, n) => ema(s, n, 1 / n);
 export const wma = (s, n) => s.map((_, i) => { if (i < n - 1) return null; let t = 0, w = 0; for (let k = 0; k < n; k++) { const v = s[i - k]; if (v == null) return null; t += v * (n - k); w += n - k; } return t / w; });
-export const stdev = (s, n) => { const m = sma(s, n); return s.map((_, i) => (m[i] == null ? null : Math.sqrt(s.slice(i - n + 1, i + 1).reduce((a, x) => a + (x - m[i]) ** 2, 0) / n))); };
-export const highest = (s, n) => s.map((_, i) => (i < n - 1 ? null : Math.max(...s.slice(i - n + 1, i + 1).map(x => x ?? -Infinity))));
-export const lowest = (s, n) => s.map((_, i) => (i < n - 1 ? null : Math.min(...s.slice(i - n + 1, i + 1).map(x => x ?? Infinity))));
-export const sum = (s, n) => s.map((_, i) => (i < n - 1 ? null : s.slice(i - n + 1, i + 1).reduce((a, x) => a + (x ?? 0), 0)));
+export const stdev = (s, n) => { const m = sma(s, n); return s.map((_, i) => { if (m[i] == null) return null; let t = 0; for (let k = i - n + 1; k <= i; k++) t += (s[k] - m[i]) ** 2; return Math.sqrt(t / n); }); };
+// The highest (or lowest) of the last n in one pass: `q` holds only the values that can still win.
+const extreme = (s, n, beats, none) => { const q = [], out = []; let h = 0; for (let i = 0; i < s.length; i++) { const v = s[i] ?? none; while (q.length > h && !beats(q[q.length - 1][1], v)) q.pop(); q.push([i, v]); while (q[h][0] <= i - n) h++; out.push(i < n - 1 ? null : q[h][1]); } return out; };
+export const highest = (s, n) => extreme(s, n, (a, b) => a > b, -Infinity);
+export const lowest = (s, n) => extreme(s, n, (a, b) => a < b, Infinity);
+export const sum = (s, n) => s.map((_, i) => { if (i < n - 1) return null; let t = 0; for (let k = i - n + 1; k <= i; k++) t += s[k] ?? 0; return t; });
 export const change = (s, n = 1) => s.map((v, i) => (i < n || v == null || s[i - n] == null ? null : v - s[i - n]));
 export const roc = (s, n) => s.map((v, i) => (i < n || v == null || !s[i - n] ? null : (v / s[i - n] - 1) * 100));
 export const shift = (s, n) => s.map((_, i) => (i - n >= 0 && i - n < s.length ? s[i - n] : null));
+const below = (s, from, to, v) => { let n = 0; for (let k = from; k < to; k++) if (s[k] != null && s[k] < v) n++; return n; };
 const zip = (a, b, f) => a.map((x, i) => (x == null || b[i] == null ? null : N(f(x, b[i], i))));
 const map = (a, f) => a.map((x, i) => (x == null ? null : N(f(x, i))));
 export const tr = b => b.map((x, i) => (i ? Math.max(x.h - x.l, Math.abs(x.h - b[i - 1].c), Math.abs(x.l - b[i - 1].c)) : x.h - x.l));
@@ -113,7 +116,7 @@ def('dpo', 'Detrended price oscillator', 'Momentum', 'sub', { length: 20 }, (b, 
 def('coppock', 'Coppock curve', 'Momentum', 'sub', { long: 14, short: 11, length: 10 }, (b, p) => one('Coppock', wma(zip(roc(C(b), p.long), roc(C(b), p.short), (a, c) => a + c), p.length)), { levels: [0] });
 def('fisher', 'Fisher transform', 'Momentum', 'sub', { length: 9 }, (b, p) => { const hh = highest(HL2(b), p.length), ll = lowest(HL2(b), p.length), out = []; let v = 0, f = 0; HL2(b).forEach((x, i) => { if (hh[i] == null) { out.push(null); return; } v = 0.66 * ((x - ll[i]) / ((hh[i] - ll[i]) || 1) - 0.5) + 0.67 * v; v = Math.max(-0.999, Math.min(0.999, v)); f = 0.5 * Math.log((1 + v) / (1 - v)) + 0.5 * f; out.push(f); }); return [{ name: 'Fisher', values: out }, { name: 'Trigger', values: shift(out, 1) }]; }, { levels: [0] });
 def('rvi', 'Relative vigor index', 'Momentum', 'sub', { length: 10 }, (b, p) => { const r = zip(sum(b.map(x => x.c - x.o), p.length), sum(b.map(x => x.h - x.l), p.length), (a, c) => (c ? a / c : 0)); return [{ name: 'RVI', values: r }, { name: 'Signal', values: sma(r, 4) }]; }, { levels: [0] });
-def('crsi', 'Connors RSI', 'Momentum', 'sub', { rsi: 3, streak: 2, rank: 100 }, (b, p) => { const c = C(b), st = []; let s = 0; c.forEach((v, i) => { s = !i ? 0 : v > c[i - 1] ? (s > 0 ? s + 1 : 1) : v < c[i - 1] ? (s < 0 ? s - 1 : -1) : 0; st.push(s); }); const r1 = rsi(c, p.rsi), r2 = rsi(st, p.streak), ch = roc(c, 1), pr = ch.map((v, i) => (i < p.rank || v == null ? null : ch.slice(i - p.rank, i).filter(x => x != null && x < v).length / p.rank * 100)); return one('CRSI', r1.map((v, i) => (v == null || r2[i] == null || pr[i] == null ? null : (v + r2[i] + pr[i]) / 3))); }, { levels: [10, 90], range: [0, 100] });
+def('crsi', 'Connors RSI', 'Momentum', 'sub', { rsi: 3, streak: 2, rank: 100 }, (b, p) => { const c = C(b), st = []; let s = 0; c.forEach((v, i) => { s = !i ? 0 : v > c[i - 1] ? (s > 0 ? s + 1 : 1) : v < c[i - 1] ? (s < 0 ? s - 1 : -1) : 0; st.push(s); }); const r1 = rsi(c, p.rsi), r2 = rsi(st, p.streak), ch = roc(c, 1), pr = ch.map((v, i) => (i < p.rank || v == null ? null : below(ch, i - p.rank, i, v) / p.rank * 100)); return one('CRSI', r1.map((v, i) => (v == null || r2[i] == null || pr[i] == null ? null : (v + r2[i] + pr[i]) / 3))); }, { levels: [10, 90], range: [0, 100] });
 def('elder', 'Elder ray (bull and bear power)', 'Momentum', 'sub', { length: 13 }, (b, p) => { const e = ema(C(b), p.length); return [{ name: 'Bull power', values: zip(H(b), e, (a, c) => a - c), hist: true }, { name: 'Bear power', values: zip(L(b), e, (a, c) => a - c) }]; }, { levels: [0] });
 def('smi', 'Stochastic momentum index', 'Momentum', 'sub', { length: 10, smooth: 3 }, (b, p) => { const hh = highest(H(b), p.length), ll = lowest(L(b), p.length), m = b.map((x, i) => (hh[i] == null ? null : x.c - (hh[i] + ll[i]) / 2)), r = zip(hh, ll, (a, c) => a - c), s = zip(ema(ema(m, p.smooth), p.smooth), ema(ema(r, p.smooth), p.smooth), (a, c) => (c ? 200 * a / c : 0)); return [{ name: 'SMI', values: s }, { name: 'Signal', values: ema(s, p.smooth) }]; }, { levels: [-40, 40] });
 def('rmi', 'Relative momentum index', 'Momentum', 'sub', { length: 14, momentum: 5 }, (b, p) => { const d = change(C(b), p.momentum), u = rma(d.map(x => Math.max(x ?? 0, 0)), p.length), w = rma(d.map(x => Math.max(-(x ?? 0), 0)), p.length); return one('RMI', zip(u, w, (a, c) => (c ? 100 - 100 / (1 + a / c) : 100))); }, { levels: [30, 70], range: [0, 100] });
@@ -127,7 +130,7 @@ def('stc', 'Schaff trend cycle', 'Momentum', 'sub', { fast: 23, slow: 50, cycle:
 def('rwi', 'Random walk index', 'Momentum', 'sub', { length: 14 }, (b, p) => { const a = atr(b, p.length); return [{ name: 'RWI high', values: b.map((x, i) => (i < p.length || !a[i] ? null : (x.h - b[i - p.length].l) / (a[i] * Math.sqrt(p.length)))) }, { name: 'RWI low', values: b.map((x, i) => (i < p.length || !a[i] ? null : (b[i - p.length].h - x.l) / (a[i] * Math.sqrt(p.length)))) }]; }, { levels: [1] });
 def('tii', 'Trend intensity index', 'Momentum', 'sub', { length: 30 }, (b, p) => { const m = sma(C(b), p.length), d = zip(C(b), m, (a, c) => a - c), half = Math.floor(p.length / 2), u = sum(d.map(x => Math.max(x ?? 0, 0)), half), w = sum(d.map(x => Math.max(-(x ?? 0), 0)), half); return one('TII', zip(u, w, (a, c) => (a + c ? 100 * a / (a + c) : 50))); }, { levels: [20, 80], range: [0, 100] });
 def('zscore', 'Z-score', 'Momentum', 'sub', { length: 20 }, (b, p) => one('Z', zip(zip(C(b), sma(C(b), p.length), (a, c) => a - c), stdev(C(b), p.length), (a, s) => (s ? a / s : 0))), { levels: [-2, 0, 2] });
-def('obvmom', 'Price momentum percentile (1 year)', 'Momentum', 'sub', { length: 252 }, (b, p) => one('Percentile', C(b).map((v, i, c) => (i < p.length ? null : c.slice(i - p.length, i).filter(x => x < v).length / p.length * 100))), { levels: [20, 80], range: [0, 100] });
+def('obvmom', 'Price momentum percentile (1 year)', 'Momentum', 'sub', { length: 252 }, (b, p) => one('Percentile', C(b).map((v, i, c) => (i < p.length ? null : below(c, i - p.length, i, v) / p.length * 100))), { levels: [20, 80], range: [0, 100] });
 // Trend strength
 def('adx', 'Average directional index (ADX)', 'Trend strength', 'sub', { length: 14 }, (b, p) => one('ADX', dmi(b, p.length).adx), { levels: [20, 40], range: [0, 100] });
 def('dmi', 'Directional movement (+DI / -DI / ADX)', 'Trend strength', 'sub', { length: 14 }, (b, p) => { const d = dmi(b, p.length); return [{ name: '+DI', values: d.pdi }, { name: '-DI', values: d.mdi }, { name: 'ADX', values: d.adx }]; }, { levels: [20], range: [0, 100] });
@@ -176,7 +179,7 @@ def('vwapdev', 'Distance from VWAP (%)', 'Volume', 'sub', {}, b => { const v = I
 def('cumdelta', 'Up/down volume (cumulative)', 'Volume', 'sub', {}, b => one('Up-down volume', cumsum(b.map(x => (x.c >= x.o ? x.v : -x.v)))));
 def('volprofile', 'Volume by price (last 120 bars, as levels)', 'Volume', 'price', {}, b => { const win = b.slice(-120), lo = Math.min(...win.map(x => x.l)), hi = Math.max(...win.map(x => x.h)), bins = 12, w = (hi - lo) / bins || 1, vol = Array(bins).fill(0); win.forEach(x => { vol[Math.min(bins - 1, Math.floor((x.c - lo) / w))] += x.v; }); const top = vol.indexOf(Math.max(...vol)), poc = lo + (top + 0.5) * w; return [{ name: 'Most traded price', values: b.map((_, i) => (i >= b.length - 120 ? poc : null)) }]; });
 // Statistics and relative measures
-def('pctchange', 'Change since the first bar (%)', 'Statistics', 'sub', {}, b => one('Change %', C(b).map(v => (v / C(b)[0] - 1) * 100)), { levels: [0] });
+def('pctchange', 'Change since the first bar (%)', 'Statistics', 'sub', {}, b => one('Change %', C(b).map((v, _, c) => (v / c[0] - 1) * 100)), { levels: [0] });
 def('logret', 'Daily log return', 'Statistics', 'sub', {}, b => [{ name: 'Log return', values: C(b).map((v, i, c) => (i ? Math.log(v / c[i - 1]) * 100 : null)), hist: true }], { levels: [0] });
 def('sharpe', 'Rolling Sharpe ratio (yearly)', 'Statistics', 'sub', { length: 63 }, (b, p) => { const r = C(b).map((v, i, c) => (i ? v / c[i - 1] - 1 : 0)); return one('Sharpe', zip(sma(r, p.length), stdev(r, p.length), (m, s) => (s ? m / s * Math.sqrt(252) : null))); }, { levels: [0, 1] });
 def('autocorr', 'Autocorrelation (lag 1)', 'Statistics', 'sub', { length: 50 }, (b, p) => { const r = C(b).map((v, i, c) => (i ? v / c[i - 1] - 1 : 0)); return one('Autocorr', r.map((_, i) => { if (i < p.length) return null; const a = r.slice(i - p.length + 1, i + 1), x = a.slice(1), y = a.slice(0, -1), mx = x.reduce((s, v) => s + v, 0) / x.length, my = y.reduce((s, v) => s + v, 0) / y.length; let c = 0, vx = 0, vy = 0; x.forEach((v, k) => { c += (v - mx) * (y[k] - my); vx += (v - mx) ** 2; vy += (y[k] - my) ** 2; }); return vx && vy ? c / Math.sqrt(vx * vy) : 0; })); }, { levels: [0], range: [-1, 1] });
@@ -193,4 +196,14 @@ export function compute(id, bars, params = {}) {
   const d = byId(id); if (!d) throw new Error(`Unknown indicator ${id}`);
   const p = { ...d.params }; for (const [k, v] of Object.entries(params || {})) if (k in p && isFinite(+v)) p[k] = +v;
   return { def: d, params: p, lines: d.calc(bars, p) };
+}
+// P-10: the same answer kept per set of bars, indicator and settings, so panels and redraws share it. It is worked
+// out again only when a bar arrives or the last one changes (the whole library takes a fraction of a frame each).
+const KEPT = new WeakMap(), MAX_KEPT = 40;
+export function computeKept(id, bars, params = {}) {
+  const z = bars.at(-1), stamp = z ? `${bars.length}:${z.t}:${z.o}:${z.h}:${z.l}:${z.c}:${z.v}` : '0';
+  let k = KEPT.get(bars); if (k?.stamp !== stamp) KEPT.set(bars, k = { stamp, m: new Map() });
+  const key = id + JSON.stringify(params || {}); let r = k.m.get(key);
+  if (!r) { if (k.m.size >= MAX_KEPT) k.m.delete(k.m.keys().next().value); k.m.set(key, r = compute(id, bars, params)); }
+  return r;
 }

@@ -53,14 +53,34 @@ const date = t => new Date(t).toLocaleString();
 const PREFETCH = window.parent !== window && new URLSearchParams(location.search).has('prefetch');
 if (PREFETCH) Object.assign(window, { alert: () => {}, confirm: () => false, prompt: () => null });
 const SWR = new Map(), SWR_SKIP = /^\/(auth|alpaca\/stream|notifications|admin\/agents|sponsored)/;
-const KEEP_KEY = 'qp_keep';
+const KEEP_KEY = 'qp_keep', LAST_KEY = 'qp_last';
+// P-01: the app opens on the page used last on this device (within 12 hours; Settings can turn it off).
+// Only the page's name is kept, never an admin page, and signing out forgets it.
+if (!PREFETCH && location.pathname === '/app' && !location.hash && !location.search) try {
+  const l = JSON.parse(localStorage.getItem(LAST_KEY) || 'null');
+  if (l && localStorage.getItem('qp_home_first') !== '1' && Date.now() - l.at < 432e5 && /^[a-z][a-z0-9/-]{1,40}$/.test(l.r)) history.replaceState(null, '', '/app#/' + l.r);
+} catch {}
+const keepLast = route => { if (!ME || ME.confirmEmail || AUTH_PAGES.has(route) || /^(admin|start$|logout|assist$|open-account)/.test(route)) return; try { localStorage.setItem(LAST_KEY, JSON.stringify({ r: route, at: Date.now() })); } catch {} };
+// Saved numbers on screen while fresh ones load: a small line says from when they are.
+const savedNote = { n: 0, at: 0, t: null, failed: false };
+function savedStart(at) { if (PREFETCH) return; savedNote.at = savedNote.n++ ? Math.min(savedNote.at, at) : at; savedNote.failed = false; clearTimeout(savedNote.t); savedNote.t = setTimeout(savedDraw, 500); }
+function savedEnd(ok) { if (PREFETCH) return; savedNote.n = Math.max(0, savedNote.n - 1); if (!ok) savedNote.failed = true; if (!savedNote.n) { clearTimeout(savedNote.t); savedDraw(); } }
+function savedDraw() {
+  let el = $('#savedNote'); const show = ME && (savedNote.n > 0 || savedNote.failed) && Date.now() - savedNote.at > 60e3;
+  if (!show) return el?.remove();
+  if (!el) { el = document.createElement('div'); el.id = 'savedNote'; el.setAttribute('role', 'status'); document.body.append(el); }
+  const d = new Date(savedNote.at), same = d.toDateString() === new Date().toDateString();
+  el.innerHTML = `<span>Last updated ${esc(d.toLocaleString([], same ? { hour: 'numeric', minute: '2-digit' } : { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))}. ${savedNote.n ? 'Getting new numbers…' : 'New numbers did not load.'}</span>${savedNote.n ? '' : ' <button type="button" class="small ghost">Try again</button>'}`;
+  const b = el.querySelector('button'); if (b) b.onclick = () => { savedNote.failed = false; el.remove(); render({ quiet: true }); };
+}
 let commsFor = null; // the user the SMS and voice drawer was started for
 let swrOn = false, swrRedraw = null, keepTimer = null;
 // Small saves (seen markers, settings of one area) only forget that area; anything else forgets all.
-const LIGHT = /^\/(prefs|learn\/ack|sponsored)\//;
-const keepLoad = uid => { try { const k = JSON.parse(sessionStorage.getItem(KEEP_KEY) || 'null'); if (!k || k.uid !== uid || Date.now() - k.at > 864e5) return; for (const [p, d] of k.e) SWR.set(p, { at: k.at, data: d, json: JSON.stringify(d), ok: true, p: Promise.resolve(d), kept: true }); } catch {} };
-const keepSave = () => { clearTimeout(keepTimer); keepTimer = setTimeout(() => { if (!ME) return; try { const e = [...SWR].filter(([, v]) => v.ok && !v.kept && v.json.length < 60000).slice(-60).map(([k, v]) => [k, v.data]); sessionStorage.setItem(KEEP_KEY, JSON.stringify({ uid: ME.email || ME.phone, at: Date.now(), e })); } catch {} }, 1500); };
-const keepClear = () => { SWR.clear(); commsFor = null; document.dispatchEvent(new Event('qp:signout')); try { navigator.serviceWorker?.controller?.postMessage('qp-clear-user'); } catch {} try { sessionStorage.removeItem(KEEP_KEY); localStorage.removeItem('qp_me'); localStorage.removeItem('qp_hdr_scope'); } catch {} };
+// Counting a visit changes nothing a page shows, so it must not empty the memory (it did on every page until 2026-12-29).
+const LIGHT = /^\/(prefs|learn\/ack|sponsored|a\/track)(\/|$)/;
+const keepLoad = uid => { try { const k = JSON.parse(sessionStorage.getItem(KEEP_KEY) || 'null'); if (!k || k.uid !== uid || Date.now() - k.at > 864e5) return; for (const [p, d, at = k.at, used = 0] of k.e) if (Date.now() - at < 864e5) SWR.set(p, { at, used, data: d, json: JSON.stringify(d), ok: true, p: Promise.resolve(d), kept: true }); } catch {} };
+const keepSave = () => { if (keepTimer || PREFETCH) return; /* not put off again and again while the background loader works */ keepTimer = setTimeout(() => { keepTimer = null; if (!ME) return; try { const e = [...SWR].filter(([, v]) => v.ok && v.json.length < 60000).sort((a, b) => (a[1].used || 0) - (b[1].used || 0)).slice(-60).map(([k, v]) => [k, v.data, v.at, v.used || 0]); sessionStorage.setItem(KEEP_KEY, JSON.stringify({ uid: ME.email || ME.phone, at: Date.now(), e })); } catch {} }, 1500); };
+const keepClear = () => { SWR.clear(); commsFor = null; document.dispatchEvent(new Event('qp:signout')); try { navigator.serviceWorker?.controller?.postMessage('qp-clear-user'); } catch {} try { sessionStorage.removeItem(KEEP_KEY); localStorage.removeItem('qp_me'); localStorage.removeItem(LAST_KEY); localStorage.removeItem('qp_hdr_scope'); } catch {} };
 // Orders sent from any ticket: a toast when they fill, wait or are rejected (public/fx.js).
 const ORDER_PATH = /^\/(orders|alpaca\/orders|paper\/orders)$/;
 async function api(path, opts = {}, retried) {
@@ -81,25 +101,27 @@ async function apiOnce(path, opts = {}, retried) {
   if (!get && !retried && !opts.checked && opts.body && /^\/(orders|alpaca\/orders)$/.test(path) && (EXTRAS.devil || EXTRAS.coach || EXTRAS.taxticket)) {
     if (!(await (await import('./pages/extras.js')).beforeOrder(shared, opts.body))) throw new Error('The order was not sent.');
   }
-  if (!get && ACCTS) ACCTS.at = 0; // a change may have connected or removed an account: the list is read again
+  if (!get && ACCTS && !LIGHT.test(path)) ACCTS.at = 0; // a change may have connected or removed an account: the list is read again
   if (!get) { if (LIGHT.test(path)) { const top = path.split('/')[1]; for (const k of [...SWR.keys()]) if (k.split(/[/?]/)[1] === top) SWR.delete(k); } else SWR.clear(); }
   else if (!SWR_SKIP.test(path)) {
-    const hit = SWR.get(path), age = hit ? Date.now() - hit.at : Infinity;
+    const hit = SWR.get(path), age = hit ? Date.now() - hit.at : Infinity, used = () => { const h = SWR.get(path); if (h && !PREFETCH) h.used = Date.now(); }; // what the person opened is kept first
+    if (hit) used();
     if (hit && age < 3000 && !hit.kept) return structuredClone(await hit.p);
     if (hit && swrOn && (age < 600e3 || hit.kept) && hit.ok) {
       const route = location.hash;
       // Refreshed once in the background; the remembered copy stays until the fresh one arrives.
       if (!hit.refreshing) {
-        hit.refreshing = true;
+        hit.refreshing = true; savedStart(hit.at);
         apiCall(path, {}).then(d => {
+          savedEnd(true);
           const json = JSON.stringify(d);
-          SWR.set(path, { at: Date.now(), data: d, json, ok: true, p: Promise.resolve(d) }); keepSave();
+          SWR.set(path, { at: Date.now(), used: Date.now(), data: d, json, ok: true, p: Promise.resolve(d) }); keepSave();
           if (json !== hit.json && location.hash === route) { clearTimeout(swrRedraw); swrRedraw = setTimeout(() => location.hash === route && !userBusySince(render.startedAt) && render({ quiet: true }), 150); }
-        }).catch(() => { hit.refreshing = false; });
+        }).catch(() => { hit.refreshing = false; savedEnd(false); });
       }
       return structuredClone(hit.data);
     }
-    return structuredClone(await fetchJson(path).then(p => p));
+    const got = structuredClone(await fetchJson(path)); used(); return got;
   }
   return apiCall(path, opts, retried);
 }
@@ -886,7 +908,7 @@ async function render(opts) {
   // Only the newest redraw is ever shown: an older one that finishes later is dropped.
   const mine = render.seq = (render.seq || 0) + 1;
   const swap = quiet || samePage;
-  if (route !== render.last) { view.className = 'enter'; render.last = route; if (!PREFETCH) countVisit(page); }
+  if (route !== render.last) { view.className = 'enter'; render.last = route; if (!PREFETCH) { countVisit(page); keepLast(route); savedNote.failed = false; if (!savedNote.n) $('#savedNote')?.remove(); } }
   const keepY = scrollY;
   if (swap) { $('#view').style.position = 'relative'; view.style.cssText = 'visibility:hidden;position:absolute;left:0;right:0;top:0'; $('#view').append(view); }
   else {
@@ -1044,7 +1066,7 @@ addEventListener('message', e => {
   if (e.origin !== location.origin || PREFETCH) return;
   const d = e.data?.qpData; if (!d) return;
   const [path, data] = d, json = JSON.stringify(data);
-  SWR.set(path, { at: Date.now(), data, json, ok: true, p: Promise.resolve(data) }); keepSave();
+  SWR.set(path, { at: Date.now(), used: SWR.get(path)?.used, data, json, ok: true, p: Promise.resolve(data) }); keepSave();
 });
 let pfQuietUntil = 0;
 for (const ev of ['pointerdown', 'keydown', 'touchstart']) addEventListener(ev, () => { pfQuietUntil = Date.now() + 2000; }, { capture: true, passive: true });
@@ -2336,6 +2358,14 @@ lazyRoutes(() => import('./pages/ofilab.js'), 'registerOfiLab', shared, ["ofi"])
 lazyRoutes(() => import('./pages/speedlab.js'), 'registerSpeedLab', shared, ['speedlab']); // HOME-02F
 lazyRoutes(() => import('./pages/growth.js'), 'registerGrowth', shared, ["diversify", "newspicks", "intraday", "dividends", "passive", "active"]);
 
+// Settings: open on the page used last, or always on Home.
+{ const base = routes.settings; routes.settings = async (view, q) => {
+  await base(view, q);
+  const el = document.createElement('div'); el.className = 'card'; el.id = 'openOn';
+  el.innerHTML = `<h2>When the app opens</h2><label class="chk"><input type="checkbox" ${localStorage.getItem('qp_home_first') === '1' ? '' : 'checked'}> Open the page I used last</label><p class="mu">On this device, for 12 hours. Otherwise it opens on Home.</p>`;
+  el.querySelector('input').onchange = e => { try { e.target.checked ? localStorage.removeItem('qp_home_first') : localStorage.setItem('qp_home_first', '1'); } catch {} };
+  ($('.set-sec .set-one, .set-sec .grid', view) || view).append(el);
+}; }
 // Static files are cached for instant repeat visits (sw.js); pages and data always come fresh.
 if (!PREFETCH && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
 // The hidden copy opens with the app; a few seconds later it starts loading every section.

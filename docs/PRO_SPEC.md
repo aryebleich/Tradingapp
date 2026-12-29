@@ -167,16 +167,16 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 
 | ID | Feature | Status | Notes |
 | --- | --- | --- | --- |
-| P-01 | Instant startup | to check | |
-| P-02 | Freeze prevention | to check | |
-| P-03 | Real-time data streaming | to check | |
+| P-01 | Instant startup | done | Not yet: numbers saved after the tab closes (kept for the tab only, for privacy) |
+| P-02 | Freeze prevention | done | Pauses logged in Admin → Hosting |
+| P-03 | Real-time data streaming | done | One stream per tab (Server-Sent Events); positions beyond 30 update with the page |
 | P-04 | Fast multi-chart loading | to check | |
-| P-05 | Low resource use | to check | |
+| P-05 | Low resource use | done | Tried with a slowed processor; a real low-end phone is still to do |
 | P-06 | Instant workspace switching | to check | |
 | P-07 | Fast order submission | to check | |
 | P-08 | Instant execution feedback | to check | |
 | P-09 | Fast options chains | to check | |
-| P-10 | Indicator optimization | to check | |
+| P-10 | Indicator optimization | done | Kept results; slowest 11 ms on 5,000 bars |
 
 ## Interface and experience
 

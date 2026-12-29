@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "PRO-02",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-29 03:31",
-        "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Speed foundations: P-01, P-02, P-03, P-05, P-10. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -483,6 +473,15 @@
       }
     ],
     "done": [
+      {
+        "id": "PRO-02",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-29 03:45",
+        "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Speed foundations: P-01, P-02, P-03, P-05, P-10. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
+      },
       {
         "id": "PRO-01",
         "state": "done",
@@ -2887,6 +2886,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-29 03:45 UTC",
+      "assistant": "Claude",
+      "task": "PRO-02",
+      "state": "done",
+      "last_sha": "see git log (the PRO-02 commit on main).",
+      "changed": "public/live-prices.js (new), public/pages/trading.js, public/fx.js, public/indicators.js, public/chart.js, public/ws-charts.js, public/app.js, public/sw.js, public/freeze-guard.js, src/core/client-perf.js, public/pages/admin-ops.js, public/error-report.js.",
+      "checks": "npm test, clean-check, and timings in a browser with the processor slowed 4 times (PERFORMANCE.md). Not tried on a real low-end phone, or with a live price feed.",
+      "blockers": "none.",
+      "next_action": "PRO-03, starting with U-01 (one set of design tokens in public/theme.css, then the pages that still use their own sizes and colors)."
+    },
+    {
       "at": "2026-12-29 03:14 UTC",
       "assistant": "Claude",
       "task": "PRO-01",
@@ -2984,17 +2994,6 @@
       "checks": "Android unit tests (CommsTest), 74 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
       "blockers": "none. Not tried with a real number: the text line is off until the owner turns it on (TEXT-01).",
       "next_action": "MOBILE-37 part 6: the My business pages native in the app (start with the business dashboard and invoices)."
-    },
-    {
-      "at": "2026-12-28 20:41 UTC",
-      "assistant": "Claude",
-      "task": "WS-01",
-      "state": "done",
-      "last_sha": "see git log (the WS-01 commit on main).",
-      "changed": "public/pages/workspace.js, public/ws-core.js, public/ws-charts.js, the menu (public/app.js, src/admin/sections.js), src/core/settings.js (boards); the old page left public/pages/protect.js.",
-      "checks": "npm test, clean-check; dragging, resizing, undo, saving, the ticket (paper) and all chart types in a browser at 390 and 1280 px, light and dark. Not tried with live market prices or on a real phone.",
-      "blockers": "none.",
-      "next_action": "TREND-07, look back at a panel's rule (public/panels.js)."
     }
   ]
 }

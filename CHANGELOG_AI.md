@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-29 · Claude · PRO-02: speed (P-01, P-02, P-03, P-05, P-10)
+
+- P-01: a usage count on every page visit was emptying everything the app remembered, so pages loaded in the background were loaded again. Fixed: a page opened before draws at once from its saved numbers, with a "Last updated" line while new ones load, and "Try again" if they don't. The app opens on the page used last (12 hours, this device; Settings turns it off). On a slow connection, or during a server restart, the saved app page opens after 0.6 s.
+- P-02: charts are drawn at most once per screen refresh and look their colors up once per drawing. Pauses of 50 to 200 ms are counted per page in Admin → Hosting.
+- P-03, P-05: one live-price connection per tab (public/live-prices.js) shared by every part of a page. It follows only the watchlist rows on screen, closes in a background tab and reconnects by itself.
+- P-10: indicator results are kept until a bar changes. The slowest of 129 went from 168 ms to 11 ms on 5,000 bars, with the same results.
+- Tests: test/live-prices.test.js, test/sw.test.js, test/freeze-guard.test.js. Rollback: revert the commit.
+
 ## 2026-12-29 · Claude · PRO-01: website fixes W-01 to W-07
 
 - W-01: the sign-in and sign-up pages stand alone with the logo and a way home, also for a browser that is still signed in or remembers an earlier visit. Signing out clears the email from the page. The beta notice shows once: the message, or the tag after it is closed.

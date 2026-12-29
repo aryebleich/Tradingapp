@@ -14,6 +14,7 @@
 //  • while the user scrolls or swipes, the turning borders pause (passive listeners: never delay touch);
 //  • on touch screens and low-end devices (fx-lite) the borders stand still, without blur;
 //  • a price flashes at most once a second, and only a few at once (no strobing, WCAG 2.3.1).
+import { hub } from './live-prices.js';
 const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const calm = () => typeof document !== 'undefined' && document.body?.classList.contains('calm');
 const safe = fn => function (...a) { try { return fn.apply(this, a); } catch { return undefined; } };
@@ -211,11 +212,6 @@ export async function wireTape(el, { api, symbols, live }) {
 }
 // Live prices over the app's stream (Server-Sent Events) for pages without their own: closed by `leave`.
 export function stream(symbols, onUpdate, onState = () => {}, leave = () => {}) {
-  const list = [...new Set(symbols)].filter(Boolean).slice(0, 30);
-  if (!list.length || typeof EventSource !== 'function') return onState(false);
-  const es = new EventSource('/api/alpaca/stream?symbols=' + encodeURIComponent(list.join(',')));
-  es.onmessage = e => { onState(true); try { JSON.parse(e.data).forEach(onUpdate); } catch {} };
-  es.onerror = () => onState(false);
-  es.addEventListener('hello', e => { try { const on = !!JSON.parse(e.data).live; onState(on); if (!on) es.close(); } catch {} });
-  leave(() => es.close());
+  const sub = hub.subscribe(symbols, onUpdate, onState);
+  leave(sub.stop);
 }

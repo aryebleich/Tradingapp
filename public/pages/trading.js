@@ -17,6 +17,7 @@ import { hintHtml as hotkeyHint } from './hotkeys.js';
 import { tradingSession } from '../market-calendar.js';
 import { whenHtml, wireWhen, reviewAndSchedule, closeLater, scheduledFor, scheduledCells, wireScheduled, SCHEDULED_NOTE } from './when.js';
 import { profileCard } from './profile.js';
+import * as LP from '../live-prices.js';
 let H; // helpers from app.js
 
 export function registerTrading(routes, helpers) {
@@ -38,17 +39,15 @@ const ago = t => { const m = Math.round((Date.now() - new Date(t)) / 60000); ret
 const SK = '<span class="fx-sk"></span>'; // a shimmering placeholder while a number loads
 const OPEN_STATUSES = ['new', 'accepted', 'pending_new', 'partially_filled', 'held', 'accepted_for_bidding', 'pending_replace', 'calculated'];
 
-// Live quotes over Server-Sent Events; closed automatically when the page changes.
+// Live quotes over the tab's one shared stream (public/live-prices.js); let go when the page changes.
 // onState(true|false): connected or not (the live dot on the ticker tape).
 function live(symbols, onUpdate, onState = () => {}) {
-  const list = [...new Set(symbols)].filter(Boolean).slice(0, 30);
-  if (!list.length || typeof EventSource !== 'function') return onState(false);
-  const es = new EventSource('/api/alpaca/stream?symbols=' + encodeURIComponent(list.join(',')));
-  es.onmessage = e => { onState(true); try { JSON.parse(e.data).forEach(onUpdate); } catch {} };
-  es.onerror = () => onState(false);
-  es.addEventListener('hello', e => { try { const on = !!JSON.parse(e.data).live; onState(on); if (!on) es.close(); } catch {} });
-  H.onLeave(() => es.close());
+  const sub = LP.hub.subscribe(symbols, onUpdate, onState);
+  H.onLeave(sub.stop);
+  return sub;
 }
+// A list of rows: only the ones on screen (and a screen above and below) stay live.
+const liveRows = (rows, symOf, sub) => { if (rows.length) H.onLeave(LP.followVisible(rows, symOf, sub)); };
 // Re-run a drawing function when the window width changes, for as long as the page is open.
 function onResize(fn) {
   let t, w = innerWidth;
@@ -877,7 +876,7 @@ async function positions(view) {
   // Crypto positions are reported as BTCUSD; the price stream uses BTC/USD.
   const streamSym = p => (p.assetClass === 'crypto' && !p.symbol.includes('/') ? p.symbol.replace(/(USDT|USDC|USD|BTC)$/, '/$1') : p.symbol);
   const back = Object.fromEntries(ps.filter(p => p.assetClass !== 'us_option').map(p => [streamSym(p), p.symbol]));
-  live(Object.keys(back), u => {
+  live(Object.keys(back).slice(0, LP.MAX), u => {
     const cell = H.$(`tr[data-sym="${CSS.escape(back[u.symbol] || u.symbol)}"] [data-px]`, view);
     if (cell && u.price != null) { const old = +cell.textContent.replace(/,/g, ''); cell.textContent = fmt(u.price); flash(cell, u.price, old); }
   });
@@ -1202,7 +1201,8 @@ async function watchlists(view, q) {
   };
   if (syms.length) {
     prices().catch(e => { H.$('#wlErr', box).textContent = e.message; }).finally(() => { for (const c of box.querySelectorAll('td .fx-sk')) c.replaceWith('-'); });
-    live(syms, u => { const r = row(u.symbol); if (!r || u.price == null) return; const el = H.$('[data-px]', r), old = +el.textContent.replace(/,/g, ''); el.textContent = fmt(u.price); flash(el, u.price, old); if (prev[u.symbol]) change(r, (u.price / prev[u.symbol] - 1) * 100); });
+    const wlLive = live(syms.slice(0, LP.MAX), u => { const r = row(u.symbol); if (!r || u.price == null) return; const el = H.$('[data-px]', r), old = +el.textContent.replace(/,/g, ''); el.textContent = fmt(u.price); flash(el, u.price, old); if (prev[u.symbol]) change(r, (u.price / prev[u.symbol] - 1) * 100); });
+    liveRows(syms.map(row).filter(Boolean), r => r.dataset.s, wlLive);
   }
   H.$('#add', box).onsubmit = async e => { e.preventDefault(); try { await H.api(base + '/assets', { body: H.form(e.target) }); H.render(); } catch (err) { H.$('#wlErr', box).textContent = err.message; } };
   H.$$('[data-rm]', box).forEach(b => H.act(b, async () => { await H.api(`${base}/assets/${encodeURIComponent(b.dataset.rm)}`, { method: 'DELETE' }); H.render(); return ''; }));
