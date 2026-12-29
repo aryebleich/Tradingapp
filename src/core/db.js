@@ -1354,6 +1354,10 @@ const MIGRATIONS = [
   'ALTER TABLE users ADD COLUMN signup_from TEXT',
   'ALTER TABLE users ADD COLUMN email_needed INTEGER NOT NULL DEFAULT 0', // EMAIL-01: signed up while the switch was on
   'CREATE TABLE IF NOT EXISTS email_codes (user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, code_hash TEXT, expires INTEGER NOT NULL DEFAULT 0, tries INTEGER NOT NULL DEFAULT 0, sends INTEGER NOT NULL DEFAULT 0, day_at INTEGER NOT NULL)',
+  // GROW-08: the creator program (src/billing/creators.js).
+  "CREATE TABLE IF NOT EXISTS creators (user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, channel TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'waiting', rules_v TEXT NOT NULL, agreed_at INTEGER NOT NULL, note TEXT NOT NULL DEFAULT '')",
+  "CREATE TABLE IF NOT EXISTS creator_posts (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, url TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'waiting', note TEXT NOT NULL DEFAULT '', at INTEGER NOT NULL)",
+  'CREATE INDEX IF NOT EXISTS ix_creator_posts_user ON creator_posts (user_id)',
   'ALTER TABLE users ADD COLUMN web_at INTEGER',
   'ALTER TABLE users ADD COLUMN app_at INTEGER',
   // VON-02: how many automatic replies went out each day, for the whole number.

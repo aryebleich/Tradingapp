@@ -222,6 +222,7 @@ export function registerSchedule(own, kit) {
       <div class="stat"><span>Credit earned</span><b class="pos">${money(r.credit)}</b></div></div></div>
     ${r.milestones?.length ? `<div class="card"><h2>Bonus milestones</h2>${r.next ? `<p class="mu">${r.next.at - r.paying} more subscribed ${r.next.at - r.paying === 1 ? 'friend' : 'friends'} to your next bonus of <b>${money(r.next.bonus)}</b>.</p><div class="ob-bar"><i style="width:${Math.round(r.paying / r.next.at * 100)}%"></i></div>` : '<p class="mu">You reached every bonus. Thank you!</p>'}
       <div class="milestones">${r.milestones.map(m => `<div class="milestone ${r.paying >= m.at ? 'done' : ''}"><b>${m.at}</b><span>friends</span><em>+${money(m.bonus)}</em></div>`).join('')}</div></div>` : ''}`;
+    if (r.creators) view.insertAdjacentHTML('beforeend', '<div class="card"><h2>Do you make videos or posts?</h2><p>The creator program has its own rules for paid posts.</p><a href="#/creators"><button type="button" class="ghost">See the creator program</button></a></div>');
     act($('#copy', view), async () => { await navigator.clipboard.writeText(r.link).catch(() => { $('#reflink', view).select(); document.execCommand('copy'); }); return 'Link copied'; });
     if ($('#share', view)) $('#share', view).onclick = () => navigator.share({ title: 'Brightolio', text: 'Backtest and automate your trading ideas with Brightolio:', url: r.link }).catch(() => {});
   };

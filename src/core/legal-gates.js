@@ -34,6 +34,8 @@ export const GATES = {
     what: 'Members link accounts at firms such as Fidelity through Akoya, view only, on All my money. Needs your signed Akoya agreement, the AKOYA_ keys with AKOYA_ENV set to production, and a line about Akoya on the Privacy page. Off: members see nothing of it; you can still try it with test accounts.' },
   snapTrade: { review: 'L-SNAP1', title: 'More brokers (SnapTrade)', rows: ['T-44'], needs: ['SNAPTRADE_CLIENT_ID', 'SNAPTRADE_CONSUMER_KEY'],
     what: "Pro members link brokers such as Fidelity, Robinhood or Webull through SnapTrade, to view or to trade; every order needs the member's own confirmation. Turns on only once both SnapTrade keys are saved. Before members use it: SnapTrade's production approval, its billing, and a line about SnapTrade on the Privacy page. Off: only admins see the card, for testing." },
+  creatorProgram: { review: 'L-CRE1', title: 'Creator program', rows: ['E-33'],
+    what: 'Members can apply as creators, accept the rules (paid label first, no promised results, no trade tips) and record their posts for you to read in Admin → Money & fees. They earn the same plan credit as Invite & earn, never more per trade or account. Off: only admins see the page, for testing.' },
   debitCard: { review: 'L-CARD1', title: 'Brightolio debit card (test)', rows: ['P-23'], needs: ['STRIPE_ISSUING_TEST_KEY'],
     what: 'Shows members the test version of the Brightolio Visa debit card: a virtual card with pretend money, on Stripe test keys only. A live key is refused even with this on. Real cards need Stripe\'s approval of a consumer prepaid program first. Off: only admins see it.' },
   daffyGiving: { review: 'L-DAFFY', title: 'Giving through Daffy from the site', rows: ['GIVE-01'],

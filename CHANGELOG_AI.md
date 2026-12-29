@@ -4,6 +4,105 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-29 · Claude · SEC-30: two-factor sign-in optional or required for users
+
+- Admin → Security now asks one plain question: two-factor sign-in is Optional (as before, and still the setting) or Required. When required, the owner picks who and how many days they get.
+- New choice "All users (not admins)". It works before any admin has a second factor, and never holds up an admin.
+- Fixed: past the deadline, the website sent members to a page that offered only passkeys, so an authenticator app could not be set up there. The Security page now sets one up, and says why it is asking.
+- The account lock always answers, also for a member who still has to set up.
+- Tests: test/mfa-policy.test.js. Rollback: revert the commit.
+
+## 2026-12-28 · Claude · TREND-07: look back a year at a panel's rule
+
+- Every saved panel has "Look back a year": on how many days of the last year stocks on the list met the rule, and how they moved over the next 1, 5 and 20 trading days, always beside the same stocks on all days.
+- Losses show as clearly as gains: 8 in 10 results as a bar around zero, then the middle, average, share that rose, worst and best. A rule met on fewer than 20 different days says that is too few.
+- Each day uses only that day and the days before it; today is left out because its bar is not finished. The limits are written under it, sample prices are marked, and leveraged lists keep their risk note.
+- Tests: test/panels.test.js. Rollback: revert the commit.
+
+## 2026-12-28 · Claude · MOBILE-37 part 5: Messages and calls in the Android app (Android 4.36)
+
+- CommsScreen.kt: the website's Comms Drawer (public/pages/comms.js) as a native screen, over the same /api/comms routes. It shows only for members who were given a number (GET /api/comms/status); Account → Messages lists it only for them.
+- Texts: the live stream (GET /api/comms/events) while the screen is open; conversations by number, shown masked; New message with the website's number check (toE164) and, for someone new, the "This person agreed to receive text messages from me" confirmation the server requires; STOP and START show as notes; sent texts show their status.
+- Privacy, as the website's design: the server keeps a text only until a device says it has it. The app saves no text on the phone and never sends that acknowledgement, so the browser's inbox still receives and keeps the history; leaving the screen clears what it showed. A text sent from the app is not in the browser's history (the browser keeps only its own sends).
+- Calls: the history (missed calls marked seen, as the website); placing or answering a call needs the website's softphone and microphone, so "Call from the website" opens the browser.
+- CommsTest; shot 74. Not tried against a real number: the text line is still off (TEXT-01, the owner's switch).
+
+## 2026-12-28 · Claude · WS-01: a new Workspace, in the Watchlists place in the menu
+
+- Workspace is an everyday menu entry where Watchlists was. Watchlists is the tab beside it, and can also be a panel on a board. Old addresses (#/watchlists, #/chart/workspace) still open the right page.
+- 26 chart types: candles, hollow, Heikin-Ashi, volume candles, bars, high-low, line, dots, step, area, high-low-close area, baseline, columns, Renko, three-line break, Kagi, point and figure, volume profile, compare, ratio, scatter, fall from the high, volatility, spread of returns, seasons and a daily calendar. Every indicator of the Chart page works on them (up to 5 a chart); zoom, move back in time, log scale, 9 timeframes.
+- Panels move and resize freely on a 12-column board, with a mouse, a finger or the arrow keys. Others make room or swap places. Escape cancels, Undo goes back, Lock holds everything still. Drag a chart type from the tray to its place, or a symbol from a list onto a chart.
+- Up to 8 boards with ready-made ones, link colors (panels change symbol together and share the crosshair), one panel big, full screen. New panels: orders, heatmap of a list, notes.
+- The order ticket opens the same review step as the Trade page before anything is sent. Before, it used a plain browser question.
+- The earlier layout becomes the board "My workspace"; its stored copy is untouched. Rollback: revert the commit.
+- Tests: test/workspace.test.js.
+
+## 2026-12-28 · Claude · EMAIL-01 in the Android app: the email flows match the website (Android 4.35)
+
+- The owner asked (through another session) for the app to use the website's email flows fully: the sign-up code, sending a new code, and password reset.
+- Already in the app since 4.32: the "Check your email" code screen, Send a new code and Wrong address?. Checked against src/core/email-confirm.js; the six code boxes no longer run off narrow phones (they share the width).
+- New, ResetPassword.kt: the reset link from the email (/app#/reset?token=..., only on the app's own https site) opens "Choose a new password" in the app, signed in or not; it was dropped before, because a link waiting to open was only used after sign-in. Saving calls POST /api/auth/reset, as the website; every device is signed out, and the sign-in screen says the password is changed. The token stays in memory only.
+- "Send reset link" now says when the server can't send password emails (its "unavailable" answer), not that a link is on its way.
+- A change the server refuses until the email is confirmed (403 with confirmEmail) now opens the code screen, instead of only showing the error.
+- ResetTest (only our own https links, token checks, password rule); shots 72 (reset) and 73 (code screen). Not tried on a real phone with a real email yet.
+
+## 2026-12-28 · Claude · EMAIL-01: the code screen at sign-up on a desktop
+
+- Fixed: the card was squeezed into the hidden menu's column, 172 px wide at the left edge. It is now centered and 460 px wide, with a centered code and a full-width Confirm button. Phones and tablets look exactly as before.
+- CSS only (public/theme.css). Rollback: revert the commit.
+
+## 2026-12-28 · Claude · TREND-06: alerts when a stock enters a panel
+
+- Each saved panel has "Tell me when a stock enters", off by default, on for up to 3 panels. Checked every 5 minutes while the US market is open.
+- It comes as an in-app message and a push notification, never as a text or email, so it uses no credits. Each stock is named once a day per panel, at most 10 notices a day per panel.
+- The first check only remembers what is already there. Nothing is sent from old, sample or stand-in prices.
+- Tests: test/panels.test.js. Rollback: revert the commit.
+
+## 2026-12-28 · Claude · GROW-08 creator program and BRK-01 broker perks (both off)
+
+- **Creator program** (#/creators): rules, a draft check that flags promises and a missing paid label, the member's link once an admin approves them, and a record of every post. Creators earn the same plan credit as Invite & earn and nothing per trade, deposit or account. Admin → Money & fees lists creators and posts. Off for members behind the legal gate "Creator program" (L-CRE1).
+- **What your brokers offer** on Every broker: interest on cash, IRA match, currencies and foreign exchanges, with a yearly estimate for the member's own cash. Off behind its switch in Admin → Brokerage accounts. No rate is built in: published lists disagree, so an admin copies each broker's terms with the link and date, and a rate is hidden after 45 days.
+- Research: docs/research/creator-program.md, docs/research/broker-perks.md.
+- Tests: test/creators.test.js, test/perks.test.js. Rollback: revert the commit; the two new tables can stay.
+
+## 2026-12-28 · Claude · MOBILE-37 part 4 done: Money & fees in the Android app (Android 4.34)
+
+- AdminMoneyScreen (AdminPagesScreen.kt): Admin → Money & fees as a native screen: monthly recurring revenue and performance fees due and collected, Assess performance fees now, Fees due with Collected or Waive, card deposits awaiting brokerage transfer with Mark transferred. Each is confirmed first and only records what was done by hand (POST /api/admin/ledger/:id, as the website's buttons); no money moves from the app.
+- Also the money levers' figures (deposit fees, partner commission, referrals), the payment processors with their cost on $500, and the top referrers. Changing a fee, Stripe or a plan stays on the website's page, one tap away. Admin → Overview's "To transfer" opens it.
+- AdminMoneyTest; shot 71. This finishes MOBILE-37 part 4 (Support inbox, Admins, Money & fees).
+
+## 2026-12-28 · Claude · TREND-05: panels made from a sentence
+
+- On the Scanner and the Active trading desk, a member writes what they want to see ("stocks up over 3% on twice their usual volume") and gets a list. They check the rule and keep it: up to 12 panels, which can be renamed, moved and removed, and refresh every 90 seconds.
+- Every panel shows its exact rule, how each figure is worked out, how many stocks were checked, and where and when the prices are from. Words a panel can't check are listed as not used.
+- Twelve figures (change today, over a week, a month and 3 months; price; volume against usual; dollars traded; distance from the 52-week high; 20, 50 and 200-day averages; RSI) over eight lists, including the most traded stocks, leveraged ETFs (with their risk note) and the member's watchlist.
+- Fixed rules read the sentence. AI is asked only when they find nothing, within the member's daily AI quota, and its answer can only use the same figures. A panel never places an order.
+- The Active trading desk no longer mentions the old day-trade rule.
+- Tests: test/panels.test.js. Rollback: revert the commit.
+
+## 2026-12-28 · Claude · MARGIN-02: intraday margin meter
+
+- The Day trading hub and the Margin center show how much room an account has before an intraday margin deficit: room left, what is required, what is borrowed, the lowest room seen today and the fall that would use it up.
+- "Try an order" shows what buying or selling would do to the room. Leveraged funds ask for more and carry their risk note; crypto can't be bought with borrowed money. It sends nothing.
+- Alpaca accounts use the broker's own requirement. Other accounts use a 30% estimate and say so.
+- The rule in plain words: it replaced the pattern-day-trader rule on 2026-06-04, and brokers have until 2027-10-20 to switch.
+- Fixed: the hub and two guides still told members to check "day trades left" and the $25,000 rule, which are gone.
+- Tests: test/margin-room.test.js. Rollback: revert the commit.
+
+## 2026-12-28 · Claude · MOBILE-37 part 4 (first half): Support inbox and Admins in the Android app (Android 4.33)
+
+- AdminPagesScreen.kt: Admin → Support inbox as a native screen: each open message with its subject, sender, date and text, Reply by email (opens the phone's mail app with "Re: subject") and Done (POST /api/admin/messages/:id, as the website's button). Admin → Overview's "Open support" count opens it.
+- Admin → Admins as a native screen: admin emails and phones, the owner's marked and not removable, Add and Remove each confirmed first (GET, POST and DELETE /api/admin/site/admins). Every call goes through the admin security question, as the rest of Admin in the app.
+- "/app#/admin-support" and "/app#/admin-admins" open them. AdminPagesTest; shots 69 and 70. Money & fees is the rest of part 4.
+## 2026-12-28 · Claude · FREEZE-03: the order ticket and market lists no longer wait for a stalled data source
+
+- Measured with a data provider that accepts requests and never answers: the ticket's price took 24 seconds, then 8 seconds each time. Now the first answer takes 3.5 seconds and the next ones are immediate. The ticket shows the last good price (up to 10 minutes old) with its time and "live prices are not answering", never an old bid or ask. Orders still price themselves.
+- Market lists (indexes, sectors, world markets, leveraged ETFs, watchlists) wait at most about 4 seconds for the whole list and keep the last good row (up to 30 minutes old), marked as the last known price.
+- The main price call and the price history went around the outage gate from FREEZE-04; they use it now, so the next data source is asked at once.
+- Fixed: the previous close and the day's change were empty when only Alpaca answered, because a request for the last two weeks was refused as "too little history".
+- Research: docs/research/tech-trends.md, December update (one-sentence screens and scans, intraday margin phase-in).
+- Tests: test/soon.test.js. Rollback: revert the commit.
+
 ## 2026-12-28 · Claude · EMAIL-01: confirm your email at sign-up
 
 - Behind a switch in Admin → Users, off to start. New members who sign up with an email and password enter a 6-digit code we email, on the website and in the Android app (4.32).

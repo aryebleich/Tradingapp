@@ -98,7 +98,12 @@ export async function moveAlerts(user, pct) {
 export const brokerToolsRouter = (() => { // mounted under /api/broker-tools
   const r = express.Router(); r.use(requireUser);
   const limit = req => { if (!rateLimit('btools:' + req.user.id, 60, 10 * 60e3)) throw bad('Too many requests. Wait a few minutes.', 429); };
-  r.get('/all', async (req, res) => { if (!['oneScreen', 'crypto', 'calendar', 'idleCash'].some(k => toolFor(k, req.user))) needTool('oneScreen', req.user); limit(req); res.json(await overview(req.user, String(req.query.account || ''))); });
+  r.get('/all', async (req, res) => { if (!['oneScreen', 'crypto', 'calendar', 'idleCash', 'brokerPerks'].some(k => toolFor(k, req.user))) needTool('oneScreen', req.user); limit(req); res.json(await overview(req.user, String(req.query.account || ''))); });
+  // BRK-01: what brokers offer, beside the member's own cash at each one. Reads only.
+  r.get('/perks', async (req, res) => {
+    needTool('brokerPerks', req.user); limit(req); const P = await import('./perks.js'), rows = P.perkRows(), v = visible(await readAll(req.user.id), isPaid(req.user), String(req.query.account || ''));
+    res.json({ rows, mine: P.mine(v.shown, rows), mode: v.mode, note: P.NOTE });
+  });
   r.put('/idle', async (req, res) => { needTool('idleCash', req.user); needPro(req.user, 'The idle cash notice'); await setSetting(req.user.id, 'brokerTools', { ...(await settings(req.user.id)), idle: req.body?.on === true }); res.json({ ok: true, on: req.body?.on === true }); });
   r.post('/alerts', async (req, res) => { needTool('crypto', req.user); limit(req); res.json(await moveAlerts(req.user, req.body?.pct)); });
   r.use('/cash', (req, res, next) => { needTool('brightCash', req.user); next(); }, BC.cashRouter);

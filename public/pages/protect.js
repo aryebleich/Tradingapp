@@ -1,12 +1,12 @@
 // Protection & long-term pages: security (passkeys, account lock, support agent), execution and
 // routing (audit log with hashes, routing preferences, order queue), lessons, the long-term view
-// with stress test and margin watch, the drag-and-drop workspace, and the owner's system health.
+// with stress test and margin watch, and the owner's system health.
 import { TERMS } from './glossary.js';
 let H;
 const later = ms => { const h = location.hash; setTimeout(() => location.hash === h && H.render(), ms); };
 export function registerProtect(routes, helpers) {
   H = helpers;
-  Object.assign(routes, { security, execution, learn, longterm, workspace, 'admin-system': system });
+  Object.assign(routes, { security, execution, learn, longterm, 'admin-system': system });
 }
 const pc = (v, d = 1) => (v == null || !Number.isFinite(+v) ? '-' : `${v > 0 ? '+' : ''}${(+v).toFixed(d)}%`);
 const stat = (k, v, c = '') => `<div class="stat"><span>${k}</span><b class="${c}">${v}</b></div>`;
@@ -26,22 +26,29 @@ export async function getPasskey(o) {
 // ---------- security ----------
 async function security(view) {
   const d = await H.api('/security');
-  const pk = !!window.PublicKeyCredential;
+  const pk = !!window.PublicKeyCredential, must = !!H.me().mfa?.mustSetUp;
   view.innerHTML = `<div class="pagehead"><h1>Security</h1><p class="mu">Passkeys, the account lock, and help from our support agent.</p></div>
+  ${must ? '<div class="card" id="mfaMust" role="status"><h2>Set up two-factor sign-in to continue</h2><p class="mu" style="margin:0">Your account now needs a second step at sign-in. Set up an authenticator app or add a passkey below; then everything opens again. Your account and positions are unchanged.</p></div>' : ''}
   <div class="card killcard ${d.lock.on ? 'on' : ''}"><div><h2>Account lock ${d.lock.on ? '<span class="pill warn">LOCKED</span>' : ''}</h2>
     <p class="mu">${d.lock.on ? 'Orders and withdrawals are frozen. Unlock with your password' + (d.twoFactor ? ' and your 2FA code.' : '.') : 'If anything looks wrong, lock the account: all orders and withdrawals freeze at once, open orders are cancelled and automations stop.'}</p></div>
     ${d.lock.on ? `<form class="row" id="unl"><label>Password<input name="password" type="password" autocomplete="current-password"></label>${d.twoFactor ? '<label>2FA code<input name="code" inputmode="numeric"></label>' : ''}<button>Unlock</button></form>` : '<button id="lockNow" class="danger">Lock account</button>'}<div class="err"></div></div>
+  <div class="card" id="totpCard"><h2>Authenticator app ${d.twoFactor ? '<span class="pill">On</span>' : ''}</h2>${d.twoFactor ? '<p class="mu">Sign-in asks for a code from your app. Turn it off in <a href="#/settings">Settings</a>.</p>' : '<p class="mu">Use Google Authenticator, 1Password, Authy or another app that makes 6-digit codes.</p><button type="button" id="totpGo">Set up an authenticator app</button><div class="err" role="alert"></div><div id="totpBox"></div>'}</div>
   <div class="card"><h2>Passkeys</h2><p class="mu">Sign in with Face ID, Touch ID, Windows Hello, your phone, or a hardware security key such as a YubiKey. Passkeys cannot be phished.</p>
     <div class="tablewrap"><table><tr><th>Name</th><th>Added</th><th>Last used</th><th></th></tr>${d.passkeys.map(k => `<tr><td>${H.esc(k.name)}</td><td>${H.date(k.created_at)}</td><td>${k.last_used_at ? H.date(k.last_used_at) : '-'}</td><td><button class="small ghost" data-rm="${k.id}">Remove</button></td></tr>`).join('') || '<tr><td colspan="4" class="mu">No passkeys yet</td></tr>'}</table></div>
     ${pk ? '<div class="row"><label>Name<input id="pkName" value="My device"></label><button id="addPk">Add a passkey</button></div>' : '<p class="mu">This browser does not support passkeys.</p>'}
-    <label class="chk"><input type="checkbox" id="pkOnly" ${d.passkeyOnly ? 'checked' : ''} ${d.passkeys.length ? '' : 'disabled'}> Passkey only (turn off password sign-in)</label><div class="err" id="pkErr"></div>
-    <p class="mu small-print">Two-factor codes are in <a href="#/settings">Settings</a>.</p></div>
+    <label class="chk"><input type="checkbox" id="pkOnly" ${d.passkeyOnly ? 'checked' : ''} ${d.passkeys.length ? '' : 'disabled'}> Passkey only (turn off password sign-in)</label><div class="err" id="pkErr"></div></div>
   <div class="card"><h2>Help & support</h2><div class="chatlog" id="slog" style="min-height:120px"></div>
     <form id="sask" class="chatin"><textarea name="q" rows="2" placeholder="What do you need help with?" aria-label="Message"></textarea><div class="chatbtns"><button>Send</button></div></form><div class="err"></div>
     <p class="mu small-print">The support agent never asks for passwords or codes. If you report a hacked account it locks the account and alerts our security team right away.</p></div>`;
   if (H.$('#lockNow', view)) H.act(H.$('#lockNow', view), async () => { if (!confirm('Lock your account now? Orders and withdrawals freeze immediately.')) return; await H.api('/security/lock', { body: { reason: 'locked from the Security page' } }); H.render(); });
   if (H.$('#unl', view)) H.act(H.$('#unl button', view), async () => { const r = await H.api('/security/unlock', { body: H.form(H.$('#unl', view)) }); later(1500); return r.note; });
-  if (H.$('#addPk', view)) H.act(H.$('#addPk', view), async () => { const o = await H.api('/security/passkeys/options', { body: {} }); const response = await createPasskey(o); const r = await H.api('/security/passkeys', { body: { response, name: H.$('#pkName', view).value } }); if (r.recoveryCodes) H.showRecoveryCodes?.(r.recoveryCodes); later(600); return 'Passkey added'; }, H.$('#pkErr', view));
+  if (H.$('#totpGo', view)) H.act(H.$('#totpGo', view), async () => {
+    const r = await H.api('/auth/totp/setup', { body: {} }), box = H.$('#totpBox', view);
+    box.innerHTML = `<p>Add this key to your authenticator app (or open the link on your phone):</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere">${H.esc(r.secret)}</pre><p><a href="${H.esc(r.uri)}">Open in my authenticator app</a></p>
+      <form class="row"><label>Code from the app<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label><button>Turn on</button></form><div class="err" role="alert"></div>`;
+    H.act(H.$('form button', box), async () => { const x = await H.api('/auth/totp/enable', { body: { code: H.form(H.$('form', box)).code } }); if (x.recoveryCodes) H.showRecoveryCodes?.(x.recoveryCodes); await H.refreshMe?.(); H.render(); }, H.$('.err', box));
+  });
+  if (H.$('#addPk', view)) H.act(H.$('#addPk', view), async () => { const o = await H.api('/security/passkeys/options', { body: {} }); const response = await createPasskey(o); const r = await H.api('/security/passkeys', { body: { response, name: H.$('#pkName', view).value } }); if (r.recoveryCodes) H.showRecoveryCodes?.(r.recoveryCodes); await H.refreshMe?.(); later(600); return 'Passkey added'; }, H.$('#pkErr', view));
   H.$$('[data-rm]', view).forEach(b => (b.onclick = async () => { if (!confirm('Remove this passkey?')) return; try { await H.api('/security/passkeys/' + b.dataset.rm, { method: 'DELETE' }); H.render(); } catch (e) { H.$('#pkErr', view).textContent = e.message; } }));
   H.$('#pkOnly', view).onchange = async e => { try { await H.api('/security/passkey-only', { method: 'PUT', body: { on: e.target.checked } }); } catch (x) { e.target.checked = !e.target.checked; H.$('#pkErr', view).textContent = x.message; } };
   const msgs = [], log = H.$('#slog', view), f = H.$('#sask', view);
@@ -144,46 +151,6 @@ async function longterm(view, q) {
     <p class="mu small-print">Brokers pass clearinghouse requirements on as your maintenance margin; it is tracked daily so a shrinking cushion shows up days ahead.${m.feed ? ' Includes per-symbol requirements from the margin data feed.' : ''}</p>`}</div>` : ''}`;
   if (d.curve.length > 1) { const k = d.curve[0].equity / d.curve[0].spy; H.drawChart(H.$('#ltc', view), d.curve.map(x => x.equity), { compare: d.curve.map(x => x.spy * k) }); } else H.drawChart(H.$('#ltc', view), []);
   H.$('#acct', view).onchange = e => (location.hash = '#/longterm?account=' + e.target.value);
-}
-
-// ---------- workspace ----------
-const WIDGETS = { chart: 'Chart', watch: 'Watchlist', ticket: 'Order ticket', positions: 'Positions', news: 'Headlines', risk: 'Risk status' };
-async function workspace(view) {
-  let layout = (await H.api('/prefs/workspace')).value;
-  if (!layout?.length) layout = [{ w: 'chart', size: 2, sym: 'SPY' }, { w: 'ticket', size: 1, sym: 'SPY' }, { w: 'watch', size: 1 }, { w: 'positions', size: 1 }, { w: 'news', size: 1 }];
-  const accts = await H.accounts();
-  const save = () => H.api('/prefs/workspace', { method: 'PUT', body: { value: layout } }).catch(() => {});
-  view.innerHTML = `<div class="pagehead row" style="justify-content:space-between;align-items:flex-end"><div><h1>Workspace</h1><p class="mu">Drag panels to arrange them, make them wide or narrow, add or remove them. Your layout is saved to your account.</p></div>
-    <span class="row" style="gap:6px"><select id="addW">${Object.entries(WIDGETS).map(([k, t]) => `<option value="${k}">${t}</option>`).join('')}</select><button id="addBtn" class="ghost">Add panel</button></span></div><div class="wsgrid" id="ws"></div>`;
-  const ws = H.$('#ws', view);
-  const draw = () => {
-    ws.innerHTML = layout.map((p, i) => `<div class="card wpanel s${p.size}" draggable="true" data-i="${i}"><div class="whead"><span class="grip" aria-hidden="true">⠿</span><b>${WIDGETS[p.w] || p.w}</b>${['chart', 'ticket'].includes(p.w) ? `<input class="wsym" value="${H.esc(p.sym || 'SPY')}" aria-label="Symbol" data-no-tr>` : ''}<span class="row" style="gap:4px;margin-inline-start:auto"><button class="small ghost" data-size title="Wide or narrow">⇔</button><button class="small ghost" data-del title="Remove">✕</button></span></div><div class="wbody">Loading...</div></div>`).join('');
-    H.$$('.wpanel', ws).forEach(el => fill(el, layout[+el.dataset.i]));
-  };
-  async function fill(el, p) {
-    const b = H.$('.wbody', el);
-    try {
-      if (p.w === 'chart') { const pr = (await H.api(`/code/prices?symbols=${encodeURIComponent(p.sym || 'SPY')}&start=${new Date(Date.now() - 730 * 864e5).toISOString().slice(0, 10)}`))[p.sym || 'SPY']; b.innerHTML = `<canvas class="chart" style="height:220px"></canvas><a href="#/chart?symbol=${encodeURIComponent(p.sym || 'SPY')}">Open full chart</a>`; H.drawChart(H.$('canvas', b), pr.close.slice(-250), { legend: false }); }
-      if (p.w === 'watch') { const syms = ['SPY', 'QQQ', 'AAPL', 'MSFT', 'NVDA', 'GLD']; const rows = await Promise.all(syms.map(s => H.api(`/code/prices?symbols=${encodeURIComponent(s)}&start=${new Date(Date.now() - 730 * 864e5).toISOString().slice(0, 10)}`).then(x => x[s]).catch(() => null))); b.innerHTML = `<table>${syms.map((s, i) => { const c = rows[i]?.close || []; const ch = c.length > 1 ? (c.at(-1) / c.at(-2) - 1) * 100 : null; return `<tr><td><a href="#/chart?symbol=${encodeURIComponent(s)}">${H.esc(s)}</a></td><td>${c.length ? c.at(-1).toFixed(2) : '-'}</td><td class="${H.cls(ch)}">${pc(ch, 2)}</td></tr>`; }).join('')}</table>`; }
-      if (p.w === 'ticket') { b.innerHTML = `<form class="wt"><div class="row"><select name="side"><option value="buy">Buy</option><option value="sell">Sell</option></select><input name="notional" type="number" min="1" placeholder="$ amount"><select name="account"><option value="smart">Smart route</option>${H.accountOptions(accts, 'paper')}</select></div><button>Review order</button><div class="err"></div></form>`;
-        H.act(H.$('button', b), async () => { const f = H.form(H.$('form', b)); if (!confirm(`${f.side} $${f.notional} of ${p.sym || 'SPY'} on ${f.account}?`)) return; const r = await H.api('/orders', { body: { ...f, symbol: p.sym || 'SPY' } }); return `${r.status}${r.routedTo ? ' via ' + r.routedTo : ''}${r.notes ? ' · ' + r.notes.join(' ') : ''}`; }); }
-      if (p.w === 'positions') { const a = await H.api('/account?account=paper'); b.innerHTML = `<table>${(a.positions || []).map(x => `<tr><td>${H.esc(x.symbol)}</td><td>${(+x.qty).toFixed(4)}</td><td>${H.money(x.value)}</td></tr>`).join('') || '<tr><td class="mu">No positions</td></tr>'}</table>`; }
-      if (p.w === 'news') { const n = await H.api('/news/sentiment?symbols=SPY,AAPL,NVDA'); b.innerHTML = `<ul class="news">${n.items.slice(0, 6).map(i => `<li><a href="${H.esc(H.safeUrl(i.url))}" target="_blank" rel="noopener">${H.esc(i.headline)}</a></li>`).join('') || '<li class="mu">No headlines</li>'}</ul>`; }
-      if (p.w === 'risk') { const r = await H.api('/risk'); b.innerHTML = `<p>${r.settings.kill ? '<span class="pill warn">Kill switch ON</span>' : '<span class="pill ok">Trading on</span>'} ${r.ordersToday} buys today</p><a href="#/risk">Risk controls</a>`; }
-    } catch (e) { b.innerHTML = `<p class="mu">${H.esc(e.message)}</p>`; }
-  }
-  let from = null;
-  ws.addEventListener('dragstart', e => { from = +e.target.closest('.wpanel')?.dataset.i; e.dataTransfer.effectAllowed = 'move'; });
-  ws.addEventListener('dragover', e => { if (e.target.closest('.wpanel')) e.preventDefault(); });
-  ws.addEventListener('drop', e => { e.preventDefault(); const to = +e.target.closest('.wpanel')?.dataset.i; if (from == null || Number.isNaN(to) || from === to) return; const [x] = layout.splice(from, 1); layout.splice(to, 0, x); from = null; save(); draw(); });
-  ws.addEventListener('click', e => {
-    const el = e.target.closest('.wpanel'); if (!el) return; const i = +el.dataset.i;
-    if (e.target.closest('[data-del]')) { layout.splice(i, 1); save(); draw(); }
-    if (e.target.closest('[data-size]')) { layout[i].size = layout[i].size === 2 ? 1 : 2; save(); draw(); }
-  });
-  ws.addEventListener('change', e => { if (!e.target.classList.contains('wsym')) return; const i = +e.target.closest('.wpanel').dataset.i; layout[i].sym = e.target.value.trim().toUpperCase() || 'SPY'; save(); draw(); });
-  H.$('#addBtn', view).onclick = () => { layout.push({ w: H.$('#addW', view).value, size: 1, sym: 'SPY' }); save(); draw(); };
-  draw();
 }
 
 // ---------- owner: system health ----------

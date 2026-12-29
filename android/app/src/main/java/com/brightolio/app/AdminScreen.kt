@@ -68,7 +68,9 @@ object Admin {
     )
 
     /** The Admin pages the app draws itself. */
-    fun screenOf(key: String): Screen? = when (key) { "admin" -> Screen.Admin; "admin-users" -> Screen.AdminUsers; else -> null }
+    fun screenOf(key: String): Screen? = when (key) {
+        "admin" -> Screen.Admin; "admin-users" -> Screen.AdminUsers; "admin-support" -> Screen.SupportInbox; "admin-admins" -> Screen.Admins; "admin-money" -> Screen.AdminMoney; else -> null
+    }
 
     data class Overview(val mrr: Double, val arr: Double, val revenue30: Double, val conversion: Double, val users: Int, val openSupport: Int, val pendingTransfers: Int,
                         val funnel: List<Pair<String, Int>>)
@@ -210,8 +212,8 @@ fun AdminScreen() {
                             Glass(Modifier.padding(horizontal = 20.dp, vertical = 6.dp).fillMaxWidth()) {
                                 Row {
                                     AdminStat("Users", o.users.toString(), Modifier.weight(1f))
-                                    AdminStat("Open support", o.openSupport.toString(), Modifier.weight(1f), if (o.openSupport > 0) Pal.live else null)
-                                    AdminStat("To transfer", o.pendingTransfers.toString(), Modifier.weight(1f))
+                                    AdminStat("Open support", o.openSupport.toString(), Modifier.weight(1f).pressable(label = "Support inbox") { app.open(Screen.SupportInbox) }, if (o.openSupport > 0) Pal.live else null)
+                                    AdminStat("To transfer", o.pendingTransfers.toString(), Modifier.weight(1f).pressable(label = "Money & fees") { app.open(Screen.AdminMoney) })
                                 }
                                 Spacer(Modifier.height(10.dp))
                                 o.funnel.forEach { (k, v) ->

@@ -7,18 +7,18 @@
       "name": "Claude",
       "task": "MOBILE-37",
       "state": "active",
-      "updated": "2026-12-27 22:38",
+      "updated": "2026-12-28 21:46",
       "lastSha": null,
-      "next": "Android app only. 4.30: the analyzer native (part 3 done); next part 4, Admin pages",
+      "next": "Android session: MOBILE-37. The website session has WS-01. 4.36: Messages and calls native (part 5 done); next part 6, My business",
       "reset": null
     },
     {
       "name": "Codex",
       "task": "MOBILE-37",
       "state": "active",
-      "updated": "2026-12-28 08:09",
-      "lastSha": "51f57dc",
-      "next": "Working on MOBILE-37 in GitHub Actions (run 52253977508).",
+      "updated": "2026-12-29 02:25",
+      "lastSha": "10978b6",
+      "next": "Working on MOBILE-37 in GitHub Actions (run 52432935464).",
       "reset": null
     },
     {
@@ -39,7 +39,7 @@
         "priority": null,
         "suggested": "Claude",
         "claimedBy": "Codex",
-        "updated": "2026-12-28 08:09",
+        "updated": "2026-12-29 02:25",
         "task": "Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, \"Choose what this shows\" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native."
       }
     ],
@@ -51,7 +51,7 @@
         "priority": null,
         "suggested": "Claude",
         "claimedBy": null,
-        "updated": "2026-12-28 01:09",
+        "updated": "2026-12-28 19:05",
         "task": "Owner request (\"Inspect app.brightolio.com, take all features that still don't exist and turn them on in the Android app\"). Every section of the website's menu (NAV and HUBS in public/app.js) is listed in the app's All features catalog, grouped as on the website, opening the app's own screen when it has one and the website page inside the app otherwise; sections switched off in Admin (user.hide) stay hidden; a test fails when the website gains a section the app does not list. Then native screens for the most used missing pages, one per push (AI assistant, calendar and earnings, dividends). Done when the remaining most-used pages (Tax autopilot, Portfolios) open natively; catalog, AI assistant, calendar, dividends, taxes and bots are done."
       },
       {
@@ -73,15 +73,6 @@
         "task": "Earnings native in the app: the calendar, expected vs reported, and the call summary. Rank 8. Done when /app#/earnings opens natively."
       },
       {
-        "id": "FREEZE-03",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": "2026-12-24 18:46",
-        "task": "From FREEZE-02: from 2026-12-28, read Admin → Hosting \"Last 7 days\" (or GET /api/client-perf/admin → week) and fix its \"Fix first\" page or route. Done when that page has no stuck loads in the next week."
-      },
-      {
         "id": "MOBILE-26",
         "state": "ready",
         "priority": null,
@@ -100,22 +91,22 @@
         "task": "Price-alert notifications in the Android app open the alert's stock (the notification's link goes through the app's link reader from MOBILE-24), and the Updates screen gets the website's mute choices (GET/PUT /api/inbox/prefs). Done when a tapped alert opens its stock and a muted kind stops showing."
       },
       {
-        "id": "GROW-08",
+        "id": "WS-02",
         "state": "ready",
         "priority": null,
-        "suggested": "Grok",
+        "suggested": "Claude",
         "claimedBy": null,
-        "updated": null,
-        "task": "From GROW-04: creator program research (FINRA Rule 2210 and influencer rules, labels for paid partnerships) and a rules page with per-creator referral links behind a legal-gate switch, off by default (needs-legal-review). Done when the note and the switched-off page exist."
+        "updated": "2026-12-28 23:46",
+        "task": "Workspace round two: the member's saved panels (TREND-05) as a Workspace panel, their open orders and average entry price as lines on the Workspace charts, and sharing a board as a link that copies only its layout (no notes, no accounts). Lines only show; nothing is sent from a chart. Done when all three work at 390 and 1280 px with tests."
       },
       {
-        "id": "BRK-01",
+        "id": "TREND-08",
         "state": "ready",
         "priority": null,
-        "suggested": "Grok",
+        "suggested": "Codex",
         "claimedBy": null,
-        "updated": null,
-        "task": "Broker perks (interest on cash, IRA match, currencies, foreign exchanges): research what connected brokers offer; a read-only panel behind an Admin switch that is off by default. Done when a research note and an off-by-default panel exist."
+        "updated": "2026-12-28 18:53",
+        "task": "Speak a panel: a microphone button beside the sentence box on the Scanner, using the browser's own speech input, hidden where it is missing; the text is shown to edit first. Done when it works at 390 and 1280 px and nothing is sent without a tap."
       },
       {
         "id": "MB-08",
@@ -125,9 +116,27 @@
         "claimedBy": null,
         "updated": null,
         "task": "Yiddish for the momentum breakout page (#/breakout): titles, tabs, settings labels, the reality note and the journal lines, in the yi- dictionary files. Done when the page reads in Yiddish with no English left except symbols and numbers, and the i18n tests pass."
+      },
+      {
+        "id": "GOAL-01",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": "2026-12-28 23:46",
+        "task": "Item 42. Goals (home, education, retirement) tied to the S&P 500 plan, with the range of outcomes and no promised return. Done when a goal shows its monthly amount and range."
       }
     ],
     "blocked": [
+      {
+        "id": "FREEZE-03",
+        "state": "blocked",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-28 13:46",
+        "task": "From FREEZE-02: from 2026-12-28, read Admin → Hosting \"Last 7 days\" (or GET /api/client-perf/admin → week) and fix its \"Fix first\" page or route. Done when that page has no stuck loads in the next week. The server side is done (2026-12-28): the ticket price and the market lists no longer wait for a stalled source. What is left needs the week's figures, which only an admin can see: Owner: copy the \"Fix first\" line from Admin → Hosting → Last 7 days into Admin → AI team → Ask AI."
+      },
       {
         "id": "TEXT-01",
         "state": "blocked",
@@ -257,15 +266,6 @@
         "task": "Item 20. 1- and 5-minute backtests for the leveraged ETF day strategies; depends on how much minute history the data plan gives. Done when the trio has a tested minute-bar backtest."
       },
       {
-        "id": "GOAL-01",
-        "state": "later",
-        "priority": 48,
-        "suggested": "Codex",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Item 42. Goals (home, education, retirement) tied to the S&P 500 plan, with the range of outcomes and no promised return. Done when a goal shows its monthly amount and range."
-      },
-      {
         "id": "QUIZ-01",
         "state": "later",
         "priority": 49,
@@ -348,6 +348,78 @@
       }
     ],
     "done": [
+      {
+        "id": "SEC-30",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-29 02:16",
+        "task": "Owner request: Admin → Security chooses whether two-factor sign-in is optional (as today) or required for users, with who it applies to and how many days they get."
+      },
+      {
+        "id": "TREND-07",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-28 23:41",
+        "task": "Look back at a panel's rule (TREND-05): on how many days of the last year each stock met it, and the spread of moves over the next 1, 5 and 20 trading days beside the same stocks on all days, losses shown as clearly as gains, with the limits (today's list of stocks, daily bars, no costs) and no promise. Done when a saved panel shows it, with tests."
+      },
+      {
+        "id": "WS-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-28 20:41",
+        "task": "Owner request (2026-12-28): a much better Workspace with many more chart types, free dragging and resizing, in the menu where Watchlists was; Watchlists stays as a tab beside it. Done when it works at 390 and 1280 px with tests."
+      },
+      {
+        "id": "TREND-06",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-28 18:53",
+        "task": "Panel alerts: tell a member when a stock enters one of their saved panels (TREND-05), at most one notice per stock a day, off until they switch it on. Done when the alert works from src/market/panels.js with tests."
+      },
+      {
+        "id": "GROW-08",
+        "state": "done",
+        "priority": null,
+        "suggested": "Grok",
+        "claimedBy": "Claude",
+        "updated": "2026-12-28 18:43",
+        "task": "From GROW-04: creator program research (FINRA Rule 2210 and influencer rules, labels for paid partnerships) and a rules page with per-creator referral links behind a legal-gate switch, off by default (needs-legal-review). Done when the note and the switched-off page exist."
+      },
+      {
+        "id": "BRK-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Grok",
+        "claimedBy": "Claude",
+        "updated": "2026-12-28 18:43",
+        "task": "Broker perks (interest on cash, IRA match, currencies, foreign exchanges): research what connected brokers offer; a read-only panel behind an Admin switch that is off by default. Done when a research note and an off-by-default panel exist."
+      },
+      {
+        "id": "TREND-05",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-28 14:06",
+        "task": "Panels from a sentence (docs/research/tech-trends.md, section 9): the member writes \"stocks up over 3% on twice their usual volume\" and gets a panel that stays on their desk, always showing its exact rule and where the data comes from; rules first, AI only for what they miss, never an order. Done when a panel can be made, renamed, moved and removed, with tests."
+      },
+      {
+        "id": "MARGIN-02",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-28 13:56",
+        "task": "Intraday margin meter (docs/research/tech-trends.md, section 9): for the chosen account, how much room is left before an intraday margin deficit, the change an order would make, the lowest room of the day and what the rule means, in plain words with \"your broker's figure wins\". Done when it shows on the Day trading hub for paper and Alpaca accounts, with tests."
+      },
       {
         "id": "REPLAY-01",
         "state": "done",
@@ -2539,6 +2611,10 @@
   },
   "blockers": [
     {
+      "id": "FREEZE-03",
+      "task": "From FREEZE-02: from 2026-12-28, read Admin → Hosting \"Last 7 days\" (or GET /api/client-perf/admin → week) and fix its \"Fix first\" page or route. Done when that page has no stuck loads in the next week. The server side is done (2026-12-28): the ticket price and the market lists no longer wait for a stalled source. What is left needs the week's figures, which only an admin can see: Owner: copy the \"Fix first\" line from Admin → Hosting → Last 7 days into Admin → AI team → Ask AI."
+    },
+    {
       "id": "TEXT-01",
       "task": "Stock texting on Brightolio's Telnyx number (SMS_FROM_NUMBER in Admin → Keys): members on a verified phone get the hotline commands (quotes, watchlist, alerts, balance, positions, orders, paper orders) by text, with STOP and HELP; orders stay on paper behind the legal gate liveByText (L-TXT1); the line is off until the owner turns it on in Admin → Calls, texts & email. Merged to main on the owner's yes (2026-12-17). Done when deployed green and the owner turns the line on."
     },
@@ -2631,114 +2707,114 @@
   ],
   "handoffs": [
     {
-      "at": "2026-12-28 03:58 UTC",
+      "at": "2026-12-29 02:16 UTC",
+      "assistant": "Claude",
+      "task": "SEC-30",
+      "state": "done",
+      "last_sha": "see git log (the SEC-30 commit on main).",
+      "changed": "src/core/mfa-policy.js (scope \"members\"; the account lock always answers), public/pages/owner.js (Optional or Required), public/pages/protect.js (authenticator set-up on the Security page). Still optional until the owner changes it.",
+      "checks": "npm test, clean-check, both pages in a browser: required, a member past the deadline, a wrong and a right code, back to optional.",
+      "blockers": "none.",
+      "next_action": "in the Android app, open the Security screen when an answer is 403 with mfaSetupRequired (Api.kt, SecurityScreen.kt); today it only shows the message."
+    },
+    {
+      "at": "2026-12-28 23:41 UTC",
+      "assistant": "Claude",
+      "task": "TREND-07",
+      "state": "done",
+      "last_sha": "see git log (the TREND-07 commit on main).",
+      "changed": "src/market/panels.js (lookBack), public/panels.js, src/market/scanner.js (loadBars takes a number of days); docs.",
+      "checks": "npm test, clean-check, npm audit, the Scanner at 390 and 1280 px, light and dark. Not seen with live market prices yet.",
+      "blockers": "none.",
+      "next_action": "WS-02, starting with the saved panels as a Workspace panel (public/pages/workspace.js, GET /api/scanners/panels/:id/list). TREND-08 and GOAL-01 are suggested for Codex."
+    },
+    {
+      "at": "2026-12-28 21:46 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-37",
+      "state": "active (part 5 done)",
+      "last_sha": "see git log (the Android 4.36 Messages and calls commit on main).",
+      "changed": "Android 4.36: CommsScreen.kt (texts kept in memory only and never acknowledged, call history), Screen.Comms, Account → Messages for members with a number, Api.cookieHeader for the live stream.",
+      "checks": "Android unit tests (CommsTest), 74 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
+      "blockers": "none. Not tried with a real number: the text line is off until the owner turns it on (TEXT-01).",
+      "next_action": "MOBILE-37 part 6: the My business pages native in the app (start with the business dashboard and invoices)."
+    },
+    {
+      "at": "2026-12-28 20:41 UTC",
+      "assistant": "Claude",
+      "task": "WS-01",
+      "state": "done",
+      "last_sha": "see git log (the WS-01 commit on main).",
+      "changed": "public/pages/workspace.js, public/ws-core.js, public/ws-charts.js, the menu (public/app.js, src/admin/sections.js), src/core/settings.js (boards); the old page left public/pages/protect.js.",
+      "checks": "npm test, clean-check; dragging, resizing, undo, saving, the ticket (paper) and all chart types in a browser at 390 and 1280 px, light and dark. Not tried with live market prices or on a real phone.",
+      "blockers": "none.",
+      "next_action": "TREND-07, look back at a panel's rule (public/panels.js)."
+    },
+    {
+      "at": "2026-12-28 20:21 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-37",
+      "state": "active (EMAIL-01 in the app)",
+      "last_sha": "see git log (the Android 4.35 email-flows commit on main).",
+      "changed": "Android 4.35: ResetPassword.kt (the emailed reset link opens a native screen), Api.confirmNeeded (a 403 confirmEmail opens the code screen), the forgot-password \"unavailable\" note, CodeBoxes share the width.",
+      "checks": "Android unit tests (ResetTest), 73 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
+      "blockers": "none. Not tried on a real phone with a real email: the owner can test it after the Play update (sign up with email and password with Admin → Users → confirm email on; then Forgot password).",
+      "next_action": "MOBILE-37 part 5: the Messages and calls panel native in the app, without saving anyone's text history on the phone."
+    },
+    {
+      "at": "2026-12-28 20:09 UTC",
       "assistant": "Claude",
       "task": "EMAIL-01",
       "state": "done",
-      "last_sha": "see git log (the EMAIL-01 commit on main).",
-      "changed": "src/core/email-confirm.js (new), auth.js, server.js (gate and admin route), brokers.js, public/pages/confirm-email.js, app.js, admin-main.js; Android 4.32: ConfirmEmailScreen in App.kt, shown while /api/auth/me says user.confirmEmail (for the session that owns android/).",
-      "checks": "npm test, clean-check, the whole sign-up in a browser, pages at 390 and 1280 px. The email service was a stand-in; the Android screen was built only by CI.",
-      "blockers": "none for the code; the owner turns it on in Admin → Users.",
-      "next_action": "FREEZE-03 on branch ai/task-freeze-03: read the week in Admin → Hosting and fix the page under \"Fix first\"."
+      "last_sha": "see git log (the code screen commit on main).",
+      "changed": "public/theme.css: the emailed-code screen is centered on desktops.",
+      "checks": "npm test, clean-check, the screen at 390, 768, 1280 and 1920 px, a wrong code and a right code.",
+      "blockers": "none.",
+      "next_action": "TREND-07: look back at a panel's rule over the last year, starting from runSpec in src/market/panels.js."
     },
     {
-      "at": "2026-12-28 03:30 UTC",
-      "assistant": "Claude",
-      "task": "SNAP-02",
-      "state": "done",
-      "last_sha": "see git log (the SNAP-02 commit on main).",
-      "changed": "src/ai/ownbots.js (new), aibots.js, snaptrade.js, brokers.js, simple.js, allbrokers.js, snap.js, aitrade.js, app.js; switches stopOrders, ownBots and fillNotice. Android 4.31 (small, for the session that owns android/): WebSession.outside() also sends snaptrade.com to a browser tab, Links keeps the ?snap= answer, and Brokers has a \"More brokers\" row. verified.js: the three-day cutoff follows New York days (its test failed every evening from 7 PM New York).",
-      "checks": "npm test, clean-check, pages at 390 and 1280 px. SnapTrade was a stand-in; the Android change was built only by CI and not tried on a phone.",
-      "blockers": "none for the code; the switches are the owner's (OWN-19).",
-      "next_action": "FREEZE-03 on branch ai/task-freeze-03: read the week in Admin → Hosting and fix the page under \"Fix first\"."
-    },
-    {
-      "at": "2026-12-28 01:09 UTC",
+      "at": "2026-12-28 19:05 UTC",
       "assistant": "Codex",
       "task": "MOBILE-28",
       "state": "ready",
-      "last_sha": "2d1bbc18",
+      "last_sha": "98d6e364",
       "changed": "see the commits",
       "checks": "see the run",
       "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
       "next_action": "Claude or Grok: take MOBILE-28 from ai/task-mobile-28"
     },
     {
-      "at": "2026-12-27 23:43 UTC",
+      "at": "2026-12-28 18:53 UTC",
       "assistant": "Claude",
-      "task": "CARD-01",
+      "task": "TREND-06",
       "state": "done",
-      "last_sha": "see git log (the CARD-01 commit on main).",
-      "changed": "src/ext/debitcard.js, src/core/card-gate.js, public/pages/debitcard.js, /api/debit-card, /webhooks/stripe-issuing, the Admin → Brokerage accounts card, legal gate debitCard, reviewSales() in brightcash.js.",
-      "checks": "npm test, clean-check, pages at 390 and 1280 px. Stripe was a stand-in; not tried with real test keys yet.",
-      "blockers": "none for the code; trying it for real waits for OWN-20.",
-      "next_action": "FREEZE-03 from 2026-12-28 on branch ai/task-freeze-03: read the week in Admin → Hosting and fix the page under \"Fix first\"."
-    },
-    {
-      "at": "2026-12-27 23:13 UTC",
-      "assistant": "Claude",
-      "task": "REPLAY-01 and WATCH-01",
-      "state": "done",
-      "last_sha": "see git log (the REPLAY-01 commit on main).",
-      "changed": "src/trading/marketreplay.js, src/wealth/accountwatch.js, public/pages/marketreplay.js, public/replay-core.js, cards in public/pages/analytics.js, the menu, test/market-replay.test.js.",
-      "checks": "npm test, clean-check, both pages in a browser at 390 and 1280 px with stand-in prices.",
+      "last_sha": "see git log (the TREND-06 commit on main).",
+      "changed": "src/market/panels.js, public/panels.js, one job in src/core/jobs.js; docs.",
+      "checks": "npm test, clean-check, npm audit, the Scanner at 390 and 1280 px. Not seen with live market prices yet.",
       "blockers": "none.",
-      "next_action": "FREEZE-03 from 2026-12-28: read Admin → Hosting \"Last 7 days\" and fix its \"Fix first\" page."
+      "next_action": "TREND-07: look back at a panel's rule over the last year, starting from runSpec in src/market/panels.js."
     },
     {
-      "at": "2026-12-27 23:03 UTC",
+      "at": "2026-12-28 18:43 UTC",
       "assistant": "Claude",
-      "task": "FREEZE-04",
+      "task": "GROW-08 and BRK-01",
       "state": "done",
-      "last_sha": "see git log (the FREEZE-04 commit on main).",
-      "changed": "src/core/gate.js (new), src/alpaca/data.js and http.js, src/market/institutions.js, src/market/stock.js, src/admin/trust.js, test/data-gate.test.js.",
-      "checks": "npm test, clean-check, a browser crawl of every page as admin (1280 px) and free member (390 px) with the data provider working and hanging.",
-      "blockers": "none.",
-      "next_action": "REPLAY-01: a market replay page (registry T-17) that also replays a member's own closed trade (J-11)."
+      "last_sha": "see git log (the GROW-08 and BRK-01 commit on main).",
+      "changed": "src/billing/creators.js, public/creators.js, src/ext/perks.js (new), Admin → Money & fees and Brokerage accounts, two research notes. Both features are off for members.",
+      "checks": "npm test, clean-check, npm audit, the new pages and admin cards at 390 and 1280 px. The research comes from search summaries, not the original pages.",
+      "blockers": "none. The creator program needs a legal review before its switch goes on.",
+      "next_action": "TREND-06: alerts when a stock enters a saved panel, starting from runSpec in src/market/panels.js."
     },
     {
-      "at": "2026-12-27 22:38 UTC",
+      "at": "2026-12-28 17:46 UTC",
       "assistant": "Claude",
       "task": "MOBILE-37",
-      "state": "active (part 3 done)",
-      "last_sha": "see git log (the MOBILE-37 analyzer commit on main).",
-      "changed": "Android 4.30: AnalyzeScreen.kt, Screen.Analyze(symbol), Native \"/app#/analyze\", Markets → Stock & fund analyzer.",
-      "checks": "Android unit tests (AnalyzeTest), 68 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
+      "state": "active (part 4 done)",
+      "last_sha": "see git log (the MOBILE-37 Money & fees commit on main).",
+      "changed": "Android 4.34: AdminMoneyScreen in AdminPagesScreen.kt, Screen.AdminMoney, \"/app#/admin-money\" (with web=1 still the website's page).",
+      "checks": "Android unit tests (AdminMoneyTest), 71 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
       "blockers": "none.",
-      "next_action": "MOBILE-37 part 4: Admin → Support inbox, Admins and Money & fees native in the app (today they open the website's page inside the app)."
-    },
-    {
-      "at": "2026-12-27 22:36 UTC",
-      "assistant": "Claude",
-      "task": "ASSIST-02",
-      "state": "later",
-      "last_sha": "see git log.",
-      "changed": "the owner answered the question asked since 2026-12-23: skip the Alpaca Assist browser screen in the Android app. The row moves to later; nobody starts it unless the owner asks again.",
-      "checks": "npm run ai:status, the board tests.",
-      "blockers": "none.",
-      "next_action": "MOBILE-37 part 3, last piece: the Stock & fund analyzer native (the website's #/analyze)."
-    },
-    {
-      "at": "2026-12-27 21:47 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-37",
-      "state": "active (part 3: Research & news done)",
-      "last_sha": "see git log (the MOBILE-37 Research & news commit on main).",
-      "changed": "Android 4.29: ResearchScreen.kt (object Plain; the name Research was already taken by the Sectors and Insiders parsing), Screen.Research(symbol), Native \"/app#/research\", Markets → Research & news.",
-      "checks": "Android unit tests (ResearchTest), 67 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
-      "blockers": "none.",
-      "next_action": "MOBILE-37 part 3, last piece: the Stock & fund analyzer native (the website's #/analyze), then part 4 (Admin → Support inbox, Admins, Money & fees native)."
-    },
-    {
-      "at": "2026-12-27 19:50 UTC",
-      "assistant": "Claude",
-      "task": "BTOOL-01",
-      "state": "done",
-      "last_sha": "see git log (the newest BTOOL-01 commit on main).",
-      "changed": "part 3: src/messaging/confirm-order.js, telegram-members.js, telegram.js, commands.js, src/wealth/autojournal.js, src/trading/verified.js, and their cards on Settings, Insights and Top traders.",
-      "checks": "npm test, clean-check, pages at 390 and 1280 px. The real SnapTrade, Telegram and phone networks were not called.",
-      "blockers": "none. Every switch is off until the owner turns it on.",
-      "next_action": "FREEZE-03 from 2026-12-28 on branch ai/task-freeze-03: read the week in Admin → Hosting and fix the page under \"Fix first\"."
+      "next_action": "MOBILE-37 part 5: the Messages and calls panel native in the app, without saving anyone's text history on the phone."
     }
   ]
 }

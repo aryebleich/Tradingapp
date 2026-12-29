@@ -2,7 +2,7 @@
 // changes; members may still turn on an authenticator app (TOTP) or add a passkey themselves in
 // Settings → Security, and sign-in asks for a code only if they did.
 // When the owner turns it on, they choose:
-//   scope   admins | live (accounts with a connected real-money brokerage) | all
+//   scope   members (everyone except admins) | live (accounts with a connected real-money brokerage) | all | admins
 //   grace   days during which members in scope see a banner with "Set up now"; after it, they must set
 //           it up before using the app (only the sign-in, set-up and sign-out routes answer)
 // Passkeys always count as two-factor. Turning it on or off needs admin plus the password step-up
@@ -16,8 +16,8 @@ import { one, all, now } from './db.js';
 import { siteGet, siteSet } from '../admin/site.js';
 import { getSetting, setSetting } from './settings.js';
 
-export const SCOPES = { admins: 'Admins only', live: 'Accounts with live (real-money) trading', all: 'Everyone' };
-const DEFAULT = { required: false, scope: 'admins', graceDays: 7, since: null, changedBy: null, changedAt: null };
+export const SCOPES = { members: 'All users (not admins)', live: 'Admins and users with live (real-money) trading', all: 'Everyone, admins too', admins: 'Admins only' };
+const DEFAULT = { required: false, scope: 'members', graceDays: 7, since: null, changedBy: null, changedAt: null };
 const DAY = 864e5;
 const bad = (m, s = 400, extra = {}) => Object.assign(new Error(m), { status: s, ...extra });
 
@@ -34,6 +34,7 @@ async function liveTrading(user) {
 export async function inScope(user, p = mfaPolicy(), { isLive = liveTrading } = {}) {
   if (!user) return false;
   if (p.scope === 'all') return true;
+  if (p.scope === 'members') return user.role !== 'admin';
   if (p.scope === 'admins') return user.role === 'admin';
   if (p.scope === 'live') return user.role === 'admin' || await isLive(user); // admins too: they can switch live trading on for others
   return false;
@@ -50,7 +51,7 @@ export async function mfaStatus(user, t = now(), p = mfaPolicy(), opts = {}) {
 }
 
 // Routes that always answer, so a member who must set up is never locked out.
-const OPEN = [/^\/auth\//, /^\/security\/passkeys/, /^\/security\/recovery/, /^\/security\/?$/, /^\/me$/, /^\/public\//, /^\/health/];
+const OPEN = [/^\/auth\//, /^\/security\/passkeys/, /^\/security\/recovery/, /^\/security\/(un)?lock$/, /^\/security\/?$/, /^\/me$/, /^\/public\//, /^\/health/];
 export function mfaGate() {
   return async (req, res, next) => {
     try {
@@ -75,8 +76,8 @@ export async function setMfaPolicy(admin, body = {}) {
   const cur = mfaPolicy(), required = body.required === true;
   const scope = SCOPES[body.scope] ? body.scope : cur.scope;
   const graceDays = Math.max(0, Math.min(90, Math.round(Number.isFinite(+body.graceDays) ? +body.graceDays : cur.graceDays)));
-  if (required) {
-    // Every scope includes admins (live also covers admins), so at least one admin must already have a second factor.
+  if (required && scope !== 'members') {
+    // Every other scope includes admins (live too), so at least one admin must already have a second factor.
     const a = await adminsWithFactor();
     if (!a.withFactor) throw bad('No admin has two-factor sign-in or a passkey yet. Set one up for your own account first (Settings → Security), so no admin can be locked out.', 409, { lockout: true });
   }

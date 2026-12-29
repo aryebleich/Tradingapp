@@ -19,9 +19,9 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| MOBILE-37 | Claude | active | main | 2026-12-27 22:38 UTC | MOBILE-37 part 4: Admin → Support inbox, Admins and Money & fees native in the app (today they open the website's page inside the app). |
-| MOBILE-28 | Codex | ready | ai/task-mobile-28 | 2026-12-28 01:09 UTC | Claude or Grok: take MOBILE-28 from ai/task-mobile-28 |
-| FREEZE-03 | Codex | ready | ai/task-freeze-03 | 2026-12-24 18:46 UTC | Claude or Grok: take FREEZE-03 from ai/task-freeze-03 |
+| MOBILE-37 | Claude | active | main | 2026-12-28 21:46 UTC | MOBILE-37 part 6: the My business pages native in the app (start with the business dashboard and invoices). |
+| MOBILE-28 | Codex | ready | ai/task-mobile-28 | 2026-12-28 19:05 UTC | Claude or Grok: take MOBILE-28 from ai/task-mobile-28 |
+| FREEZE-03 | Claude | blocked | main | 2026-12-28 13:46 UTC | Owner: copy the "Fix first" line from Admin → Hosting → Last 7 days into Admin → AI team → Ask AI. |
 | TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 UTC | Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green |
 | DEVICE-01 | Claude | blocked | main | 2026-12-15 13:45 UTC | Owner: say when to build the #/terminal paper prototype. |
 | DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
@@ -47,8 +47,8 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | MOBILE-37 | active | 2026-12-27 22:38 | — | Android app only. 4.30: the analyzer native (part 3 done); next part 4, Admin pages | — |
-| Codex | MOBILE-37 | active | 2026-12-28 08:09 | 51f57dc | Working on MOBILE-37 in GitHub Actions (run 52253977508). | — |
+| Claude | MOBILE-37 | active | 2026-12-28 21:46 | — | Android session: MOBILE-37. The website session has WS-01. 4.36: Messages and calls native (part 5 done); next part 6, My business | — |
+| Codex | MOBILE-37 | active | 2026-12-29 02:25 | 10978b6 | Working on MOBILE-37 in GitHub Actions (run 52432935464). | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
 ## Queue
@@ -57,16 +57,17 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| MOBILE-37 | active | P1 | Claude | Codex | 2026-12-28 08:09 | Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, "Choose what this shows" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native. |
-| MOBILE-28 | ready | P1 | Claude | — | 2026-12-28 01:09 | Owner request ("Inspect app.brightolio.com, take all features that still don't exist and turn them on in the Android app"). Every section of the website's menu (NAV and HUBS in public/app.js) is listed in the app's All features catalog, grouped as on the website, opening the app's own screen when it has one and the website page inside the app otherwise; sections switched off in Admin (user.hide) stay hidden; a test fails when the website gains a section the app does not list. Then native screens for the most used missing pages, one per push (AI assistant, calendar and earnings, dividends). Done when the remaining most-used pages (Tax autopilot, Portfolios) open natively; catalog, AI assistant, calendar, dividends, taxes and bots are done. |
+| MOBILE-37 | active | P1 | Claude | Codex | 2026-12-29 02:25 | Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, "Choose what this shows" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native. |
+| MOBILE-28 | ready | P1 | Claude | — | 2026-12-28 19:05 | Owner request ("Inspect app.brightolio.com, take all features that still don't exist and turn them on in the Android app"). Every section of the website's menu (NAV and HUBS in public/app.js) is listed in the app's All features catalog, grouped as on the website, opening the app's own screen when it has one and the website page inside the app otherwise; sections switched off in Admin (user.hide) stay hidden; a test fails when the website gains a section the app does not list. Then native screens for the most used missing pages, one per push (AI assistant, calendar and earnings, dividends). Done when the remaining most-used pages (Tax autopilot, Portfolios) open natively; catalog, AI assistant, calendar, dividends, taxes and bots are done. |
 | MOBILE-34 | ready | P2 | Claude |  | 2026-12-24 22:17 | Positions round two in the app: Close all (with the website's confirmation), Close later (the website's scheduled close) and add cash evenly / trim all / equalize (POST /api/equalize/spread/preview and run, password step). Rank 7. Done when all three work on the paper account with confirmations. |
 | MOBILE-35 | ready | P2 | Claude |  | 2026-12-24 22:17 | Earnings native in the app: the calendar, expected vs reported, and the call summary. Rank 8. Done when /app#/earnings opens natively. |
-| FREEZE-03 | ready | P2 | Claude | — | 2026-12-24 18:46 | From FREEZE-02: from 2026-12-28, read Admin → Hosting "Last 7 days" (or GET /api/client-perf/admin → week) and fix its "Fix first" page or route. Done when that page has no stuck loads in the next week. |
 | MOBILE-26 | ready | P2 | Claude | — | — | Order lists in the Android app (STAGE-01's GET/POST /api/staging): add orders to a list from the ticket, review the list, then send it together through the same Review and Confirm step (the step-up check stays). Done when a list of two orders can be built, reviewed and sent on the practice account in the app. |
 | MOBILE-27 | ready | P3 | Claude | — | — | Price-alert notifications in the Android app open the alert's stock (the notification's link goes through the app's link reader from MOBILE-24), and the Updates screen gets the website's mute choices (GET/PUT /api/inbox/prefs). Done when a tapped alert opens its stock and a muted kind stops showing. |
-| GROW-08 | ready | P3 | Grok | — | — | From GROW-04: creator program research (FINRA Rule 2210 and influencer rules, labels for paid partnerships) and a rules page with per-creator referral links behind a legal-gate switch, off by default (needs-legal-review). Done when the note and the switched-off page exist. |
-| BRK-01 | ready | P3 | Grok | — | — | Broker perks (interest on cash, IRA match, currencies, foreign exchanges): research what connected brokers offer; a read-only panel behind an Admin switch that is off by default. Done when a research note and an off-by-default panel exist. |
+| WS-02 | ready | P1 | Claude | — | 2026-12-28 23:46 | Workspace round two: the member's saved panels (TREND-05) as a Workspace panel, their open orders and average entry price as lines on the Workspace charts, and sharing a board as a link that copies only its layout (no notes, no accounts). Lines only show; nothing is sent from a chart. Done when all three work at 390 and 1280 px with tests. |
+| TREND-08 | ready | P3 | Codex | — | 2026-12-28 18:53 | Speak a panel: a microphone button beside the sentence box on the Scanner, using the browser's own speech input, hidden where it is missing; the text is shown to edit first. Done when it works at 390 and 1280 px and nothing is sent without a tap. |
 | MB-08 | ready | P3 | Codex | — | — | Yiddish for the momentum breakout page (#/breakout): titles, tabs, settings labels, the reality note and the journal lines, in the yi- dictionary files. Done when the page reads in Yiddish with no English left except symbols and numbers, and the i18n tests pass. |
+| GOAL-01 | ready | P2 | Codex | — | 2026-12-28 23:46 | Item 42. Goals (home, education, retirement) tied to the S&P 500 plan, with the range of outcomes and no promised return. Done when a goal shows its monthly amount and range. |
+| FREEZE-03 | blocked | P2 | Claude | Claude | 2026-12-28 13:46 | From FREEZE-02: from 2026-12-28, read Admin → Hosting "Last 7 days" (or GET /api/client-perf/admin → week) and fix its "Fix first" page or route. Done when that page has no stuck loads in the next week. The server side is done (2026-12-28): the ticket price and the market lists no longer wait for a stalled source. What is left needs the week's figures, which only an admin can see: Owner: copy the "Fix first" line from Admin → Hosting → Last 7 days into Admin → AI team → Ask AI. |
 | TEXT-01 | blocked | 1 | Claude | Claude | 2026-12-17 03:06 | Stock texting on Brightolio's Telnyx number (SMS_FROM_NUMBER in Admin → Keys): members on a verified phone get the hotline commands (quotes, watchlist, alerts, balance, positions, orders, paper orders) by text, with STOP and HELP; orders stay on paper behind the legal gate liveByText (L-TXT1); the line is off until the owner turns it on in Admin → Calls, texts & email. Merged to main on the owner's yes (2026-12-17). Done when deployed green and the owner turns the line on. |
 | DEVICE-01 | blocked | 9 | Grok | Claude | 2026-12-15 13:45 | Owner item 2. Trading device (card and payment hardware, money transmission; behind an off-by-default switch): a research note in docs/research/ with a hardware and compliance plan for a single-app terminal (fingerprint and face approval of trades, tap or swipe a debit card to fund the brokerage cash, background AI), then a software prototype in paper mode only, behind an Admin switch. Nothing live. Done when the research note and the paper prototype (off by default) are in. |
 | DEV-CYD | blocked | 2 | Claude | Claude | 2026-12-06 18:45 | Device stream (branch ai/task-device; the owner's ESP32-2432S028R "Cheap Yellow Display", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper "Buy 1 share" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/trading/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build. |
@@ -81,7 +82,6 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | NATIVE-01 | later | 45 | Claude | — | — | Later (registry AP-02 to AP-04, DECISIONS.md MP-6). A native iPhone app or a desktop wrapper, only if the installable web app (APP-02) falls short. Done when the reasons and the choice are in DECISIONS.md. See docs/FEATURE_REGISTRY.md. |
 | VIEW-01 | later | 46 | Claude | — | — | Item 43. A read-only view for a spouse, accountant or adviser: accounts and tax reports, no trading, an expiry date and one-tap removal. Security review first. Done when a viewer can read but every write is refused in tests. |
 | INTRA-01 | later | 47 | Claude | — | — | Item 20. 1- and 5-minute backtests for the leveraged ETF day strategies; depends on how much minute history the data plan gives. Done when the trio has a tested minute-bar backtest. |
-| GOAL-01 | later | 48 | Codex | — | — | Item 42. Goals (home, education, retirement) tied to the S&P 500 plan, with the range of outcomes and no promised return. Done when a goal shows its monthly amount and range. |
 | QUIZ-01 | later | 49 | Claude | — | — | Item 50. A risk-comfort quiz that explains what fits which risk level. Naming strategies for a person is advice, so it stays behind a legal gate. Done when the quiz explains without recommending. |
 | JRNL-01 | later | 50 | Codex | — | — | Item 8. Screenshots on journal entries: size limits, image checks and private storage. Done when a screenshot can be added and removed privately. |
 | DEV-01 | later | 9 | Codex | — | — | Developer API as a paid tier: usage metering per key, per-plan limits, and an OpenAPI file. Done when limits are enforced in tests and the docs page shows them. |
@@ -91,6 +91,14 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| SEC-30 | done | P1 | Claude | Claude | 2026-12-29 02:16 | Owner request: Admin → Security chooses whether two-factor sign-in is optional (as today) or required for users, with who it applies to and how many days they get. |
+| TREND-07 | done | P2 | Claude | Claude | 2026-12-28 23:41 | Look back at a panel's rule (TREND-05): on how many days of the last year each stock met it, and the spread of moves over the next 1, 5 and 20 trading days beside the same stocks on all days, losses shown as clearly as gains, with the limits (today's list of stocks, daily bars, no costs) and no promise. Done when a saved panel shows it, with tests. |
+| WS-01 | done | P1 | Claude | Claude | 2026-12-28 20:41 | Owner request (2026-12-28): a much better Workspace with many more chart types, free dragging and resizing, in the menu where Watchlists was; Watchlists stays as a tab beside it. Done when it works at 390 and 1280 px with tests. |
+| TREND-06 | done | P2 | Claude | Claude | 2026-12-28 18:53 | Panel alerts: tell a member when a stock enters one of their saved panels (TREND-05), at most one notice per stock a day, off until they switch it on. Done when the alert works from src/market/panels.js with tests. |
+| GROW-08 | done | P3 | Grok | Claude | 2026-12-28 18:43 | From GROW-04: creator program research (FINRA Rule 2210 and influencer rules, labels for paid partnerships) and a rules page with per-creator referral links behind a legal-gate switch, off by default (needs-legal-review). Done when the note and the switched-off page exist. |
+| BRK-01 | done | P3 | Grok | Claude | 2026-12-28 18:43 | Broker perks (interest on cash, IRA match, currencies, foreign exchanges): research what connected brokers offer; a read-only panel behind an Admin switch that is off by default. Done when a research note and an off-by-default panel exist. |
+| TREND-05 | done | P2 | Claude | Claude | 2026-12-28 14:06 | Panels from a sentence (docs/research/tech-trends.md, section 9): the member writes "stocks up over 3% on twice their usual volume" and gets a panel that stays on their desk, always showing its exact rule and where the data comes from; rules first, AI only for what they miss, never an order. Done when a panel can be made, renamed, moved and removed, with tests. |
+| MARGIN-02 | done | P2 | Claude | Claude | 2026-12-28 13:56 | Intraday margin meter (docs/research/tech-trends.md, section 9): for the chosen account, how much room is left before an intraday margin deficit, the change an order would make, the lowest room of the day and what the rule means, in plain words with "your broker's figure wins". Done when it shows on the Day trading hub for paper and Alpaca accounts, with tests. |
 | REPLAY-01 | done | P2 | Claude | Claude | 2026-12-27 23:13 | Owner request (add features): market replay with pretend money and Replay on a member's own closed trade (registry T-17, J-11) | — |
 | WATCH-01 | done | P2 | Claude | Claude | 2026-12-27 23:13 | Owner request (add features): account alerts before a limit trips and a report after the close, both off until a member turns them on (registry AL-06, J-10, AL-14) | — |
 | CARD-01 | done | P1 | Claude | Claude | 2026-12-27 23:43 | Owner request: Visa debit card test build on Stripe Issuing, test keys only, switch off. Built and tested against a stand-in; the owner adds test keys (OWN-20). The clear and glowing card is on hold (registry P-23) | — |
@@ -369,9 +377,113 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-25 13:40 UTC | HOME-02F done (8:37 run) | EXEC-02; fix the most repeated error in Admin → Analytics → System health |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-28 23:41 UTC | TREND-07 done (18:37 run); WS-01 before it | WS-02 (Workspace round two) |
 
 ## Hand-offs
+
+### 2026-12-29 02:16 UTC · Claude · SEC-30 · done
+- **Last SHA:** see `git log` (the SEC-30 commit on main).
+- **Changed:** src/core/mfa-policy.js (scope "members"; the account lock always answers), public/pages/owner.js (Optional or Required), public/pages/protect.js (authenticator set-up on the Security page). Still optional until the owner changes it.
+- **Checks:** npm test, clean-check, both pages in a browser: required, a member past the deadline, a wrong and a right code, back to optional.
+- **Blockers:** none.
+- **Next action:** in the Android app, open the Security screen when an answer is 403 with `mfaSetupRequired` (Api.kt, SecurityScreen.kt); today it only shows the message.
+
+### 2026-12-28 23:41 UTC · Claude · TREND-07 · done
+- **Last SHA:** see `git log` (the TREND-07 commit on main).
+- **Changed:** src/market/panels.js (lookBack), public/panels.js, src/market/scanner.js (loadBars takes a number of days); docs.
+- **Checks:** npm test, clean-check, npm audit, the Scanner at 390 and 1280 px, light and dark. Not seen with live market prices yet.
+- **Blockers:** none.
+- **Next action:** WS-02, starting with the saved panels as a Workspace panel (public/pages/workspace.js, GET /api/scanners/panels/:id/list). TREND-08 and GOAL-01 are suggested for Codex.
+
+### 2026-12-28 21:46 UTC · Claude · MOBILE-37 · active (part 5 done)
+- **Last SHA:** see `git log` (the Android 4.36 Messages and calls commit on main).
+- **Changed:** Android 4.36: CommsScreen.kt (texts kept in memory only and never acknowledged, call history), Screen.Comms, Account → Messages for members with a number, Api.cookieHeader for the live stream.
+- **Checks:** Android unit tests (CommsTest), 74 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.
+- **Blockers:** none. Not tried with a real number: the text line is off until the owner turns it on (TEXT-01).
+- **Next action:** MOBILE-37 part 6: the My business pages native in the app (start with the business dashboard and invoices).
+
+### 2026-12-28 20:41 UTC · Claude · WS-01 · done
+- **Last SHA:** see `git log` (the WS-01 commit on main).
+- **Changed:** public/pages/workspace.js, public/ws-core.js, public/ws-charts.js, the menu (public/app.js, src/admin/sections.js), src/core/settings.js (`boards`); the old page left public/pages/protect.js.
+- **Checks:** npm test, clean-check; dragging, resizing, undo, saving, the ticket (paper) and all chart types in a browser at 390 and 1280 px, light and dark. Not tried with live market prices or on a real phone.
+- **Blockers:** none.
+- **Next action:** TREND-07, look back at a panel's rule (public/panels.js).
+
+### 2026-12-28 20:21 UTC · Claude · MOBILE-37 · active (EMAIL-01 in the app)
+- **Last SHA:** see `git log` (the Android 4.35 email-flows commit on main).
+- **Changed:** Android 4.35: ResetPassword.kt (the emailed reset link opens a native screen), Api.confirmNeeded (a 403 confirmEmail opens the code screen), the forgot-password "unavailable" note, CodeBoxes share the width.
+- **Checks:** Android unit tests (ResetTest), 73 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.
+- **Blockers:** none. Not tried on a real phone with a real email: the owner can test it after the Play update (sign up with email and password with Admin → Users → confirm email on; then Forgot password).
+- **Next action:** MOBILE-37 part 5: the Messages and calls panel native in the app, without saving anyone's text history on the phone.
+
+### 2026-12-28 20:09 UTC · Claude · EMAIL-01 · done
+- **Last SHA:** see `git log` (the code screen commit on main).
+- **Changed:** public/theme.css: the emailed-code screen is centered on desktops.
+- **Checks:** npm test, clean-check, the screen at 390, 768, 1280 and 1920 px, a wrong code and a right code.
+- **Blockers:** none.
+- **Next action:** TREND-07: look back at a panel's rule over the last year, starting from runSpec in src/market/panels.js.
+
+### 2026-12-28 19:05 UTC · Codex · MOBILE-28 · ready
+- **Last SHA:** 98d6e364
+- **Changed:** see the commits
+- **Checks:** see the run
+- **Blockers:** Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)
+- **Next action:** Claude or Grok: take MOBILE-28 from ai/task-mobile-28
+
+### 2026-12-28 18:53 UTC · Claude · TREND-06 · done
+- **Last SHA:** see `git log` (the TREND-06 commit on main).
+- **Changed:** src/market/panels.js, public/panels.js, one job in src/core/jobs.js; docs.
+- **Checks:** npm test, clean-check, npm audit, the Scanner at 390 and 1280 px. Not seen with live market prices yet.
+- **Blockers:** none.
+- **Next action:** TREND-07: look back at a panel's rule over the last year, starting from runSpec in src/market/panels.js.
+
+### 2026-12-28 18:43 UTC · Claude · GROW-08 and BRK-01 · done
+- **Last SHA:** see `git log` (the GROW-08 and BRK-01 commit on main).
+- **Changed:** src/billing/creators.js, public/creators.js, src/ext/perks.js (new), Admin → Money & fees and Brokerage accounts, two research notes. Both features are off for members.
+- **Checks:** npm test, clean-check, npm audit, the new pages and admin cards at 390 and 1280 px. The research comes from search summaries, not the original pages.
+- **Blockers:** none. The creator program needs a legal review before its switch goes on.
+- **Next action:** TREND-06: alerts when a stock enters a saved panel, starting from runSpec in src/market/panels.js.
+
+### 2026-12-28 17:46 UTC · Claude · MOBILE-37 · active (part 4 done)
+- **Last SHA:** see `git log` (the MOBILE-37 Money & fees commit on main).
+- **Changed:** Android 4.34: AdminMoneyScreen in AdminPagesScreen.kt, Screen.AdminMoney, "/app#/admin-money" (with web=1 still the website's page).
+- **Checks:** Android unit tests (AdminMoneyTest), 71 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.
+- **Blockers:** none.
+- **Next action:** MOBILE-37 part 5: the Messages and calls panel native in the app, without saving anyone's text history on the phone.
+
+### 2026-12-28 14:06 UTC · Claude · TREND-05 · done
+- **Last SHA:** see `git log` (the TREND-05 commit on main).
+- **Changed:** src/market/panels.js and public/panels.js (new), scanner.js, build.js, growth.js, theme.css; docs.
+- **Checks:** npm test, clean-check, the Scanner and the Active desk at 390 and 1280 px in a browser with sample prices. The AI reading of a sentence was not tried with a real AI key.
+- **Blockers:** none.
+- **Next action:** GROW-08: write docs/research/creator-program.md, then the rules page behind a legal gate that is off.
+
+### 2026-12-28 13:56 UTC · Claude · MARGIN-02 · done
+- **Last SHA:** see `git log` (the MARGIN-02 commit on main).
+- **Changed:** src/trading/margin-room.js and public/margin-room.js (new), invest.js, daytrader.js, guides; docs.
+- **Checks:** npm test, clean-check, npm audit (0), the Day trading hub and Margin center at 390 and 1280 px. Not tried with a real Alpaca margin account.
+- **Blockers:** none.
+- **Next action:** TREND-05: panels from a sentence, starting from src/market/askscreen.js.
+
+### 2026-12-28 13:48 UTC · Claude · MOBILE-37 · active (part 4, first half)
+- **Last SHA:** see `git log` (the MOBILE-37 Support inbox and Admins commit on main).
+- **Changed:** Android 4.33: AdminPagesScreen.kt (Support inbox, Admins), Screen.SupportInbox and Screen.Admins, Native and Admin.screenOf routes. Taken back from the Codex loop, which had changed nothing.
+- **Checks:** Android unit tests (AdminPagesTest), 70 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.
+- **Blockers:** none.
+- **Next action:** MOBILE-37 part 4, second half: Admin → Money & fees native in the app (public/pages/admin-main.js 'admin-money' plus owner.js moneyExtras).
+### 2026-12-28 13:46 UTC · Claude · FREEZE-03 · blocked
+- **Last SHA:** see `git log` (the FREEZE-03 commit on main; taken over from Codex, whose branch held no code).
+- **Changed:** src/core/shared-cache.js (sharedSoon), desk.js, overview.js, brokers.js (price and history calls behind the outage gate; previous close from Alpaca), orderdesk.js, theme.css; docs/research/tech-trends.md.
+- **Checks:** npm test, clean-check, server timings with a hanging provider before and after, the Trade page at 390 and 1280 px.
+- **Blockers:** the "Fix first" page of the last 7 days is only visible to an admin.
+- **Next action:** Owner: copy the "Fix first" line from Admin → Hosting → Last 7 days into Admin → AI team → Ask AI.
+
+### 2026-12-28 08:10 UTC · Codex · MOBILE-37 · ready
+- **Last SHA:** f3e34338
+- **Changed:** see the commits (taken over from Claude)
+- **Checks:** see the run
+- **Blockers:** Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)
+- **Next action:** Claude or Grok: take MOBILE-37 from ai/task-mobile-37
 
 ### 2026-12-28 03:58 UTC · Claude · EMAIL-01 · done
 - **Last SHA:** see `git log` (the EMAIL-01 commit on main).

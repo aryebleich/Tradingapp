@@ -93,6 +93,7 @@ export const JOBS = [
   ['scanners', 1, t => runScanners(t)],
   // Saved growth-at-a-price filters with alerts: new matches, once a day.
   ['valueAlerts', 1440, async () => (await import('../market/stock.js')).runValueAlerts()],
+  ['panelalerts', 5, async t => (await import('../market/panels.js')).runPanelAlerts(t), 'session'], // TREND-06
   ['brokertools', 60, async t => (await import('../ext/brokertools.js')).runBrokerTools(t)], // BTOOL-01
   ['autojournal', 30, async t => (await import('../wealth/autojournal.js')).runJournal(t)],
   ['verified', 30, async t => (await import('../trading/verified.js')).runVerified(t)],

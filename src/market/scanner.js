@@ -16,6 +16,7 @@ import { isPaid } from '../trading/fees.js';
 import { killed } from '../trading/risk.js';
 import { notifyUser } from '../messaging/notify-user.js';
 import * as D from '../alpaca/data.js';
+import { panelsRouter } from './panels.js';
 
 export const UNIVERSES = {
   dow30: { name: 'Dow 30', symbols: 'AAPL AMGN AMZN AXP BA CAT CRM CSCO CVX DIS GS HD HON IBM JNJ JPM KO MCD MMM MRK MSFT NKE NVDA PG SHW TRV UNH V VZ WMT'.split(' ') },
@@ -30,18 +31,18 @@ export const symbolsOf = u => (UNIVERSES[u] ? UNIVERSES[u].symbols : String(u ||
 const since = days => new Date(Date.now() - days * 864e5).toISOString();
 
 // Bars with open/high/low/close when a market-data source is configured; daily closes otherwise.
-export async function loadBars(userId, symbols, timeframe = '1Day') {
+export async function loadBars(userId, symbols, timeframe = '1Day', daysBack = 400) {
   const out = {};
   if (D.dataEnabled()) {
     try {
-      const days = timeframe === '1Day' ? 400 : timeframe === '1Hour' ? 30 : 8;
+      const days = timeframe === '1Day' ? daysBack : timeframe === '1Hour' ? 30 : 8;
       const b = await D.bars(symbols, { timeframe, start: since(days), limit: 10000 });
       for (const [s, rows] of Object.entries(b || {})) if (rows?.length) out[s] = { ohlc: rows.map(r => ({ o: r.o, h: r.h, l: r.l, c: r.c, v: r.v, t: r.t })), closes: rows.map(r => r.c), source: 'alpaca' };
     } catch (e) { console.warn('scanner bars', e.message); }
   }
   if (timeframe !== '1Day') return out; // intraday needs the market-data source
   for (const s of symbols) if (!out[s]) {
-    try { const b = await getBars(s, new Date(Date.now() - 2 * 365 * 864e5).toISOString().slice(0, 10), userId); out[s] = { ohlc: null, closes: b.closes, source: b.source }; } catch {}
+    try { const b = await getBars(s, new Date(Date.now() - Math.max(2 * 365, daysBack) * 864e5).toISOString().slice(0, 10), userId); out[s] = { ohlc: null, closes: b.closes, dates: b.dates, source: b.source }; } catch {}
   }
   return out;
 }
@@ -143,6 +144,8 @@ export async function runIntradayBots(t = now()) {
 export const scannerRouter = (() => {
   const r = express.Router();
   r.use(requireUser);
+  // Panels from a sentence (TREND-05, src/market/panels.js).
+  r.use('/panels', panelsRouter);
   r.get('/meta', (req, res) => res.json({ universes: Object.fromEntries(Object.entries(UNIVERSES).map(([k, v]) => [k, { name: v.name, count: v.symbols.length }])), patterns: PATTERNS, timeframes: Object.keys(TF), intraday: D.dataEnabled() }));
   // Premarket and after-hours movers (src/market/extscan.js). Free shows the top 5; paid plans the full list.
   // Gaps and the opening-range plan (GAP-01, src/market/gapplan.js).

@@ -32,6 +32,7 @@ async function page(view) {
   ${d.funnel[0].n ? `<section class="card"><h2>Where people stop</h2><p class="mu">Members who reached each step of the assistant. Counts only.</p><ul class="ba-fun">${d.funnel.map(f => `<li><span>${H.esc(f.name)}</span><progress max="${d.funnel[0].n}" value="${Math.min(f.n, d.funnel[0].n)}"></progress><b>${f.n}</b></li>`).join('')}</ul></section>` : ''}
   <section class="card" id="snapAdm" hidden></section>
   <section class="card" id="btAdm" hidden></section>
+  <section class="card" id="pkAdm" hidden></section>
   <section class="card" id="dcAdm" hidden></section>
   <form class="card" id="alps"><h2>How accounts are opened</h2>
     <p class="mu" style="margin-top:0">Customers open the account on Alpaca's own site, then link it to Brightolio with Alpaca Connect. Brightolio never collects their account details on this path.</p>
@@ -65,6 +66,13 @@ async function page(view) {
     H.$$('[data-t]', bt).forEach(c => { c.onchange = async () => { c.disabled = true; try { drawTools(await H.api('/admin/broker-tools/' + c.dataset.t, { method: 'PUT', body: { on: c.checked } })); H.$('.err', bt).className = 'ok'; H.$('.ok', bt).textContent = 'Saved'; } catch (e) { c.checked = !c.checked; c.disabled = false; H.$('.err', bt).textContent = e.message; } }; });
   };
   H.api('/admin/broker-tools').then(x => bt.isConnected && drawTools(x)).catch(() => {});
+
+  const pk = H.$('#pkAdm', view), PK = [['apy', 'Interest on cash, % a year', 'number'], ['from', 'Cash that earns nothing, $', 'number'], ['needs', 'What it needs (plan, minimum)', 'text'], ['ira', 'IRA match, %', 'number'], ['iraNeeds', 'What the match needs', 'text'], ['currencies', 'Currencies', 'text'], ['foreign', 'Foreign exchanges', 'text'], ['url', 'Link to the broker\'s page', 'url'], ['checked', 'Date you checked it', 'date']];
+  const drawPerks = (x, open) => { // BRK-01
+    pk.hidden = false; pk.innerHTML = `<h2>${H.esc(x.title)}</h2><p class="mu">${H.esc(x.about)}</p>${x.rows.map(r => `<details data-pk="${H.esc(r.id)}" ${open === r.id ? 'open' : ''}><summary>${H.esc(r.name)} <span class="pill ${r.state === 'Shown' ? 'pos' : r.state === 'Check again' ? 'warn' : ''}">${H.esc(r.state)}</span></summary><form class="grid2">${PK.map(([k, t, ty]) => `<label>${t}<input name="${k}" type="${ty}" ${ty === 'number' ? 'step="any" min="0" inputmode="decimal"' : ty === 'date' ? `max="${x.today}"` : 'maxlength="300"'} value="${H.esc(String(r[k] ?? ''))}" ${k === 'url' ? `placeholder="https://${H.esc(r.site)}/"` : ''}></label>`).join('')}<div><button>Save</button></div></form><div class="err" role="status"></div></details>`).join('')}`;
+    H.$$('[data-pk]', pk).forEach(s => { const f = H.$('form', s), o = H.$('.err', s); f.onsubmit = e => e.preventDefault(); H.act(H.$('button', f), async () => { drawPerks(await H.api('/admin/broker-perks/' + s.dataset.pk, { method: 'PUT', body: Object.fromEntries(new FormData(f)) }), s.dataset.pk); const n = H.$(`[data-pk="${s.dataset.pk}"] .err`, pk); n.className = 'ok'; n.textContent = 'Saved'; return 'Saved'; }, o); });
+  };
+  H.api('/admin/broker-perks').then(x => pk.isConnected && drawPerks(x)).catch(() => {});
 
   const rows = H.$('#baRows', view), q = H.$('#baQ', view), k = H.$('#baK', view);
   const draw = () => {

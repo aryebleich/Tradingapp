@@ -47,7 +47,7 @@ test('the gate blocks the app after the grace, but never sign-in, set-up or sign
     const call = async path => { let code = 200, body = null, passed = false; await P.mfaGate()({ user: u, path }, { status: c => ({ json: b => { code = c; body = b; } }) }, () => { passed = true; }); return { passed, code, body }; };
     const blocked = await call('/orders');
     assert.equal(blocked.passed, false); assert.equal(blocked.code, 403); assert.equal(blocked.body.mfaSetupRequired, true);
-    for (const path of ['/auth/me', '/auth/totp/setup', '/auth/totp/enable', '/auth/logout', '/security/passkeys/options', '/security/passkeys', '/security']) assert.equal((await call(path)).passed, true, path);
+    for (const path of ['/auth/me', '/auth/totp/setup', '/auth/totp/enable', '/auth/logout', '/security/passkeys/options', '/security/passkeys', '/security', '/security/lock', '/security/unlock']) assert.equal((await call(path)).passed, true, path);
   } finally { await S.siteSet('mfaPolicy', null); }
 });
 
@@ -87,6 +87,30 @@ test('the switch: admin + step-up, written to the audit log with who and when; r
   const off = await c('/admin/security/mfa-policy', { required: false }, 'PUT');
   assert.equal(off.body.policy.required, false);
   assert.equal((await one("SELECT COUNT(*) n FROM audit_log WHERE event = 'mfa_policy_changed' AND user_id = ?", a.id)).n, 2);
+});
+
+test('for users (not admins): can be required before any admin has a second factor, and never touches an admin', async () => {
+  const p = policy({ scope: 'members', since: now() - 30 * DAY });
+  await S.siteSet('mfaPolicy', null); assert.equal(P.mfaPolicy().scope, 'members', 'the first choice in Admin');
+  const old = { created_at: now() - 60 * DAY };
+  assert.equal((await P.mfaStatus(user(old), now(), p)).mustSetUp, true);
+  assert.deepEqual(await P.mfaStatus(user({ ...old, role: 'admin' }), now(), p), { required: false });
+  const c = srv.client(); const a = await c.signup('mfa-owner2@example.com');
+  await run("UPDATE users SET role = 'admin' WHERE id = ?", a.id);
+  await run("UPDATE users SET totp_enabled = 0 WHERE role = 'admin'"); await run("DELETE FROM passkeys WHERE user_id IN (SELECT id FROM users WHERE role = 'admin')");
+  assert.equal((await c('/admin/security/mfa-policy', { required: true, scope: 'members', graceDays: 0 }, 'PUT')).status, 200);
+  try {
+    // A user past the deadline: the app is closed, but the authenticator set-up works, then it opens again.
+    const m = srv.client(); await m.signup('mfa-must@example.com');
+    const shut = await m('/watchlists'); assert.equal(shut.status, 403); assert.equal(shut.body.mfaSetupRequired, true);
+    assert.equal((await m('/auth/me')).body.user.mfa.mustSetUp, true);
+    assert.equal((await m('/security')).status, 200);
+    const s = await m('/auth/totp/setup', {}); assert.equal(s.status, 200);
+    const { totp } = await import('../src/core/crypto.js');
+    assert.equal((await m('/auth/totp/enable', { code: totp(s.body.secret) })).status, 200);
+    assert.notEqual((await m('/watchlists')).body?.mfaSetupRequired, true);
+    assert.equal((await c('/admin/security/mfa-policy')).status, 200, 'the admin is not held up');
+  } finally { await S.siteSet('mfaPolicy', null); }
 });
 
 test('recovery codes: ten one-time codes made once, each signs in once', async () => {

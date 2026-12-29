@@ -11,7 +11,7 @@ import { rateLimit } from '../core/auth.js';
 const KEY = 'sections_off';
 // [group, [[entry, name, [[page, name], ...tabs]]]]. An entry without tabs is one page.
 export const SECTIONS = [
-  ['Everyday', [['dashboard', 'Home'], ['start', 'Get started'], ['earn', 'How to earn'], ['trade', 'Trade'], ['positions', 'Positions'], ['orders', 'Orders'], ['watchlists', 'Watchlists'], ['markets', 'Market overview'], ['funding', 'Plans & billing'], ['extras', 'My tools']]],
+  ['Everyday', [['dashboard', 'Home'], ['start', 'Get started'], ['earn', 'How to earn'], ['trade', 'Trade'], ['positions', 'Positions'], ['orders', 'Orders'], ['workspace', 'Workspace', [['workspace', 'Workspace (several charts)'], ['watchlists', 'Watchlists']]], ['markets', 'Market overview'], ['funding', 'Plans & billing'], ['extras', 'My tools']]],
   ['Research', [
     ['analyze', 'Stock & fund analyzer', [['analyze', 'Stock & fund analyzer'], ['earnings', 'Earnings vs expectations'], ['compare', 'Compare stocks']]],
     ['research', 'Research & news', [['research', 'Plain-language research'], ['news', 'News & sentiment'], ['intel', 'Market intelligence'], ['regime', 'Market regime'], ['institutions', 'Institutional portfolios'], ['insiders', 'Insider trades'], ['congress', 'Congressional trades'], ['categories', 'Companies by category'], ['rates', 'Rates vs stocks']]],
@@ -20,7 +20,7 @@ export const SECTIONS = [
     ['calendar', 'Calendar & events']]],
   ['Trade tools', [
     ['daytrader', 'Day trading hub'], ['active', 'Active trading desk'],
-    ['chart', 'Chart', [['chart', 'Chart'], ['workspace', 'Workspace (several charts)'], ['marketreplay', 'Market replay']]],
+    ['chart', 'Chart', [['chart', 'Chart'], ['marketreplay', 'Market replay']]],
     ['options', 'Options', [['options', 'Options desk'], ['optionslab', 'Options lab']]],
     ['short', 'Short selling'], ['tradetools', 'Planning tools'],
     ['text', 'Phone & text', [['text', 'Text commands'], ['hotline', 'Phone hotline']]]]],

@@ -680,7 +680,7 @@ class CatalogTest {
         assertTrue(Catalog.visible(emptySet(), "zzzz").isEmpty())
         val byKey = Catalog.ALL.associateBy { it.key }
         assertTrue(byKey.getValue("riskview").native); assertTrue(byKey.getValue("orders").native)
-        assertTrue(byKey.getValue("bots").native); assertTrue(byKey.getValue("earn").native); assertTrue(byKey.getValue("accounts").native); assertTrue(byKey.getValue("research").native); assertTrue(byKey.getValue("analyze").native); assertFalse(byKey.getValue("congress").native)
+        assertTrue(byKey.getValue("bots").native); assertTrue(byKey.getValue("earn").native); assertTrue(byKey.getValue("accounts").native); assertTrue(byKey.getValue("research").native); assertTrue(byKey.getValue("analyze").native); assertEquals(Screen.SupportInbox, Admin.screenOf("admin-support")); assertEquals(Screen.Admins, Admin.screenOf("admin-admins")); assertEquals(Screen.Admins, Native.screenFor("/app#/admin-admins")); assertEquals(Screen.AdminMoney, Admin.screenOf("admin-money")); assertFalse(byKey.getValue("congress").native)
     }
 }
 
@@ -1022,5 +1022,72 @@ class AnalyzeTest {
         assertEquals(Analyze.Line("Yearly cost", "0.03%", "\$3 a year per \$10,000"), r.fundamentals[0]); assertEquals("S&P 500", r.fundamentals[1].value)
         assertEquals("Next report: 2027-01-29 · analysts expect EPS \$2.35 and revenue \$124B", r.earnings.next)
         assertEquals(listOf("Q4 2026" to "Missed", "Q3" to "In line"), r.earnings.history.map { it.period to it.result })
+    }
+}
+
+class AdminPagesTest {
+    @Test fun openMessagesOnly() {
+        val m = AdminPages.open(JSONArray("""[{"id":3,"status":"open","name":"A","email":"a@x.co","subject":"Hi","body":"B","at":5},{"id":2,"status":"closed","email":"b@x.co","body":"C"}]"""))
+        assertEquals(listOf(3L), m.map { it.id }); assertEquals("Hi", m[0].subject)
+    }
+    @Test fun adminLists() {
+        val a = AdminPages.admins(JSONObject("""{"builtIn":["o@x.co"],"fromEnv":["o@x.co","e@x.co"],"added":["n@x.co"],"phones":{"builtIn":["+1•••1234"],"added":["+18455551234"]}}"""))
+        assertEquals(listOf("o@x.co" to "Owner", "e@x.co" to "ADMIN_EMAIL", "n@x.co" to null), a.emails.map { it.value to it.builtIn })
+        assertEquals(listOf("Owner", null), a.phones.map { it.builtIn }); assertEquals("phone", a.phones[1].kind)
+        assertTrue(AdminPages.validEmail(" a@b.co ")); assertFalse(AdminPages.validEmail("a@b"))
+    }
+}
+
+class AdminMoneyTest {
+    @Test fun readsTheSummary() {
+        val m = AdminMoney.parse(JSONObject("""{"mrr":100,"byKind":[{"kind":"performance_fee","status":"due","total":5},{"kind":"performance_fee","status":"due","total":2.5},{"kind":"subscription","status":"due","total":9}],
+            "feesDue":[{"id":1,"email":"a@x.co","amount":7.5,"memo":null}],"pendingTransfers":[],"payments":[{"name":"Card","via":"H","cost":"1%","on500":5,"enabled":true}],"depositFee":{"percent":1.5,"fixed":0.3,"collected":2}}"""),
+            JSONObject("""{"stats":{"depositFees":2,"commissions":0,"referredSignups":3,"referredPaying":1},"leaders":[{"email":"r@x.co","invited":3,"paying":1}]}"""))
+        assertEquals(7.5, m.feesDue, 1e-9); assertEquals(0.0, m.feesCollected, 1e-9)
+        assertEquals("", m.due[0].memo); assertEquals("1.5% + \$0.30", m.serviceFee)
+        assertEquals("3", m.stats.toMap()["Signups from referrals"]); assertEquals(1, m.leaders[0].paying)
+        assertTrue(AdminMoney.parse(JSONObject("{}"), null).stats.isEmpty())
+    }
+}
+
+class ResetTest {
+    private val base = "https://app.brightolio.com"
+    @Test fun readsOnlyOurResetLinks() {
+        assertEquals("abcDEF0123456789_-xy", Reset.token("$base/app#/reset?token=abcDEF0123456789_-xy", base))
+        assertEquals("abcDEF0123456789xy", Reset.token("$base/app/#/reset?x=1&token=abcDEF0123456789xy", base))
+        assertNull(Reset.token("https://evil.example/app#/reset?token=abcDEF0123456789xy", base))
+        assertNull(Reset.token("http://app.brightolio.com/app#/reset?token=abcDEF0123456789xy", base))
+        assertNull(Reset.token("$base/app#/dashboard?token=abcDEF0123456789xy", base))
+        assertNull(Reset.token("$base/app#/reset?token=short", base))
+        assertNull(Reset.token("$base/app#/reset?token=bad%20token%3Cscript%3E00", base))
+    }
+    @Test fun passwordRuleAndNotes() {
+        assertTrue(Reset.strong("Abcdefghi1")); assertFalse(Reset.strong("abcdefghi1")); assertFalse(Reset.strong("Abcdefgh1"))
+        assertTrue(Reset.sentNote("a@b.co", JSONObject()).contains("a@b.co"))
+        assertTrue(Reset.sentNote("a@b.co", JSONObject().put("unavailable", true)).startsWith("Password emails are not working"))
+    }
+}
+
+class CommsTest {
+    @Test fun numbersLikeTheWebsite() {
+        assertEquals("+18455551234", Comms.toE164("845 555 1234")); assertEquals("+18455551234", Comms.toE164("1 (845) 555-1234"))
+        assertEquals("+447700900123", Comms.toE164("+44 7700 900123")); assertNull(Comms.toE164("555 1234")); assertNull(Comms.toE164("845-555-12a4"))
+        assertEquals("••••1234", Comms.mask("+18455551234"))
+    }
+    @Test fun eventsKeptInMemoryOnce() {
+        val msgs = mutableListOf<Comms.Msg>()
+        val ev = Comms.event(listOf("event: sms.received", "data: {\"id\":7,\"peer\":\"+18455551234\",\"text\":\"Hi\",\"at\":5}"))!!
+        assertEquals("sms.received", ev.first)
+        Comms.apply(msgs, ev.first, ev.second); Comms.apply(msgs, ev.first, ev.second)
+        assertEquals(1, msgs.size)
+        msgs.add(Comms.Msg("+18455551234", "out", "Yo", 9, 8, "queued"))
+        Comms.apply(msgs, "sms.status", JSONObject("""{"id":8,"status":"delivered"}"""))
+        assertEquals("delivered", msgs[1].status)
+        assertEquals(listOf("+18455551234"), Comms.threads(msgs).map { it.peer }); assertEquals("Yo", Comms.threads(msgs)[0].last.text)
+        assertNull(Comms.event(listOf(": keep-alive")))
+    }
+    @Test fun callHistory() {
+        val c = Comms.calls(JSONObject("""{"calls":[{"id":1,"direction":"in","peerLast4":"2231","status":"missed","startedAt":1,"seen":0},{"id":2,"direction":"out","peerLast4":"","status":"completed","durationS":75,"seen":1}]}"""))
+        assertEquals("Missed · ••••2231", Comms.callLine(c[0])); assertEquals("Outgoing · ••••???? · 1m 15s", Comms.callLine(c[1])); assertTrue(c[1].seen)
     }
 }
