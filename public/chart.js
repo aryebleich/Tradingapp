@@ -351,12 +351,12 @@ async function chartPage(view, q) {
       <div class="row"><label>Quantity<input name="qty" type="number" step="any" min="0" value="1"></label><label class="lim">Limit price<input name="limit" type="number" step="any" value="${price ? price.toFixed(price < 10 ? 4 : 2) : ''}" placeholder="market"></label></div>
       ${OK.priceChips()}${OK.sizeHtml()}<div class="tklook" aria-live="polite"></div>
       <button>Review order</button><div class="err"></div>
-      <p class="mu small-print">Pick the $ tool and click the chart, or click a price in the ladder, to set a limit price. Without one the order fills at the market price. Nothing is sent before you confirm it.</p></form></div>
+      <p class="mu small-print">Pick the $ tool and click the chart, or click a price in the ladder, to set a limit price. Without one the order fills at the market price. You review the order before it is sent, unless one-tap orders are on. <button type="button" class="link" data-oset>Order settings</button></p></form></div>
       <div id="chOwn"></div>
       <div class="card"><h2>${crypto ? 'Order book' : 'Top of book'}</h2><div id="dom" class="dom mu">Loading...</div></div>`;
     const tk = H.$('#tk', sideEl); let sideV = 'buy';
     H.$$('[data-side]', tk).forEach(b => (b.onclick = () => { sideV = b.dataset.side; H.$$('[data-side]', tk).forEach(x => x.classList.toggle('on', x === b)); look(); }));
-    ownList();
+    ownList(); H.$('[data-oset]', tk).onclick = () => OK.settings(H.api);
     // The desk's bid and ask, the size from risk and the second look (E-01, E-02, X-02), as in every other ticket.
     let desk = null, acct = null, dt = null; const setLim = v => { tk.limit.value = v; look(); };
     const lookNow = () => (desk ? OK.lookOf({ symbol: sym, side: sideV, type: +tk.limit.value > 0 ? 'limit' : 'market', limit_price: tk.limit.value }, desk, { account: tk.account.value }) : []);
@@ -370,7 +370,7 @@ async function chartPage(view, q) {
       if (lim && f.account === 'smart') throw new Error('Smart route sends market orders only. Clear the limit price, or pick one account.');
       const mode = f.account === 'smart' ? 'The brokerage with the best price for this order' : a?.live ? 'Live: real money' : f.account === 'paper' ? 'Paper: practice money' : 'Test money at your brokerage';
       const seen = f.account === 'smart' ? [] : lookNow();
-      if (!(await H.reviewOrder({ account: f.account, title: 'Review order', rows: [['Order', `${sideV.toUpperCase()} ${f.qty} ${sym} · ${lim ? 'Limit ' + H.money(lim) : 'Market'} · ${crypto ? 'GTC' : 'Day'}`], ['Mode', mode]], look: seen, risk: f.account === 'smart' ? null : { symbol: sym, side: sideV, qty: +f.qty, price: lim || undefined } }))) return;
+      if (!(await H.reviewOrder({ account: f.account, title: 'Review order', rows: [['Order', `${sideV.toUpperCase()} ${f.qty} ${sym} · ${lim ? 'Limit ' + H.money(lim) : 'Market'} · ${crypto ? 'GTC' : 'Day'}`], ['Mode', mode]], look: seen, risk: f.account === 'smart' ? null : { symbol: sym, side: sideV, qty: +f.qty, price: lim || undefined }, tap: f.account !== 'smart' }))) return;
       const tif = crypto ? 'gtc' : 'day';
       if (f.account === 'alpaca') {
         const r = await H.api('/alpaca/orders', { body: { symbol: sym, side: sideV, qty: f.qty, type: lim ? 'limit' : 'market', limit_price: lim || undefined, time_in_force: tif, ...OK.ticked(seen) } });

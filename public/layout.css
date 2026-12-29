@@ -487,3 +487,12 @@ html.lv2 #view .bk-bar { display: flex; flex-wrap: nowrap; overflow-x: auto; gap
 .bk-gh { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; } .bk-gh > div:nth-child(2) { flex: 1; min-width: 0; overflow-wrap: anywhere; } .bk-gh h2 { margin: 0; } .bk-gh .num { display: grid; gap: 6px; justify-items: end; }
 @media (max-width: 720px) { .bk-acct { grid-template-columns: auto minmax(0, 1fr) auto; } .bk-do { grid-column: 1 / -1; } .bk-do button { flex: 1; } }
 @media (max-width: 420px) { .bk-can { grid-template-columns: 1fr; } .bk-acct { gap: 8px 10px; } }
+
+/* EXEC-01: saved orders, order settings, the quick ticket. */
+html.lv2 .okpre { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 10px 0 4px; } .okpre button { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.oklook .okmute { margin: 4px 0 0; font-size: var(--t-sm); color: var(--mu); }
+.okdlg fieldset { border: 1px solid var(--bd); border-radius: 12px; padding: 6px 14px 10px; margin: 0 0 12px; min-width: 0; } .okset { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 0 14px; }
+.okpresets { list-style: none; margin: 0; padding: 0; } .okpresets li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--bd); } .okpresets li:first-child { border-top: 0; } .okpresets small { display: block; }
+dialog.qsheet { width: min(560px, calc(100vw - 16px)); max-height: calc(100dvh - 16px); overflow: auto; padding: 12px; } .qsheet .qs-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 0 4px 8px; } .qsheet .card { margin: 0; box-shadow: none; }
+html.lv2 .okpre [data-use] { border-color: color-mix(in srgb, var(--ac) 45%, var(--bd)); }
+.qsheet #qGuide, .qsheet #qCard, .qsheet .tkstrip { display: none; } /* the quick ticket stays short; the Trade page has these */

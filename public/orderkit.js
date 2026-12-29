@@ -1,12 +1,13 @@
 // The parts every order ticket and order list share (PRO-05): price buttons at the bid, middle and ask, size from risk,
 // the second look before sending, following an order after it left, its steps, changing it, and closing a position.
 import * as OC from './order-core.js';
+import * as OP from './orderprefs.js';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const { usd } = OC, n4 = x => (+(+x).toFixed(4)).toLocaleString('en-US', { maximumFractionDigits: 4 });
 const clock = t => new Date(t).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit' });
 
 // ---------- a dialog ----------
-// Resolves with the form's fields, or null. A tick marked required keeps it open until it is ticked.
+// Resolves with the form's fields, or null.
 export function ask({ title, html = '', ok = 'OK', cancel = 'Cancel', danger = false, onOpen = null, focusNo = false }) {
   return new Promise(resolve => {
     const d = document.createElement('dialog'); d.className = 'secure okdlg'; d.setAttribute('aria-labelledby', 'okH');
@@ -19,23 +20,71 @@ export function ask({ title, html = '', ok = 'OK', cancel = 'Cancel', danger = f
 
 // ---------- the second look ----------
 const MARK = { stop: '!', look: '!', info: 'i' };
-export function lookHtml(list, { ticks = false } = {}) {
-  if (!list.length) return '';
-  return `<div class="oklook" role="group" aria-label="Before you send">${list.map(w => (ticks && w.level === 'stop' ? `<label class="okw stop"><input type="checkbox" required><span>${esc(w.text)} <b>I have checked this.</b></span></label>` : `<p class="okw ${w.level}"><i aria-hidden="true">${MARK[w.level]}</i><span>${esc(w.text)}</span></p>`)).join('')}</div>`;
+// EXEC-01: the member's order settings, read once and kept here; every ticket and review uses them.
+let MINE = OP.cleanOrders(null), asked = null;
+export const mine = () => MINE;
+export const loadMine = (api, again = false) => (asked = !again && asked || api('/prefs/orders').then(r => { MINE = OP.cleanOrders(r?.value); }, () => { asked = null; }).then(() => MINE));
+export const saveMine = async (api, patch) => { MINE = OP.cleanOrders((await api('/prefs/orders', { method: 'PUT', body: { value: { ...MINE, ...patch } } })).value); asked = Promise.resolve(MINE); document.dispatchEvent(new CustomEvent('qp:orderprefs')); return MINE; };
+export const forgetMine = () => { MINE = OP.cleanOrders(null); asked = null; };
+const CAN_HIDE = list => list.filter(w => OP.NOTICES[w.key]);
+const muteBox = list => (list.length ? `<label class="check okmute"><input type="checkbox" name="mute" value="${list.map(w => w.key).join(' ')}"> Don't show ${list.length > 1 ? 'these notices' : 'this'} again</label>` : '');
+/** After a review: hides the notices the member asked to hide. Never holds up or stops the order. */
+export const keepMute = (api, v) => { if (v && api) saveMine(api, { mute: [...MINE.mute, ...String(v).split(' ')] }).catch(() => {}); };
+// The notices are information: none of them has to be ticked. offer: the "Don't show this again" box (in the review).
+export function lookHtml(all, { offer = false } = {}) {
+  const list = OP.shown(MINE, all); if (!list.length) return '';
+  return `<div class="oklook" role="group" aria-label="Before you send">${list.map(w => `<p class="okw ${w.level}"><i aria-hidden="true">${MARK[w.level]}</i><span>${esc(w.text)}</span></p>`).join('')}${offer ? muteBox(CAN_HIDE(list)) : ''}</div>`;
 }
 // The order a ticket describes, and what the desk knows, in the shape order-core reads.
 export const lookOf = (f, desk, { account } = {}) => (desk ? OC.warningsOf({ symbol: f.symbol, side: f.side, type: f.type, limit: +f.limit_price || null, stop: +f.stop_price || null, trailPct: +f.trail_percent || null, trailAmt: +f.trail_price || null }, { price: desk.price, bid: desk.bid, ask: desk.ask, open: desk.session?.open, halted: desk.halted, guard: desk.guard, paper: account === 'paper' }) : []);
 // Under the ticket while it is filled in, with one tap to a limit order when a market order looks costly.
 export function drawLook(el, list, { type, desk, onLimit } = {}) {
-  if (!el) return; const offer = type === 'market' && desk?.price > 0 && list.some(w => ['spread', 'closed', 'halt'].includes(w.key)), mid = offer && OC.toTick(desk.bid && desk.ask ? (desk.bid + desk.ask) / 2 : desk.price, desk.symbol || desk.sym);
+  if (!el) return; list = OP.shown(MINE, list); const offer = type === 'market' && desk?.price > 0 && list.some(w => ['spread', 'closed', 'halt'].includes(w.key)), mid = offer && OC.toTick(desk.bid && desk.ask ? (desk.bid + desk.ask) / 2 : desk.price, desk.symbol || desk.sym);
   const html = lookHtml(list) + (offer && onLimit ? `<button type="button" class="ghost small" data-uselimit>Use a limit order at ${esc(usd(mid))}</button>` : '');
   if (el.dataset.k === html) return; el.dataset.k = html; el.innerHTML = html;
   const b = el.querySelector('[data-uselimit]'); if (b) b.onclick = () => onLimit(mid);
 }
-// A tick in the review for a price far through the market counts as the server's confirmation too.
+// The review showed a price far through the market (or the member hid that notice): the server need not ask again.
 export const ticked = list => (list.some(w => w.key === 'band') ? { confirmPrice: true } : {});
 // The server asked again because the limit is far through the market.
-export const confirmPrice = text => ask({ title: 'Check the price', html: `<p>${esc(text)}</p><label class="check"><input type="checkbox" required> I checked the price and want this limit</label>`, ok: 'Send it at this price', focusNo: true });
+export async function confirmPrice(api, text) {
+  if ((await loadMine(api)).mute.includes('band')) return true;
+  const f = await ask({ title: 'Check the price', html: `<p>${esc(text)}</p>${muteBox([{ key: 'band' }])}`, ok: 'Send it at this price', focusNo: true }); if (f) keepMute(api, f.mute); return !!f;
+}
+
+// ---------- order settings and saved orders (EXEC-01) ----------
+export async function settings(api) {
+  const p = await loadMine(api, true), row = (k, t) => `<label class="check"><input type="checkbox" name="show" value="${k}"${p.mute.includes(k) ? '' : ' checked'}> ${esc(t)}</label>`;
+  const save = f => saveMine(api, { oneTap: !!f.querySelector('[name=oneTap]').checked, mute: [...f.querySelectorAll('[name=show]:not(:checked)')].map(x => x.value), presets: p.presets.filter((_, i) => f.querySelector(`[data-pre="${i}"]`)) });
+  let done = false;
+  await ask({ title: 'Order settings', ok: 'Save', html: `<fieldset><legend>Sending</legend><label class="check"><input type="checkbox" name="oneTap"${p.oneTap ? ' checked' : ''}> One-tap orders on practice and test money</label><p class="mu small-print">The order is sent without the review, unless a serious notice shows. Real-money orders always open the review. There, Ctrl or ⌘ with Enter sends the order.</p></fieldset>
+    <fieldset><legend>Notices to show</legend><div class="okset">${Object.entries(OP.NOTICES).map(([k, t]) => row(k, t)).join('')}</div><p class="mu small-print">Notices never stop an order. A halt in trading always shows.</p></fieldset>
+    <fieldset><legend>Saved orders</legend>${p.presets.length ? `<ul class="okpresets">${p.presets.map((x, i) => `<li data-pre="${i}"><span><b data-no-tr>${esc(x.name)}</b><small class="mu">${esc(OP.presetText(x))}</small></span><button type="button" class="ghost small" data-rmpre aria-label="Remove ${esc(x.name)}">Remove</button></li>`).join('')}</ul>` : '<p class="mu small-print">None yet. Fill in a ticket and choose "Save this order".</p>'}</fieldset><p class="mu small-print"><a href="#/active">Keyboard shortcuts</a> are on the Active trading desk.</p><p class="err" role="alert"></p>`,
+    onOpen: d => { const f = d.querySelector('form'); d.querySelectorAll('[data-rmpre]').forEach(b => (b.onclick = () => b.closest('li').remove())); d.querySelectorAll('a').forEach(a => a.addEventListener('click', () => d.close('no')));
+      f.onsubmit = async e => { if (e.submitter?.value !== 'yes') return; e.preventDefault(); try { await save(f); done = true; d.close('yes'); } catch (x) { f.querySelector('.err').textContent = x.message; } }; } });
+  return done;
+}
+/** The row under a ticket's side buttons: saved orders, "Save this order", settings. get(): the ticket as a preset (no name); use(preset) fills it. */
+export const presetSlot = () => '<div class="okpre" role="group" aria-label="Saved orders"></div>';
+export function wirePresets(el, api, get, use) {
+  if (!el) return; const draw = () => {
+    if (!el.isConnected) return document.removeEventListener('qp:orderprefs', draw);
+    el.innerHTML = `${MINE.presets.map((p, i) => `<button type="button" class="ghost small" data-use="${i}" title="${esc(OP.presetText(p))}" data-no-tr>${esc(p.name)}</button>`).join('')}<button type="button" class="ghost small" data-savepre>Save this order</button><button type="button" class="ghost small" data-oset>Order settings</button>`;
+    el.querySelectorAll('[data-use]').forEach(b => (b.onclick = () => use(MINE.presets[+b.dataset.use])));
+    el.querySelector('[data-oset]').onclick = () => settings(api);
+    el.querySelector('[data-savepre]').onclick = async () => {
+      const p = { ...get(), name: 'x' }, ok = OP.cleanPreset(p); if (!ok) return ask({ title: 'Nothing to save yet', html: '<p>Enter how many shares or dollars first.</p>', ok: '', cancel: 'Close' });
+      const f = await ask({ title: 'Save this order', ok: 'Save', html: `<p class="mu">${esc(OP.presetText(ok))}</p><label>Name<input name="name" maxlength="24" required autocomplete="off" placeholder="Small buy"></label><p class="mu small-print">Works for any symbol. The price is not kept: a limit starts at the middle of the bid and ask. A name you already use is replaced.</p>` }); if (!f?.name?.trim()) return;
+      const name = f.name.trim(), rest = MINE.presets.filter(x => x.name.toLowerCase() !== name.toLowerCase()); if (rest.length >= OP.MAX_PRESETS) return ask({ title: `You have ${OP.MAX_PRESETS} saved orders`, html: '<p>Remove one in Order settings first.</p>', ok: '', cancel: 'Close' });
+      try { await saveMine(api, { presets: [...rest, { ...p, name }] }); } catch (e) { ask({ title: 'Not saved', html: `<p>${esc(e.message)}</p>`, ok: '', cancel: 'Close' }); }
+    };
+  };
+  loadMine(api).then(draw); document.addEventListener('qp:orderprefs', draw);
+}
+/** Opens the quick ticket for a symbol from any list; an option contract has none. */
+export const quickBtn = (symbol, text = 'Trade', side = 'buy') => (/^[A-Z][A-Z0-9.]{0,9}(\/[A-Z]{2,5})?$/.test(symbol) ? `<button type="button" class="small ghost" data-qo="${esc(symbol)}" data-qs="${side}" aria-label="${esc(text)} ${esc(symbol)}">${esc(text)}</button>` : '');
+/** Enter held down never sends an order; Ctrl or Cmd with Enter sends it from anywhere in the review. */
+export function reviewKeys(d) { d.addEventListener('keydown', e => { if (e.key !== 'Enter') return; if (e.repeat) return e.preventDefault(); if ((e.ctrlKey || e.metaKey) && !e.isComposing) { e.preventDefault(); d.querySelector('button[value=yes]')?.click(); } }); }
 
 // ---------- prices ----------
 export const priceChips = () => '<span class="okpx" role="group" aria-label="Fill in a price"></span>';

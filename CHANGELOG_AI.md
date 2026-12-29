@@ -4,6 +4,23 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-29 · Claude · POS-08: a closed position leaves every positions list right away
+
+- **Why:** a list was drawn once a fixed moment after Close, often before the broker filled the order, and then only every 20 seconds, never while the page was in use. A close made by a stop, a bot, a schedule, a text or the broker's own app had only that slow refresh, and a remembered copy could show the old position again.
+- **Now:** GET /api/positions/held says what each account still holds. Every list on screen asks it (practice money every 3 seconds, Alpaca 4, other brokers 15, faster just after an order) and takes the closed row out at once, also while the person is typing. Cash and totals follow.
+- A position stays until its closing order fills, because it is still owned. An account that doesn't answer never loses a row.
+- What was read while an order was on its way is no longer remembered. The sections of the grouped list no longer stop the 20 second refresh.
+- Coordinated with the app.brightolio.com and Android sessions; the app part is in Android 4.41.
+- Tests: test/held.test.js, and a browser run of the lists at 390 and 1280 px with a pretend broker that fills late. Rollback: revert the commit.
+
+## 2026-12-29 · Claude · EXEC-03 and POS-07: quicker orders, better Positions settings
+
+- **Notices before an order need no tick.** The text stays, with an optional "Don't show this again". Order settings brings a notice back. A halt in trading always shows. No broker and no rule asks for a tick on these price notices. The server still refuses a limit far from the market from the API and automations, and Risk controls can still block it for the member too.
+- **One-tap orders**, off at first, for practice and test money only. With a serious notice the review still opens. Real-money orders always open the review; Ctrl or Cmd with Enter sends from there, and a held Enter key never sends.
+- **Saved orders** on the tickets: side, type, size and how long; never a price.
+- **A quick ticket** opens over the page from Positions and watchlists, and with a shortcut (Shift+T, when hotkeys are on).
+- **Positions settings:** "Combined" is now "Single list". Sections for grouping and sorting, columns, profit and loss (dollars, percent or both), display and brokers (open with one account or all brokers), with hints and a reset.
+- Tests: test/orderprefs.test.js and a browser step. Rollback: revert the commit.
 ## 2026-12-29 · Claude · Closed positions leave the app's lists at once (Android 4.41)
 
 - Agreed with the security inspection session (POS-07): it builds GET /api/positions/held on the server and the website; the app part is this session's.
