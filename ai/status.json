@@ -7,18 +7,18 @@
       "name": "Claude",
       "task": "MOBILE-37",
       "state": "active",
-      "updated": "2026-12-29 02:41",
+      "updated": "2026-12-29 13:42",
       "lastSha": null,
-      "next": "Android session: MOBILE-37. 4.37: two-factor required and the margin meter from the website; next the stock panels (TREND-05 to 07)",
+      "next": "Android session: MOBILE-37 (taken back from the Codex loop, which made no change). Next: the stock panels (TREND-05 to 07)",
       "reset": null
     },
     {
       "name": "Codex",
-      "task": "MOBILE-37",
-      "state": "ready",
-      "updated": "2026-12-29 11:02",
-      "lastSha": "9f0dfd9e",
-      "next": "Claude or Grok: take MOBILE-37 from ai/task-mobile-37",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-29 13:42",
+      "lastSha": null,
+      "next": "MOBILE-37 is back with Claude",
       "reset": null
     },
     {
@@ -32,18 +32,19 @@
     }
   ],
   "queue": {
-    "active": [],
-    "paused": [],
-    "ready": [
+    "active": [
       {
         "id": "MOBILE-37",
-        "state": "ready",
+        "state": "active",
         "priority": null,
         "suggested": "Claude",
-        "claimedBy": null,
-        "updated": "2026-12-29 11:02",
+        "claimedBy": "Claude",
+        "updated": "2026-12-29 13:42",
         "task": "Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, \"Choose what this shows\" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native."
-      },
+      }
+    ],
+    "paused": [],
+    "ready": [
       {
         "id": "MOBILE-28",
         "state": "ready",
