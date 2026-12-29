@@ -119,6 +119,7 @@ private val TOOLS = listOf(
     Tool(Icons.Outlined.AccountBalanceWallet, "Margin center", "", Screen.Margin),
     Tool(Icons.Outlined.Speed, "Active desk", "", Screen.Desk),
     Tool(Icons.Outlined.EventBusy, "Pause days", "", Screen.Pause),
+    Tool(Icons.Outlined.NotificationsActive, "Account alerts", "", Screen.AccountWatch),
     Tool(Icons.Outlined.Timer, "Day trading hub", "", Screen.DayTrading),
     Tool(Icons.Outlined.QuestionAnswer, "Why it traded", "", Screen.Why),
     Tool(Icons.AutoMirrored.Outlined.EventNote, "Weekly review", "", Screen.Coach),

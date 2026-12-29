@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-29 · Claude · Account alerts and the email-confirmation switch in the Android app (Android 4.40)
+
+- The owner asked to keep bringing the other sessions' changes to the app, to make sure new members confirm their email at sign-up, and that this session works only on the native app.
+- WATCH-01: AccountWatchScreen.kt on GET and PUT /api/account-watch, the website's Risk controls card as a native screen: the alert switch, the three levels (0 skips one), the daily report (Pro; disabled with "Part of Pro" otherwise) and the accounts (the only one is ticked). Markets → Account alerts. Messages go to the inbox and to notifications, never email or text; nothing is bought or sold.
+- EMAIL-01: the sign-up code screen has been in the app since 4.32 (a new email-and-password member sees it right after sign-up, and a 403 confirmEmail opens it). The owner's switch "New members must confirm their email" is now also on the app's Admin → Users (GET and PUT /admin/email-confirm). It stays off until the owner turns it on; the server first sends the owner a test email, and asks no one while email is not working. Not turned on by this session (owner action).
+- The switch card sits below Account check: a list item that starts at zero height at the top of a list is scrolled past.
+- AccountWatchTest, EmailConfirmTest; shots 79 and 80.
+
 ## 2026-12-29 · Claude · BROK-01: Brokers is its own section
 
 - Brokers is always in the menu, under Workspace. Your accounts with value, cash, holdings and when each last answered, one total, and buttons to its Positions, Orders and Trade. Pick the account that opens first on every device. A card for each broker: connected, needs action, not connected or coming soon, and what works there (stocks, options, crypto, order types, real or practice).

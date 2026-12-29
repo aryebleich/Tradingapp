@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": "MOBILE-37",
       "state": "active",
-      "updated": "2026-12-29 17:47",
+      "updated": "2026-12-29 18:26",
       "lastSha": null,
-      "next": "Android session: MOBILE-37. 4.39: Market replay (REPLAY-01); next account alerts (WATCH-01)",
+      "next": "Android session (native app only): MOBILE-37. 4.40: Account alerts (WATCH-01) and the email-confirmation switch in Admin; next the Workspace (WS-01)",
       "reset": null
     },
     {
@@ -39,8 +39,17 @@
         "priority": null,
         "suggested": "Claude",
         "claimedBy": "Claude",
-        "updated": "2026-12-29 17:47",
+        "updated": "2026-12-29 18:26",
         "task": "Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, \"Choose what this shows\" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native."
+      },
+      {
+        "id": "BROK-01",
+        "state": "active",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-29 17:49",
+        "task": "Owner request (2026-12-29): brokers as an own section, always shown, more professional, and tied into Positions, Orders, Trade and Net Worth. Done when each broker has a card with its state, what it supports, balance and sync time; a default account can be picked; Positions and Orders filter by broker; and it is live with tests"
       }
     ],
     "paused": [],
@@ -2941,6 +2950,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-29 18:26 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-37",
+      "state": "active (account alerts, email switch)",
+      "last_sha": "see git log (the Android 4.40 commit on main).",
+      "changed": "Android 4.40: AccountWatchScreen.kt (WATCH-01), the EMAIL-01 owner switch on Admin → Users (AdminPagesScreen.kt EmailConfirmCard).",
+      "checks": "Android unit tests (AccountWatchTest, EmailConfirmTest), 80 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
+      "blockers": "none. Owner: turn on \"New members must confirm their email\" (Admin → Users, website or app) to require the code at sign-up.",
+      "next_action": "the website's Workspace (WS-01, public/pages/workspace.js, ws-core.js, ws-charts.js) as a native screen."
+    },
+    {
       "at": "2026-12-29 18:00 UTC",
       "assistant": "Claude",
       "task": "BROK-01",
@@ -3038,17 +3058,6 @@
       "checks": "npm test, clean-check, npm audit, the browser suite, the phone suite on the options desk, and all 25 strategies built, dragged and reviewed at 1280, 360 and 320 px, light and dark, with a made-up chain. Not tried: real option prices in market hours, a real multi-leg order, a real phone.",
       "blockers": "none. Real-time option quotes wait for the data subscription (OWN-06); until then every price says it is delayed.",
       "next_action": "PRO-09: compare A-08 to A-10, U-07, U-08, P-06, MB-07 and MB-09 in docs/PRO_SPEC.md with public/pages/workspace.js and the watchlist code first."
-    },
-    {
-      "at": "2026-12-29 11:02 UTC",
-      "assistant": "Codex",
-      "task": "MOBILE-37",
-      "state": "ready",
-      "last_sha": "9f0dfd9e",
-      "changed": "see the commits",
-      "checks": "see the run",
-      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take MOBILE-37 from ai/task-mobile-37"
     }
   ]
 }
