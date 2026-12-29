@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": "MOBILE-37",
       "state": "active",
-      "updated": "2026-12-29 18:54",
+      "updated": "2026-12-29 21:47",
       "lastSha": null,
-      "next": "Android session (native app only): MOBILE-37. 4.41: closed positions leave the lists at once (POS-07, app part); next the Workspace (WS-01)",
+      "next": "Android session (native app only): MOBILE-37. 4.42: Chart types (WS-01 on the phone); next the website's newest pages (LINK-01, PAY-05/06)",
       "reset": null
     },
     {
@@ -39,7 +39,7 @@
         "priority": null,
         "suggested": "Claude",
         "claimedBy": "Claude",
-        "updated": "2026-12-29 18:54",
+        "updated": "2026-12-29 21:47",
         "task": "Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, \"Choose what this shows\" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native."
       }
     ],
@@ -3021,6 +3021,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-29 21:47 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-37",
+      "state": "active (Chart types)",
+      "last_sha": "see git log (the Android 4.42 commit on main).",
+      "changed": "Android 4.42: ChartTypesScreen.kt (eleven of the Workspace's chart types, the ws-core.js math), Markets → Chart types.",
+      "checks": "Android unit tests (ChartKindsTest), 81 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
+      "blockers": "none.",
+      "next_action": "read LINK-01 (Charts, Options, Trade and Positions lead to each other) and PAY-05/06 (billing inside Brightolio) on main and bring what the app lacks; then the remaining chart types (compare, ratio, volume profile)."
+    },
+    {
       "at": "2026-12-29 20:44 UTC",
       "assistant": "Claude",
       "task": "QBO-01",
@@ -3118,17 +3129,6 @@
       "checks": "Android unit tests (AccountWatchTest, EmailConfirmTest), 80 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
       "blockers": "none. Owner: turn on \"New members must confirm their email\" (Admin → Users, website or app) to require the code at sign-up.",
       "next_action": "the website's Workspace (WS-01, public/pages/workspace.js, ws-core.js, ws-charts.js) as a native screen."
-    },
-    {
-      "at": "2026-12-29 18:00 UTC",
-      "assistant": "Claude",
-      "task": "BROK-01",
-      "state": "done",
-      "last_sha": "see git log (the BROK-01 commit on main).",
-      "changed": "new src/ext/brokerhub.js (/api/broker-hub), public/pages/brokerbar.js; rewritten public/pages/brokers.js; the menu (Brokers is its own entry with Every broker and Bright Cash); Net Worth counts real accounts only; option positions at linked brokers count 100 shares a contract.",
-      "checks": "npm test, clean-check, npm audit, the browser and phone suites, the pages at 320, 390 and 1280 px and in dark mode, against stand-ins for Tradier and SnapTrade. Not tried with a real broker account.",
-      "blockers": "none. Android session: GET /api/accounts?all=1 can carry isDefault: true; CatalogScreen.kt has the new name \"My brokers\". The app's own Brokers screen was not touched.",
-      "next_action": "PRO-11: compare C-03 to C-05 in docs/PRO_SPEC.md with public/chart.js and public/chart-core.js first."
     }
   ]
 }

@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-29 · Claude · Chart types in the Android app (Android 4.42)
+
+- Scheduled run. The website's Workspace (WS-01) is a board of draggable panels for a big screen; on the phone its chart types come as one native screen, ChartTypesScreen.kt (Markets → Chart types), on the same /api/alpaca/data/bars as the app's charts.
+- Eleven types, with the website's math ported from public/ws-core.js (heikin, boxSize, renko, lineBreak, drawdown, volatility, periods) and its own descriptions: Candles, Heikin-Ashi, Line, Area, Baseline, Renko (with its brick size), Three-line break, Volume (green or red against the bar before, with the 20-bar average), Fall from the high, Volatility (a yearly rate for the bar size) and Returns by period (always on five years of bars).
+- The remaining types (Kagi, point and figure, volume profile, the comparisons and the other studies) and saved boards stay on the website for now.
+- ChartKindsTest; shot 81.
+
 ## 2026-12-29 · Claude · QBO-01: the owner's books by text and picture message
 
 - **Receipts:** the owner texts a photo to the existing Vonage number. It is saved encrypted at once, read on this server with Tesseract, and the answer shows vendor, amount, date and category with a one-time code. YES saves it in Business Books and in the connected QuickBooks, with the photo. EDIT changes it (and sends a new code); NO deletes the photo.

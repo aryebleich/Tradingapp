@@ -1182,3 +1182,18 @@ class HeldTest {
         assertEquals(120_000L, Held.backoff(404)); assertEquals(60_000L, Held.backoff(429)); assertEquals(15_000L, Held.backoff(500))
     }
 }
+
+class ChartKindsTest {
+    private fun bars(vararg c: Double) = c.mapIndexed { i, x -> Bar(i * 86_400_000L, x, x + 1, x - 1, x, 100.0 + i) }
+    @Test fun mathMatchesTheWebsite() {
+        val h = ChartKinds.heikin(bars(10.0, 12.0)); assertEquals(10.0, h[0].o, 1e-9); assertEquals(10.0, h[0].c, 1e-9); assertEquals(10.0, h[1].o, 1e-9); assertEquals(12.0, h[1].c, 1e-9)
+        assertEquals(listOf(0.0, 0.0, -10.0, 0.0), ChartKinds.drawdown(listOf(10.0, 10.0, 9.0, 11.0)).map { Math.round(it * 1e6) / 1e6 })
+        val r = ChartKinds.renko(bars(100.0, 103.0, 98.0), 2.0); assertEquals(listOf(true, false), r.map { it.c > it.o }); assertEquals(98.0, r[1].c, 1e-9)
+        val lb = ChartKinds.lineBreak(bars(10.0, 11.0, 12.0, 11.5, 13.0, 9.0)); assertEquals(listOf(11.0, 12.0, 13.0, 9.0), lb.map { it.c })
+        assertEquals(2.0, ChartKinds.boxSize(bars(100.0, 100.0, 100.0)), 1e-9)
+        val v = ChartKinds.volatility(List(25) { 100.0 }); assertNull(v[19]); assertEquals(0.0, v[24]!!, 1e-9)
+        assertEquals("+1.50%", ChartKinds.pct(1.5)); assertEquals("-", ChartKinds.pct(null))
+        val p = ChartKinds.periods(List(400) { Bar(1735689600000L + it * 86_400_000L, 0.0, 0.0, 0.0, 100.0 + it, 0.0) })
+        assertEquals(6, p.size); assertEquals("1 week", p[0].first); assertEquals((499.0 / 492.0 - 1) * 100, p[0].second!!, 1e-9)
+    }
+}

@@ -305,6 +305,10 @@ class Shots {
     }
     @Test fun emailSwitch() { app(true) { it.open(Screen.AdminUsers) }; rule.waitUntil(8000) { rule.onAllNodesWithText("New members must confirm their email").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("80-admin-email-confirm") }
     @Test fun accountWatch() { app(true) { it.open(Screen.AccountWatch) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Save alerts").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("79-account-alerts") }
+    @Test fun chartTypes() {
+        app(true) { it.open(Screen.ChartTypes("NVDA")) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Baseline").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("Baseline").performScrollTo().performClick(); rule.waitForIdle(); shot("81-chart-types")
+    }
     @Test fun earn() { app(true) { it.open(Screen.Earn) }; rule.waitUntil(8000) { rule.onAllNodesWithText("How investing can earn money").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("65-how-to-earn") }
     @Test fun admin() { app(true) { it.open(Screen.Admin) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Monthly recurring").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("59-admin") }
     @Test fun adminUsers() { app(true) { it.open(Screen.AdminUsers) }; rule.waitUntil(8000) { rule.onAllNodesWithText("REAL PERSON").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("60-admin-users") }
