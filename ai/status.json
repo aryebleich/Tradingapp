@@ -14,11 +14,11 @@
     },
     {
       "name": "Codex",
-      "task": "MOBILE-28",
+      "task": "MOBILE-37",
       "state": "ready",
-      "updated": "2026-12-28 19:05",
-      "lastSha": "98d6e364",
-      "next": "Claude or Grok: take MOBILE-28 from ai/task-mobile-28",
+      "updated": "2026-12-29 02:26",
+      "lastSha": "c41315cd",
+      "next": "Claude or Grok: take MOBILE-37 from ai/task-mobile-37",
       "reset": null
     },
     {
@@ -32,19 +32,18 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "MOBILE-37",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-28 21:46",
-        "task": "Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, \"Choose what this shows\" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
+      {
+        "id": "MOBILE-37",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-29 02:26",
+        "task": "Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, \"Choose what this shows\" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native."
+      },
       {
         "id": "MOBILE-28",
         "state": "ready",
@@ -2745,6 +2744,17 @@
       "next_action": "Codex reviews SEC-31, then SEC-32 (Node.js LTS)."
     },
     {
+      "at": "2026-12-29 02:26 UTC",
+      "assistant": "Codex",
+      "task": "MOBILE-37",
+      "state": "ready",
+      "last_sha": "c41315cd",
+      "changed": "see the commits (taken over from Claude)",
+      "checks": "see the run",
+      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
+      "next_action": "Claude or Grok: take MOBILE-37 from ai/task-mobile-37"
+    },
+    {
       "at": "2026-12-29 02:16 UTC",
       "assistant": "Claude",
       "task": "SEC-30",
@@ -2831,17 +2841,6 @@
       "checks": "npm test, clean-check, npm audit, the Scanner at 390 and 1280 px. Not seen with live market prices yet.",
       "blockers": "none.",
       "next_action": "TREND-07: look back at a panel's rule over the last year, starting from runSpec in src/market/panels.js."
-    },
-    {
-      "at": "2026-12-28 18:43 UTC",
-      "assistant": "Claude",
-      "task": "GROW-08 and BRK-01",
-      "state": "done",
-      "last_sha": "see git log (the GROW-08 and BRK-01 commit on main).",
-      "changed": "src/billing/creators.js, public/creators.js, src/ext/perks.js (new), Admin → Money & fees and Brokerage accounts, two research notes. Both features are off for members.",
-      "checks": "npm test, clean-check, npm audit, the new pages and admin cards at 390 and 1280 px. The research comes from search summaries, not the original pages.",
-      "blockers": "none. The creator program needs a legal review before its switch goes on.",
-      "next_action": "TREND-06: alerts when a stock enters a saved panel, starting from runSpec in src/market/panels.js."
     }
   ]
 }
