@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-29 · Claude · Market replay in the Android app (Android 4.39)
+
+- Scheduled run. The website's Market replay (REPLAY-01) practice mode is now native: ReplayScreen.kt on GET /api/market-replay (symbol and day) and /market-replay/surprise.
+- A native candle chart grows bar by bar with Play or Pause, Next bar and three speeds; the previous close is a dashed line; buys and sells show as a triangle with B or S (never color alone). Buy with half, Buy with all, Sell all and End the day use $10,000 of pretend money counted on the phone only (the website's replay-core math, with ReplayTest). At the end: the result against buying at the start and holding, and the website's sentence about it; Surprise me reveals the stock and day.
+- Showing one of your own journal trades on its chart (?trade=) stays on the website for now.
+- ReplayTest; shot 78.
+
 ## 2026-12-29 · Claude · NAV-02: Charts and Options in a better place in the menu
 
 - Charts and Options have no pages folded under them, yet stood between the folding groups. They now stand at the top, right after Workspace. Below the line come only groups: Trading tools (it was called Trade, like the page above it), Scan, Research, Automate, Invest, Account. Every page and address stays the same. Rollback: revert the commit.

@@ -1131,3 +1131,22 @@ class PanelsTest {
         assertEquals("All days: no results yet", Panels.aheadLine("All days", l.ahead[0].every))
     }
 }
+
+class ReplayTest {
+    @Test fun practiceMathMatchesTheWebsite() {
+        var s = Replay.Book()
+        s = Replay.buy(s, 100.0, 0.5, 5); assertEquals(5000.0, s.cash, 1e-9); assertEquals(50.0, s.qty, 1e-9); assertEquals(100.0, s.avg, 1e-9)
+        s = Replay.buy(s, 50.0, 1.0, 6); assertEquals(0.0, s.cash, 1e-9); assertEquals(150.0, s.qty, 1e-9); assertEquals(10000.0 / 150, s.avg, 1e-9)
+        assertTrue(s === Replay.buy(s, 50.0, 1.0, 7))
+        s = Replay.sell(s, 80.0, 8); assertEquals(12000.0, s.cash, 1e-9); assertEquals(2000.0, s.trades.last().pnl!!, 1e-9); assertEquals(0.0, s.qty, 1e-9)
+        val bars = List(10) { Replay.Bar(it.toLong(), 0.0, 0.0, 0.0, 100.0 + it) }
+        val r = Replay.score(s, bars, 5, 9); assertEquals(20.0, r.pct, 1e-9); assertEquals(3.81, r.hold, 1e-9); assertEquals(2, r.buys)
+        assertTrue(Replay.verdict(r).startsWith("You did better"))
+        assertEquals("You didn't buy. Staying out is a choice too.", Replay.verdict(Replay.score(Replay.Book(), bars, 5, 9)))
+    }
+    @Test fun pastDaySkipsTheWeekend() {
+        assertEquals("2026-12-25", Replay.pastDay(java.time.LocalDate.parse("2026-12-28")))
+        assertEquals("2026-12-28", Replay.pastDay(java.time.LocalDate.parse("2026-12-29")))
+        assertEquals("/market-replay?symbol=BRK.B&day=2026-12-28", Replay.query("BRK.B", "2026-12-28"))
+    }
+}

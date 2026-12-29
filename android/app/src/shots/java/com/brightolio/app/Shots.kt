@@ -296,6 +296,13 @@ class Shots {
     @Test fun marginRoom() { app(true) { it.open(Screen.MarginRoom) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Room left").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("75-margin-room") }
     @Test fun mfaSetup() { bare { MfaSetupScreen(JSONObject().put("hasPassword", true), {}, {}) }; rule.waitForIdle(); shot("76-two-factor-required") }
     @Test fun panels() { app(true) { it.open(Screen.Panels) }; rule.waitUntil(8000) { rule.onAllNodesWithText("NVDA").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("77-panels") }
+    @Test fun replay() {
+        app(true) { it.open(Screen.Replay) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Load the day").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("Load the day").performClick()
+        rule.waitUntil(8000) { rule.onAllNodesWithText("Buy with half").fetchSemanticsNodes().isNotEmpty() }
+        repeat(14) { rule.onNodeWithText("Next bar").performClick() }; rule.onNodeWithText("Buy with half").performScrollTo().performClick()
+        repeat(16) { rule.onNodeWithText("Next bar").performClick() }; rule.onNodeWithText("Pretend account").performScrollTo(); rule.waitForIdle(); shot("78-market-replay")
+    }
     @Test fun earn() { app(true) { it.open(Screen.Earn) }; rule.waitUntil(8000) { rule.onAllNodesWithText("How investing can earn money").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("65-how-to-earn") }
     @Test fun admin() { app(true) { it.open(Screen.Admin) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Monthly recurring").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("59-admin") }
     @Test fun adminUsers() { app(true) { it.open(Screen.AdminUsers) }; rule.waitUntil(8000) { rule.onAllNodesWithText("REAL PERSON").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("60-admin-users") }
@@ -354,6 +361,9 @@ object Fake {
             .put("earnings", JSONObject().put("available", true).put("next", JSONObject().put("date", "2027-01-29").put("when", "after the close").put("epsEstimate", 2.35).put("revenueEstimate", 1.24e11))
                 .put("score", JSONObject().put("summary", "Beat expectations in 4 of the last 4 quarters."))
                 .put("history", JSONArray().put(JSONObject().put("period", "Q4 2026").put("estimate", 1.6).put("eps", 1.64).put("surprisePct", 2.5)).put(JSONObject().put("period", "Q3 2026").put("estimate", 1.43).put("eps", 1.46).put("surprisePct", 2.1))))
+        path.startsWith("/market-replay") -> JSONObject().put("symbol", "SPY").put("day", "2026-12-28").put("minutes", 5).put("prevClose", 598.4).put("bars", JSONArray().also { b ->
+            var c = 599.0; for (n in 0 until 78) { val o = c; c += kotlin.math.sin(n / 6.0) * 0.9 + (if (n % 7 == 0) -0.5 else 0.25)
+                b.put(JSONObject().put("t", 1798468200000L + n * 300_000L).put("o", o).put("h", maxOf(o, c) + 0.35).put("l", minOf(o, c) - 0.35).put("c", c)) } })
         path == "/scanners/panels" -> JSONObject().put("max", 12).put("maxAlerts", 3).put("panels", JSONArray().put(JSONObject().put("id", "p1").put("name", "Big movers on volume")
             .put("text", "Stocks up over 3% on twice their usual volume").put("alert", true).put("list", "The most traded US stocks today")
             .put("rule", JSONArray().put("Change today at least 3%").put("Volume against usual at least 2×")).put("sort", "Highest first by: Change today")
