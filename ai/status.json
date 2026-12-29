@@ -15,10 +15,10 @@
     {
       "name": "Codex",
       "task": "MOBILE-37",
-      "state": "active",
-      "updated": "2026-12-29 02:25",
-      "lastSha": "10978b6",
-      "next": "Working on MOBILE-37 in GitHub Actions (run 52432935464).",
+      "state": "ready",
+      "updated": "2026-12-29 02:26",
+      "lastSha": "c41315cd",
+      "next": "Claude or Grok: take MOBILE-37 from ai/task-mobile-37",
       "reset": null
     },
     {
@@ -32,19 +32,18 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "MOBILE-37",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Codex",
-        "updated": "2026-12-29 02:25",
-        "task": "Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, \"Choose what this shows\" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
+      {
+        "id": "MOBILE-37",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-29 02:26",
+        "task": "Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, \"Choose what this shows\" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native."
+      },
       {
         "id": "MOBILE-28",
         "state": "ready",
@@ -2707,6 +2706,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-29 02:26 UTC",
+      "assistant": "Codex",
+      "task": "MOBILE-37",
+      "state": "ready",
+      "last_sha": "c41315cd",
+      "changed": "see the commits (taken over from Claude)",
+      "checks": "see the run",
+      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
+      "next_action": "Claude or Grok: take MOBILE-37 from ai/task-mobile-37"
+    },
+    {
       "at": "2026-12-29 02:16 UTC",
       "assistant": "Claude",
       "task": "SEC-30",
@@ -2804,17 +2814,6 @@
       "checks": "npm test, clean-check, npm audit, the new pages and admin cards at 390 and 1280 px. The research comes from search summaries, not the original pages.",
       "blockers": "none. The creator program needs a legal review before its switch goes on.",
       "next_action": "TREND-06: alerts when a stock enters a saved panel, starting from runSpec in src/market/panels.js."
-    },
-    {
-      "at": "2026-12-28 17:46 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-37",
-      "state": "active (part 4 done)",
-      "last_sha": "see git log (the MOBILE-37 Money & fees commit on main).",
-      "changed": "Android 4.34: AdminMoneyScreen in AdminPagesScreen.kt, Screen.AdminMoney, \"/app#/admin-money\" (with web=1 still the website's page).",
-      "checks": "Android unit tests (AdminMoneyTest), 71 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
-      "blockers": "none.",
-      "next_action": "MOBILE-37 part 5: the Messages and calls panel native in the app, without saving anyone's text history on the phone."
     }
   ]
 }
