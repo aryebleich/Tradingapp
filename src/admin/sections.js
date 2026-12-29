@@ -48,7 +48,7 @@ export const SECTIONS = [
     ['insights', 'Performance', [['insights', 'Insights & journal'], ['longterm', 'Long-term view'], ['execution', 'Execution & routing'], ['brief', 'Weekly brief']]],
     ['riskview', 'Risk', [['riskview', 'Portfolio & risk'], ['risk', 'Risk controls'], ['margin', 'Margin center'], ['diversify', 'Diversification']]],
     ['tax', 'Taxes', [['tax', 'Taxes'], ['taxpilot', 'Tax autopilot']]],
-    ['money', 'All my money', [['money', 'All my money'], ['private', 'Private markets'], ['currencies', 'Currencies']]],
+    ['money', 'Net Worth', [['money', 'Net Worth'], ['private', 'Private markets'], ['currencies', 'Currencies']]],
     ['referrals', 'Invite & earn'],
     ['learn', 'Learning center'],
     ['earn', 'How to earn'],

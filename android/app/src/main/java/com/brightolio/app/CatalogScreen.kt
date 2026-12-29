@@ -157,7 +157,7 @@ object Catalog {
             P("diversify", "Diversification"),
             P("tax", "Taxes"),
             P("taxpilot", "Tax autopilot"),
-            P("money", "All my money"),
+            P("money", "Net Worth"),
             P("private", "Private markets"),
             P("currencies", "Currencies"),
             P("retirement", "Retirement & IRAs"),

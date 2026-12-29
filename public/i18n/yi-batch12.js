@@ -2,7 +2,7 @@
 // the tax-saving autopilot, live property values, cap tables, K-1s and the add-on switches.
 export const strings = {
   // Menu
-  'All my money': 'אלע מיינע געלט', 'Weekly brief': 'וועכנטלעכער באריכט', 'Rules across accounts': 'כללים איבער אלע קאנטעס',
+  'Net Worth': 'נעטא ווערט', 'Weekly brief': 'וועכנטלעכער באריכט', 'Rules across accounts': 'כללים איבער אלע קאנטעס',
   'Luach & tzedakah': 'לוח און צדקה', 'Tax autopilot': 'שטייער אויטאפילאט', 'Android app': 'אנדרויד עפ',
   // All my money
   'What you own': 'וואס איר פארמאגט', 'What you owe': 'וואס איר זענט שולדיג', 'Net worth': 'נעטא ווערט',

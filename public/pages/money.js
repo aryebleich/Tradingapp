@@ -1,4 +1,4 @@
-// All my money: net worth across banks, cards, loans, crypto wallets, brokerage accounts, private
+// Net Worth: net worth across banks, cards, loans, crypto wallets, brokerage accounts, private
 // investments, and cash flow (money in and out by month, and where it went).
 import { firmsCard, wireFirms } from './firms.js';
 let H;
@@ -12,7 +12,7 @@ async function page(view, q) {
   const parts = Object.entries(d.parts).filter(([, v]) => v);
   const maxAbs = Math.max(1, ...parts.map(([, v]) => Math.abs(v)));
   const cf = d.cashflow, maxM = Math.max(1, ...cf.months.flatMap(m => [m.moneyIn, m.moneyOut]));
-  view.innerHTML = `<div class="pagehead"><div><h1>All my money</h1><p class="mu" style="margin:4px 0 0">Banks, cards, loans, crypto, your brokerage accounts, private investments and property: one net worth, and where your money comes from and goes. Read-only: nothing here can move money.</p></div></div>
+  view.innerHTML = `<div class="pagehead"><div><h1>Net Worth</h1><p class="mu" style="margin:4px 0 0">Banks, cards, loans, crypto, your brokerage accounts, private investments and property: one net worth, and where your money comes from and goes. Read-only: nothing here can move money.</p></div></div>
   <div class="card"><div class="stats">${stat('What you own', H.money(d.assets))}${stat('What you owe', H.money(-d.debts))}${stat('Net worth', H.money(d.netWorth), H.cls(d.netWorth))}</div>
     <div class="nwbars">${parts.map(([k, v]) => `<div class="nwrow"><a ${LINKS[k] ? `href="${LINKS[k]}"` : ''}>${H.esc(LABELS[k] || k)}</a><div class="bar"><i class="${v < 0 ? 'owe' : ''}" style="width:${Math.abs(v) / maxAbs * 100}%"></i></div><b dir="ltr">${H.money(v)}</b></div>`).join('') || '<p class="mu">Link a bank or add a wallet to see everything in one place.</p>'}</div></div>
   <div class="grid">

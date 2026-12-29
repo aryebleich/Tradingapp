@@ -626,7 +626,7 @@ const NAV = [
   ['Research', [['analyze', 'Stock & fund analyzer'], ['research', 'Research & news'], ['ai', 'AI assistant'], ['calendar', 'Calendar & events']]],
   ['Automate', [['strategies', 'Strategies'], ['levtrio', 'Leveraged ETF trio'], ['bots', 'Bots'], ['signals', 'Alerts & signals'], ['schedule', 'Scheduled trades'], ['pairs', 'Pairs & stat arb'], ['marketplace', 'Marketplace'], ['developers', 'Developers']]],
   ['Invest', [['wealth', 'Investing toolkit'], ['portfolios', 'Portfolios'], ['invest', 'Futures, bonds & more'], ['values', 'Values investing'], ['spend', 'Invest as you spend'], ['retirement', 'Retirement & IRAs']]],
-  ['Account', [['accounts', 'Accounts'], ['insights', 'Performance'], ['riskview', 'Risk'], ['tax', 'Taxes'], ['money', 'All my money'], ['referrals', 'Invite & earn'], ['learn', 'Learning center'], ['earn', 'How to earn'], ['security', 'Security & protection'], ['android', 'Android app'], ['inbox', 'Inbox'], ['settings', 'Settings']]],
+  ['Account', [['accounts', 'Accounts'], ['insights', 'Performance'], ['riskview', 'Risk'], ['tax', 'Taxes'], ['money', 'Net Worth'], ['referrals', 'Invite & earn'], ['learn', 'Learning center'], ['earn', 'How to earn'], ['security', 'Security & protection'], ['android', 'Android app'], ['inbox', 'Inbox'], ['settings', 'Settings']]],
 ];
 const navOpen = () => { try { return (JSON.parse(localStorage.getItem('qp_nav_open2')) || ['Trading tools']).map(g => (g === 'Trade' ? 'Trading tools' : g)); } catch { return ['Trading tools']; } }; // 'Trade' was this group's name before NAV-02
 // Merged pages: one menu entry, tabs across the pages that do the same job. The first tab is the
@@ -654,7 +654,7 @@ const HUBS = {
   insights: ['Performance', [['insights', 'Insights & journal'], ['longterm', 'Long-term view'], ['execution', 'Execution & routing'], ['brief', 'Weekly brief']]],
   riskview: ['Risk', [['riskview', 'Portfolio & risk'], ['risk', 'Risk controls'], ['margin', 'Margin center'], ['diversify', 'Diversification']]],
   tax: ['Taxes', [['tax', 'Taxes'], ['taxpilot', 'Tax autopilot']]],
-  money: ['All my money', [['money', 'All my money'], ['private', 'Private markets'], ['currencies', 'Currencies']]],
+  money: ['Net Worth', [['money', 'Net Worth'], ['private', 'Private markets'], ['currencies', 'Currencies']]],
   accounts: ['Accounts', [['accounts', 'All accounts'], ['account', 'Alpaca account'], ['brokers', 'Other brokerages'], ['allbrokers', 'Every broker'], ['brightcash', 'Bright Cash'], ['debitcard', 'Test card']]],
   security: ['Security & protection', [['security', 'Security & help'], ['protection', 'Investor protection']]],
 };
@@ -708,7 +708,7 @@ const R = {
   chart: ['chart', 'Chart'], scanner: ['scanner', 'Scanners'], analyze: ['analyze', 'Stock & fund analyzer'], research: ['research', 'Research & news'], calendar: ['calendar', 'Calendar & events'],
   aitools: ['ai/aitools', 'AI tools'], options: ['options', 'Options'], learn: ['learn', 'Learning center'], code: ['developers/code', 'Code lab'], developers: ['developers', 'Developer API'],
   agenthub: ['developers/agenthub', 'Agents & API'], wealth: ['wealth', 'Investing toolkit'], sp500: ['wealth/sp500', 'S&P 500 plan'], retirement: ['retirement', 'Retirement & IRAs'],
-  money: ['money', 'All my money'], spend: ['spend', 'Invest as you spend'], funding: ['funding', 'Plans & billing'], security: ['security', 'Security & protection'], settings: ['settings', 'Settings'], inbox: ['inbox', 'Inbox'],
+  money: ['money', 'Net Worth'], spend: ['spend', 'Invest as you spend'], funding: ['funding', 'Plans & billing'], security: ['security', 'Security & protection'], settings: ['settings', 'Settings'], inbox: ['inbox', 'Inbox'],
   pairs: ['pairs', 'Pairs & stat arb'], invest: ['invest', 'Futures, bonds & more'],
 };
 const RELATED = (() => {

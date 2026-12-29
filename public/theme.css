@@ -771,7 +771,7 @@ a.card.platform:hover { border-color: var(--ac); }
 .colorpicks button.on { box-shadow: 0 0 0 2px var(--tx); }
 .colorpicks .anycolor { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: var(--t-xs); color: var(--mu); }
 .colorpicks input[type=color] { width: 34px; height: 30px; padding: 0; border-radius: var(--r-sm); border: 1px solid var(--bd); background: none; cursor: pointer; }
-/* All my money */
+/* Net Worth */
 .nwbars { display: grid; gap: 8px; margin-top: 14px; }
 .nwrow { display: grid; grid-template-columns: minmax(120px, 200px) 1fr auto; gap: 10px; align-items: center; font-size: var(--t-sm); }
 .nwrow a { color: inherit; text-decoration: none; } .nwrow a[href]:hover { text-decoration: underline; }

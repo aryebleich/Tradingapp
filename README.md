@@ -71,7 +71,7 @@ Brightolio is investing and trading software, not a broker. It connects to your 
 - **Portfolio risk** view with stress tests, diversification and beta
 - **Risk controls**: daily loss limits, order limits, a stop-loss guardian and a kill switch for automation
 - **Tax center**: realized gains by lot (including short sales), wash-sale flags, Form 8949 export and tax-loss harvesting
-- **All my money**: every account, cash and holding in one place
+- **Net Worth**: every account, cash and holding in one place
 
 ## Who is Brightolio for?
 

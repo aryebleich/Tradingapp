@@ -10,6 +10,9 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 - A native candle chart grows bar by bar with Play or Pause, Next bar and three speeds; the previous close is a dashed line; buys and sells show as a triangle with B or S (never color alone). Buy with half, Buy with all, Sell all and End the day use $10,000 of pretend money counted on the phone only (the website's replay-core math, with ReplayTest). At the end: the result against buying at the start and holding, and the website's sentence about it; Surprise me reveals the stock and day.
 - Showing one of your own journal trades on its chart (?trade=) stays on the website for now.
 - ReplayTest; shot 78.
+## 2026-12-29 · Claude · NAV-03: All my money is now Net Worth
+
+- The new name is in the menu, on the page, in links, help, search and the Android app's list of pages. The address (#/money) stays, and searching for the old name still finds the page. Rollback: revert the commit.
 
 ## 2026-12-29 · Claude · NAV-02: Charts and Options in a better place in the menu
 
