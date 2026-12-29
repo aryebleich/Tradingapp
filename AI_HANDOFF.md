@@ -19,7 +19,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| MOBILE-37 | Codex | ready | ai/task-mobile-37 | 2026-12-29 02:26 UTC | Claude or Grok: take MOBILE-37 from ai/task-mobile-37 |
+| MOBILE-37 | Claude | ready | main | 2026-12-29 02:41 UTC | the stock panels in the app: panels from a sentence, alerts when a stock enters one, and the one-year look-back (TREND-05, 06, 07 on the website's Scanner). |
 | MOBILE-28 | Codex | ready | ai/task-mobile-28 | 2026-12-28 19:05 UTC | Claude or Grok: take MOBILE-28 from ai/task-mobile-28 |
 | FREEZE-03 | Claude | blocked | main | 2026-12-28 13:46 UTC | Owner: copy the "Fix first" line from Admin → Hosting → Last 7 days into Admin → AI team → Ask AI. |
 | TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 UTC | Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green |
@@ -47,7 +47,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | MOBILE-37 | active | 2026-12-28 21:46 | — | Android session: MOBILE-37. The website session has WS-01. 4.36: Messages and calls native (part 5 done); next part 6, My business | — |
+| Claude | MOBILE-37 | active | 2026-12-29 02:41 | — | Android session: MOBILE-37. 4.37: two-factor required and the margin meter from the website; next the stock panels (TREND-05 to 07) | — |
 | Codex | MOBILE-37 | ready | 2026-12-29 02:26 | c41315cd | Claude or Grok: take MOBILE-37 from ai/task-mobile-37 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -384,6 +384,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-28 23:41 UTC | TREND-07 done (18:37 run); WS-01 before it | WS-02 (Workspace round two) |
 
 ## Hand-offs
+
+### 2026-12-29 02:41 UTC · Claude · MOBILE-37 · active (the website's latest)
+- **Last SHA:** see `git log` (the Android 4.37 commit on main).
+- **Changed:** Android 4.37: TwoStep.kt (SEC-30 required two-factor: grace notice, set-up screen, 403 mfaSetupRequired), MarginRoomScreen.kt (MARGIN-02), Markets → Intraday margin room.
+- **Checks:** Android unit tests (MarginRoomTest), 76 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.
+- **Blockers:** none.
+- **Next action:** the stock panels in the app: panels from a sentence, alerts when a stock enters one, and the one-year look-back (TREND-05, 06, 07 on the website's Scanner).
 
 ### 2026-12-29 02:34 UTC · Claude · WS-03 · done
 - **Last SHA:** see `git log` (the WS-03 commit on main).

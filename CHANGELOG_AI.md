@@ -4,6 +4,15 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-29 · Claude · The website's latest in the Android app: two-factor required and the intraday margin meter (Android 4.37)
+
+- The owner asked to check the latest website upgrades and add them to a new app version. Checked every website commit since 2026-12-26.
+- SEC-30 (two-factor optional or required): the app ignored the new mfa status, so once required and past the grace days every screen would have failed. Now TwoStep.kt reads /auth/me: during the grace days Home and Account & security show the deadline; after it the app shows only "Set up two-factor sign-in to continue" with the authenticator set-up (the recovery codes stay on screen until Continue), and a 403 mfaSetupRequired from any call opens it. Passkeys stay on the website.
+- MARGIN-02 (intraday margin meter): MarginRoomScreen.kt, from GET /api/invest/margin/room: the meter in the website's words (Plenty of room to No room left), room left, required (from the broker or estimated at 30%), borrowed, the lowest room today, the fall that would use it up, Try an order (reads only, sends nothing; leveraged funds carry their risk note) and what the rule means. Markets → Intraday margin room. The app had no pattern-day-trader wording to remove.
+- SEC-31 is server-side only; the reset link the app reads is unchanged.
+- Next from the website, in later versions: the stock panels from a sentence with their alerts and one-year look-back (TREND-05 to 07), the new Workspace (WS-01), market replay and account alerts (REPLAY-01, WATCH-01).
+- MarginRoomTest (with the two-factor rules); shots 75 and 76.
+
 ## 2026-12-29 · Claude · WS-03: Workspace with any number of boards, a map of your positions and more charts
 
 - Boards: no limit. The tabs are one row that scrolls and can be dragged into order; "All boards" lists every board with search, order, rename, copy and delete.

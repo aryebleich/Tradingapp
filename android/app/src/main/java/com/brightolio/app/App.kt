@@ -84,7 +84,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 import org.json.JSONObject
 
-private enum class Phase { Loading, Welcome, SignedOut, Mfa, Confirm, SignedIn }
+private enum class Phase { Loading, Welcome, SignedOut, Mfa, Confirm, MfaSetup, SignedIn }
 
 /** The fingerprint / face / screen-lock gate, run by MainActivity. */
 class LockControl(val unlocked: State<Boolean>, val unlock: (onError: (String) -> Unit) -> Unit)
@@ -104,6 +104,7 @@ fun App(handoff: MutableState<String?>, prefs: Prefs, onTheme: (ThemeMode) -> Un
             user = u
             phase = when {
                 u != null && u.optBoolean("confirmEmail") -> Phase.Confirm // EMAIL-01
+                u != null && TwoStep.mustSetUp(u) -> Phase.MfaSetup // SEC-30
                 u != null -> Phase.SignedIn
                 me.optBoolean("mfaPending") -> Phase.Mfa
                 else -> Phase.SignedOut
@@ -135,7 +136,7 @@ fun App(handoff: MutableState<String?>, prefs: Prefs, onTheme: (ThemeMode) -> Un
     }
     val signOut: () -> Unit = { Api.forget(); WebSession.clear(); user = null; phase = Phase.SignedOut }
     var signInNote by remember { mutableStateOf<String?>(null) }
-    // EMAIL-01: the server refused a change until the email is confirmed: open the code screen.
+    // EMAIL-01 and SEC-30: the server refused a change until the email is confirmed or two-factor is set up: open that screen.
     LaunchedEffect(Api.confirmNeeded.value) {
         if (Api.confirmNeeded.value) { Api.confirmNeeded.value = false; if (phase == Phase.SignedIn) refreshMe() }
     }
@@ -159,6 +160,7 @@ fun App(handoff: MutableState<String?>, prefs: Prefs, onTheme: (ThemeMode) -> Un
             Phase.Welcome -> Welcome { prefs.welcomed = true; phase = Phase.SignedOut }
             Phase.SignedOut -> SignIn(error, signInNote) { signInNote = null; scope.launch { error = null; refreshMe() } }
             Phase.Mfa -> MfaScreen(onDone = { scope.launch { refreshMe() } }, onCancel = { Api.forget(); phase = Phase.SignedOut })
+            Phase.MfaSetup -> MfaSetupScreen(user ?: JSONObject(), onDone = { scope.launch { refreshMe() } }, onCancel = signOut)
             Phase.Confirm -> ConfirmEmailScreen(user?.optString("email").orEmpty(), onDone = { scope.launch { refreshMe() } }, onCancel = signOut)
             Phase.SignedIn -> {
                 if (prefs.appLock && !lock.unlocked.value) LockScreen(lock, signOut)

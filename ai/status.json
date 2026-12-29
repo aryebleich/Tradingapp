@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": "MOBILE-37",
       "state": "active",
-      "updated": "2026-12-28 21:46",
+      "updated": "2026-12-29 02:41",
       "lastSha": null,
-      "next": "Android session: MOBILE-37. The website session has WS-01. 4.36: Messages and calls native (part 5 done); next part 6, My business",
+      "next": "Android session: MOBILE-37. 4.37: two-factor required and the margin meter from the website; next the stock panels (TREND-05 to 07)",
       "reset": null
     },
     {
@@ -2742,6 +2742,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-29 02:41 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-37",
+      "state": "active (the website's latest)",
+      "last_sha": "see git log (the Android 4.37 commit on main).",
+      "changed": "Android 4.37: TwoStep.kt (SEC-30 required two-factor: grace notice, set-up screen, 403 mfaSetupRequired), MarginRoomScreen.kt (MARGIN-02), Markets → Intraday margin room.",
+      "checks": "Android unit tests (MarginRoomTest), 76 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
+      "blockers": "none.",
+      "next_action": "the stock panels in the app: panels from a sentence, alerts when a stock enters one, and the one-year look-back (TREND-05, 06, 07 on the website's Scanner)."
+    },
+    {
       "at": "2026-12-29 02:34 UTC",
       "assistant": "Claude",
       "task": "WS-03",
@@ -2839,17 +2850,6 @@
       "checks": "npm test, clean-check, the screen at 390, 768, 1280 and 1920 px, a wrong code and a right code.",
       "blockers": "none.",
       "next_action": "TREND-07: look back at a panel's rule over the last year, starting from runSpec in src/market/panels.js."
-    },
-    {
-      "at": "2026-12-28 19:05 UTC",
-      "assistant": "Codex",
-      "task": "MOBILE-28",
-      "state": "ready",
-      "last_sha": "98d6e364",
-      "changed": "see the commits",
-      "checks": "see the run",
-      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take MOBILE-28 from ai/task-mobile-28"
     }
   ]
 }

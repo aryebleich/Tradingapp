@@ -1091,3 +1091,24 @@ class CommsTest {
         assertEquals("Missed · ••••2231", Comms.callLine(c[0])); assertEquals("Outgoing · ••••???? · 1m 15s", Comms.callLine(c[1])); assertTrue(c[1].seen)
     }
 }
+
+class MarginRoomTest {
+    @Test fun readsTheRoomAndAnOrder() {
+        val d = MarginRoom.parse(JSONObject("""{"live":false,"estimated":true,"now":{"equity":100,"required":30,"room":70,"usedPct":30,"loan":0,"borrowed":false,"level":"ok"},
+            "low":{"room":60,"at":5},"rules":[["What it is","Room."]],"order":{"symbol":"TQQQ","price":50,"value":500,"rate":0.9,"leveraged":true},"after":{"room":-380,"usedPct":999,"loan":400,"borrowed":true,"level":"over"}}"""))
+        assertTrue(d.estimated); assertEquals(60.0, d.lowRoom, 1e-9); assertEquals(listOf("What it is" to "Room."), d.rules)
+        assertTrue(d.order!!.leveraged); assertEquals("over", d.after!!.level)
+        assertEquals("−\$380.00", MarginRoom.usd(-380.0))
+        assertTrue(MarginRoom.summary(d.now).startsWith("You have not borrowed"))
+        assertTrue(MarginRoom.summary(d.after!!).startsWith("Your equity is below"))
+        assertEquals("/invest/margin/room?account=paper&symbol=TQQQ&side=sell&qty=2", MarginRoom.query("paper", "TQQQ", "sell", "2"))
+    }
+    @Test fun twoFactorRequired() {
+        assertFalse(TwoStep.mustSetUp(JSONObject("""{"mfa":{"required":false}}""")))
+        assertFalse(TwoStep.mustSetUp(JSONObject("""{"mfa":{"required":true,"done":true}}""")))
+        assertTrue(TwoStep.mustSetUp(JSONObject("""{"mfa":{"required":true,"done":false,"mustSetUp":true}}""")))
+        assertNull(TwoStep.notice(JSONObject("""{"mfa":{"required":true,"done":false,"mustSetUp":true}}""")))
+        assertTrue(TwoStep.notice(JSONObject("""{"mfa":{"required":true,"done":false,"grace":true,"deadline":1767000000000}}"""))!!.startsWith("Your account needs two-factor sign-in by "))
+        assertNull(TwoStep.notice(JSONObject("{}")))
+    }
+}
