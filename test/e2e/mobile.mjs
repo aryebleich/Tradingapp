@@ -231,7 +231,8 @@ if (!ONLY && !LIVE) {
   });
   // PRO-06: MB-01, MB-02 and MB-08 with real touches.
   const finger = await ctx.newCDPSession(p), touch = (type, x, y) => finger.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
-  const slide = async (x0, y0, x1, y1) => { await touch('touchStart', x0, y0); for (let i = 1; i <= 6; i++) { await touch('touchMove', x0 + (x1 - x0) * i / 6, y0 + (y1 - y0) * i / 6); await p.waitForTimeout(16); } await touch('touchEnd'); };
+  // Chrome drops a tap that comes within 0.3 seconds of a sideways swipe on a touch-action: pan-y element, on any page; a finger is not that fast.
+  const slide = async (x0, y0, x1, y1) => { await touch('touchStart', x0, y0); for (let i = 1; i <= 6; i++) { await touch('touchMove', x0 + (x1 - x0) * i / 6, y0 + (y1 - y0) * i / 6); await p.waitForTimeout(16); } await touch('touchEnd'); await p.waitForTimeout(400); };
   await flow('the bottom bar keeps the symbol, by tap and by swipe', async () => {
     await p.goto(B + '/app#/chart?symbol=MSFT'); await p.waitForSelector('.cwrap canvas'); await p.tap('#tabs a[data-r=trade]'); await p.waitForFunction(() => location.hash === '#/trade?symbol=MSFT');
     await p.waitForSelector('#view h1'); const y = await p.$eval('#tabs', e => e.getBoundingClientRect().y + 24);
