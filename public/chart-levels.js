@@ -40,6 +40,6 @@ export function levels(bars, { max = 8, back = 500 } = {}) {
     const why = [swings.length ? `${swings.length} turn${swings.length === 1 ? '' : 's'}` : '', vol ? 'much volume' : '', round ? `round number ${round}` : ''].filter(Boolean);
     out.push({ type: 'zone', lo: +lo.toPrecision(7), hi: +hi.toPrecision(7), p: +mid.toPrecision(7), kind: mid < last ? 'support' : 'resistance', score, held, tests, why, from: off + (swings.length ? Math.min(...swings.map(s => s.i)) : 0) });
   }
-  return out.sort((x, y) => y.score - x.score).slice(0, max).sort((x, y) => Math.abs(x.p - last) - Math.abs(y.p - last));
+  return out.sort((x, y) => y.score - x.score).filter((z, i, l) => !l.slice(0, i).some(q => Math.abs(q.p - z.p) < tol * 2)).slice(0, max).sort((x, y) => Math.abs(x.p - last) - Math.abs(y.p - last));
 }
 export const levelText = (z, fmt) => `${z.kind === 'support' ? 'Support' : 'Resistance'} ${fmt(z.lo)} to ${fmt(z.hi)}. Score ${z.score} of 100: the price turned back ${z.held} of ${z.tests} times (${z.why.join(', ')})`;

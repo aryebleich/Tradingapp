@@ -38,7 +38,7 @@ test('C-15, C-16: own levels, the extension from the pullback, and alerts on the
 });
 
 // ---------- C-17, C-19, C-20 ----------
-const walk = l => l.map((c, i) => ({ t: t0 + i * DAY, o: l[i - 1] ?? c, h: Math.max(c, l[i - 1] ?? c) + 0.2, l: Math.min(c, l[i - 1] ?? c) - 0.2, c, v: 1000 }));
+const walk = l => l.map((c, i) => { const p = l[i - 1] ?? c; return { t: t0 + i * DAY, o: p, h: Math.max(c, p - 0.05) + 0.2, l: Math.min(c, p + 0.05) - 0.2, c, v: 1000 }; }); // the bar after a turn stays just inside it, as real bars do
 test('C-19: volume by price adds up, with the busiest price, the value area and thin prices', () => {
   const b = [...Array(20).fill(0).map((_, i) => bar(10, i, 11, 9)), bar(15, 20, 20, 10)], V = LV.profile(b, { rows: 22 }); assert.ok(Math.abs(V.total - 2100) < 1e-6); assert.ok(V.price(V.poc) < 11.1);
   const inside = V.v.slice(V.from, V.to + 1).reduce((s, x) => s + x, 0); assert.ok(inside >= V.total * 0.7); assert.ok(LV.profile(b, { rows: 22, area: 95 }).to >= V.to); assert.equal(LV.profile(b.map(x => ({ ...x, v: 0 }))), null); assert.equal(LV.profile([bar(5, 0)]), null);
