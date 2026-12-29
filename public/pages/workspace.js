@@ -1,11 +1,16 @@
 // WS-01: the Workspace (#/workspace): boards of charts and panels the member drags, resizes, links and keeps. The layout
 // rules and chart math are in ws-core.js, the drawing in ws-charts.js. Saved to the account (GET/PUT /api/prefs/boards).
 import * as W from '../ws-core.js';
-import { draw as drawChart, rowsOf, zoomable, px } from '../ws-charts.js';
+import { draw as drawChart, rowsOf, zoomable, px, picture } from '../ws-charts.js';
+import * as M from '../ws-panels.js';
+const { PICTURES } = M;
 import { INDICATORS, GROUPS, byId } from '../indicators.js';
 let H;
 export function registerWorkspace(routes, helpers) { H = helpers; routes.workspace = workspace; }
-const ROW = 40, GAP = 12, LINKS = ['No link', 'Blue', 'Orange', 'Green', 'Purple'], REFRESH = 60e3;
+const ROW = 40, GAP = 12, LINKS = ['No link', 'Blue', 'Orange', 'Green', 'Purple'], REFRESH = 60e3, LIVE = new Set(['chart', 'watch', 'heat', 'movers', 'positions', 'orders', 'posmap', 'alloc', 'posbars', 'equity']), CANVAS = new Set(['chart', 'equity']);
+const ic = d => `<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICON = { grip: '<svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="7" cy="5" r="1.5"/><circle cx="13" cy="5" r="1.5"/><circle cx="7" cy="10" r="1.5"/><circle cx="13" cy="10" r="1.5"/><circle cx="7" cy="15" r="1.5"/><circle cx="13" cy="15" r="1.5"/></svg>', set: ic('<path d="M3 6h8M15 6h2M3 14h2M9 14h8"/><circle cx="13" cy="6" r="2"/><circle cx="7" cy="14" r="2"/>'), big: ic('<path d="M12 3h5v5M17 3l-6 6M8 17H3v-5M3 17l6-6"/>'), del: ic('<path d="M5 5l10 10M15 5L5 15"/>'), add: ic('<path d="M10 4v12M4 10h12"/>'), undo: ic('<path d="M7 5 3 9l4 4M3 9h9a5 5 0 0 1 0 10" transform="translate(0 -2)"/>'), lock: ic('<rect x="4" y="9" width="12" height="8" rx="2"/><path d="M7 9V6a3 3 0 0 1 6 0v3"/>'), full: ic('<path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/>'), all: ic('<rect x="3" y="3" width="6" height="6" rx="1"/><rect x="11" y="3" width="6" height="6" rx="1"/><rect x="3" y="11" width="6" height="6" rx="1"/><rect x="11" y="11" width="6" height="6" rx="1"/>') };
+const thumb = l => { const h = Math.max(1, W.bottom(l)); return `<svg class="ws-th" viewBox="0 0 120 64" preserveAspectRatio="none" aria-hidden="true">${l.map(p => `<rect x="${p.x * 10 + 1}" y="${(p.y / h * 64 + 1).toFixed(1)}" width="${p.w * 10 - 2}" height="${Math.max(2, p.h / h * 64 - 2).toFixed(1)}" rx="2"/>`).join('')}</svg>`; };
 const narrow = () => matchMedia('(max-width: 899px)').matches;
 
 // ---------- prices, shared by every panel ----------
@@ -34,7 +39,7 @@ async function workspace(view) {
   const board = () => st.boards.find(b => b.id === st.on) || st.boards[0], panel = id => board().panels.find(p => p.id === id), els = new Map(), charts = new Map();
   let undo = [], timer = 0, big = null, drag = null, gone = false;
   view.innerHTML = `<div class="pagehead"><h1>Workspace</h1></div>
-    <div class="ws-tabs"><div class="chips" id="wsTabs" role="group" aria-label="Boards"></div><span class="mu small-print" id="wsSaved" role="status"></span><div class="ws-act"><button type="button" id="wsAdd" aria-expanded="false" aria-controls="wsPal">Add panel</button><button type="button" class="ghost" id="wsUndo" disabled>Undo</button><button type="button" class="ghost" id="wsLock"></button><button type="button" class="ghost" id="wsFull">Full screen</button></div></div>
+    <div class="ws-bar"><div class="ws-strip" id="wsTabs" role="group" aria-label="Boards"></div><button type="button" class="ws-b" id="wsNew" aria-label="New board" title="New board">${ICON.add}</button><button type="button" class="ws-b" id="wsAll" title="All boards">${ICON.all}<span id="wsN"></span></button><span class="mu small-print" id="wsSaved" role="status"></span><div class="ws-act"><button type="button" class="ws-b" id="wsUndo" disabled title="Undo">${ICON.undo}<span>Undo</span></button><button type="button" class="ws-b" id="wsLock">${ICON.lock}<span></span></button><button type="button" class="ws-b" id="wsFull">${ICON.full}<span>Full screen</span></button><button type="button" id="wsAdd" aria-expanded="false" aria-controls="wsPal">${ICON.add}<span>Add panel</span></button></div></div>
     <section class="card ws-pal" id="wsPal" hidden aria-label="Add a panel"></section><div class="ws-board" id="ws"></div><p class="mu small-print" id="wsHelp"></p><div class="sr-only" aria-live="polite" id="wsSay"></div>`;
   const ws = $('#ws'), say = t => { $('#wsSay').textContent = t; };
 
@@ -61,10 +66,11 @@ async function workspace(view) {
   const title = p => (p.t === 'chart' ? `${W.KINDS[p.k].name}, ${p.s}` : W.TYPES[p.t].name + (p.s ? `, ${p.s}` : ''));
   function head(p) {
     const T = W.TYPES[p.t];
-    return `<div class="wp-h"><button type="button" class="wp-grip" data-grip aria-label="Move ${esc(title(p))}. Arrow keys move it, Shift and arrow keys resize it."><span aria-hidden="true">⠿</span></button>${T.sym ? `<input class="wsym" value="${esc(p.s)}" aria-label="Symbol" maxlength="16" autocomplete="off" spellcheck="false" data-no-tr>` : T.list ? '' : `<b class="wp-t">${esc(T.name)}</b>`}
+    return `<div class="wp-h"><button type="button" class="wp-grip" data-grip aria-label="Move ${esc(title(p))}. Arrow keys move it, Shift and arrow keys resize it.">${ICON.grip}</button>${T.sym ? `<input class="wsym" value="${esc(p.s)}" aria-label="Symbol" maxlength="16" autocomplete="off" spellcheck="false" data-no-tr>` : T.list ? '' : `<b class="wp-t">${esc(T.name)}</b>`}
       ${p.t === 'chart' ? `<select class="wp-k" aria-label="Chart type">${kindOpts(p.k)}</select>${W.KINDS[p.k].day ? '' : `<select class="wp-tf" aria-label="Timeframe">${opts(Object.fromEntries(Object.entries(W.TFS).map(([k, v]) => [k, v[0]])), p.tf)}</select>`}` : T.sym ? `<b class="wp-t wide">${esc(T.name)}</b>` : ''}
       ${T.list ? `<select class="wp-l" aria-label="${esc(T.name)}: list">${opts(Object.fromEntries(lists.map(l => [l.id, l.name])), p.l)}</select>` : ''}
-      <span class="wp-b">${T.sym || T.list ? `<button type="button" class="wp-link g${p.g}" data-link title="Linked panels change symbol together" aria-label="Link color: ${LINKS[p.g]}"></button>` : ''}<button type="button" data-set aria-label="Settings of ${esc(title(p))}" aria-expanded="false">⋯</button><button type="button" data-big aria-label="Make it big or small again">⤢</button><button type="button" data-del aria-label="Remove ${esc(title(p))}">✕</button></span></div>`;
+      ${p.t === 'posbars' ? `<select class="wp-m" aria-label="Gain and loss">${opts({ open: 'Since bought', day: 'Today' }, p.m)}</select>` : ''}
+      <span class="wp-b">${T.sym || T.list ? `<button type="button" class="wp-link g${p.g}" data-link title="Linked panels change symbol together" aria-label="Link color: ${LINKS[p.g]}"></button>` : ''}<button type="button" data-set aria-label="Settings of ${esc(title(p))}" aria-expanded="false">${ICON.set}</button><button type="button" data-big aria-label="Make it big or small again">${ICON.big}</button><button type="button" data-del aria-label="Remove ${esc(title(p))}">${ICON.del}</button></span></div>`;
   }
   const shell = p => `${head(p)}<div class="wp-set" hidden></div><div class="wp-body"></div>${['e', 's', 'se', 'w', 'sw'].map(d => `<i class="wp-r r-${d}" data-r="${d}" aria-hidden="true"></i>`).join('')}`;
   function make(p) {
@@ -76,9 +82,13 @@ async function workspace(view) {
     if (!board().panels.length) ws.innerHTML = '<p class="ws-empty mu">This board is empty. Press "Add panel".</p>';
     for (const p of board().panels) make(p); place(); for (const p of board().panels) fill(p); bar();
   }
+  /** The open board's tab stays in view, also when the row gets narrower. */
+  function seeTab() { const strip = $('#wsTabs'), on = H.$('.on', strip); if (on && (on.offsetLeft < strip.scrollLeft || on.offsetLeft + on.offsetWidth > strip.scrollLeft + strip.clientWidth)) strip.scrollLeft = on.offsetLeft - strip.clientWidth / 2 + on.offsetWidth / 2; }
   function bar() {
-    $('#wsTabs').innerHTML = st.boards.map(b => `<button type="button" data-b="${b.id}" class="${b.id === board().id ? 'on' : ''}" aria-pressed="${b.id === board().id}" data-no-tr>${esc(b.name)}</button>`).join('') + `<button type="button" class="ghost" data-more aria-label="Boards: new, rename, copy or delete">+</button>`;
-    $('#wsLock').textContent = st.lock ? 'Unlock' : 'Lock'; $('#wsLock').setAttribute('aria-pressed', String(st.lock)); $('#wsAdd').disabled = st.lock; $('#wsUndo').disabled = !undo.length;
+    $('#wsTabs').innerHTML = st.boards.map(b => `<button type="button" data-b="${b.id}" draggable="true" class="${b.id === board().id ? 'on' : ''}" aria-pressed="${b.id === board().id}" data-no-tr>${esc(b.name)}</button>`).join('');
+    seeTab();
+    $('#wsN').textContent = st.boards.length; $('#wsAll').setAttribute('aria-label', `All boards: ${st.boards.length}. Open, rename, copy, order or delete.`);
+    H.$('span', $('#wsLock')).textContent = st.lock ? 'Unlock' : 'Lock'; $('#wsLock').setAttribute('aria-pressed', String(st.lock)); $('#wsAdd').disabled = st.lock; $('#wsUndo').disabled = !undo.length;
     $('#wsHelp').textContent = st.lock ? 'The board is locked: panels stay where they are.' : narrow() ? 'Drag the dots to change the order. Pull the bottom edge to change the height.' : 'Drag the dots to move a panel and any edge to resize it. On a chart, scroll to zoom and drag to go back in time. Drag a symbol from a list onto a chart to open it there.';
   }
 
@@ -93,13 +103,30 @@ async function workspace(view) {
 
   // ---------- what panels show ----------
   async function fill(p, again) {
-    const b = bodyOf(p); if (!b) return; if (!again && p.t !== 'chart' && p.t !== 'notes') b.innerHTML = '<p class="mu">Loading</p>';
+    const b = bodyOf(p); if (!b) return; if (!again && !CANVAS.has(p.t) && p.t !== 'notes') b.innerHTML = '<p class="mu">Loading</p>';
     try { await SHOW[p.t](p, b, again); } catch (e) { if (alive(p, b) && !(again && b.children.length)) b.innerHTML = `<p class="mu">${esc(e.message)}</p>`; }
   }
   const quotes = async p => (await H.api(`/watchlists/${encodeURIComponent(lists.some(l => l.id === p.l) ? p.l : 'main')}/prices`)).map(x => ({ s: x.symbol, v: x.price, c: x.price == null ? null : x.changePct }));
+  // the account, asked for once however many panels show it
+  let acct = null; const mine = () => H.state.account || 'paper', account = () => { const id = mine(); if (acct && acct.id === id && Date.now() - acct.at < 20e3) return acct.p; const p = H.api('/account?account=' + encodeURIComponent(id)); acct = { id, at: Date.now(), p }; p.catch(() => { acct = null; }); return p; };
+  const where = a => `<p class="wp-from mu">${esc(accts.find(x => x.id === mine())?.label || accts.find(x => x.id === mine())?.name || (mine() === 'paper' ? 'Paper account' : 'Your account'))}${/sample/i.test(a.priceInfo?.label || '') ? '. Sample prices, not real.' : ''}</p>`;
+  const none = '<p class="mu">No positions in this account. They show here after you buy something.</p>';
+  /** A panel that is drawn again when its size changes. */
+  const sized = (p, b, paint) => { charts.get(p.id)?.stop(); const ro = new ResizeObserver(() => { if (b.isConnected) paint(); }); charts.set(p.id, { draw: paint, point() {}, stop: () => ro.disconnect() }); ro.observe(b); paint(); };
   const row = (a, b, c = '') => `<li><span>${a}</span><span class="num">${b}</span>${c}</li>`;
   const SHOW = {
-    chart: chartPanel,
+    chart: chartPanel, equity: chartPanel,
+    async posmap(p, b) {
+      const a = await account(); if (!alive(p, b)) return; const l = (a.positions || []).map(M.holding).filter(x => x.value > 0); if (!l.length) { charts.get(p.id)?.stop(); charts.delete(p.id); b.innerHTML = none; return; }
+      const t = M.today(l); b.innerHTML = `<div class="wm-top"><b>${H.money(l.reduce((s, x) => s + x.value, 0))}</b>${t ? `<span class="${H.cls(t.day)}">${t.day > 0 ? '+' : ''}${H.money(t.day)}${t.pct == null ? '' : ` (${H.pct(t.pct, 2)})`} today</span>` : '<span class="mu">Today\'s moves are not available right now, so the tiles have no color.</span>'}${M.mapKey()}</div><div class="wm" role="group" aria-label="Your positions by market value"></div>${where(a)}`;
+      const m = H.$('.wm', b); let was = ''; sized(p, b, () => { const w = m.clientWidth, h = m.clientHeight; if (w > 20 && h > 20 && was !== `${w}|${h}`) { was = `${w}|${h}`; const f = m.contains(document.activeElement) ? document.activeElement.dataset.pick : null; m.innerHTML = M.mapHtml(l, w, h); if (f) H.$$('[data-pick]', m).find(x => x.dataset.pick === f)?.focus(); } });
+    },
+    async alloc(p, b) { const a = await account(); if (!alive(p, b)) return; const s = M.shares((a.positions || []).map(M.holding), Number(a.cash) || 0); b.innerHTML = s.length ? M.ringHtml(s) + where(a) : none; },
+    async posbars(p, b) {
+      const a = await account(); if (!alive(p, b)) return; const r = M.gainRows((a.positions || []).map(M.holding), p.m);
+      b.innerHTML = !r.length ? none : (r.some(x => x.v != null) ? M.barsHtml(r) : `<p class="mu">${p.m === 'day' ? 'Today\'s moves are' : 'Gains are'} not available right now.</p>`) + where(a);
+    },
+    async movers(p, b) { const r = M.moveRows(await quotes(p)); if (!alive(p, b)) return; b.innerHTML = r.length ? M.barsHtml(r) : '<p class="mu">No price changes for this list right now. <a href="#/watchlists">Edit the list</a></p>'; },
     async watch(p, b) {
       const q = await quotes(p); if (!alive(p, b)) return;
       b.innerHTML = q.length ? `<ul class="wp-list">${q.map(x => `<li><button type="button" class="wp-sym" draggable="true" data-pick="${esc(x.s)}" data-no-tr>${esc(x.s)}</button><span class="num">${px(x.v)}</span><span class="num ${H.cls(x.c)}">${x.c == null ? '-' : H.pct(x.c, 2)}</span></li>`).join('')}</ul><a href="#/watchlists?id=${encodeURIComponent(p.l)}">Edit the list</a>` : '<p class="mu">This list is empty. <a href="#/watchlists">Add symbols</a></p>';
@@ -109,7 +136,7 @@ async function workspace(view) {
       b.innerHTML = q.length ? `<div class="wp-heat">${q.map(x => `<button type="button" draggable="true" data-pick="${esc(x.s)}" class="${x.c == null ? '' : x.c >= 0 ? 'u' : 'd'}" style="--t:${x.c == null ? 0 : Math.round(12 + Math.min(1, Math.abs(x.c) / 4) * 48)}%"><b data-no-tr>${esc(x.s)}</b><span>${x.c == null ? '-' : H.pct(x.c, 2)}</span></button>`).join('')}</div>` : '<p class="mu">This list is empty.</p>';
     },
     async positions(p, b) {
-      const a = await H.api('/account?account=' + encodeURIComponent(H.state.account || 'paper')); if (!alive(p, b)) return;
+      const a = await account(); if (!alive(p, b)) return;
       b.innerHTML = `${a.positions?.length ? `<ul class="wp-list">${a.positions.map(x => { const g = x.pnl ?? null; return `<li><button type="button" class="wp-sym" draggable="true" data-pick="${esc(x.symbol)}" data-no-tr>${esc(x.symbol)}</button><span class="num">${H.money(x.value)}</span><span class="num ${H.cls(g)}">${g == null ? '' : H.money(g)}</span></li>`; }).join('')}</ul>` : '<p class="mu">No positions in this account.</p>'}<a href="#/positions">All positions</a>`;
     },
     async orders(p, b) {
@@ -136,18 +163,18 @@ async function workspace(view) {
       H.act(f.querySelector('button:not([type])'), async () => {
         const v = H.form(f); if (!(+v.notional > 0)) throw new Error('Enter an amount in dollars.');
         if (!(await H.reviewOrder({ account: v.account, title: `${side === 'buy' ? 'Buy' : 'Sell'} ${p.s}`, rows: [['Amount', H.money(+v.notional)], ['Order type', 'Market']], note: v.account === 'smart' ? 'Smart route picks one of your accounts. It can be a real-money account.' : 'A market order fills at the next price, which can differ from the last one.' }))) return '';
-        const r = await H.api('/orders', { body: { symbol: p.s, side, notional: v.notional, account: v.account } }); for (const q of board().panels) if (q.t === 'positions' || q.t === 'orders') fill(q, true);
+        const r = await H.api('/orders', { body: { symbol: p.s, side, notional: v.notional, account: v.account } }); acct = null; for (const q of board().panels) if (['positions', 'orders', 'posmap', 'alloc', 'posbars', 'equity'].includes(q.t)) fill(q, true);
         return `${r.status}${r.routedTo ? ' at ' + r.routedTo : ''}${r.notes?.length ? '. ' + r.notes.join(' ') : ''}`;
       }, f.querySelector('.err'));
     },
   };
   let cross = 0;
   async function chartPanel(p, b, again) {
-    const K = W.KINDS[p.k], tf = K.day ? '1Day' : p.tf; let c = charts.get(p.id);
+    const own1 = p.t === 'equity', kind = own1 ? 'baseline' : p.k, K = W.KINDS[kind], tf = own1 || K.day ? '1Day' : p.tf; let c = charts.get(p.id);
     if (!c) {
       b.innerHTML = '<div class="wp-read" aria-live="off" data-no-tr></div><canvas tabindex="0" role="img"></canvas><div class="wp-note mu"></div>';
       const cv = H.$('canvas', b), read = H.$('.wp-read', b), v = { n: tf === '1Min' || tf === '5Min' ? 120 : 130, end: null }, own = { mouse: null, ext: null, rows: null, d: null, raf: 0 };
-      const paint = () => { own.raf = 0; if (!own.d || !cv.isConnected) return; const r = drawChart(cv, own.d, v, { kind: p.k, ind: p.i, log: p.log, vol: p.vol, rows: own.rows, mouse: own.mouse, ext: own.ext }); if (!r) return; read.textContent = r.text; read.title = r.text; if (own.mouse && p.g && r.t !== cross) { cross = r.t; charts.forEach((o, id) => { const q = panel(id); if (o !== c && q?.g === p.g) o.point(r.t); }); } };
+      const paint = () => { own.raf = 0; if (!own.d || !cv.isConnected) return; const r = drawChart(cv, own.d, v, { kind: p.t === 'equity' ? 'baseline' : p.k, ind: p.i || [], log: p.log, vol: p.vol, rows: own.rows, mouse: own.mouse, ext: own.ext }); if (!r) return; if (r.p) read.innerHTML = `<b>${p.t === 'equity' ? '$' : ''}${esc(r.p)}</b> ${r.chg == null ? '' : `<span class="${H.cls(r.chg)}">${H.pct(r.chg, 2)}</span>`} ${esc(r.more || '')}`; else read.textContent = r.text; read.title = r.text; if (own.mouse && p.g && r.t !== cross) { cross = r.t; charts.forEach((o, id) => { const q = panel(id); if (o !== c && q?.g === p.g) o.point(r.t); }); } };
       const ro = new ResizeObserver(() => c.draw()); ro.observe(cv);
       c = { own, v, cv, draw: () => { own.raf ||= requestAnimationFrame(paint); }, point: t => { own.ext = t; c.draw(); }, stop: () => { ro.disconnect(); cancelAnimationFrame(own.raf); } }; charts.set(p.id, c);
       const len = () => own.rows?.length || 0, zoom = (k, at = 1) => { if (!zoomable(p.k) || !len()) return; const end = v.end ?? len(), n = Math.min(v.n, end), m = Math.max(8, Math.min(len(), Math.round(n * k))); v.end = Math.min(len(), Math.max(m, Math.round(end + (m - n) * (1 - at)))); v.n = m; if (v.end >= len()) v.end = null; c.draw(); }, shift = d => { if (!zoomable(p.k)) return; const end = v.end ?? len(), e = Math.max(Math.min(v.n, len()), Math.min(len(), end + d)); v.end = e >= len() ? null : e; c.draw(); };
@@ -160,8 +187,8 @@ async function workspace(view) {
       cv.onkeydown = e => { const k = { ArrowLeft: () => shift(-Math.max(1, Math.round(v.n / 12))), ArrowRight: () => shift(Math.max(1, Math.round(v.n / 12))), '+': () => zoom(0.8), '=': () => zoom(0.8), '-': () => zoom(1.25), Home: () => { v.end = Math.min(v.n, len()); c.draw(); }, End: () => { v.end = null; c.draw(); } }[e.key]; if (k) { e.preventDefault(); k(); } };
     }
     const need = K.cmp ? p.c.slice(0, p.k === 'compare' ? W.MAX_CMP : 1) : [], long = p.k === 'seasonality', note = H.$('.wp-note', b);
-    let d; try { const [own, ...rest] = await Promise.all([p.s, ...need].map(s => bars(s, tf, long))); d = { sym: p.s, tf, bars: own.bars, ohlc: own.ohlc, sample: [own, ...rest].some(x => x.sample), others: rest.map((x, i) => ({ sym: need[i], bars: x.bars })) }; } catch (e) { if (alive(p, b)) { if (!again || !c.own.d) { c.own.d = null; const g = c.cv.getContext('2d'); g.clearRect(0, 0, c.cv.width, c.cv.height); H.$('.wp-read', b).textContent = ''; note.textContent = e.message; } else note.textContent = 'Not updating right now. These are the last prices we got.'; } return; }
-    if (!alive(p, b) || charts.get(p.id) !== c) return; c.own.d = d; c.own.rows = rowsOf(p.k, d); c.cv.setAttribute('aria-label', `${title(p)}, last ${px(d.bars.at(-1)?.c)}`);
+    let d; try { if (own1) { const a = await account(), h = (a.history || []).filter(x => Number.isFinite(+x.equity)).map(x => ({ t: Date.parse(x.day), o: +x.equity, h: +x.equity, l: +x.equity, c: +x.equity, v: 0 })); if (h.length < 2) throw new Error(h.length ? 'The value of this account is kept once a day. The line starts on the second day.' : 'This account has no history of its value yet.'); d = { sym: '', tf, bars: h, ohlc: false, others: [] }; } else { const [own, ...rest] = await Promise.all([p.s, ...need].map(s => bars(s, tf, long))); d = { sym: p.s, tf, bars: own.bars, ohlc: own.ohlc, sample: [own, ...rest].some(x => x.sample), others: rest.map((x, i) => ({ sym: need[i], bars: x.bars })) }; } } catch (e) { if (alive(p, b)) { if (!again || !c.own.d) { c.own.d = null; const g = c.cv.getContext('2d'); g.clearRect(0, 0, c.cv.width, c.cv.height); H.$('.wp-read', b).textContent = ''; note.textContent = e.message; } else note.textContent = 'Not updating right now. These are the last prices we got.'; } return; }
+    if (!alive(p, b) || charts.get(p.id) !== c) return; c.own.d = d; c.own.rows = rowsOf(kind, d); c.cv.setAttribute('aria-label', `${title(p)}, last ${px(d.bars.at(-1)?.c)}`);
     note.textContent = [d.sample ? 'Sample prices, not real.' : '', !d.ohlc && K.need === 'ohlc' ? 'Only closes are available, so highs and lows are missing.' : '', K.need === 'vol' && !d.bars.some(x => x.v) ? 'No volume is available for this symbol right now.' : ''].filter(Boolean).join(' '); c.draw();
   }
 
@@ -169,9 +196,9 @@ async function workspace(view) {
   function settings(p) {
     const e = els.get(p.id), box = H.$('.wp-set', e), btn = H.$('[data-set]', e), show = box.hidden; box.hidden = !show; btn.setAttribute('aria-expanded', String(show)); if (!show) { charts.get(p.id)?.draw(); return; }
     const K = W.KINDS[p.k], T = W.TYPES[p.t];
-    box.innerHTML = `${p.t === 'chart' ? `<p class="mu">${esc(K.about)}</p>${K.cmp ? `<label>${p.k === 'compare' ? `Compare with (up to ${W.MAX_CMP}, with commas)` : 'Second symbol'}<input name="c" value="${esc(p.c.join(', '))}" data-no-tr></label>` : ''}
-      ${K.cmp || K.group === 'Study' || K.group === 'Price moves only' || p.k === 'heikin' || p.k === 'volcandles' ? '' : `<div class="wp-ind">${p.i.map(i => `<button type="button" class="small ghost" data-unind="${i}" aria-label="Remove ${esc(byId(i).name)}">${esc(byId(i).name)} ✕</button>`).join('')}</div>${p.i.length < W.MAX_IND ? `<label>Add an indicator<select name="ind"><option value="">Choose</option>${GROUPS.map(g => `<optgroup label="${esc(g)}">${INDICATORS.filter(x => x.group === g && !p.i.includes(x.id)).map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('')}</optgroup>`).join('')}</select></label>` : ''}`}
-      ${K.group === 'Price' || p.k === 'profile' ? `<label class="check"><input type="checkbox" name="vol" ${p.vol === false ? '' : 'checked'}> Volume</label>` : ''}${K.group === 'Study' || K.cmp ? '' : `<label class="check"><input type="checkbox" name="log" ${p.log ? 'checked' : ''}> Log scale</label>`}
+    box.innerHTML = `${T.about ? `<p class="mu">${esc(T.about)}</p>` : ''}${p.t === 'chart' ? `<p class="mu">${esc(K.about)}</p>${K.cmp ? `<label>${p.k === 'compare' ? `Compare with (up to ${W.MAX_CMP}, with commas)` : 'Second symbol'}<input name="c" value="${esc(p.c.join(', '))}" data-no-tr></label>` : ''}
+      ${K.cmp || K.group === 'Study' || K.group === 'Price moves only' || p.k === 'heikin' || p.k === 'volcandles' || p.k === 'volume' ? '' : `<div class="wp-ind">${p.i.map(i => `<button type="button" class="small ghost" data-unind="${i}" aria-label="Remove ${esc(byId(i).name)}">${esc(byId(i).name)} ✕</button>`).join('')}</div>${p.i.length < W.MAX_IND ? `<label>Add an indicator<select name="ind"><option value="">Choose</option>${GROUPS.map(g => `<optgroup label="${esc(g)}">${INDICATORS.filter(x => x.group === g && !p.i.includes(x.id)).map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('')}</optgroup>`).join('')}</select></label>` : ''}`}
+      ${K.group === 'Price' || p.k === 'profile' ? `<label class="check"><input type="checkbox" name="vol" ${p.vol === false ? '' : 'checked'}> Volume</label>` : ''}${K.group === 'Study' || K.cmp || p.k === 'volume' ? '' : `<label class="check"><input type="checkbox" name="log" ${p.log ? 'checked' : ''}> Log scale</label>`}
       ${zoomable(p.k) ? '<div class="wp-z"><button type="button" class="small ghost" data-z="0.75">Zoom in</button><button type="button" class="small ghost" data-z="1.33">Zoom out</button></div>' : ''}<a href="#/chart?symbol=${encodeURIComponent(p.s)}">Open the full chart</a>` : ''}
       ${T.sym || T.list ? `<label>Link<select name="g">${LINKS.map((t, i) => `<option value="${i}" ${i === p.g ? 'selected' : ''}>${t}</option>`).join('')}</select></label>` : ''}<button type="button" class="small ghost" data-copy ${st.lock ? 'disabled' : ''}>Copy this panel</button><button type="button" class="small ghost" data-big>Big or small</button>`;
     const change = fn => { mark(); fn(); remake(p); settings(p); save(); bar(); };
@@ -231,7 +258,7 @@ async function workspace(view) {
   ws.addEventListener('drop', e => { const s = e.target.closest('.wpanel'), p = s && panel(s.dataset.id); if (!p?.s) return; e.preventDefault(); s.classList.remove('over'); setSym(p, e.dataTransfer.getData('text/plain')); });
   ws.addEventListener('change', e => {
     const s = e.target.closest('.wpanel'), p = s && panel(s.dataset.id), c = e.target.classList; if (!p) return; if (c.contains('wsym')) return setSym(p, e.target.value);
-    const f = c.contains('wp-k') ? 'k' : c.contains('wp-tf') ? 'tf' : c.contains('wp-l') ? 'l' : null; if (!f) return; mark(); p[f] = e.target.value; const cmp = f === 'k' && W.KINDS[p.k].cmp; if (cmp && !p.c.length) p.c = [p.s === 'SPY' ? 'QQQ' : 'SPY']; remake(p); if (cmp) settings(p); save(); bar(); els.get(p.id).querySelector(f === 'k' ? '.wp-k' : f === 'tf' ? '.wp-tf' : '.wp-l')?.focus({ preventScroll: true });
+    const f = c.contains('wp-k') ? 'k' : c.contains('wp-tf') ? 'tf' : c.contains('wp-l') ? 'l' : c.contains('wp-m') ? 'm' : null; if (!f) return; mark(); p[f] = e.target.value; const cmp = f === 'k' && W.KINDS[p.k].cmp; if (cmp && !p.c.length) p.c = [p.s === 'SPY' ? 'QQQ' : 'SPY']; remake(p); if (cmp) settings(p); save(); bar(); els.get(p.id).querySelector(f === 'k' ? '.wp-k' : f === 'tf' ? '.wp-tf' : f === 'm' ? '.wp-m' : '.wp-l')?.focus({ preventScroll: true });
   });
   ws.addEventListener('click', e => {
     const s = e.target.closest('.wpanel'), p = s && panel(s.dataset.id); if (!p) return; const k = e.target.closest('[data-pick]'); if (k) return pick(p, k.dataset.pick);
@@ -240,8 +267,15 @@ async function workspace(view) {
   });
 
   // ---------- the tray of panels, boards and buttons ----------
-  const pal = $('#wsPal'), tile = (t, k, name) => `<button type="button" class="small ws-tile" data-t="${t}" ${k ? `data-k="${k}" title="${esc(W.KINDS[k].about)}"` : ''}>${esc(name)}</button>`;
-  pal.innerHTML = `<p class="mu">Press one to add it${narrow() ? '' : ', or drag it to its place'}.</p><div class="ws-prow"><b class="mu small-print">Panels</b><div class="ws-tiles">${Object.entries(W.TYPES).filter(([t]) => t !== 'chart').map(([t, x]) => tile(t, '', x.name)).join('')}</div></div>${W.KIND_GROUPS.map(g => `<div class="ws-prow"><b class="mu small-print">${esc(g === 'Price' ? 'Price charts' : g)}</b><div class="ws-tiles">${Object.entries(W.KINDS).filter(([, k]) => k.group === g).map(([k, x]) => tile('chart', k, x.name)).join('')}</div></div>`).join('')}`;
+  const pal = $('#wsPal'), tile = (t, k, x) => `<button type="button" class="ws-tile" data-t="${t}" ${k ? `data-k="${k}"` : ''} title="${esc(x.about)}">${k ? '<canvas aria-hidden="true"></canvas>' : PICTURES[t]}<span>${esc(x.name)}</span></button>`;
+  const groups = [...W.TYPE_GROUPS.map(g => [g, Object.entries(W.TYPES).filter(([, x]) => x.group === g).map(([t, x]) => [t, '', x])]), ...W.KIND_GROUPS.map(g => [g === 'Price' ? 'Price charts' : g, Object.entries(W.KINDS).filter(([, x]) => x.group === g).map(([k, x]) => ['chart', k, x])])];
+  pal.innerHTML = `<div class="ws-ph"><h2>Add a panel</h2><input type="search" id="wsQ" placeholder="Find a chart or panel" aria-label="Find a chart or panel" autocomplete="off"><button type="button" class="small ghost" id="wsPx">Close</button></div>
+    <div class="ws-cats" role="group" aria-label="Show">${['All', ...groups.map(g => g[0])].map((g, i) => `<button type="button" class="${i ? '' : 'on'}" aria-pressed="${!i}" data-cat="${i - 1}">${esc(g)}</button>`).join('')}</div>
+    <div class="ws-pb">${groups.map(([g, l], i) => `<section data-g="${i}"><h3>${esc(g)}</h3><div class="ws-tiles">${l.map(x => tile(...x)).join('')}</div></section>`).join('')}<p class="mu" id="wsNone" hidden>Nothing has that name.</p></div><p class="mu small-print">Press one to add it${narrow() ? '' : ', or drag it to its place'}. The little charts show the shape only, not real prices.</p>`;
+  let cat = -1; const sift = () => { const q = $('#wsQ').value.trim().toLowerCase(); let n = 0; H.$$('[data-g]', pal).forEach(s => { let any = 0; H.$$('.ws-tile', s).forEach(t => { const ok = (cat < 0 || +s.dataset.g === cat) && (!q || `${t.textContent} ${t.title}`.toLowerCase().includes(q)); t.hidden = !ok; any += ok; }); s.hidden = !any; n += any; }); $('#wsNone').hidden = !!n; };
+  $('#wsQ').oninput = sift; H.$('.ws-cats', pal).onclick = e => { const b = e.target.closest('[data-cat]'); if (!b) return; cat = +b.dataset.cat; H.$$('[data-cat]', pal).forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); }); sift(); };
+  const pictures = () => H.$$('.ws-tile canvas', pal).forEach(cv => { try { picture(cv, cv.parentElement.dataset.k); } catch { /* a picture is only decoration */ } });
+  const showPal = on => { pal.hidden = !on; $('#wsAdd').setAttribute('aria-expanded', String(on)); if (on) requestAnimationFrame(pictures); }; $('#wsPx').onclick = () => { showPal(false); $('#wsAdd').focus(); };
   const fromTile = b => { const T = W.TYPES[b.dataset.t], k = b.dataset.k, s = board().panels.find(p => p.s)?.s || 'SPY'; return W.cleanPanel({ t: b.dataset.t, k, s, w: T.w, h: T.h, ...(k && W.KINDS[k].cmp ? { c: [s === 'SPY' ? 'QQQ' : 'SPY'] } : {}) }); };
   let dragged = false;
   pal.addEventListener('pointerdown', e => {
@@ -250,27 +284,44 @@ async function workspace(view) {
     addEventListener('pointermove', mv); addEventListener('pointerup', off);
   });
   pal.addEventListener('click', e => { const b = e.target.closest('.ws-tile'); if (!b) return; if (dragged) { dragged = false; return; } add(fromTile(b)); });
-  $('#wsAdd').onclick = () => { pal.hidden = !pal.hidden; $('#wsAdd').setAttribute('aria-expanded', String(!pal.hidden)); };
+  $('#wsAdd').onclick = () => { showPal(pal.hidden); if (!pal.hidden && !narrow()) $('#wsQ').focus({ preventScroll: true }); };
   $('#wsUndo').onclick = () => { const u = undo.pop(); if (!u) return; st = W.cleanBoards(JSON.parse(u), indOk); build(); save(); say('Undone'); };
-  $('#wsLock').onclick = () => { st.lock = !st.lock; if (st.lock) { pal.hidden = true; $('#wsAdd').setAttribute('aria-expanded', 'false'); } place(); bar(); save(); };
+  $('#wsLock').onclick = () => { st.lock = !st.lock; if (st.lock) showPal(false); place(); bar(); save(); };
   $('#wsFull').onclick = () => (document.fullscreenElement ? document.exitFullscreen() : view.requestFullscreen?.().catch(() => {})); if (!document.fullscreenEnabled) $('#wsFull').hidden = true;
-  const onFull = () => { view.classList.toggle('ws-fs', !!document.fullscreenElement); $('#wsFull').textContent = document.fullscreenElement ? 'Leave full screen' : 'Full screen'; place(); };
-  $('#wsTabs').onclick = e => { const b = e.target.closest('[data-b]'); if (b) { if (b.dataset.b === st.on) return; st.on = b.dataset.b; build(); return save(); } if (e.target.closest('[data-more]')) boards(); };
-  function boards() {
-    const d = document.createElement('dialog'), cur = board(), full = st.boards.length >= W.MAX_BOARDS; d.className = 'ws-dlg'; d.setAttribute('aria-labelledby', 'wsBh');
-    d.innerHTML = `<h2 id="wsBh">Boards</h2><form method="dialog" data-ren><label>Name of this board<input name="name" maxlength="40" value="${esc(cur.name)}" required></label><button class="small">Rename</button></form>
-      <h3>New board</h3>${full ? `<p class="mu">You have ${W.MAX_BOARDS} boards, the most you can keep.</p>` : `<div class="ws-tpl">${Object.entries(W.TEMPLATES).map(([k, t]) => `<button type="button" class="ghost" data-tpl="${k}"><b>${esc(t[0])}</b><span class="mu">${esc(t[1])}</span></button>`).join('')}</div>`}
+  const onFull = () => { view.classList.toggle('ws-fs', !!document.fullscreenElement); H.$('span', $('#wsFull')).textContent = document.fullscreenElement ? 'Leave full screen' : 'Full screen'; place(); };
+  // ---------- boards: any number of them ----------
+  const open = id => { if (id === st.on) return; st.on = id; build(); save(); };
+  $('#wsTabs').onclick = e => { const b = e.target.closest('[data-b]'); if (b) open(b.dataset.b); };
+  $('#wsNew').onclick = () => boards(true); $('#wsAll').onclick = () => boards(false);
+  // drag a tab to another place in the row
+  let tab = null; const tabs = $('#wsTabs'), moveBoard = (id, to) => { const i = st.boards.findIndex(b => b.id === id); if (i < 0 || to < 0 || to >= st.boards.length || to === i) return; mark(); st.boards.splice(to, 0, st.boards.splice(i, 1)[0]); bar(); save(); };
+  tabs.ondragstart = e => { const b = e.target.closest('[data-b]'); if (!b) return; tab = b.dataset.b; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/x-board', tab); };
+  tabs.ondragover = e => { const b = e.target.closest('[data-b]'); if (!tab || !b) return; e.preventDefault(); H.$$('.to', tabs).forEach(x => x.classList.remove('to')); b.classList.add('to'); };
+  tabs.ondrop = e => { const b = e.target.closest('[data-b]'); if (tab && b) { e.preventDefault(); moveBoard(tab, st.boards.findIndex(x => x.id === b.dataset.b)); } }; tabs.ondragend = () => { tab = null; H.$$('.to', tabs).forEach(x => x.classList.remove('to')); };
+  function boards(fresh) {
+    const d = document.createElement('dialog'), full = st.boards.length >= W.MAX_BOARDS; d.className = 'ws-dlg'; d.setAttribute('aria-labelledby', 'wsBh');
+    const shown = () => { const q = H.$('[name=q]', d)?.value.trim().toLowerCase() || ''; return st.boards.filter(b => !q || b.name.toLowerCase().includes(q)); };
+    const list = () => { H.$('[data-list]', d).innerHTML = shown().map(b => { const i = st.boards.indexOf(b); return `<li class="${b === board() ? 'on' : ''}"><button type="button" class="ws-go" data-go="${b.id}" ${b === board() ? 'aria-current="true"' : ''}><b data-no-tr>${esc(b.name)}</b><span class="mu">${b.panels.length} ${b.panels.length === 1 ? 'panel' : 'panels'}</span></button><button type="button" class="small ghost" data-mv="${b.id}" data-d="-1" ${i ? '' : 'disabled'} aria-label="Move ${esc(b.name)} earlier">↑</button><button type="button" class="small ghost" data-mv="${b.id}" data-d="1" ${i < st.boards.length - 1 ? '' : 'disabled'} aria-label="Move ${esc(b.name)} later">↓</button></li>`; }).join('') || '<li class="mu">No board has that name.</li>'; };
+    d.innerHTML = fresh ? `<h2 id="wsBh">New board</h2>${full ? `<p class="mu">This account already has ${W.MAX_BOARDS} boards. Delete one you no longer use first.</p>` : `<div class="ws-tpl">${Object.entries(W.TEMPLATES).map(([k, t]) => `<button type="button" class="ghost" data-tpl="${k}">${thumb(t[2])}<b>${esc(t[0])}</b><span class="mu">${esc(t[1])}</span></button>`).join('')}</div>`}<div class="row ws-dend"><button type="button" class="small ghost" data-x>Close</button></div>`
+      : `<h2 id="wsBh">Your boards (${st.boards.length})</h2>${st.boards.length > 6 ? '<label class="ws-find">Find a board<input name="q" type="search" autocomplete="off"></label>' : ''}<ul class="ws-list" data-list></ul>
+      <h3>This board</h3><form method="dialog" data-ren><label>Name<input name="name" maxlength="40" value="${esc(board().name)}" required></label><button class="small">Rename</button></form>
       <div class="row ws-dend">${full ? '' : '<button type="button" class="small ghost" data-dup>Copy this board</button>'}${st.boards.length > 1 ? '<button type="button" class="small danger" data-rm>Delete this board</button>' : ''}<button type="button" class="small ghost" data-x>Close</button></div>`;
-    const go = fn => { mark(); fn(); d.close(); build(); save(); };
-    d.onclick = e => { const t = e.target.closest('[data-tpl]'); if (t) go(() => { const b = W.fromTemplate(t.dataset.tpl); st.boards.push(b); st.on = b.id; }); if (e.target.closest('[data-dup]')) go(() => { const b = { ...structuredClone(cur), id: W.newId(), name: `${cur.name} copy`.slice(0, 40) }; st.boards.push(b); st.on = b.id; }); if (e.target.closest('[data-x]')) d.close();
-      const r = e.target.closest('[data-rm]'); if (r) { if (!r.dataset.sure) { r.dataset.sure = 1; r.textContent = 'Press again to delete'; return; } go(() => { st.boards = st.boards.filter(b => b !== cur); st.on = st.boards[0].id; }); } };
-    H.$('[data-ren]', d).onsubmit = e => { e.preventDefault(); const n = H.form(e.target).name.trim(); if (n) go(() => { cur.name = n.slice(0, 40); }); }; d.onclose = () => d.remove(); (document.fullscreenElement || document.body).append(d); d.showModal();
+    const go = fn => { mark(); fn(); d.close(); build(); save(); }, put = b => { st.boards.splice(st.boards.indexOf(board()) + 1, 0, b); st.on = b.id; }, free = n => { let k = n, i = 2; while (st.boards.some(b => b.name === k)) k = `${n} ${i++}`; return k.slice(0, 40); };
+    d.onclick = e => {
+      const t = e.target.closest('[data-tpl]'), g = e.target.closest('[data-go]'), m = e.target.closest('[data-mv]'), r = e.target.closest('[data-rm]'), cur = board();
+      if (t) go(() => put(W.fromTemplate(t.dataset.tpl, free(W.TEMPLATES[t.dataset.tpl][0])))); if (e.target.closest('[data-dup]')) go(() => put({ ...structuredClone(cur), id: W.newId(), name: free(`${cur.name} copy`) }));
+      if (g) { d.close(); open(g.dataset.go); } if (m) { const id = m.dataset.mv, dir = m.dataset.d; moveBoard(id, st.boards.findIndex(b => b.id === id) + +dir); list(); H.$(`[data-mv="${id}"][data-d="${dir}"]`, d)?.focus(); } if (e.target.closest('[data-x]')) d.close();
+      if (r) { if (!r.dataset.sure) { r.dataset.sure = 1; r.textContent = 'Press again to delete'; return; } go(() => { const i = st.boards.indexOf(cur); st.boards.splice(i, 1); st.on = st.boards[Math.max(0, i - 1)].id; }); }
+    };
+    if (!fresh) { list(); H.$('[name=q]', d)?.addEventListener('input', list); H.$('[data-ren]', d).onsubmit = e => { e.preventDefault(); const n = H.form(e.target).name.trim(); if (n) go(() => { board().name = n.slice(0, 40); }); }; }
+    d.onclose = () => d.remove(); (document.fullscreenElement || document.body).append(d); d.showModal(); H.$('.on', d)?.scrollIntoView({ block: 'nearest' });
   }
 
   // ---------- life ----------
-  let was = narrow(); const ro = new ResizeObserver(() => { if (drag) return; if (was !== narrow()) { was = narrow(); bar(); } place(); }); ro.observe(ws);
+  let was = narrow(); const ro = new ResizeObserver(() => { if (drag) return; if (was !== narrow()) { was = narrow(); bar(); } place(); }); ro.observe(ws); const strip = new ResizeObserver(seeTab); strip.observe($('#wsTabs'));
+  const theme = new MutationObserver(() => { redraw(); if (!pal.hidden) pictures(); }); theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   const esc27 = e => { if (e.key === 'Escape' && big && !drag) { big = null; place(); redraw(); } }; addEventListener('keydown', esc27); document.addEventListener('fullscreenchange', onFull);
-  const tick = setInterval(() => { if (document.hidden || drag) return; board().panels.forEach((p, i) => { if (['chart', 'watch', 'heat', 'positions', 'orders'].includes(p.t)) setTimeout(() => panel(p.id) === p && !gone && fill(p, true), i * 150); }); }, REFRESH);
-  H.onLeave(() => { gone = true; clearInterval(tick); ro.disconnect(); removeEventListener('keydown', esc27); document.removeEventListener('fullscreenchange', onFull); charts.forEach(c => c.stop()); document.body.classList.remove('ws-busy'); if (timer) send(); });
+  const tick = setInterval(() => { if (document.hidden || drag) return; board().panels.forEach((p, i) => { if (LIVE.has(p.t)) setTimeout(() => panel(p.id) === p && !gone && fill(p, true), i * 150); }); }, REFRESH);
+  H.onLeave(() => { gone = true; clearInterval(tick); ro.disconnect(); strip.disconnect(); theme.disconnect(); removeEventListener('keydown', esc27); document.removeEventListener('fullscreenchange', onFull); charts.forEach(c => c.stop()); document.body.classList.remove('ws-busy'); if (timer) send(); });
   build();
 }

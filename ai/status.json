@@ -366,6 +366,15 @@
     ],
     "done": [
       {
+        "id": "WS-03",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-29 02:34",
+        "task": "Owner request: no limit on Workspace boards; more charts, first a map of the member's own positions (size: market value, color: today's move); a more professional look."
+      },
+      {
         "id": "SEC-30",
         "state": "done",
         "priority": null,
@@ -2733,6 +2742,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-29 02:34 UTC",
+      "assistant": "Claude",
+      "task": "WS-03",
+      "state": "done",
+      "last_sha": "see git log (the WS-03 commit on main).",
+      "changed": "public/ws-panels.js (new), public/ws-core.js, public/ws-charts.js, public/pages/workspace.js, public/theme.css, server.js (a larger request for /api/prefs/boards only).",
+      "checks": "npm test, clean-check, the page at 390, 1280 and 1440 px in light and dark, 43 boards, and the WS-01 drag, resize, undo and keyboard checks again. Today's moves were filled in by the test; not seen with live prices yet.",
+      "blockers": "none.",
+      "next_action": "WS-02, starting with the saved Scanner panels as a Workspace panel (public/pages/workspace.js, GET /api/scanners/panels/:id/list)."
+    },
+    {
       "at": "2026-12-29 02:23 UTC",
       "assistant": "Claude",
       "task": "SEC-31",
@@ -2830,17 +2850,6 @@
       "checks": "see the run",
       "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
       "next_action": "Claude or Grok: take MOBILE-28 from ai/task-mobile-28"
-    },
-    {
-      "at": "2026-12-28 18:53 UTC",
-      "assistant": "Claude",
-      "task": "TREND-06",
-      "state": "done",
-      "last_sha": "see git log (the TREND-06 commit on main).",
-      "changed": "src/market/panels.js, public/panels.js, one job in src/core/jobs.js; docs.",
-      "checks": "npm test, clean-check, npm audit, the Scanner at 390 and 1280 px. Not seen with live market prices yet.",
-      "blockers": "none.",
-      "next_action": "TREND-07: look back at a panel's rule over the last year, starting from runSpec in src/market/panels.js."
     }
   ]
 }

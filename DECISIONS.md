@@ -734,3 +734,4 @@ Risk accepted: an order placed while the database is being copied could miss the
 - 2026-12-28 (WS-01): "in place of watchlist" means the Workspace takes the Watchlists spot in the menu; Watchlists stays as the tab beside it, because no feature is removed.
 - 2026-12-28 (TREND-07): a rule's past is always shown beside all days of the same stocks, never as a score or a "works" label.
 - 2026-12-29 (SEC-30): requiring two-factor applies first to users, not admins, so the switch can never lock the owner out; including admins stays a separate choice that needs an admin with a second factor.
+- 2026-12-29 (WS-03): Workspace boards have no limit a member meets; the server stops at 1,000 boards and 5 MB a save so one account can't fill the database. The map colors a short position by the price's move and says in its label what it meant for the member.

@@ -93,6 +93,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| WS-03 | done | P1 | Claude | Claude | 2026-12-29 02:34 | Owner request: no limit on Workspace boards; more charts, first a map of the member's own positions (size: market value, color: today's move); a more professional look. |
 | SEC-30 | done | P1 | Claude | Claude | 2026-12-29 02:16 | Owner request: Admin → Security chooses whether two-factor sign-in is optional (as today) or required for users, with who it applies to and how many days they get. |
 | SEC-31 | done | P0 | Claude | Claude | 2026-12-29 02:23 | Owner request: attack review of everything added since SEC-28, and readiness for quantum computers. Links and codes tied to their address, automatic Caddy updates, weekly quantum-safe check. |
 | TREND-07 | done | P2 | Claude | Claude | 2026-12-28 23:41 | Look back at a panel's rule (TREND-05): on how many days of the last year each stock met it, and the spread of moves over the next 1, 5 and 20 trading days beside the same stocks on all days, losses shown as clearly as gains, with the limits (today's list of stocks, daily bars, no costs) and no promise. Done when a saved panel shows it, with tests. |
@@ -383,6 +384,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-28 23:41 UTC | TREND-07 done (18:37 run); WS-01 before it | WS-02 (Workspace round two) |
 
 ## Hand-offs
+
+### 2026-12-29 02:34 UTC · Claude · WS-03 · done
+- **Last SHA:** see `git log` (the WS-03 commit on main).
+- **Changed:** public/ws-panels.js (new), public/ws-core.js, public/ws-charts.js, public/pages/workspace.js, public/theme.css, server.js (a larger request for /api/prefs/boards only).
+- **Checks:** npm test, clean-check, the page at 390, 1280 and 1440 px in light and dark, 43 boards, and the WS-01 drag, resize, undo and keyboard checks again. Today's moves were filled in by the test; not seen with live prices yet.
+- **Blockers:** none.
+- **Next action:** WS-02, starting with the saved Scanner panels as a Workspace panel (public/pages/workspace.js, GET /api/scanners/panels/:id/list).
 
 ### 2026-12-29 02:23 UTC · Claude · SEC-31 · done
 - **Last SHA:** see `git log` (the SEC-31 commit on main).

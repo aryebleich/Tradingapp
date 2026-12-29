@@ -3,6 +3,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { serve } from './client.js';
 import * as W from '../public/ws-core.js';
+import * as M from '../public/ws-panels.js';
 
 let srv, c; before(async () => { srv = await serve(); c = srv.client(); await c('/auth/register', { email: 'ws@example.com', password: 'Str0ngPassword', agree: true }); }); after(() => srv?.close());
 const at = l => Object.fromEntries(l.map(p => [p.id, [p.x, p.y, p.w, p.h]])), clear = l => l.every(a => !l.some(b => W.hit(a, b)) && a.x >= 0 && a.x + a.w <= W.COLS);
@@ -45,7 +46,9 @@ test('the server keeps only what a board can hold', async () => {
   assert.deepEqual([p.k, p.tf, p.s, p.c, p.i, p.w, p.h, p.x, 'evil' in p], ['candles', '1Day', 'SPY', ['QQQ'], ['rsi'], 12, W.MIN_H, 0, false]);
   assert.equal(l.l, 'x'); assert.notEqual(l.id, p.id); assert.equal(n.n.length, 4000); assert.ok(clear(b.panels));
   assert.deepEqual((await c('/prefs/boards')).body.value, r, 'read back');
-  const many = W.cleanBoards({ boards: Array.from({ length: 30 }, () => ({ panels: Array.from({ length: 90 }, () => ({ t: 'notes', n: 'y'.repeat(4000) })) })) }); assert.deepEqual([many.boards.length, many.boards[0].panels.length], [W.MAX_BOARDS, W.MAX_PANELS]); assert.ok(JSON.stringify(many).length < 150e3, 'fits in one request');
+  const many = W.cleanBoards({ boards: Array.from({ length: 300 }, (_, i) => ({ name: 'B' + i, panels: [{ t: 'notes', n: 'y'.repeat(900) }, { t: 'chart' }] })) }); assert.equal(many.boards.length, 300, 'no limit on boards');
+  const kept = await c('/prefs/boards', { value: many }, 'PUT'); assert.equal(kept.status, 200, 'a request larger than the usual limit is taken here'); assert.equal((await c('/prefs/boards')).body.value.boards.at(-1).name, 'B299');
+  const big = W.cleanBoards({ boards: Array.from({ length: 9999 }, () => ({ panels: Array.from({ length: 90 }, () => ({ t: 'notes', n: 'y'.repeat(4000) })) })) }); assert.deepEqual([big.boards.length, big.boards[0].panels.length], [W.MAX_BOARDS, W.MAX_PANELS]); assert.ok(JSON.stringify(big).length < 5e6, 'fits in one request');
   assert.equal((await srv.client()('/prefs/boards')).status, 401);
 });
 
@@ -53,4 +56,23 @@ test('the earlier layout becomes a board, and stays stored as it was', async () 
   const old = [{ w: 'chart', size: 2, sym: 'QQQ' }, { w: 'ticket', size: 1, sym: 'AAPL' }, { w: 'gone' }];
   await c('/prefs/workspace', { value: old }, 'PUT'); assert.equal((await c('/prefs/workspace')).body.value.length, 3);
   const b = W.fromOld(old); assert.deepEqual(b.panels.map(p => [p.t, p.s]), [['chart', 'QQQ'], ['ticket', 'AAPL']]); assert.ok(clear(b.panels)); assert.equal(W.fromOld([]), null);
+});
+
+test('the position map: size is market value, color is the move of the price today', () => {
+  const l = [{ symbol: 'AAPL', qty: 10, price: 110, value: 1100, pnl: 50, dayPl: 100 }, { symbol: 'TSLA', qty: -5, price: 90, value: -450, pnl: -5, dayPl: 50 }, { symbol: 'X<', qty: 1, price: 50, value: 50, pnl: 0, dayPl: null }].map(M.holding);
+  assert.deepEqual(l.map(x => [x.s, x.value, x.short, x.move == null ? null : +x.move.toFixed(4)]), [['AAPL', 1100, false, 10], ['TSLA', 450, true, -10], ['X<', 50, false, null]], 'a short position is sized by its value and colored by the price');
+  assert.deepEqual([M.today(l).day, +M.today(l).pct.toFixed(2), M.today(l).missing], [150, 10, 1]); assert.equal(M.today([l[2]]), null);
+  const h = M.mapHtml(l, 400, 300), area = [...h.matchAll(/width:([\d.]+)%;height:([\d.]+)%/g)].map(m => m[1] * m[2] / 100); assert.ok(Math.abs(area[0] - 68.75) < 0.1 && Math.abs(area[1] - 28.125) < 0.1, area.join()); assert.match(h, /tm-u3[^>]*data-pick="AAPL"/); assert.match(h, /tm-d3[^>]*data-pick="TSLA"/); assert.match(h, /tm-na[^>]*data-pick="X&lt;"/); assert.ok(!h.includes('X<"'));
+  assert.equal(M.mapHtml([], 400, 300), '');
+  const s = M.shares(Array.from({ length: 9 }, (_, i) => ({ s: 'S' + i, value: 100 - i })), 100); assert.deepEqual([s.length, s[6].name, s[7].name], [8, '3 others', 'Cash']); assert.ok(Math.abs(s.reduce((a, x) => a + x.pct, 0) - 100) < 1e-9); assert.deepEqual(M.shares([], 0), []);
+  assert.deepEqual(M.gainRows(l, 'day').map(x => x.text), ['+$100', '+$50', '-']); assert.deepEqual(M.moveRows([{ s: 'A', c: 1 }, { s: 'B', c: -3 }, { s: 'C', c: null }]).map(x => x.s), ['B', 'A']);
+  for (const t of Object.keys(W.TYPES)) assert.ok(t === 'chart' || (M.PICTURES[t] && W.TYPE_GROUPS.includes(W.TYPES[t].group)), t);
+});
+
+test('chart math: trend line, periods, weekdays, moving averages, rolling correlation', () => {
+  const k = W.channel([1, 2, 3, 4, 5]); assert.ok(Math.abs(k.sd) < 1e-9 && Math.abs(k.mid[4] - 5) < 1e-9 && Math.abs(k.slope - 100 / 3) < 1e-9); assert.equal(W.channel([7, 7, 7]).slope, 0);
+  const t = (m, d, c) => ({ t: Date.UTC(2026, m, d), c }), P = W.periods([t(0, 1, 50), t(1, 28, 80), t(2, 24, 90), t(2, 31, 100)]); assert.deepEqual(P.map(x => x.v == null ? null : +x.v.toFixed(2)), [11.11, 25, null, null, null, null], 'the end of February, and nothing beyond the history');
+  const w = W.weekdays([day(0, 100), day(1, 110), day(4, 99), day(14, 200)]); assert.deepEqual(w.map(x => [x.name, +x.v.toFixed(2), x.n]), [['Tue', 10, 1], ['Fri', -10, 1]], 'a long gap is left out');
+  assert.deepEqual(W.ema([1, 2, 3], 2).map(x => x == null ? null : +x.toFixed(3)), [null, 1.667, 2.556]); assert.deepEqual(W.rolling([2, 4, 6], 2), [null, 3, 5]);
+  const a = Array.from({ length: 40 }, (_, i) => 100 + Math.sin(i) * 5), r = W.rollCorr(a, a.map(x => 1 / x), 30); assert.equal(r[29], null); assert.ok(r[39] < -0.99);
 });

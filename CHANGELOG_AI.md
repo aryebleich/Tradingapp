@@ -4,6 +4,15 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-29 · Claude · WS-03: Workspace with any number of boards, a map of your positions and more charts
+
+- Boards: no limit. The tabs are one row that scrolls and can be dragged into order; "All boards" lists every board with search, order, rename, copy and delete.
+- New panels: Map of my positions (tile size = market value, color = today's move of the price), What I hold, Gain and loss by position (since bought or today), Account value, and Biggest moves of a list. New ready-made board "My positions".
+- New chart types: trend ribbon, trend channel, volume, who is ahead, correlation over time, change of each bar, returns by period, days of the week. 34 in all.
+- Look: one toolbar with icons, quieter panels, a clear last price and change, date and price tags on the crosshair, and an "Add a panel" picker with pictures, groups and search.
+- Positions without a price move today are hatched, never colored; sample prices are named. The notes on all boards together may now be 400,000 characters (was 40,000).
+- Tests: test/workspace.test.js. Rollback: revert the commit (boards past the eighth would then be dropped at the next save).
+
 ## 2026-12-29 · Claude · SEC-31: attack review and readiness for quantum computers
 
 - Review of everything added since SEC-28 (linked brokers and firms, test card, payment texts, Telegram, creators, email confirmation, SEC-30).

@@ -1,7 +1,7 @@
 // WS-01: the Workspace without a screen: the layout (a 12-column board where panels push each other out of the way and
 // float up), the ready-made boards, and the bars behind the chart types that don't use time (Renko, Kagi, line break,
 // point and figure). Used by public/pages/workspace.js, by the server to check a saved board (src/core/settings.js), and tests.
-export const COLS = 12, MAX_PANELS = 24, MAX_BOARDS = 8, MIN_W = 3, MIN_H = 3, MAX_H = 24, MAX_IND = 5, MAX_CMP = 5;
+export const COLS = 12, MAX_PANELS = 24, MAX_BOARDS = 1000 /* no limit a member meets; it only keeps one request a sane size */, MIN_W = 3, MIN_H = 3, MAX_H = 24, MAX_IND = 5, MAX_CMP = 5;
 export const TFS = { '1Min': ['1m', 2], '5Min': ['5m', 6], '15Min': ['15m', 15], '30Min': ['30m', 30], '1Hour': ['1h', 45], '4Hour': ['4h', 180], '1Day': ['1D', 730], '1Week': ['1W', 3650], '1Month': ['1M', 7300] };
 // need: 'ohlc' = wrong without real highs and lows; 'vol' = needs volume; cmp = takes other symbols; day = always daily bars.
 export const KINDS = {
@@ -13,18 +13,28 @@ export const KINDS = {
   baseline: { name: 'Baseline', group: 'Price', about: 'Above or below the first close on screen.' }, columns: { name: 'Columns', group: 'Price', about: 'The closes as columns.' },
   renko: { name: 'Renko', group: 'Price moves only', about: 'A new brick each time the close moves one brick (the average true range). Time is left out.' }, linebreak: { name: 'Three-line break', group: 'Price moves only', about: 'A new line on a new extreme; a turn needs a break of the last three lines.' },
   kagi: { name: 'Kagi', group: 'Price moves only', about: 'One line that turns after a move of one average true range, thick above the last high.' }, pnf: { name: 'Point and figure', group: 'Price moves only', about: 'X for rising boxes, O for falling ones; a turn needs three boxes.' },
+  ribbon: { name: 'Trend ribbon', group: 'Trend', about: 'The closes with six moving averages (8 to 89 bars). They fan out in a trend and tangle without one.' }, channel: { name: 'Trend channel', group: 'Trend', about: 'The straight line that fits the bars on screen best, with a band of two standard deviations around it. It describes the past and moves as you zoom.' },
+  volume: { name: 'Volume', group: 'Volume', about: 'The shares traded in each bar, green when the price rose, with the average of 20 bars.', need: 'vol' },
   profile: { name: 'Volume profile', group: 'Volume', about: 'Candles with the volume traded at each price. The busiest price and the zone with 70% of the volume are marked. Each bar\'s volume is spread evenly over its range.', need: 'vol' },
   compare: { name: 'Compare in percent', group: 'Compare', about: 'Several symbols from the same starting point.', cmp: true }, ratio: { name: 'Ratio of two symbols', group: 'Compare', about: 'The first price divided by the second.', cmp: true },
   scatter: { name: 'Move together (scatter)', group: 'Compare', about: 'Each dot is one bar: the change of both symbols, with the line that fits best and their correlation.', cmp: true },
+  lead: { name: 'Who is ahead', group: 'Compare', about: 'How many percentage points the first symbol is ahead of the second since the left edge of the chart.', cmp: true }, rollcorr: { name: 'Correlation over time', group: 'Compare', about: 'How closely the two moved together over the last 30 bars: 1 is in step, 0 is unrelated, -1 is opposite.', cmp: true },
+  changes: { name: 'Change of each bar', group: 'Study', about: 'How much each close differs from the one before, in percent.' }, periods: { name: 'Returns by period', group: 'Study', about: 'The change over the last week, month, 3 and 6 months, this year and the last year. Dividends are not added.', day: true },
+  weekday: { name: 'Days of the week', group: 'Study', about: 'The average change on each day of the week over about two years. Small differences are usually chance.', day: true },
   drawdown: { name: 'Fall from the high', group: 'Study', about: 'How far each close was below the highest close before it.' }, volatility: { name: 'Volatility', group: 'Study', about: 'How much the closes moved over 20 bars, as a yearly rate.' },
   histogram: { name: 'Spread of returns', group: 'Study', about: 'How often each size of move happened on the bars on screen.' }, seasonality: { name: 'Seasons (month by month)', group: 'Study', about: 'The change in every month of the last years. The past does not repeat on schedule.', day: true },
   calendar: { name: 'Daily calendar', group: 'Study', about: 'Each trading day of the last year, colored by its change.', day: true },
 };
 export const KIND_GROUPS = [...new Set(Object.values(KINDS).map(k => k.group))];
 export const TYPES = {
-  chart: { name: 'Chart', w: 6, h: 9, sym: true }, watch: { name: 'Watchlist', w: 3, h: 9, list: true }, heat: { name: 'Heatmap of a list', w: 4, h: 7, list: true }, ticket: { name: 'Order ticket', w: 3, h: 9, sym: true },
-  positions: { name: 'Positions', w: 4, h: 6 }, orders: { name: 'Orders', w: 4, h: 6 }, news: { name: 'Headlines', w: 4, h: 7, sym: true }, risk: { name: 'Risk status', w: 3, h: 4 }, notes: { name: 'Notes', w: 3, h: 6 },
+  chart: { name: 'Chart', w: 6, h: 9, sym: true },
+  posmap: { name: 'Map of my positions', group: 'My account', w: 6, h: 9, about: 'Each tile is a position. Its size is the market value and its color is today\'s move of the price.' }, alloc: { name: 'What I hold', group: 'My account', w: 4, h: 7, about: 'The share of each position and of cash.' },
+  posbars: { name: 'Gain and loss by position', group: 'My account', w: 4, h: 7, about: 'Bars left and right of zero, since you bought or today.' }, equity: { name: 'Account value', group: 'My account', w: 6, h: 7, about: 'The value of the account at the end of each day. Deposits and withdrawals move it too.' },
+  positions: { name: 'Positions', group: 'My account', w: 4, h: 6, about: 'Each position with its value and gain.' }, orders: { name: 'Orders', group: 'My account', w: 4, h: 6, about: 'The latest orders.' }, risk: { name: 'Risk status', group: 'My account', w: 3, h: 4, about: 'Whether trading is on, and buys today.' },
+  watch: { name: 'Watchlist', group: 'Market and tools', w: 3, h: 9, list: true, about: 'A list with prices. Drag a symbol onto a chart.' }, heat: { name: 'Heatmap of a list', group: 'Market and tools', w: 4, h: 7, list: true, about: 'Every symbol of a list, colored by today\'s move.' }, movers: { name: 'Biggest moves of a list', group: 'Market and tools', w: 4, h: 7, list: true, about: 'The largest moves today, up and down.' }, news: { name: 'Headlines', group: 'Market and tools', w: 4, h: 7, sym: true, about: 'News about one symbol.' },
+  ticket: { name: 'Order ticket', group: 'Market and tools', w: 3, h: 9, sym: true, about: 'Buy or sell. You review every order first.' }, notes: { name: 'Notes', group: 'Market and tools', w: 3, h: 6, about: 'Your notes for this board.' },
 };
+export const TYPE_GROUPS = ['My account', 'Market and tools'];
 
 // ---------- layout ----------
 export const hit = (a, b) => a !== b && a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
@@ -61,6 +71,7 @@ export function cleanPanel(p, indOk = () => true) {
   if (p.o != null) o.o = clampN(p.o, 0, 99, 0);
   if (T.sym) o.s = sym(p.s, 'SPY');
   if (T.list) o.l = String(p.l ?? '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 40) || 'main';
+  if (p.t === 'posbars') o.m = p.m === 'day' ? 'day' : 'open';
   if (p.t === 'notes') o.n = String(p.n ?? '').slice(0, 4000);
   if (p.t === 'chart') {
     o.k = Object.hasOwn(KINDS, String(p.k)) ? p.k : 'candles'; o.tf = Object.hasOwn(TFS, String(p.tf)) ? p.tf : '1Day';
@@ -74,7 +85,7 @@ export function cleanBoards(v, indOk) {
     const seen = new Set(), panels = (Array.isArray(b?.panels) ? b.panels : []).slice(0, MAX_PANELS).map(p => cleanPanel(p, indOk)).filter(Boolean); for (const p of panels) { while (seen.has(p.id)) p.id = newId(); seen.add(p.id); }
     return { id: idOk(b?.id) || newId(), name: String(b?.name ?? '').replace(/\s+/g, ' ').trim().slice(0, 40) || 'Board', panels: settle(panels) };
   });
-  let left = 40000; for (const b of boards) for (const p of b.panels) if (p.n) { p.n = p.n.slice(0, left); left -= p.n.length; } // notes of all boards together
+  let left = 400e3; for (const b of boards) for (const p of b.panels) if (p.n) { p.n = p.n.slice(0, left); left -= p.n.length; } // notes of all boards together
   return { v: 2, on: boards.some(b => b.id === v?.on) ? v.on : boards[0]?.id || null, lock: v?.lock === true, boards };
 }
 
@@ -82,6 +93,7 @@ export function cleanBoards(v, indOk) {
 const P = (t, x, y, w, h, more = {}) => ({ t, x, y, w, h, ...more });
 export const TEMPLATES = {
   everyday: ['Everyday', 'One big chart, your list, a ticket and what you hold.', [P('chart', 0, 0, 9, 10, { g: 1, i: ['sma'] }), P('watch', 9, 0, 3, 10, { g: 1 }), P('ticket', 0, 10, 3, 9, { g: 1 }), P('positions', 3, 10, 5, 9), P('news', 8, 10, 4, 9, { g: 1 })]],
+  portfolio: ['My positions', 'A map of what you hold, the shares, gains and losses, and the account value.', [P('posmap', 0, 0, 8, 10), P('alloc', 8, 0, 4, 10), P('equity', 0, 10, 7, 8), P('posbars', 7, 10, 5, 8, { m: 'day' })]],
   day: ['Day trading', 'The same stock on 1, 5 and 15 minutes and by day, with a ticket and orders.', [P('chart', 0, 0, 6, 9, { g: 1, tf: '5Min', i: ['vwap'] }), P('chart', 6, 0, 6, 9, { g: 1, tf: '1Min' }), P('chart', 0, 9, 5, 9, { g: 1, tf: '15Min', k: 'heikin' }), P('chart', 5, 9, 4, 9, { g: 1, k: 'profile' }), P('ticket', 9, 9, 3, 9, { g: 1 }), P('watch', 0, 18, 4, 7, { g: 1 }), P('orders', 4, 18, 5, 7), P('risk', 9, 18, 3, 4)]],
   charts: ['Six charts', 'Six symbols side by side.', ['SPY', 'QQQ', 'DIA', 'IWM', 'GLD', 'BTC/USD'].map((s, i) => P('chart', i % 3 * 4, Math.floor(i / 3) * 8, 4, 8, { s }))],
   compare: ['Compare', 'Two symbols: together in percent, their ratio, and how closely they move.', [P('chart', 0, 0, 12, 9, { k: 'compare', c: ['QQQ', 'GLD'] }), P('chart', 0, 9, 4, 8, { k: 'ratio', s: 'QQQ', c: ['SPY'] }), P('chart', 4, 9, 4, 8, { k: 'scatter', s: 'QQQ', c: ['SPY'] }), P('chart', 8, 9, 4, 8, { k: 'drawdown' })]],
@@ -148,6 +160,23 @@ export const returns = c => c.slice(1).map((x, i) => (x / c[i] - 1) * 100);
 const mean = a => a.reduce((s, x) => s + x, 0) / a.length;
 export const PER_YEAR = { '1Min': 252 * 390, '5Min': 252 * 78, '15Min': 252 * 26, '30Min': 252 * 13, '1Hour': 252 * 6.5, '4Hour': 252 * 1.625, '1Day': 252, '1Week': 52, '1Month': 12 };
 export function volatility(c, per = 252, n = 20) { const r = c.map((x, i) => (i ? Math.log(x / c[i - 1]) : null)); return c.map((_, i) => { if (i < n) return null; const w = r.slice(i - n + 1, i + 1), m = mean(w); return Math.sqrt(w.reduce((s, x) => s + (x - m) ** 2, 0) / (n - 1) * per) * 100; }); }
+export const ema = (c, n) => { const k = 2 / (n + 1); let e = null; return c.map((x, i) => { e = e == null ? x : x * k + e * (1 - k); return i >= n - 1 ? e : null; }); };
+export const RIBBON = [8, 13, 21, 34, 55, 89];
+/** The best straight line through the closes and the spread around it: { mid: [...], sd, slope in % of the middle price a bar }. */
+export function channel(c) { const F = fit(c.map((_, i) => i), c); if (!F && c.length < 3) return null; const mid = c.map((_, i) => (F ? F.alpha + F.beta * i : c[0])), sd = Math.sqrt(mean(c.map((x, i) => (x - mid[i]) ** 2))); return { mid, sd, slope: F ? F.beta / mean(c) * 100 : 0 }; }
+export const rolling = (v, n) => { let s = 0; return v.map((x, i) => { s += x; if (i >= n) s -= v[i - n]; return i >= n - 1 ? s / n : null; }); };
+/** Correlation of the changes of two series over the last n bars, per bar. */
+export function rollCorr(x, y, n = 30) { const a = returns(x), b = returns(y); return x.map((_, i) => (i < n ? null : fit(b.slice(i - n, i), a.slice(i - n, i))?.r ?? null)); }
+/** Change since the last close on or before each date; null when the history doesn't go back that far. */
+export function periods(b) {
+  const L = b.at(-1); if (!L) return []; const d = new Date(L.t), back = m => { const x = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - m, 1)), last = new Date(Date.UTC(x.getUTCFullYear(), x.getUTCMonth() + 1, 0)).getUTCDate(); return x.setUTCDate(Math.min(d.getUTCDate(), last)); };
+  return [['1 week', L.t - 7 * 864e5], ['1 month', back(1)], ['3 months', back(3)], ['6 months', back(6)], ['This year', Date.UTC(d.getUTCFullYear(), 0, 1) - 1], ['1 year', back(12)]].map(([name, t]) => { const x = b.findLast(k => k.t <= t); return { name, v: x ? (L.c / x.c - 1) * 100 : null }; });
+}
+/** Average change on each weekday: [{ name, v, n, up }]. Bars more than four days apart are left out. */
+export function weekdays(b) {
+  const k = Array.from({ length: 7 }, () => []); for (let i = 1; i < b.length; i++) if (b[i].t - b[i - 1].t <= 4 * 864e5) k[new Date(b[i].t).getUTCDay()].push((b[i].c / b[i - 1].c - 1) * 100);
+  return [1, 2, 3, 4, 5, 6, 0].filter(i => k[i].length).map(i => ({ name: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][i], v: mean(k[i]), n: k[i].length, up: k[i].filter(x => x > 0).length / k[i].length * 100 }));
+}
 /** Bars of two symbols at the same times. */
 export function align(a, b) { const m = new Map(b.map(x => [x.t, x])); return a.filter(x => m.has(x.t)).map(x => [x, m.get(x.t)]); }
 export function fit(xs, ys) { const n = xs.length; if (n < 3) return null; const mx = mean(xs), my = mean(ys); let xy = 0, xx = 0, yy = 0; for (let i = 0; i < n; i++) { xy += (xs[i] - mx) * (ys[i] - my); xx += (xs[i] - mx) ** 2; yy += (ys[i] - my) ** 2; } if (!xx || !yy) return null; return { beta: xy / xx, alpha: my - xy / xx * mx, r: xy / Math.sqrt(xx * yy) }; }

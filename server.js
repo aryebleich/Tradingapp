@@ -661,6 +661,7 @@ app.use(['/api/alpaca/broker/accounts', '/api/alpaca/broker/documents'], express
 app.use('/api/admin/site/readme', express.json({ limit: '700kb' })); // the private README editor
 app.use('/api/admin/site/phone/clips', express.json({ limit: '2200kb' })); // Yiddish voice recordings
 app.use('/api/altlive/k1', express.json({ limit: '6mb' })); // K-1 PDFs
+app.use('/api/prefs/boards', express.json({ limit: '5mb' })); // the Workspace: any number of boards (WS-03)
 app.use('/api/biz/receipts', express.json({ limit: '4mb' })); // receipt photos
 app.use('/api/biz/bank/import', express.json({ limit: '3mb' })); // bank CSV files
 app.use(express.json({ limit: '200kb' }));
