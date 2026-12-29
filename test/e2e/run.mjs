@@ -263,6 +263,7 @@ console.log('Desktop (1360x900)');
     const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (over > 0) throw new Error('the page is wider than the screen');
   });
   await step('calendar & events', async () => { await p.goto(B + '/app#/calendar'); await p.waitForSelector('text=Early close'); await p.waitForSelector('text=dividend'); });
+  await step('menu: trade, positions and workspace always shown', async () => { await p.goto(B + '/app#/dashboard'); for (const k of ['trade', 'positions', 'workspace']) await p.waitForSelector(`#nav .navcore a[href="#/${k}"]`); if (await p.isVisible('#nav .navcore a[href="#/earn"]')) throw new Error('How to earn is at the top of the menu'); await p.waitForSelector('#nav .grpbody a[href="#/earn"]', { state: 'attached' }); }); // NAV-01
   await step('email choices', async () => { await p.goto(B + '/app#/settings'); await p.waitForSelector('#mailChoices [data-mc=alerts]'); await p.click('#mailChoices [data-mc=alerts]'); await p.waitForSelector('#mailChoices .mcmsg.ok'); await p.click('#mailChoices [data-mc=alerts]'); await p.waitForSelector('#mailChoices .mcmsg.ok'); });
   await step('admin: every owner page is in the menu and opens', async () => {
     for (const [k, h] of [['admin', 'Funnel'], ['admin-users', 'Changing a plan here'], ['admin-money', 'Payment processors'], ['admin-support', 'Support inbox'], ['admin-setup', 'Alpaca Broker API']]) {
@@ -286,6 +287,7 @@ console.log('Desktop (1360x900)');
     await p.goto(B + '/app#/admin-phone'); await p.waitForSelector('text=Yiddish voice'); await p.waitForSelector('tr[data-k="press"]');
     // Accounts opened by phone and by text; the private README is shown to read, with no editor.
     await p.goto(B + '/app#/admin-phoneaccts'); await p.waitForSelector('#paSet'); await p.click('#paSet button'); await p.waitForFunction(() => /Saved/.test(document.querySelector('#paSet .ok')?.textContent || ''));
+    await p.goto(B + '/app#/admin-email'); await p.waitForSelector('#mailCard [data-sw]'); await p.fill('#mwSubj', 'Charts work again'); await p.fill('#mwBody', 'The charts are fixed. Nothing to do.'); await p.selectOption('#mwTo', 'admins'); await p.click('#mwLook'); await p.waitForSelector('#mwPv iframe'); // MAIL-02
     await p.goto(B + '/app#/admin-readme'); await p.waitForSelector('#rmView', { state: 'attached' }); if (await p.$('#rmText, #rmSave')) throw new Error('the private README still has an editor');
     await p.goto(B + '/app#/admin-system'); await p.waitForSelector('text=Setup problems customers ran into');
     // View as each plan from the header, then back to the owner view.

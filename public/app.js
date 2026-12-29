@@ -615,20 +615,20 @@ const ADDON_PAGES = { brief: 'brief', taxpilot: 'taxPilot' };
 // The menu (U-02): Home and its few pages always show, then one group per job. A tool is in one group only.
 // Trade and Charts start open; the others open with their arrow. A group with a single page is a plain link.
 const EVERYDAY = ['dashboard', 'trade', 'positions', 'orders', 'workspace']; // loaded first in the background
-const CORE = [['dashboard', 'Home'], ['start', 'Get started'], ['earn', 'How to earn'], ['funding', 'Plans & billing']]; // Plans & billing always shown (owner request)
+const CORE = [['dashboard', 'Home'], ['start', 'Get started'], ['trade', 'Trade'], ['positions', 'Positions'], ['workspace', 'Workspace'], ['funding', 'Plans & billing']]; // always shown, never in a folded group (owner requests, NAV-01)
 // The owner's own business books (Admin only): payroll, invoices, bookkeeping and the rest.
 const BIZ_NAV = ['My business', [['business', 'Business dashboard'], ['invoices', 'Invoices & payments'], ['books', 'Bookkeeping'], ['bank', 'Bank & receipts'], ['inventory', 'Inventory'], ['payroll', 'Payroll'], ['bizreports', 'Financial reports']]];
 // The menu is organized by what members want to do (docs/archive/STRUCTURE_AUDIT.md). Pages that do one job
 // together are merged into one entry with tabs (HUBS below); every old address still works.
 const NAV = [
-  ['Trade', [['trade', 'Trade'], ['positions', 'Positions'], ['orders', 'Orders'], ['daytrader', 'Day trading hub'], ['active', 'Active trading desk'], ['short', 'Short selling'], ['tradetools', 'Planning tools'], ['text', 'Phone & text']]],
-  ['Charts', [['workspace', 'Workspace'], ['chart', 'Chart']]],
+  ['Trade', [['orders', 'Orders'], ['daytrader', 'Day trading hub'], ['active', 'Active trading desk'], ['short', 'Short selling'], ['tradetools', 'Planning tools'], ['text', 'Phone & text']]],
+  ['Charts', [['chart', 'Chart']]],
   ['Scan', [['scanner', 'Scanners'], ['markets', 'Market overview']]],
   ['Options', [['options', 'Options']]],
   ['Research', [['analyze', 'Stock & fund analyzer'], ['research', 'Research & news'], ['ai', 'AI assistant'], ['calendar', 'Calendar & events']]],
   ['Automate', [['strategies', 'Strategies'], ['levtrio', 'Leveraged ETF trio'], ['bots', 'Bots'], ['signals', 'Alerts & signals'], ['schedule', 'Scheduled trades'], ['pairs', 'Pairs & stat arb'], ['marketplace', 'Marketplace'], ['developers', 'Developers']]],
   ['Invest', [['wealth', 'Investing toolkit'], ['portfolios', 'Portfolios'], ['invest', 'Futures, bonds & more'], ['values', 'Values investing'], ['spend', 'Invest as you spend'], ['retirement', 'Retirement & IRAs']]],
-  ['Account', [['accounts', 'Accounts'], ['insights', 'Performance'], ['riskview', 'Risk'], ['tax', 'Taxes'], ['money', 'All my money'], ['referrals', 'Invite & earn'], ['learn', 'Learning center'], ['security', 'Security & protection'], ['android', 'Android app'], ['inbox', 'Inbox'], ['settings', 'Settings']]],
+  ['Account', [['accounts', 'Accounts'], ['insights', 'Performance'], ['riskview', 'Risk'], ['tax', 'Taxes'], ['money', 'All my money'], ['referrals', 'Invite & earn'], ['learn', 'Learning center'], ['earn', 'How to earn'], ['security', 'Security & protection'], ['android', 'Android app'], ['inbox', 'Inbox'], ['settings', 'Settings']]],
 ];
 const navOpen = () => { try { return JSON.parse(localStorage.getItem('qp_nav_open2')) || ['Trade', 'Charts']; } catch { return ['Trade', 'Charts']; } };
 // Merged pages: one menu entry, tabs across the pages that do the same job. The first tab is the
@@ -849,6 +849,7 @@ const ICONS = {
   luach: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M12 12l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z"/>',
   brief: '<path d="M5 3h10l4 4v14H5z"/><path d="M14 3v5h5M8 12h8M8 16h6"/>', taxpilot: '<path d="M12 3v18M17 7.5c0-1.9-2.2-3-5-3s-5 1.1-5 3 2.2 2.7 5 3.3 5 1.4 5 3.5-2.2 3.2-5 3.2-5-1.3-5-3.2"/>',
   'admin-brokerage': '<path d="M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"/>',
+  'admin-email': '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
   'admin-comms': '<path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/>',
   'admin-sections': '<rect x="3" y="5" width="18" height="6" rx="3"/><circle cx="18" cy="8" r="1.2"/><rect x="3" y="13" width="18" height="6" rx="3"/><circle cx="6" cy="16" r="1.2"/>', 'admin-hosting': '<rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/>', 'admin-strategies': '<path d="M12 3v18M5 8h14M7 13h10M9 18h6"/>', 'admin-seo': '<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5M8 12l2-2 2 2 2-3"/>', 'admin-agents': '<path d="M8 8l-5 4 5 4M16 8l5 4-5 4"/><circle cx="12" cy="12" r="1.5"/>', 'admin-data': '<path d="M3 12h4l3-7 4 14 3-7h4"/><circle cx="12" cy="12" r="0.5"/>', 'admin-trust': '<path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/>',
   invest: '<path d="M4 19h16M6 16V9M10 16V5M14 16v-6M18 16V7"/>',
@@ -2175,7 +2176,7 @@ function wireQuickTicket(t, view, a) {
 // Owner pages: one route per section so each has its own place in the menu.
 // The owner's pages, in four groups (each its own menu section; the tab row shows its group).
 const ADMIN_GROUPS = [
-  ['Owner: people', [['admin', 'Overview'], ['admin-users', 'Users'], ['admin-admins', 'Admins'], ['admin-support', 'Support inbox'], ['admin-brokerage', 'Brokerage accounts'], ['admin-comms', 'Calls, texts & email'], ['admin-phone', 'Phone line'], ['admin-phoneaccts', 'Phone & text accounts']]],
+  ['Owner: people', [['admin', 'Overview'], ['admin-users', 'Users'], ['admin-admins', 'Admins'], ['admin-support', 'Support inbox'], ['admin-brokerage', 'Brokerage accounts'], ['admin-email', 'Email'], ['admin-comms', 'Calls, texts & email'], ['admin-phone', 'Phone line'], ['admin-phoneaccts', 'Phone & text accounts']]],
   ['Owner: money', [['admin-money', 'Money & fees'], ['admin-prices', 'Prices'], ['admin-giving', 'Giving'], ['admin-sponsored', 'Sponsored news'], ['admin-upgrades', 'Upgrades']]],
   ['Owner: site & content', [['admin-readme', 'Overview'], ['admin-sections', 'Sections'], ['admin-seo', 'SEO'], ['admin-strategies', 'Original strategies'], ['admin-trust', 'Trust']]],
   ['Owner: technical', [['admin-agents', 'AI team'], ['admin-ai', 'AI & privacy'], ['admin-routing', 'Routing'], ['admin-keys', 'Keys'], ['admin-security', 'Security'], ['admin-data', 'Market data'], ['admin-hosting', 'Hosting'], ['admin-database', 'Database'], ['admin-analytics', 'Analytics'], ['admin-setup', 'Setup']]],
@@ -2188,7 +2189,7 @@ const adminNav = () => ['Admin', [...ADMIN_GROUPS, BIZ_NAV].flatMap(([g, items])
 const adminGroup = k => (ADMIN_GROUPS.find(([, t]) => t.some(([x]) => x === k)) || ADMIN_GROUPS[0])[1];
 // Pages with their own module (owner.js, protect.js) draw themselves under the same tabs.
 const adminTabs = current => `<div class="chips admintabs">${adminGroup(current).map(([k, t]) => `<a href="#/${k}"><button type="button" class="${k === current ? 'on' : ''}">${t}</button></a>`).join('')}</div>`;
-for (const [k] of ADMIN_TABS.filter(([k]) => !['admin-system', 'admin-analytics', 'admin-trust', 'admin-data', 'admin-comms', 'admin-brokerage', 'admin-upgrades', 'admin-admins', 'admin-keys', 'admin-sections'].includes(k))) routes[k] = view => (ME?.role === 'admin' ? adminPage(view, k) : routes.dashboard(view, new URLSearchParams()));
+for (const [k] of ADMIN_TABS.filter(([k]) => !['admin-system', 'admin-analytics', 'admin-trust', 'admin-data', 'admin-comms', 'admin-email', 'admin-brokerage', 'admin-upgrades', 'admin-admins', 'admin-keys', 'admin-sections'].includes(k))) routes[k] = view => (ME?.role === 'admin' ? adminPage(view, k) : routes.dashboard(view, new URLSearchParams()));
 
 lazyRoutes(() => import('./pages/strategies.js'), 'registerStrategies', { accounts, accountOptions, acctLabel, $, $$, esc, money, cls, date, api, form, act, render, drawChart, onLeave, me: () => ME }, ["strategies", "strategy"]);
 registerBrokers(routes, { $, $$, esc, money, api, form, act, render, accounts });
@@ -2266,7 +2267,7 @@ registerStart(routes, shared);
 lazyRoutes(() => import('./pages/analytics-admin.js'), 'registerAnalyticsAdmin', shared, ["admin-analytics"]);
 lazyRoutes(() => import('./pages/giving-admin.js'), 'registerGivingAdmin', shared, ['admin-giving']); // Daffy (src/wealth/daffy.js)
 lazyRoutes(() => import('./pages/brokerage-admin.js'), 'registerBrokerageAdmin', shared, ['admin-brokerage']); // ACCT-01
-lazyRoutes(() => import('./pages/admin-ops.js'), 'registerAdminOps', shared, ["admin-data", "admin-comms", "admin-strategies", "admin-seo", "admin-agents", "admin-hosting", "admin-database"]);
+lazyRoutes(() => import('./pages/admin-ops.js'), 'registerAdminOps', shared, ["admin-data", "admin-comms", "admin-email", "admin-strategies", "admin-seo", "admin-agents", "admin-hosting", "admin-database"]);
 lazyRoutes(() => import('./pages/sections.js'), 'registerSections', { ...shared, redrawMenu: () => { render.navKey = null; render({ quiet: true }); } }, ['admin-sections']); // SECT-01
 watchLinks(hrefOff, () => !!ME?.hide?.length);
 // Search lists every tab of a merged page too, under its new address and "Group › Entry".

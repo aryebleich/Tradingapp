@@ -9,7 +9,7 @@ export const CHOICES = {
   motion: [['auto', 'Like my device'], ['reduce', 'Reduced']],
   swR: [['trade', 'Trade'], ['alert', 'Alert'], ['chart', 'Chart'], ['flag', 'Color flag'], ['off', 'Nothing']], // MB-09: a swipe on a watchlist row
   swL: [['trade', 'Trade'], ['alert', 'Alert'], ['chart', 'Chart'], ['flag', 'Color flag'], ['off', 'Nothing']],
-  bar: [['trade', 'Watchlist and Charts'], ['home', 'Home first']], // MB-08 (tabbar.js)
+  bar: [['trade', 'Workspace and Charts'], ['home', 'Home first']], // MB-08 (tabbar.js)
 };
 export const DEFAULTS = { text: 'm', space: 'normal', contrast: 'auto', motion: 'auto', bar: 'trade', swR: 'trade', swL: 'alert' };
 // Only known values; anything else falls back to the default.

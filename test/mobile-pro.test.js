@@ -47,8 +47,8 @@ test('MB-08: the symbol goes along, options give their stock, anything else is d
   for (const x of ['', null, '<img src=x>', 'A B', 'AAPL"onclick', '../x']) assert.equal(symbolOf(x), '');
 });
 test('MB-08: which tab is lit, and which is next', () => {
-  assert.equal(tabOf('watchlists', 'workspace', TABS), 'watchlists'); assert.equal(tabOf('marketreplay', 'chart', TABS), 'chart'); assert.equal(tabOf('settings', 'settings', TABS), null); assert.equal(tabOf('', '', ['dashboard']), 'dashboard');
-  assert.equal(step(TABS, 'chart', 1), 'trade'); assert.equal(step(TABS, 'watchlists', -1), null); assert.equal(step(TABS, 'orders', 1), null); assert.equal(step(TABS, 'nowhere', 1), null);
+  assert.equal(tabOf('watchlists', 'workspace', TABS), 'workspace'); assert.equal(tabOf('marketreplay', 'chart', TABS), 'chart'); assert.equal(tabOf('settings', 'settings', TABS), null); assert.equal(tabOf('', '', ['dashboard']), 'dashboard');
+  assert.equal(step(TABS, 'chart', 1), 'trade'); assert.equal(step(TABS, 'workspace', -1), null); assert.equal(step(TABS, 'orders', 1), null); assert.equal(step(TABS, 'nowhere', 1), null);
 });
 test('MB-08: a swipe is long, level and quick, and never the phone\'s own back gesture', () => {
   const s = { x0: 300, y0: 200, x1: 150, y1: 205, ms: 200, width: 390 };

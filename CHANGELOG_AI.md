@@ -4,6 +4,15 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-29 · Claude · MAIL-02 and NAV-01: Admin → Email, and a menu that always shows Trade, Positions and Workspace
+
+- Admin → Email (new page): write to one person, or to a group (all, paying, trial, free, joined lately, admins). A preview with the number of people comes first; if that number changed, nothing is sent and it asks to look again. Send yourself a test, start from a template, save your own.
+- News, tips and offers go only to confirmed members who asked, behind the legal gate (off), with the postal address and an unsubscribe link. Service messages go to the group without an unsubscribe link, and the page says they may hold nothing promotional.
+- Sent emails with their state and a filter; one member's email choices, whether the address works, and what they were sent. An admin can turn a kind off for a member, never on.
+- Replies and new messages in Calls, texts & email now say when an email couldn't be sent, for example because the address bounced.
+- Menu: Trade, Positions and Workspace are at the top and never in a folded group. How to earn is now in the Account group. On phones the bar at the bottom starts with Workspace; Watchlists is its second tab. Members who know the earlier bar are told once.
+- Tests: test/email.test.js, test/sections.test.js, test/mobile-pro.test.js and two browser steps. Rollback: revert the commit; the new columns of email_news can stay.
+
 ## 2026-12-29 · Claude · MAIL-01: everything Resend offers, in one place
 
 - Every email now has the Brightolio look (light and dark), with a plain-text copy, one clear button, and replies going to the contact address. No open or click tracking.

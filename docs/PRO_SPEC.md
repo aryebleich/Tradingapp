@@ -234,6 +234,6 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 | MB-05 | Consistent updates | to check | |
 | MB-06 | Fast mobile charts | done | Weak connection tried in tests only |
 | MB-07 | Mobile workspace customization | done |  |
-| MB-08 | Unified navigation | done | Menu stays as a sixth tab; the earlier bar is a choice in Settings |
+| MB-08 | Unified navigation | done | Menu stays as a sixth tab; since NAV-01 Workspace stands in Watchlist's place; the earlier bar is a choice in Settings |
 | MB-09 | Flexible mobile interface | done | Checked at 360 px in the browser, not on a real phone yet |
 | MB-10 | Cross-platform feature parity | to check | |

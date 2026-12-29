@@ -403,6 +403,24 @@
     ],
     "done": [
       {
+        "id": "MAIL-02",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-29 16:27",
+        "task": "Owner request (2026-12-29): manage email and send it from Admin. Admin → Email: write to one person or a group with a preview and the number of people, templates, sent emails with their state, one member's email. Done when group news goes only to members who asked, nothing goes out without a preview, and it is live with tests"
+      },
+      {
+        "id": "NAV-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-29 16:27",
+        "task": "Owner request (2026-12-29): Trade, Positions and Workspace always shown in the menu and the bar on phones; How to earn moved into the Account group. Done when both hold on phone and desktop, with a browser step, and it is live"
+      },
+      {
         "id": "MAIL-01",
         "state": "done",
         "priority": null,
@@ -2896,6 +2914,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-29 16:27 UTC",
+      "assistant": "Claude",
+      "task": "MAIL-02, NAV-01",
+      "state": "done",
+      "last_sha": "see git log (the MAIL-02 commit on main).",
+      "changed": "new src/messaging/email-write.js and public/pages/mailwrite.js (#/admin-email); group sending in email.js (runNews); comms.js says when an email can't be sent; the menu (public/app.js CORE and NAV, src/admin/sections.js), the phone bar (app.html, tabbar.js).",
+      "checks": "npm test, clean-check, npm audit, the browser suite, the phone suite, and the new page at 320, 360, 390 and 1280 px. Against a stand-in for Resend: no real email was sent.",
+      "blockers": "none. Android session: the website's phone bar now starts with Workspace in place of Watchlist (Watchlists is its second tab); the app's own bar was not touched. In android/ only the new Admin page's name was added to AdminScreen.kt, which a test asks for; it reaches phones with the next app build.",
+      "next_action": "PRO-11: compare C-03 to C-05 in docs/PRO_SPEC.md with public/chart.js and public/chart-core.js first."
+    },
+    {
       "at": "2026-12-29 16:00 UTC",
       "assistant": "Claude",
       "task": "MAIL-01",
@@ -2993,17 +3022,6 @@
       "checks": "npm test, clean-check, the browser suite, and the trade, orders, fills, chart and positions pages at 360, 390 and 1280 px, light and dark. Not tried: a real brokerage account (changes, partial fills, refusals), the exchanges' halt list with a real halt, a drag on a real phone.",
       "blockers": "none. For the Android app: an order or a change whose limit is 10% or more through the market now answers 409 with needsConfirm: \"price\"; send it again with confirmPrice: true after asking the member. New reads: /api/orders/one, /orders/chart, /orders/fills; PATCH /api/paper/orders/:id changes an order.",
       "next_action": "PRO-06, the mobile pass: compare its IDs in docs/PRO_SPEC.md with the pages at 360 px first."
-    },
-    {
-      "at": "2026-12-29 04:52 UTC",
-      "assistant": "Claude",
-      "task": "PRO-04",
-      "state": "done",
-      "last_sha": "see git log (the PRO-04 commit on main).",
-      "changed": "public/chart.js (rebuilt), chart-core.js, chart-data.js, chart-shapes.js, chart-store.js, chart-panels.js and src/market/ind-alerts.js (new), public/chartsync.js, indicators.js, src/market/chartdrawings.js, price-alerts.js, src/alpaca/data.js, src/core/scheduler.js, src/core/settings.js, the plan texts (8 charts per layout).",
-      "checks": "npm test, clean-check, the browser suite, and the Chart page at 360, 390 and 1280 px, light and dark, with touch, keyboard and sample prices. Not tried: a real phone, real prices through a trading session, a real trading halt.",
-      "blockers": "none. Left for later: bars shorter than a minute (C-08, need the data switch), a default template per account or per workspace (CH-01).",
-      "next_action": "PRO-05, order basics on paper, starting with its IDs in docs/PRO_SPEC.md compared with src/trading/paperorders.js and public/pages/orderdesk.js."
     }
   ]
 }

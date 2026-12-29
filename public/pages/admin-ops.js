@@ -4,7 +4,7 @@ let H;
 export function registerAdminOps(routes, helpers) {
   H = helpers;
   const guard = fn => (view, q) => (H.me()?.role === 'admin' ? fn(view, q) : (location.hash = '#/dashboard'));
-  Object.assign(routes, { 'admin-data': guard(dataPage), 'admin-comms': guard(commsPage), 'admin-strategies': guard(originalsPage), 'admin-seo': guard(seoPage), 'admin-agents': guard(agentsPage), 'admin-hosting': guard(hostingPage), 'admin-database': guard(databasePage) });
+  Object.assign(routes, { 'admin-data': guard(dataPage), 'admin-comms': guard(commsPage), 'admin-email': guard(async view => (await import('./mailwrite.js')).mailPage(view, H)), 'admin-strategies': guard(originalsPage), 'admin-seo': guard(seoPage), 'admin-agents': guard(agentsPage), 'admin-hosting': guard(hostingPage), 'admin-database': guard(databasePage) });
 }
 
 async function dataPage(view) {
@@ -59,7 +59,7 @@ async function commsPage(view, q) {
     <div class="inbox">${d.items.map(m => `<div class="msg ${m.direction}" data-id="${m.id}"><div class="row" style="justify-content:space-between"><span><span class="pill">${CH[m.channel] || m.channel}${m.direction === 'out' ? ' sent' : ''}</span> <b data-no-tr>${H.esc(m.name || '')} ${H.esc(m.party)}</b></span><span class="mu">${H.date(m.at)}</span></div>
       ${m.subject ? `<div><b>${H.esc(m.subject)}</b></div>` : ''}<div class="mbody" style="white-space:pre-wrap">${H.esc(m.body)}</div>${m.media ? `<audio controls preload="none" src="${H.esc(m.media)}.mp3"></audio>` : ''}
       ${m.direction === 'in' ? `<div class="row" style="gap:6px;margin-top:6px">${m.status === 'open' ? `<button class="small" data-reply="${m.id}">Reply</button><button class="small ghost" data-done="${m.id}">Done</button>` : '<span class="mu">Answered</span>'}${/^\+\d+$/.test(m.party) ? ` <a href="tel:${H.esc(m.party)}"><button class="small ghost" type="button">Call back</button></a>` : ''}</div><div class="replybox" hidden></div>` : ''}</div>`).join('') || '<p class="mu">Nothing waiting. 🎉</p>'}</div></div>
-  <section class="card" id="mailCard"></section>
+  <p class="card">Writing to members, sent emails and which emails go out are in <a href="#/admin-email">Email</a>.</p>
   <section class="card" id="vgCard"></section>
   <section class="card" id="ptCard"></section>
   <section class="card" id="tgCard"></section>
@@ -92,7 +92,6 @@ async function commsPage(view, q) {
     H.act(box.querySelector('[data-send]'), async () => { await H.api(`/admin/comms/${m.id}/reply`, { body: { body: box.querySelector('textarea').value, via: box.querySelector('[data-via]').value } }); H.render.soon(600); return 'Sent'; }, box.querySelector('.err'));
   }));
   wireTelnyx(view, tx);
-  import('./mailcard.js').then(m => m.mailCard(H.$('#mailCard', view), H)).catch(() => {});
   import('../tg-card.js').then(m => { m.tgCard(H.$('#tgCard', view), H); m.buttonCard(H.$('#vgCard', view), H, '/admin/vonage'); m.buttonCard(H.$('#ptCard', view), H, '/admin/paytexts'); }).catch(() => {});
   const nm = H.$('#newMsg', view); H.act(H.$('button', nm), async () => { await H.api('/admin/comms/send', { body: H.form(nm) }); nm.reset(); return 'Sent'; });
   const ta = H.$('#ta', view);

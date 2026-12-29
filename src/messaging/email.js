@@ -1,5 +1,5 @@
 // Email through Resend (MAIL-01): one place that sends, with the branded template, each member's choices, a working one-click
-// unsubscribe, a list of addresses that bounced or complained, a record of what arrived, and Admin → Calls, texts & email.
+// unsubscribe, a list of addresses that bounced or complained, a record of what arrived, and Admin → Email.
 // New kinds of email start off until the owner turns them on. Marketing goes only to members who asked for it, behind its legal gate.
 // Resend: https://resend.com/docs (field names checked against its Node SDK 6.51, 2026-12-29).
 import express from 'express';
@@ -15,7 +15,7 @@ import { emailHtml, esc } from './email-html.js';
 const env = k => process.env[k] || '', DAY = 864e5, bad = (m, s = 400) => Object.assign(new Error(m), { status: s });
 export const baseUrl = () => (env('PUBLIC_URL') || 'https://app.brightolio.com').replace(/\/$/, '');
 const api = () => (env('RESEND_API_URL') || 'https://api.resend.com').replace(/\/$/, '');
-const usable = to => /^[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+$/.test(String(to)) && !/\.invalid$/i.test(to);
+export const usable = to => /^[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+$/.test(String(to)) && !/\.invalid$/i.test(to);
 const low = s => String(s || '').trim().toLowerCase();
 export const maskEmail = e => String(e).replace(/^(.)[^@]*/, '$1***');
 
@@ -27,7 +27,7 @@ export const CHOICES = {
   digest: { name: 'Portfolio summary', about: 'Your account values, the day\'s orders and what is coming up, after the market closes.', on: false, sw: 'digest', often: true },
   news: { name: 'News and tips from Brightolio', about: 'New features and guides. At most a few a month.', on: false, sw: 'news' },
 };
-// Email kinds the owner switches on (Admin → Calls, texts & email).
+// Email kinds the owner switches on (Admin → Email).
 export const SWITCHES = {
   signin: { name: 'New sign-in', about: 'Tells a member when their account is opened from a browser or place not seen before.' },
   changes: { name: 'Security changes', about: 'Confirms a new password, two-factor on or off, a new passkey or a verified phone.' },
@@ -61,7 +61,7 @@ unsubRouter.post('/', async (req, res) => {
 
 // ---------- sending ----------
 // kind → why the person gets it. Kinds in CHOICES can be turned off; the others are about the account itself.
-const WHY = { code: 'You get this because someone used this address to sign up or sign in.', security: 'You get this because it is about the safety of your account.', account: 'You get this because you have a Brightolio account.', alerts: 'You get this because you turned on an alert.', orders: 'You get this because an order was placed on your account.', reports: 'You get this because you turned on this report.', digest: 'You get this because you chose the portfolio summary.', news: 'You get this because you asked for news from Brightolio.', reply: '' };
+const WHY = { code: 'You get this because someone used this address to sign up or sign in.', security: 'You get this because it is about the safety of your account.', account: 'You get this because you have a Brightolio account.', alerts: 'You get this because you turned on an alert.', orders: 'You get this because an order was placed on your account.', reports: 'You get this because you turned on this report.', digest: 'You get this because you chose the portfolio summary.', news: 'You get this because you asked for news from Brightolio.', reply: 'You get this because of your message or account at Brightolio.' };
 let quota = null, last = 0; // quota: on the free plan Resend answers how many emails were used today (a UTC day); paid plans get nothing
 export const quotaNow = (t = Date.now()) => (quota && Math.floor(t / DAY) === Math.floor(quota.at / DAY) ? quota : null);
 const FREE_DAY = 100, STOP = { news: 60, digest: 70, reports: 85, alerts: 90 }; // the rest of the day's emails is kept for codes and security
@@ -78,6 +78,7 @@ async function post(path, body, { method = 'POST', key = null, tries = 3 } = {})
   }
 }
 export const suppressed = async to => one('SELECT * FROM email_blocked WHERE email = ?', low(to));
+export const canSend = () => !!env('RESEND_API_KEY') && !!env('EMAIL_FROM');
 /** Why this email isn't sent, or null. */
 async function skipReason(to, kind, userId) {
   if (!usable(to)) return 'address'; if (kind === 'code') return null; // someone waiting for a code can always try
@@ -98,6 +99,11 @@ const log = (id, kind, userId, to, status = 'sent') => (id ? run('INSERT INTO em
 export async function send(to, subject, text, o = {}) {
   const kind = o.kind || 'account', why = await skipReason(to, kind, o.userId); if (why) return { skipped: true, why };
   const m = await build(to, subject, text, o), r = await post('/emails', m, { key: o.key || crypto.randomUUID() }); await log(r.id, m.tags[0].value, o.userId, to); return r;
+}
+
+/** Straight out, past the switches and choices: only for a test to the admin who asked. */
+export async function sendNow(to, subject, text, o, as) {
+  try { const r = await post('/emails', await build(to, subject, text, o), { key: crypto.randomUUID() }); await log(r.id, as, o.userId, to); await siteSet('emailError', null); return r; } catch (e) { await siteSet('emailError', { msg: e.message.slice(0, 300), at: now() }); throw bad('The email service refused it: ' + e.message, 502); }
 }
 
 // ---------- what Resend reports back ----------
@@ -180,18 +186,25 @@ export async function runDigests(t = now(), { gather = digestFor, max = 60 } = {
 }
 
 // ---------- news from Brightolio ----------
-const NEWS_WHERE = "s.k = 'emailChoices' AND s.v LIKE '%\"news\":true%' AND (u.email_verified = 1 OR u.google_sub IS NOT NULL) AND NOT EXISTS (SELECT 1 FROM email_blocked b WHERE b.email = u.email)";
-export const newsReaders = async () => (await one(`SELECT COUNT(*) n FROM users u JOIN user_settings s ON s.user_id = u.id WHERE ${NEWS_WHERE}`)).n;
-/** Every 2 minutes: the next readers of a message being sent. The place is moved forward first, so nobody gets it twice. */
+/** Who a group email may go to. Names are the owner's words in Admin. */
+const PAYS = "COALESCE(u.plan, 'free') <> 'free' AND COALESCE(u.plan_status, 'active') IN";
+export const GROUPS = {
+  all: { name: 'All members', sql: () => '1 = 1' }, paid: { name: 'Members who pay', sql: () => `${PAYS} ('active', 'past_due')` }, trial: { name: 'Members on a free trial', sql: () => `${PAYS} ('trialing')` },
+  free: { name: 'Members on the free plan', sql: () => `NOT (${PAYS} ('active', 'past_due', 'trialing'))` }, recent: { name: 'Joined in the last 30 days', sql: at => `u.created_at > ${Math.trunc(+at) - 30 * DAY}` }, admins: { name: 'Admins', sql: () => "u.role = 'admin'" },
+};
+/** SQL for a group: never a phone placeholder or a blocked address; news only to confirmed members who asked. at: when it was written. */
+export const groupWhere = (kind, group, at) => `(${GROUPS[group].sql(at)}) AND u.email LIKE '%@%' AND u.email NOT LIKE '%.invalid' AND NOT EXISTS (SELECT 1 FROM email_blocked b WHERE b.email = u.email)${kind === 'account' ? '' : ` AND (u.email_verified = 1 OR u.google_sub IS NOT NULL) AND EXISTS (SELECT 1 FROM user_settings s WHERE s.user_id = u.id AND s.k = 'emailChoices' AND s.v LIKE '%"news":true%')`}`;
+/** Every 2 minutes: the next people of a group email. The place is moved forward first, so nobody gets it twice. */
 export async function runNews(t = now(), { chunk } = {}) {
-  const c = await one("SELECT * FROM email_news WHERE status = 'sending' ORDER BY id LIMIT 1"); if (!c || !switchOn('news')) return 0; const q = quotaNow(); if (q && q.used >= STOP.news) return 0;
-  const list = await all(`SELECT u.id, u.email FROM users u JOIN user_settings s ON s.user_id = u.id WHERE ${NEWS_WHERE} AND u.id > ? ORDER BY u.id LIMIT ?`, c.last_user, chunk || (q ? Math.min(20, STOP.news - q.used) : 20));
+  const c = await one("SELECT * FROM email_news WHERE status = 'sending' ORDER BY id LIMIT 1"); if (!c || !canSend()) return 0; const kind = c.kind === 'account' ? 'account' : 'news', stop = kind === 'news' ? STOP.news : STOP.digest;
+  if (kind === 'news' && !switchOn('news')) return 0; const q = quotaNow(); if (q && q.used >= stop) return 0; // it goes on tomorrow
+  const list = await all(`SELECT u.id, u.email FROM users u WHERE ${groupWhere(kind, Object.hasOwn(GROUPS, c.grp || '') ? c.grp : 'all', c.created_at)} AND u.id > ? ORDER BY u.id LIMIT ?`, c.last_user, chunk || (q ? Math.min(20, stop - q.used) : 50));
   if (!list.length) { await run("UPDATE email_news SET status = 'sent', done_at = ? WHERE id = ? AND status = 'sending'", t, c.id); return 0; }
-  if (!(await run('UPDATE email_news SET last_user = ?, sent = sent + ? WHERE id = ? AND last_user = ? AND status = ?', list.at(-1).id, list.length, c.id, c.last_user, 'sending')).changes) return 0;
-  const good = []; for (const u of list) if (usable(u.email) && (await choices(u.id)).news) good.push(u); if (!good.length) return 0;
-  const mails = await Promise.all(good.map(u => build(u.email, c.subject, c.body, { kind: 'news', userId: u.id })));
-  try { const r = await post('/emails/batch', mails, { key: `news-${c.id}-${c.last_user}` }); await Promise.all((r.data || []).map((x, i) => log(x.id, 'news', good[i]?.id, good[i]?.email || ''))); return good.length; }
-  catch (e) { await run("UPDATE email_news SET status = 'stopped', note = ? WHERE id = ?", e.message.slice(0, 200), c.id); await siteSet('emailError', { msg: e.message.slice(0, 300), at: t }).catch(() => {}); return 0; }
+  const good = []; for (const u of list) if (usable(u.email) && (kind !== 'news' || (await choices(u.id)).news)) good.push(u);
+  if (!(await run('UPDATE email_news SET last_user = ?, sent = sent + ? WHERE id = ? AND last_user = ? AND status = ?', list.at(-1).id, good.length, c.id, c.last_user, 'sending')).changes || !good.length) return 0;
+  const mails = await Promise.all(good.map(u => build(u.email, c.subject, c.body, { kind, userId: u.id })));
+  try { const r = await post('/emails/batch', mails, { key: `group-${c.id}-${c.last_user}` }); await Promise.all((r.data || []).map((x, i) => log(x.id, kind, good[i]?.id, good[i]?.email || ''))); return good.length; }
+  catch (e) { await run("UPDATE email_news SET status = 'stopped', sent = sent - ?, note = ? WHERE id = ?", good.length, e.message.slice(0, 200), c.id); await siteSet('emailError', { msg: e.message.slice(0, 300), at: t }).catch(() => {}); return 0; }
 }
 /** Daily tidy-up: the delivery record is kept 60 days. */
 export async function tidy(t = now()) { await run('DELETE FROM email_log WHERE at < ?', t - 60 * DAY); await run('DELETE FROM signin_marks WHERE at < ?', t - 400 * DAY); await run('DELETE FROM email_once WHERE at < ?', t - 400 * DAY); }
@@ -218,13 +231,13 @@ export const SAMPLES = {
 };
 const HOOK_EVENTS = Object.keys(STATE), hookUrl = () => baseUrl() + '/webhooks/resend';
 // Admin's words come from here, so no file a member can load holds them.
-const WORDS = { title: 'Email', about: 'Sent through Resend with the Brightolio look. Members choose what they get in Settings, and every optional email has a one-click unsubscribe.', hookTodo: 'Connect the delivery reports, so you see which emails arrived and addresses that bounce are no longer written to.', connect: 'Connect delivery reports', manual: ['In Resend, open Webhooks → Add webhook.', 'Paste this address and choose the email events (delivered, delayed, bounced, complained, failed, suppressed):', 'Copy the signing secret into Admin → Keys → RESEND_WEBHOOK_SECRET.'], manualTitle: 'Or set it up by hand', kinds: 'Emails to members', kindsAbout: 'Off until you turn them on. Emails that worked before (codes, password links, alerts, reports, failed payments) are always on.', allOn: 'Turn all on', look: 'See the emails', send: 'Send me this one', day: 'Last 24 hours', month: 'Last 30 days', recent: 'Latest emails', blocked: 'Addresses not written to', blockedAbout: 'These bounced or marked an email as spam. A member who fixes their mailbox can also try again in Settings.', unblock: 'Try again', news: 'News to members', newsAbout: 'Goes only to members who asked for it in Settings.', newsTodo: 'To use this: turn on "News emails to members" in Admin → Security → Legal gates and save your postal address (the law requires one in every such email).', address: 'Postal address', saveAddress: 'Save address', subject: 'Subject', body: 'Message', newsTest: 'Send me a test', newsSend: 'Send to members', newsStop: 'Stop sending', noKey: 'Emails are not going out: save RESEND_API_KEY and EMAIL_FROM in Admin → Keys.' };
+const WORDS = { title: 'Email', about: 'Sent through Resend with the Brightolio look. Members choose what they get in Settings, and every optional email has a one-click unsubscribe.', hookTodo: 'Connect the delivery reports, so you see which emails arrived and addresses that bounce are no longer written to.', connect: 'Connect delivery reports', manual: ['In Resend, open Webhooks → Add webhook.', 'Paste this address and choose the email events (delivered, delayed, bounced, complained, failed, suppressed):', 'Copy the signing secret into Admin → Keys → RESEND_WEBHOOK_SECRET.'], manualTitle: 'Or set it up by hand', kinds: 'Emails to members', kindsAbout: 'Off until you turn them on. Emails that worked before (codes, password links, alerts, reports, failed payments) are always on.', allOn: 'Turn all on', look: 'See the emails', send: 'Send me this one', day: 'Last 24 hours', month: 'Last 30 days', blocked: 'Addresses not written to', blockedAbout: 'These bounced or marked an email as spam. A member who fixes their mailbox can also try again in Settings.', unblock: 'Try again', address: 'Postal address (required in news emails)', saveAddress: 'Save address', noKey: 'Emails are not going out: save RESEND_API_KEY and EMAIL_FROM in Admin → Keys.' };
 async function view() {
   const t = now(), sum = async since => Object.fromEntries((await all('SELECT status, COUNT(*) n FROM email_log WHERE at > ? GROUP BY status', since)).map(r => [r.status, r.n])), q = quotaNow();
   return { words: WORDS, ready: !!env('RESEND_API_KEY'), sender: !!env('EMAIL_FROM') && !/resend\.dev/i.test(env('EMAIL_FROM')), hook: !!env('RESEND_WEBHOOK_SECRET'), hookUrl: hookUrl(), hookAt: siteGet('mailHookAt', null), quota: q ? { used: q.used, of: FREE_DAY } : null,
     switches: Object.entries(SWITCHES).map(([k, s]) => ({ k, ...s, on: switchOn(k) })), day: await sum(t - DAY), month: await sum(t - 30 * DAY), kinds: await all('SELECT kind, COUNT(*) n, SUM(status = \'delivered\') ok, SUM(status IN (\'bounced\', \'complained\', \'failed\', \'blocked\')) bad FROM email_log WHERE at > ? GROUP BY kind ORDER BY n DESC', t - 30 * DAY),
-    recent: await all('SELECT kind, to_mask, status, note, at FROM email_log ORDER BY at DESC LIMIT 30'), blocked: await all('SELECT email, reason, note, at FROM email_blocked ORDER BY at DESC LIMIT 100'), samples: Object.keys(SAMPLES),
-    news: { gate: legalGate('newsletter'), address: siteGet('mailAddress', '') || '', readers: await newsReaders(), list: await all('SELECT id, subject, status, sent, note, created_at FROM email_news ORDER BY id DESC LIMIT 10') } };
+    blocked: await all('SELECT email, reason, note, at FROM email_blocked ORDER BY at DESC LIMIT 100'), samples: Object.keys(SAMPLES),
+    address: siteGet('mailAddress', '') || '' };
 }
 export const mailAdminRouter = express.Router(); mailAdminRouter.use(requireUser, requireAdmin); // /api/admin/email
 mailAdminRouter.use((req, res, next) => (rateLimit('mailadmin:' + req.user.id, 60, 60e3) ? next() : res.status(429).json({ error: 'Too many requests. Wait a minute.' })));
@@ -233,12 +246,13 @@ mailAdminRouter.put('/switch', async (req, res) => {
   const { k, on } = req.body || {}; if (typeof on !== 'boolean' || (k !== 'all' && !Object.hasOwn(SWITCHES, k))) throw bad('Unknown choice'); if (on && (!env('RESEND_API_KEY') || !env('EMAIL_FROM'))) throw bad('Save RESEND_API_KEY and EMAIL_FROM in Admin → Keys first.', 409);
   await siteSet('mailSwitches', { ...siteGet('mailSwitches', {}), ...(k === 'all' ? Object.fromEntries(Object.keys(SWITCHES).map(x => [x, on])) : { [k]: on }) }); await audit(req.user.id, 'email_switch', { k, on }, req.ip); res.json(await view());
 });
+/** For a preview inside the app: its own copy of the picture. */
+export const onPage = html => html.replaceAll(`src="${baseUrl()}/`, 'src="/');
 const fill = (v, b) => JSON.parse(JSON.stringify(v).replaceAll('{base}', b));
-mailAdminRouter.get('/sample/:k', async (req, res) => { if (!Object.hasOwn(SAMPLES, req.params.k)) throw bad('Unknown email', 404); const [s, t, o] = fill(SAMPLES[req.params.k], baseUrl()); res.json({ html: (await build('you@example.com', s, t, { ...o, userId: req.user.id })).html }); });
+mailAdminRouter.get('/sample/:k', async (req, res) => { if (!Object.hasOwn(SAMPLES, req.params.k)) throw bad('Unknown email', 404); const [s, t, o] = fill(SAMPLES[req.params.k], baseUrl()); res.json({ html: onPage((await build('you@example.com', s, t, { ...o, userId: req.user.id })).html) }); });
 mailAdminRouter.post('/test', async (req, res) => {
   const k = String(req.body?.k || 'welcome'); if (!Object.hasOwn(SAMPLES, k)) throw bad('Unknown email'); if (!env('RESEND_API_KEY')) throw bad('RESEND_API_KEY is not set (Admin → Keys).', 409); if (!rateLimit('mailtest:' + req.user.id, 20, 3600e3)) throw bad('Twenty tests an hour is the most.', 429);
-  const [s, t, o] = fill(SAMPLES[k], baseUrl()), m = await build(req.user.email, 'Test: ' + s, t, { ...o, userId: req.user.id }); // straight out: a test shows the email even while its switch is off
-  try { const r = await post('/emails', m, { key: crypto.randomUUID() }); await log(r.id, 'test', req.user.id, req.user.email); await siteSet('emailError', null); } catch (e) { await siteSet('emailError', { msg: e.message.slice(0, 300), at: now() }); throw bad('The email service refused it: ' + e.message, 502); } res.json({ ok: true, to: req.user.email });
+  const [s, t, o] = fill(SAMPLES[k], baseUrl()); await sendNow(req.user.email, 'Test: ' + s, t, { ...o, userId: req.user.id }, 'test'); res.json({ ok: true, to: req.user.email });
 });
 /** Makes the delivery reports work: creates the webhook at Resend, or takes the one that is there, and keeps its secret in Keys. */
 mailAdminRouter.post('/connect', async (req, res) => {
@@ -249,10 +263,3 @@ mailAdminRouter.post('/connect', async (req, res) => {
 });
 mailAdminRouter.post('/unblock', async (req, res) => { const e = low(req.body?.email); if (!usable(e)) throw bad('Check the address'); await unblock(e); await audit(req.user.id, 'email_unblocked', { email: maskEmail(e) }, req.ip); res.json(await view()); });
 mailAdminRouter.put('/address', async (req, res) => { const a = String(req.body?.address || '').replace(/\s+/g, ' ').trim(); if (a.length > 160 || (a && a.length < 10)) throw bad('Enter the full postal address, up to 160 letters.'); await siteSet('mailAddress', a || null); await audit(req.user.id, 'email_address_set', null, req.ip); res.json(await view()); });
-const draft = b => { const subject = String(b?.subject || '').replace(/[\r\n]+/g, ' ').trim(), body = String(b?.body || '').trim(); if (subject.length < 4 || subject.length > 120) throw bad('The subject needs 4 to 120 letters.'); if (body.length < 20 || body.length > 8000) throw bad('The message needs 20 to 8,000 letters.'); return { subject, body }; };
-mailAdminRouter.post('/news/test', async (req, res) => { const d = draft(req.body); if (!env('RESEND_API_KEY')) throw bad('RESEND_API_KEY is not set (Admin → Keys).', 409); if (!rateLimit('mailtest:' + req.user.id, 20, 3600e3)) throw bad('Twenty tests an hour is the most.', 429); await post('/emails', await build(req.user.email, d.subject, d.body, { kind: 'news', userId: req.user.id }), { key: crypto.randomUUID() }); res.json({ ok: true, to: req.user.email }); });
-mailAdminRouter.post('/news', async (req, res) => {
-  const d = draft(req.body); if (!switchOn('news')) throw bad('Turn on "News emails to members" in Admin → Security → Legal gates and save the postal address first.', 409); if (await one("SELECT 1 FROM email_news WHERE status = 'sending'")) throw bad('One is still being sent.', 409); if (!await newsReaders()) throw bad('Nobody has asked for news yet.', 409);
-  await run("INSERT INTO email_news (subject, body, status, last_user, sent, created_by, created_at) VALUES (?,?,'sending',0,0,?,?)", d.subject, d.body, req.user.id, now()); await audit(req.user.id, 'email_news_sent', { subject: d.subject }, req.ip); res.json(await view());
-});
-mailAdminRouter.post('/news/stop', async (req, res) => { await run("UPDATE email_news SET status = 'stopped' WHERE status = 'sending'"); res.json(await view()); });

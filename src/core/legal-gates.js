@@ -31,7 +31,7 @@ export const GATES = {
   dataLicensing: { review: 'L-DATA1', title: 'Licensed real-time market data', rows: ['DATA-01'],
     what: 'When a licensed real-time feed (consolidated SIP prices) is in use, members answer the exchanges\' non-professional questions and sign before they see it, and each member\'s use is counted per month and feed for the usage report (Admin → Market data). Off: no questions and no counting; the free IEX feed and 15-minute delayed prices never need them. Turn on only with a signed data agreement (OWN-06).' },
   newsletter: { review: 'L-MAIL1', title: 'News emails to members', rows: ['E-46'],
-    what: 'Lets you email news and tips to members who asked for them in Settings (off for everyone at the start), each with a one-click unsubscribe. The law needs your postal address in every one: save it in Admin → Calls, texts & email. Off: members don\'t see the choice and nothing can be sent.' },
+    what: 'Lets you email news and tips to members who asked for them in Settings (off for everyone at the start), each with a one-click unsubscribe. The law needs your postal address in every one: save it in Admin → Email. Off: members don\'t see the choice and nothing can be sent.' },
   licensedNews: { review: 'L-NEWS1', title: 'Licensed news and forecasts', rows: ['E-44'],
     what: 'Streams headlines from your market-data plan to members the moment they arrive, and shows economic forecasts from Finnhub (its paid plans only). Turn it on once your data agreement allows showing them to members. Off: members see company filings, Fed and SEC releases, and the headlines the site already shows, refreshed about once a minute.' },
   linkedInvestments: { review: 'L-AKO1', title: 'Investments at other firms (Akoya)', rows: ['P-22'],

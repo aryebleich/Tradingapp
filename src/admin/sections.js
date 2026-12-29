@@ -11,10 +11,8 @@ import { rateLimit } from '../core/auth.js';
 const KEY = 'sections_off';
 // [group, [[entry, name, [[page, name], ...tabs]]]]. An entry without tabs is one page.
 export const SECTIONS = [
-  ['Home', [['dashboard', 'Home'], ['start', 'Get started'], ['earn', 'How to earn'], ['funding', 'Plans & billing'], ['extras', 'My tools']]],
+  ['Home', [['dashboard', 'Home'], ['start', 'Get started'], ['trade', 'Trade'], ['positions', 'Positions'], ['workspace', 'Workspace', [['workspace', 'Workspace (several charts)'], ['watchlists', 'Watchlists']]], ['funding', 'Plans & billing'], ['extras', 'My tools']]],
   ['Trade', [
-    ['trade', 'Trade'],
-    ['positions', 'Positions'],
     ['orders', 'Orders'],
     ['daytrader', 'Day trading hub'],
     ['active', 'Active trading desk'],
@@ -22,7 +20,6 @@ export const SECTIONS = [
     ['tradetools', 'Planning tools'],
     ['text', 'Phone & text', [['text', 'Text commands'], ['hotline', 'Phone hotline']]]]],
   ['Charts', [
-    ['workspace', 'Workspace', [['workspace', 'Workspace (several charts)'], ['watchlists', 'Watchlists']]],
     ['chart', 'Chart', [['chart', 'Chart'], ['marketreplay', 'Market replay']]]]],
   ['Scan', [
     ['scanner', 'Scanners', [['scanner', 'Scanner'], ['leaders', 'New leaders'], ['valuescan', 'Growth at a price'], ['divscan', 'Dividends'], ['momentum', 'Momentum ranking']]],
@@ -58,6 +55,7 @@ export const SECTIONS = [
     ['money', 'All my money', [['money', 'All my money'], ['private', 'Private markets'], ['currencies', 'Currencies']]],
     ['referrals', 'Invite & earn'],
     ['learn', 'Learning center'],
+    ['earn', 'How to earn'],
     ['security', 'Security & protection', [['security', 'Security & help'], ['protection', 'Investor protection']]],
     ['android', 'Android app'],
     ['inbox', 'Inbox'],

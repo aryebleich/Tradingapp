@@ -1,7 +1,7 @@
-// MB-08 (docs/PRO_SPEC.md): the bar at the bottom of a phone: Watchlist, Charts, Trade, Positions, Orders and Menu. The symbol
+// MB-08 (docs/PRO_SPEC.md): the bar at the bottom of a phone: Workspace, Charts, Trade, Positions, Orders and Menu (NAV-01; Watchlists is a tab of Workspace). The symbol
 // being looked at goes along from one to the next, and a swipe (along the bar, or across one of these pages) moves
 // to the neighbor. Settings → Display brings the earlier bar (Home first) back.
-export const TABS = ['watchlists', 'chart', 'trade', 'positions', 'orders'];
+export const TABS = ['workspace', 'chart', 'trade', 'positions', 'orders'];
 const KEY = 'qp_symbol', $$ = (s, el = document) => [...el.querySelectorAll(s)];
 /** The stock, fund or coin of what a member looks at; an option gives its stock. '' = nothing to carry. */
 export function symbolOf(x) {
@@ -27,7 +27,7 @@ export function swipeDir({ x0, y0, x1, y1, ms, width, bar = false }) {
 const hrefOf = (r, sym) => (sym && (r === 'chart' || r === 'trade') ? `#/${r}?symbol=${encodeURIComponent(sym)}` : `#/${r}`);
 const stored = () => { try { return symbolOf(localStorage.getItem(KEY)); } catch { return ''; } };
 const homeFirst = () => document.documentElement.dataset.bar === 'home';
-const inBar = r => (homeFirst() ? !['watchlists', 'chart'].includes(r) : r !== 'dashboard');
+const inBar = r => (homeFirst() ? r !== 'chart' : r !== 'dashboard');
 const tabs = () => $$('#tabs a[data-r]').filter(a => !a.hidden && inBar(a.dataset.r)).map(a => a.dataset.r);
 let now = null, last = null;
 function links() { const s = stored(); for (const a of $$('#tabs a[data-r]')) a.setAttribute('href', hrefOf(a.dataset.r, s)); }
@@ -82,12 +82,12 @@ export function setup() { listen(document.querySelector('#tabs'), true); listen(
 /** Members who know the earlier bar are told once that it changed, with a way back. */
 export function tell({ onBack }) {
   try {
-    if (localStorage.getItem('qp_barnote') || innerWidth > 900) return;
-    const knew = !!localStorage.getItem(KEY); localStorage.setItem('qp_barnote', '1');
+    if (localStorage.getItem('qp_barnote2') || innerWidth > 900) return;
+    const knew = !!localStorage.getItem(KEY); localStorage.setItem('qp_barnote2', '1');
     if (!knew || homeFirst()) return;
   } catch { return; }
   const el = document.createElement('div'); el.className = 'barnote'; el.setAttribute('role', 'status');
-  el.innerHTML = '<p><b>The bar below has changed.</b> Watchlist and Charts are now one tap away, and Home is the first page under Menu.</p><div class="row"><button type="button" class="small" data-ok>Got it</button><button type="button" class="small ghost" data-back>Keep the earlier bar</button></div>';
+  el.innerHTML = '<p><b>The bar below has changed.</b> Workspace is now one tap away, with your watchlists as its second tab. Home, Trade and Positions are at the top of Menu.</p><div class="row"><button type="button" class="small" data-ok>Got it</button><button type="button" class="small ghost" data-back>Keep the earlier bar</button></div>';
   el.querySelector('[data-ok]').onclick = () => el.remove();
   el.querySelector('[data-back]').onclick = () => { el.remove(); onBack(); };
   document.body.append(el);

@@ -97,6 +97,8 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| MAIL-02 | done | P1 | Claude | — | 2026-12-29 16:27 | Owner request (2026-12-29): manage email and send it from Admin. Admin → Email: write to one person or a group with a preview and the number of people, templates, sent emails with their state, one member's email. Done when group news goes only to members who asked, nothing goes out without a preview, and it is live with tests | — |
+| NAV-01 | done | P1 | Claude | — | 2026-12-29 16:27 | Owner request (2026-12-29): Trade, Positions and Workspace always shown in the menu and the bar on phones; How to earn moved into the Account group. Done when both hold on phone and desktop, with a browser step, and it is live | — |
 | MAIL-01 | done | P1 | Claude | — | 2026-12-29 16:00 | Owner request (2026-12-29): get every benefit of the Resend email service. Branded emails, member choices with one-click unsubscribe, delivery reports and bounced addresses in Admin, sign-in and security notices, receipts, order emails, portfolio summary, and news to members who ask (new kinds behind Admin switches, off). Done when each works on a mock Resend, with tests, and is live | — |
 | PRO-10 | done | P2 | Claude | — | 2026-12-29 14:00 | Owner request (2026-12-29), docs/PRO_SPEC.md. Research calendars and news: M-01 to M-05, free or delayed sources first. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
 | PRO-09 | done | P2 | Claude | — | 2026-12-29 13:16 | Owner request (2026-12-29), docs/PRO_SPEC.md. Watchlists, workspace and sync: A-08 to A-10, U-07, U-08, P-06, MB-07, MB-09. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
@@ -398,9 +400,16 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-29 16:00 UTC | MAIL-01 done | PRO-11 (advanced charts) |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-29 16:27 UTC | MAIL-02 and NAV-01 done | PRO-11 (advanced charts) |
 
 ## Hand-offs
+
+### 2026-12-29 16:27 UTC · Claude · MAIL-02, NAV-01 · done
+- **Last SHA:** see `git log` (the MAIL-02 commit on main).
+- **Changed:** new src/messaging/email-write.js and public/pages/mailwrite.js (#/admin-email); group sending in email.js (runNews); comms.js says when an email can't be sent; the menu (public/app.js CORE and NAV, src/admin/sections.js), the phone bar (app.html, tabbar.js).
+- **Checks:** npm test, clean-check, npm audit, the browser suite, the phone suite, and the new page at 320, 360, 390 and 1280 px. Against a stand-in for Resend: no real email was sent.
+- **Blockers:** none. Android session: the website's phone bar now starts with Workspace in place of Watchlist (Watchlists is its second tab); the app's own bar was not touched. In android/ only the new Admin page's name was added to AdminScreen.kt, which a test asks for; it reaches phones with the next app build.
+- **Next action:** PRO-11: compare C-03 to C-05 in docs/PRO_SPEC.md with public/chart.js and public/chart-core.js first.
 
 ### 2026-12-29 16:00 UTC · Claude · MAIL-01 · done
 - **Last SHA:** see `git log` (the MAIL-01 commit on main).

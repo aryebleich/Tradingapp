@@ -1410,6 +1410,8 @@ const MIGRATIONS = [
   'CREATE INDEX IF NOT EXISTS ix_email_once_user ON email_once (user_id)',
   'CREATE INDEX IF NOT EXISTS ix_email_once_at ON email_once (at)',
   'CREATE TABLE IF NOT EXISTS email_news (id INTEGER PRIMARY KEY AUTOINCREMENT, subject TEXT NOT NULL, body TEXT NOT NULL, status TEXT NOT NULL, last_user INTEGER NOT NULL DEFAULT 0, sent INTEGER NOT NULL DEFAULT 0, note TEXT, created_by INTEGER, created_at INTEGER NOT NULL, done_at INTEGER)',
+  "ALTER TABLE email_news ADD COLUMN kind TEXT NOT NULL DEFAULT 'news'", // MAIL-02: 'account' or 'news', the group and how many it was for
+  'ALTER TABLE email_news ADD COLUMN grp TEXT', 'ALTER TABLE email_news ADD COLUMN total INTEGER',
   // Rows read (every row a query scans costs time): an index for every WHERE column the app filters
   // on. user_id on every table that has it, then the scheduler's, housekeeping's and lookups' columns
   // (READS_AUDIT.md lists the full scans these remove).

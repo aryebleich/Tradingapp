@@ -975,7 +975,7 @@ api.get('/admin/broker-perks', async (req, res) => res.json((await import('./src
 api.put('/admin/broker-perks/:id', async (req, res) => res.json(await (await import('./src/ext/perks.js')).setPerk(req.user, req.params.id, req.body, req.ip)));
 api.get('/admin/debit-card', async (req, res) => res.json(await cardAdmin())); // CARD-01
 api.post('/admin/debit-card/test', async (req, res) => res.json(await cardAdmin({ test: true })));
-api.use('/admin/email', MAIL.mailAdminRouter); // MAIL-01
+api.use('/admin/email', MAIL.mailAdminRouter, (await import('./src/messaging/email-write.js')).mailWriteRouter); // MAIL-01, MAIL-02
 api.use('/email-choices', MAIL.mailPrefsRouter);
 api.get('/admin/email-confirm', async (req, res) => res.json(await (await import('./src/core/email-confirm.js')).confirmAdmin())); // EMAIL-01
 api.put('/admin/email-confirm', async (req, res) => res.json(await (await import('./src/core/email-confirm.js')).setConfirm(req.body?.on, req.user)));

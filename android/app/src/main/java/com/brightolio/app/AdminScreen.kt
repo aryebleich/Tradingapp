@@ -58,7 +58,7 @@ object Admin {
     /** The website's Admin menu, in its order (public/app.js ADMIN_GROUPS and BIZ_NAV). */
     val GROUPS = listOf(
         Group("People", listOf(Page("admin", "Overview"), Page("admin-users", "Users"), Page("admin-admins", "Admins"), Page("admin-support", "Support inbox"),
-            Page("admin-brokerage", "Brokerage accounts"), Page("admin-comms", "Calls, texts & email"), Page("admin-phone", "Phone line"), Page("admin-phoneaccts", "Phone & text accounts"))),
+            Page("admin-brokerage", "Brokerage accounts"), Page("admin-email", "Email"), Page("admin-comms", "Calls, texts & email"), Page("admin-phone", "Phone line"), Page("admin-phoneaccts", "Phone & text accounts"))),
         Group("Money", listOf(Page("admin-money", "Money & fees"), Page("admin-prices", "Prices"), Page("admin-giving", "Giving"), Page("admin-sponsored", "Sponsored news"), Page("admin-upgrades", "Upgrades"))),
         Group("Site & content", listOf(Page("admin-readme", "Overview"), Page("admin-sections", "Sections"), Page("admin-seo", "SEO"), Page("admin-strategies", "Original strategies"), Page("admin-trust", "Trust"))),
         Group("Technical", listOf(Page("admin-agents", "AI team"), Page("admin-ai", "AI & privacy"), Page("admin-routing", "Routing"), Page("admin-keys", "Keys"), Page("admin-security", "Security (and security questions)"),
