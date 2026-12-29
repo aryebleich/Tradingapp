@@ -733,3 +733,4 @@ Risk accepted: an order placed while the database is being copied could miss the
 - 2026-12-28 (TREND-06): panel alerts go to the app and push only, so an active list can't use up a member's text credits.
 - 2026-12-28 (WS-01): "in place of watchlist" means the Workspace takes the Watchlists spot in the menu; Watchlists stays as the tab beside it, because no feature is removed.
 - 2026-12-28 (TREND-07): a rule's past is always shown beside all days of the same stocks, never as a score or a "works" label.
+- 2026-12-29 (SEC-30): requiring two-factor applies first to users, not admins, so the switch can never lock the owner out; including admins stays a separate choice that needs an admin with a second factor.

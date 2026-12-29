@@ -12,7 +12,7 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 380 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 381 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
@@ -34,8 +34,8 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 380 features.
 | 16. Brightolio Enterprise | 15 | 14 | 5 |
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
-| 19. Security and infrastructure | 22 | 8 | 1 |
-| **All** | **233** | **107** | **40** |
+| 19. Security and infrastructure | 23 | 8 | 1 |
+| **All** | **234** | **107** | **40** |
 
 ### The 20 biggest gaps
 
@@ -539,6 +539,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | SEC-27 | Security questions in front of Admin: asked after sign-in and before big changes, with Google as the way back in | done | src/admin/adminquestions.js, public/pages/admin-ask.js, /api/admin/secret-questions, Admin → Security, tables admin_questions and admin_confirms, test/admin-questions.test.js | — | Security | Free | — | 4/2 |
 | SEC-28 | Sign-in hardening: proven addresses, reset codes, two-factor and lockout, with the owner's ways in kept open | done | src/core/auth.js (claimAccount), src/core/google.js, src/admin/github.js, src/messaging/notify.js, /.well-known/security.txt, test/signin-hardening.test.js | — | Security | Free | — | 5/2 |
 | SEC-29 | Confirm email at sign-up (EMAIL-01): new members with an email and password enter a 6-digit emailed code before they can change anything; Google and GitHub count as confirmed; off until the owner's switch in Admin → Users | done | src/core/email-confirm.js, public/pages/confirm-email.js, /api/auth/confirm-email, /api/admin/email-confirm, #/confirm, table email_codes, test/emailconfirm.test.js | — | Security | Free | — | 4/1 |
+| SEC-30 | Two-factor sign-in optional or required for users | done | src/core/mfa-policy.js, public/pages/owner.js, public/pages/protect.js; test/mfa-policy.test.js | Android: open the Security screen when set-up is required | Security | Free | — | 4/1 |
 
 ## Data sources and their terms
 

@@ -349,6 +349,15 @@
     ],
     "done": [
       {
+        "id": "SEC-30",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-29 02:16",
+        "task": "Owner request: Admin → Security chooses whether two-factor sign-in is optional (as today) or required for users, with who it applies to and how many days they get."
+      },
+      {
         "id": "TREND-07",
         "state": "done",
         "priority": null,
@@ -2698,6 +2707,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-29 02:16 UTC",
+      "assistant": "Claude",
+      "task": "SEC-30",
+      "state": "done",
+      "last_sha": "see git log (the SEC-30 commit on main).",
+      "changed": "src/core/mfa-policy.js (scope \"members\"; the account lock always answers), public/pages/owner.js (Optional or Required), public/pages/protect.js (authenticator set-up on the Security page). Still optional until the owner changes it.",
+      "checks": "npm test, clean-check, both pages in a browser: required, a member past the deadline, a wrong and a right code, back to optional.",
+      "blockers": "none.",
+      "next_action": "in the Android app, open the Security screen when an answer is 403 with mfaSetupRequired (Api.kt, SecurityScreen.kt); today it only shows the message."
+    },
+    {
       "at": "2026-12-28 23:41 UTC",
       "assistant": "Claude",
       "task": "TREND-07",
@@ -2795,17 +2815,6 @@
       "checks": "Android unit tests (AdminMoneyTest), 71 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
       "blockers": "none.",
       "next_action": "MOBILE-37 part 5: the Messages and calls panel native in the app, without saving anyone's text history on the phone."
-    },
-    {
-      "at": "2026-12-28 14:06 UTC",
-      "assistant": "Claude",
-      "task": "TREND-05",
-      "state": "done",
-      "last_sha": "see git log (the TREND-05 commit on main).",
-      "changed": "src/market/panels.js and public/panels.js (new), scanner.js, build.js, growth.js, theme.css; docs.",
-      "checks": "npm test, clean-check, the Scanner and the Active desk at 390 and 1280 px in a browser with sample prices. The AI reading of a sentence was not tried with a real AI key.",
-      "blockers": "none.",
-      "next_action": "GROW-08: write docs/research/creator-program.md, then the rules page behind a legal gate that is off."
     }
   ]
 }

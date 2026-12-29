@@ -26,22 +26,29 @@ export async function getPasskey(o) {
 // ---------- security ----------
 async function security(view) {
   const d = await H.api('/security');
-  const pk = !!window.PublicKeyCredential;
+  const pk = !!window.PublicKeyCredential, must = !!H.me().mfa?.mustSetUp;
   view.innerHTML = `<div class="pagehead"><h1>Security</h1><p class="mu">Passkeys, the account lock, and help from our support agent.</p></div>
+  ${must ? '<div class="card" id="mfaMust" role="status"><h2>Set up two-factor sign-in to continue</h2><p class="mu" style="margin:0">Your account now needs a second step at sign-in. Set up an authenticator app or add a passkey below; then everything opens again. Your account and positions are unchanged.</p></div>' : ''}
   <div class="card killcard ${d.lock.on ? 'on' : ''}"><div><h2>Account lock ${d.lock.on ? '<span class="pill warn">LOCKED</span>' : ''}</h2>
     <p class="mu">${d.lock.on ? 'Orders and withdrawals are frozen. Unlock with your password' + (d.twoFactor ? ' and your 2FA code.' : '.') : 'If anything looks wrong, lock the account: all orders and withdrawals freeze at once, open orders are cancelled and automations stop.'}</p></div>
     ${d.lock.on ? `<form class="row" id="unl"><label>Password<input name="password" type="password" autocomplete="current-password"></label>${d.twoFactor ? '<label>2FA code<input name="code" inputmode="numeric"></label>' : ''}<button>Unlock</button></form>` : '<button id="lockNow" class="danger">Lock account</button>'}<div class="err"></div></div>
+  <div class="card" id="totpCard"><h2>Authenticator app ${d.twoFactor ? '<span class="pill">On</span>' : ''}</h2>${d.twoFactor ? '<p class="mu">Sign-in asks for a code from your app. Turn it off in <a href="#/settings">Settings</a>.</p>' : '<p class="mu">Use Google Authenticator, 1Password, Authy or another app that makes 6-digit codes.</p><button type="button" id="totpGo">Set up an authenticator app</button><div class="err" role="alert"></div><div id="totpBox"></div>'}</div>
   <div class="card"><h2>Passkeys</h2><p class="mu">Sign in with Face ID, Touch ID, Windows Hello, your phone, or a hardware security key such as a YubiKey. Passkeys cannot be phished.</p>
     <div class="tablewrap"><table><tr><th>Name</th><th>Added</th><th>Last used</th><th></th></tr>${d.passkeys.map(k => `<tr><td>${H.esc(k.name)}</td><td>${H.date(k.created_at)}</td><td>${k.last_used_at ? H.date(k.last_used_at) : '-'}</td><td><button class="small ghost" data-rm="${k.id}">Remove</button></td></tr>`).join('') || '<tr><td colspan="4" class="mu">No passkeys yet</td></tr>'}</table></div>
     ${pk ? '<div class="row"><label>Name<input id="pkName" value="My device"></label><button id="addPk">Add a passkey</button></div>' : '<p class="mu">This browser does not support passkeys.</p>'}
-    <label class="chk"><input type="checkbox" id="pkOnly" ${d.passkeyOnly ? 'checked' : ''} ${d.passkeys.length ? '' : 'disabled'}> Passkey only (turn off password sign-in)</label><div class="err" id="pkErr"></div>
-    <p class="mu small-print">Two-factor codes are in <a href="#/settings">Settings</a>.</p></div>
+    <label class="chk"><input type="checkbox" id="pkOnly" ${d.passkeyOnly ? 'checked' : ''} ${d.passkeys.length ? '' : 'disabled'}> Passkey only (turn off password sign-in)</label><div class="err" id="pkErr"></div></div>
   <div class="card"><h2>Help & support</h2><div class="chatlog" id="slog" style="min-height:120px"></div>
     <form id="sask" class="chatin"><textarea name="q" rows="2" placeholder="What do you need help with?" aria-label="Message"></textarea><div class="chatbtns"><button>Send</button></div></form><div class="err"></div>
     <p class="mu small-print">The support agent never asks for passwords or codes. If you report a hacked account it locks the account and alerts our security team right away.</p></div>`;
   if (H.$('#lockNow', view)) H.act(H.$('#lockNow', view), async () => { if (!confirm('Lock your account now? Orders and withdrawals freeze immediately.')) return; await H.api('/security/lock', { body: { reason: 'locked from the Security page' } }); H.render(); });
   if (H.$('#unl', view)) H.act(H.$('#unl button', view), async () => { const r = await H.api('/security/unlock', { body: H.form(H.$('#unl', view)) }); later(1500); return r.note; });
-  if (H.$('#addPk', view)) H.act(H.$('#addPk', view), async () => { const o = await H.api('/security/passkeys/options', { body: {} }); const response = await createPasskey(o); const r = await H.api('/security/passkeys', { body: { response, name: H.$('#pkName', view).value } }); if (r.recoveryCodes) H.showRecoveryCodes?.(r.recoveryCodes); later(600); return 'Passkey added'; }, H.$('#pkErr', view));
+  if (H.$('#totpGo', view)) H.act(H.$('#totpGo', view), async () => {
+    const r = await H.api('/auth/totp/setup', { body: {} }), box = H.$('#totpBox', view);
+    box.innerHTML = `<p>Add this key to your authenticator app (or open the link on your phone):</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere">${H.esc(r.secret)}</pre><p><a href="${H.esc(r.uri)}">Open in my authenticator app</a></p>
+      <form class="row"><label>Code from the app<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label><button>Turn on</button></form><div class="err" role="alert"></div>`;
+    H.act(H.$('form button', box), async () => { const x = await H.api('/auth/totp/enable', { body: { code: H.form(H.$('form', box)).code } }); if (x.recoveryCodes) H.showRecoveryCodes?.(x.recoveryCodes); await H.refreshMe?.(); H.render(); }, H.$('.err', box));
+  });
+  if (H.$('#addPk', view)) H.act(H.$('#addPk', view), async () => { const o = await H.api('/security/passkeys/options', { body: {} }); const response = await createPasskey(o); const r = await H.api('/security/passkeys', { body: { response, name: H.$('#pkName', view).value } }); if (r.recoveryCodes) H.showRecoveryCodes?.(r.recoveryCodes); await H.refreshMe?.(); later(600); return 'Passkey added'; }, H.$('#pkErr', view));
   H.$$('[data-rm]', view).forEach(b => (b.onclick = async () => { if (!confirm('Remove this passkey?')) return; try { await H.api('/security/passkeys/' + b.dataset.rm, { method: 'DELETE' }); H.render(); } catch (e) { H.$('#pkErr', view).textContent = e.message; } }));
   H.$('#pkOnly', view).onchange = async e => { try { await H.api('/security/passkey-only', { method: 'PUT', body: { on: e.target.checked } }); } catch (x) { e.target.checked = !e.target.checked; H.$('#pkErr', view).textContent = x.message; } };
   const msgs = [], log = H.$('#slog', view), f = H.$('#sask', view);

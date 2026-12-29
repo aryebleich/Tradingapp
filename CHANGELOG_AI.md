@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-29 · Claude · SEC-30: two-factor sign-in optional or required for users
+
+- Admin → Security now asks one plain question: two-factor sign-in is Optional (as before, and still the setting) or Required. When required, the owner picks who and how many days they get.
+- New choice "All users (not admins)". It works before any admin has a second factor, and never holds up an admin.
+- Fixed: past the deadline, the website sent members to a page that offered only passkeys, so an authenticator app could not be set up there. The Security page now sets one up, and says why it is asking.
+- The account lock always answers, also for a member who still has to set up.
+- Tests: test/mfa-policy.test.js. Rollback: revert the commit.
+
 ## 2026-12-28 · Claude · TREND-07: look back a year at a panel's rule
 
 - Every saved panel has "Look back a year": on how many days of the last year stocks on the list met the rule, and how they moved over the next 1, 5 and 20 trading days, always beside the same stocks on all days.

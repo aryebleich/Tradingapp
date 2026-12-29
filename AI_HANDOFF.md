@@ -91,6 +91,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| SEC-30 | done | P1 | Claude | Claude | 2026-12-29 02:16 | Owner request: Admin → Security chooses whether two-factor sign-in is optional (as today) or required for users, with who it applies to and how many days they get. |
 | TREND-07 | done | P2 | Claude | Claude | 2026-12-28 23:41 | Look back at a panel's rule (TREND-05): on how many days of the last year each stock met it, and the spread of moves over the next 1, 5 and 20 trading days beside the same stocks on all days, losses shown as clearly as gains, with the limits (today's list of stocks, daily bars, no costs) and no promise. Done when a saved panel shows it, with tests. |
 | WS-01 | done | P1 | Claude | Claude | 2026-12-28 20:41 | Owner request (2026-12-28): a much better Workspace with many more chart types, free dragging and resizing, in the menu where Watchlists was; Watchlists stays as a tab beside it. Done when it works at 390 and 1280 px with tests. |
 | TREND-06 | done | P2 | Claude | Claude | 2026-12-28 18:53 | Panel alerts: tell a member when a stock enters one of their saved panels (TREND-05), at most one notice per stock a day, off until they switch it on. Done when the alert works from src/market/panels.js with tests. |
@@ -379,6 +380,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-28 23:41 UTC | TREND-07 done (18:37 run); WS-01 before it | WS-02 (Workspace round two) |
 
 ## Hand-offs
+
+### 2026-12-29 02:16 UTC · Claude · SEC-30 · done
+- **Last SHA:** see `git log` (the SEC-30 commit on main).
+- **Changed:** src/core/mfa-policy.js (scope "members"; the account lock always answers), public/pages/owner.js (Optional or Required), public/pages/protect.js (authenticator set-up on the Security page). Still optional until the owner changes it.
+- **Checks:** npm test, clean-check, both pages in a browser: required, a member past the deadline, a wrong and a right code, back to optional.
+- **Blockers:** none.
+- **Next action:** in the Android app, open the Security screen when an answer is 403 with `mfaSetupRequired` (Api.kt, SecurityScreen.kt); today it only shows the message.
 
 ### 2026-12-28 23:41 UTC · Claude · TREND-07 · done
 - **Last SHA:** see `git log` (the TREND-07 commit on main).

@@ -603,19 +603,20 @@ async function security(view) {
   const p = d.policy, when = t => (t ? new Date(t).toLocaleString() : '');
   const noAdmin = !d.admins.withFactor;
   view.innerHTML = `<div class="pagehead"><h1>Security</h1><p class="mu" style="margin:4px 0 0">Sign-in security for every account.</p></div>
-  <form class="card" id="mfaForm"><h2>Require two-factor sign-in</h2>
-    <p class="mu">While this is off, nothing changes: members can still turn on an authenticator app or add a passkey themselves in Settings → Security, and sign-in asks for a code only if they did. Passkeys always count as two-factor.</p>
-    <label class="chk"><input type="checkbox" name="required" ${p.required ? 'checked' : ''}> Require two-factor sign-in</label>
-    <div class="row">
+  <form class="card" id="mfaForm"><h2>Two-factor sign-in (2FA) for users <span class="pill ${p.required ? 'warn' : ''}">${p.required ? 'Required' : 'Optional'}</span></h2>
+    <div role="radiogroup" aria-label="Two-factor sign-in" style="display:grid;gap:8px">
+      <label class="chk"><input type="radio" name="mode" value="optional" ${p.required ? '' : 'checked'}> <span><b>Optional.</b> Users choose. Sign-in asks for a code only if they turned it on.</span></label>
+      <label class="chk"><input type="radio" name="mode" value="required" ${p.required ? 'checked' : ''}> <span><b>Required.</b> Users must set up an authenticator app or a passkey to keep using the app.</span></label></div>
+    <div class="row" id="mfaWho" ${p.required ? '' : 'hidden'}>
       <label>Who it applies to<select name="scope">${Object.entries(d.scopes).map(([k, v]) => `<option value="${k}" ${p.scope === k ? 'selected' : ''}>${H.esc(v)}</option>`).join('')}</select></label>
-      <label>Grace period (days)<input name="graceDays" type="number" min="0" max="90" value="${p.graceDays}"></label>
+      <label>Days to set it up<input name="graceDays" type="number" min="0" max="90" value="${p.graceDays}"></label>
     </div>
-    <p class="mu small-print">During the grace period, members it applies to see a banner with "Set up now". After it, they set it up at their next sign-in before using the app. The set-up pages always stay open, so nobody is locked out.</p>
-    ${noAdmin ? '<p class="err" role="alert">No admin has two-factor or a passkey yet. Set one up for your own account first (Settings → Security); until then it can\'t be turned on.</p>' : `<p class="mu small-print">${d.admins.withFactor} of ${d.admins.admins} admins have two-factor or a passkey.</p>`}
+    <p class="mu small-print" id="mfaHow" ${p.required ? '' : 'hidden'}>During those days, users see a banner with "Set up now". After that, they must set it up before using the app. New users get the same number of days from the day they join. The set-up page always stays open.</p>
+    ${noAdmin ? '<p class="mu small-print">No admin has two-factor or a passkey yet. You can require it for users now; to require it for admins too, set one up for your own account first (Security page).</p>' : `<p class="mu small-print">${d.admins.withFactor} of ${d.admins.admins} admins have two-factor or a passkey.</p>`}
     <button>Save</button> <span class="ok" role="status"></span><div class="err" role="alert"></div>
-    <p class="mu small-print">${p.changedAt ? `Last changed by ${H.esc(p.changedBy || 'an admin')} on ${H.esc(when(p.changedAt))}.` : 'Never changed: off by default.'}</p>
+    <p class="mu small-print">${p.changedAt ? `Last changed by ${H.esc(p.changedBy || 'an admin')} on ${H.esc(when(p.changedAt))}.` : 'Never changed: optional by default.'}</p>
   </form>
-  <div class="card"><h2>Changes</h2>${d.log.length ? `<ul class="plain">${d.log.map(l => { let x = {}; try { x = JSON.parse(l.detail || '{}'); } catch {} return `<li>${H.esc(when(l.at))} · ${H.esc(l.email || 'admin')} · ${x.required ? `on (${H.esc(d.scopes[x.scope] || x.scope)}, ${x.graceDays} days' grace)` : 'off'}</li>`; }).join('')}</ul>` : '<p class="mu">No changes yet.</p>'}</div>`;
+  <div class="card"><h2>Changes</h2>${d.log.length ? `<ul class="plain">${d.log.map(l => { let x = {}; try { x = JSON.parse(l.detail || '{}'); } catch {} return `<li>${H.esc(when(l.at))} · ${H.esc(l.email || 'admin')} · ${x.required ? `required (${H.esc(d.scopes[x.scope] || x.scope)}, ${x.graceDays} days to set it up)` : 'optional'}</li>`; }).join('')}</ul>` : '<p class="mu">No changes yet.</p>'}</div>`;
   // Legal gates: switches for the parts that move real money or sell trade ideas; off until the owner turns one on (no sign-off step since 2026-12-09).
   const lg = await H.api('/admin/security/legal-gates').catch(() => null);
   if (lg) {
@@ -638,12 +639,13 @@ async function security(view) {
       catch (err) { c.checked = !c.checked; H.$('.err', box).textContent = err.message; }
     }));
   }
-  const f = H.$('#mfaForm', view);
+  const f = H.$('#mfaForm', view), need = () => f.mode.value === 'required';
+  H.$$('[name=mode]', f).forEach(r => (r.onchange = () => { H.$('#mfaWho', f).hidden = H.$('#mfaHow', f).hidden = !need(); }));
   f.onsubmit = async e => {
     e.preventDefault(); H.$('.err', f).textContent = ''; H.$('.ok', f).textContent = '';
     try {
-      await H.api('/admin/security/mfa-policy', { method: 'PUT', body: { required: f.required.checked, scope: f.scope.value, graceDays: +f.graceDays.value } });
-      await security(view);
+      await H.api('/admin/security/mfa-policy', { method: 'PUT', body: { required: need(), scope: f.scope.value, graceDays: +f.graceDays.value } });
+      await security(view); H.$('#mfaForm .ok', view).textContent = 'Saved.';
     } catch (err) { H.$('.err', f).textContent = err.message; }
   };
 }
