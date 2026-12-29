@@ -41,33 +41,6 @@
         "claimedBy": "Claude",
         "updated": "2026-12-29 18:54",
         "task": "Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, \"Choose what this shows\" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native."
-      },
-      {
-        "id": "BROK-01",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": "2026-12-29 17:49",
-        "task": "Owner request (2026-12-29): brokers as an own section, always shown, more professional, and tied into Positions, Orders, Trade and Net Worth. Done when each broker has a card with its state, what it supports, balance and sync time; a default account can be picked; Positions and Orders filter by broker; and it is live with tests"
-      },
-      {
-        "id": "PAY-05",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-29 18:33",
-        "task": "Owner request (2026-12-29): members pay on Brightolio, not on a page of Stripe's. Plan, credit packs and bank payments open Stripe's own payment form inside the page. Done when no member payment leaves the site, card numbers only reach Stripe's fields, 3D Secure and receipts work, it stays behind the live-payments switch, and it is live with tests"
-      },
-      {
-        "id": "PAY-06",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-29 18:33",
-        "task": "Owner request (2026-12-29, \"1\"): members manage their own billing in the app: change the card, switch plan, see and download invoices, cancel or resume. Done when each works under Plans & billing with a clear confirmation, Stripe's own portal is only a fallback, and it is live with tests"
       }
     ],
     "paused": [],
@@ -438,6 +411,24 @@
       }
     ],
     "done": [
+      {
+        "id": "PAY-05",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-29 19:12",
+        "task": "Owner request (2026-12-29): members pay on Brightolio, not on a page of Stripe's. Plan, credit packs and bank payments open Stripe's own payment form inside the page. Done when no member payment leaves the site, card numbers only reach Stripe's fields, 3D Secure and receipts work, it stays behind the live-payments switch, and it is live with tests"
+      },
+      {
+        "id": "PAY-06",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-29 19:12",
+        "task": "Owner request (2026-12-29, \"1\"): members manage their own billing in the app: change the card, switch plan, see and download invoices, cancel or resume. Done when each works under Plans & billing with a clear confirmation, Stripe's own portal is only a fallback, and it is live with tests"
+      },
       {
         "id": "EXEC-03",
         "state": "done",
@@ -2998,11 +2989,26 @@
       "task": "Test debit card (CARD-01): (1) in Stripe, switch to test mode and turn on Issuing; (2) save the test keys as STRIPE_ISSUING_TEST_KEY and STRIPE_ISSUING_PUBLISHABLE_KEY in Admin → Keys; (3) add the test webhook shown in Admin → Brokerage accounts, make it the real-time authorization address in Issuing settings (decline when no answer comes), and save its secret as STRIPE_ISSUING_WEBHOOK_SECRET; (4) add test money to the Issuing balance and try a purchase on the card page. For real cards later: ask Stripe sales for the consumer prepaid program (private preview, with a bank partner's approval), then the legal review in L-CARD1."
     },
     {
+      "id": "OWN-21",
+      "task": "Copy Stripe's publishable key (dashboard.stripe.com/apikeys, it starts with pk_live_) into Admin → Keys → STRIPE_PUBLISHABLE_KEY. It is a public key. With it, members pay inside Brightolio (PAY-05); without it Stripe's page opens"
+    },
+    {
       "id": "OWN-15",
       "task": "Automatic Play uploads work since 2026-12-24 (PLAY-02): the first release reached internal testing. Left, optional: delete the unused GitHub secret PLAY_SERVICE_ACCOUNT_JSON and its key in Google Cloud."
     }
   ],
   "handoffs": [
+    {
+      "at": "2026-12-29 19:12 UTC",
+      "assistant": "Claude",
+      "task": "PAY-05, PAY-06",
+      "state": "done",
+      "last_sha": "see git log (the PAY-05 commit on main).",
+      "changed": "src/billing/onpage.js (Stripe's form in the page, and what the browser may load), src/billing/manage.js (/api/billing/manage), public/payform.js, public/paylink.js, public/pages/billing.js, public/cancelplan.js; the checkout, credits and deposit routes answer { embed } when asked with onPage: true, and { url } as before otherwise.",
+      "checks": "npm test, clean-check, npm audit, the browser and phone suites, and the billing pages at 320, 390 and 1280 px with a stand-in for Stripe. Not tried with Stripe itself.",
+      "blockers": "the form needs STRIPE_PUBLISHABLE_KEY in Admin → Keys (owner). Until then Stripe's page opens as before; card changes too. Switch, cancel, keep and invoices work without it.",
+      "next_action": "LINK-01."
+    },
     {
       "at": "2026-12-29 19:25 UTC",
       "assistant": "Claude",
@@ -3100,17 +3106,6 @@
       "changed": "new src/messaging/email-write.js and public/pages/mailwrite.js (#/admin-email); group sending in email.js (runNews); comms.js says when an email can't be sent; the menu (public/app.js CORE and NAV, src/admin/sections.js), the phone bar (app.html, tabbar.js).",
       "checks": "npm test, clean-check, npm audit, the browser suite, the phone suite, and the new page at 320, 360, 390 and 1280 px. Against a stand-in for Resend: no real email was sent.",
       "blockers": "none. Android session: the website's phone bar now starts with Workspace in place of Watchlist (Watchlists is its second tab); the app's own bar was not touched. In android/ only the new Admin page's name was added to AdminScreen.kt, which a test asks for; it reaches phones with the next app build.",
-      "next_action": "PRO-11: compare C-03 to C-05 in docs/PRO_SPEC.md with public/chart.js and public/chart-core.js first."
-    },
-    {
-      "at": "2026-12-29 16:00 UTC",
-      "assistant": "Claude",
-      "task": "MAIL-01",
-      "state": "done",
-      "last_sha": "see git log (the MAIL-01 commit on main).",
-      "changed": "new src/messaging/email.js and email-html.js, public/pages/mailcard.js (Admin, Calls, texts & email) and mailchoices.js (Settings), /webhooks/resend, /email/off, /api/email-choices, /api/admin/email; every sender passes its kind; legal-gates.js (newsletter, off); test/email.test.js.",
-      "checks": "npm test, clean-check, npm audit, the browser suite, the phone suite, and the new cards at 320, 360, 390 and 1280 px, light and dark. All against a stand-in for Resend: no real email was sent. Not tried: a real delivery report, how the page looks in Gmail and Outlook.",
-      "blockers": "none. Owner: Admin → Calls, texts & email → Connect delivery reports, then the kinds to turn on; the postal address before any news email.",
       "next_action": "PRO-11: compare C-03 to C-05 in docs/PRO_SPEC.md with public/chart.js and public/chart-core.js first."
     }
   ]

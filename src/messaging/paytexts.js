@@ -49,7 +49,7 @@ export async function payPage(req, res) {
   if (!rateLimit('pay:' + req.ip, 60, 3600e3)) return res.status(429).end();
   const l = await linkOf(req.params.token), u = l && await one('SELECT * FROM users WHERE id = ?', l.user_id); if (!u || !membersOn()) return GONE(res);
   const plan = ON_SALE[0], days = trialFor(u), price = `$${priceOf(plan).toFixed(2)}`;
-  sheet(res, 'Upgrade', `<h1>Brightolio ${esc(planName(plan))}</h1><p>${days ? `Free for ${days} days, then <b>${price} a month</b>` : `<b>${price} a month</b>`}. Cancel any time in Plans &amp; billing.</p><form method="post"><label><input type="checkbox" name="texts" value="1"${u.pay_texts ? ' checked' : ''}><span>Text me about my payments (started, receipt, or a problem). Msg &amp; data rates may apply. Reply STOP to stop.</span></label><button>Continue to secure checkout</button></form><p><small>You pay on Stripe's page. This adds the plan to the Brightolio account of the phone that got the text, so don't share the link.</small></p>`);
+  sheet(res, 'Upgrade', `<h1>Brightolio ${esc(planName(plan))}</h1><p>${days ? `Free for ${days} days, then <b>${price} a month</b>` : `<b>${price} a month</b>`}. Cancel any time in Plans &amp; billing.</p><form method="post"><label><input type="checkbox" name="texts" value="1"${u.pay_texts ? ' checked' : ''}><span>Text me about my payments (started, receipt, or a problem). Msg &amp; data rates may apply. Reply STOP to stop.</span></label><button>Continue to secure checkout</button></form><p><small>Stripe handles the payment. This adds the plan to the Brightolio account of the phone that got the text, so don't share the link.</small></p>`);
 }
 export async function payStart(req, res) {
   if (!rateLimit('pay:' + req.ip, 60, 3600e3)) return res.status(429).end();
@@ -57,9 +57,11 @@ export async function payStart(req, res) {
   if (!(await run('UPDATE pay_links SET used = 1 WHERE hash = ? AND used = 0', l.hash)).changes) return GONE(res);
   const u = await one('SELECT * FROM users WHERE id = ?', l.user_id);
   try {
-    const url = await startCheckout(u, { plan: ON_SALE[0], interval: 'month', ip: req.ip, via: 'text' });
+    const pay = await startCheckout(u, { plan: ON_SALE[0], interval: 'month', ip: req.ip, via: 'text', onPage: true });
     await setTexts(u.id, req.body?.texts === '1');
-    res.set({ 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' }).redirect(303, url);
+    // PAY-05: the form in this page. The page itself holds only Stripe's one-time secret for this member's own form.
+    if (pay.embed) return sheet(res, 'Pay', `<h1>Brightolio ${esc(planName(ON_SALE[0]))}</h1><div id="pay" data-id="${esc(pay.embed.id)}" data-secret="${esc(pay.embed.secret)}" data-key="${esc(pay.embed.key)}"><p>Loading the secure form…</p></div><p><small>Stripe handles the payment. Brightolio never sees your card or bank details.</small></p><script type="module" src="/paylink.js"></script>`);
+    res.set({ 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' }).redirect(303, pay.url);
   } catch (e) {
     await run('UPDATE pay_links SET used = 0 WHERE hash = ?', l.hash); console.warn('pay link', e.name, e.status || '');
     sheet(res, 'Try again', `<h1>Checkout did not open</h1><p>${esc(e.status === 409 ? e.message : 'Please try the link again in a minute.')}</p><p><a href="${esc(BILLING())}">Open Plans &amp; billing</a></p>`, e.status === 409 ? 409 : 503);

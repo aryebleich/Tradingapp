@@ -67,6 +67,7 @@ const K = [
   ['ETH_RPC_URL', 'Market data', 'An Ethereum node for Net Worth.', 'optional', null],
   // Payments
   ['STRIPE_SECRET_KEY', 'Payments', 'Stripe: plans, credit packs and card deposits.', 'recommended', 'https://dashboard.stripe.com/apikeys', v => ({ url: 'https://api.stripe.com/v1/balance', headers: bearer(v) })],
+  ['STRIPE_PUBLISHABLE_KEY', 'Payments', 'Stripe\'s public key (pk_live_ or pk_test_, the same mode as the secret key). With it, members pay inside Brightolio; without it, Stripe\'s page opens.', 'recommended', 'https://dashboard.stripe.com/apikeys'],
   ['STRIPE_WEBHOOK_SECRET', 'Payments', 'Stripe webhook signing secret: payments are only counted after Stripe confirms them here.', 'recommended', 'https://dashboard.stripe.com/webhooks'],
   ['STRIPE_ISSUING_TEST_KEY', 'Payments', 'Test debit card (Stripe Issuing): the secret key from Stripe\'s test mode, sk_test_ or rk_test_. A live key is refused.', 'optional', 'https://dashboard.stripe.com/test/apikeys'],
   ['STRIPE_ISSUING_PUBLISHABLE_KEY', 'Payments', 'Test debit card: the publishable key from test mode (pk_test_). It lets Stripe show the card number.', 'optional', 'https://dashboard.stripe.com/test/apikeys'],

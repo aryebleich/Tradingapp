@@ -2406,6 +2406,21 @@ dialog.canceldlg { width: min(560px, calc(100vw - 24px)); }
 .canceldlg .cx-reasons textarea { width: 100%; }
 .canceldlg .cx-acts { gap: 8px; flex-wrap: wrap; align-items: flex-end; }
 
+/* Paying and managing billing in the page (PAY-05, PAY-06, public/payform.js) */
+.paybox, .managebill, #paySlot { scroll-margin-top: 84px; }
+.paybox .paytop { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.paybox .paytop h2 { margin: 0; outline: 0; }
+.paybox .paytop p { margin: 4px 0 0; }
+/* Stripe's form is light; the light frame around it keeps it readable in dark mode too. */
+.payform { margin: 14px 0; padding: 12px; border-radius: var(--r-sm); background: #fff; color: #1f2937; min-height: 120px; }
+.payform .mu { color: #4b5563; }
+.mbrows { margin: 0; }
+.mbrows > div { display: grid; grid-template-columns: 110px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--bd); }
+.mbrows dt { color: var(--mu); }
+.mbrows dd { margin: 0; min-width: 0; }
+.mbrows .mbsw { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 520px) { .mbrows > div { grid-template-columns: minmax(0, 1fr) auto; } .mbrows dt { grid-column: 1 / -1; } }
+
 /* Risk preview in the order review (RISK-01, public/riskpreview.js) */
 .riskprev { margin-top: 12px; }
 .rp-bars { display: grid; gap: 8px; }

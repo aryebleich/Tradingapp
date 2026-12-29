@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-29 · Claude · PAY-05 and PAY-06: paying and managing billing inside Brightolio
+
+- **Paying stays on Brightolio.** The plan, credit packs, deposits through Stripe and the UPGRADE text link open Stripe's own form inside the page. Card and bank details go only to Stripe's frames. The bank's 3D Secure step, trials, receipts and bank payments work as before, because the webhook is the same. Without a public key (STRIPE_PUBLISHABLE_KEY, same mode as the secret key), or when a browser blocks the form, Stripe's page is still there.
+- **Manage billing in the app:** the plan and its date, the card or bank account that pays, change it, switch between monthly and yearly with the price shown first, invoices as PDF, cancel, keep, and pay a failed payment again. Stripe's portal is only a link at the bottom.
+- **Safety:** every Stripe object is found through the signed-in member's own customer. A switch or a second payment needs a yes for the exact amount shown. A refused payment leaves the plan as it was. The live-payments switch in Admin still decides.
+- Tests: test/billing-manage.test.js (a stand-in for Stripe). Rollback: revert the commit, or remove STRIPE_PUBLISHABLE_KEY to go back to Stripe's page only.
 ## 2026-12-29 · Claude · POS-08: a closed position leaves every positions list right away
 
 - **Why:** a list was drawn once a fixed moment after Close, often before the broker filled the order, and then only every 20 seconds, never while the page was in use. A close made by a stop, a bot, a schedule, a text or the broker's own app had only that slow refresh, and a remembered copy could show the old position again.

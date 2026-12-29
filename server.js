@@ -84,6 +84,8 @@ import { bracketsRouter } from './src/trading/brackets.js';
 import { stagingRouter } from './src/trading/staging.js';
 import { paperOrdersRouter, place as placePaperOrder, cancelAll as cancelPaperOrders, TYPES as PAPER_TYPES } from './src/trading/paperorders.js';
 import { startCheckout } from './src/billing/checkout.js';
+import { answer as payAnswer, onPageReady, showsForm, withStripe } from './src/billing/onpage.js'; // PAY-05
+import { manageRouter, applyCard } from './src/billing/manage.js'; // PAY-06
 import * as PT from './src/messaging/paytexts.js'; // PAY-04
 import * as BP from './src/billing/bankpay.js'; // PAY-03
 import { creatorsRouter, creatorsAdmin, decide as decideCreator } from './src/billing/creators.js';
@@ -476,6 +478,7 @@ app.use((req, res, next) => {
   // Pyodide (the code lab's Python) loads only from its own jsdelivr folder; Plaid Link from cdn.plaid.com.
   res.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://secure.helcim.app https://cdn.jsdelivr.net/pyodide/ https://cdn.plaid.com; frame-src 'self' https://secure.helcim.app https://cdn.plaid.com; connect-src 'self' https://cdn.jsdelivr.net/pyodide/; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com https://accept.authorize.net https://test.authorize.net"
     .replace(/(script-src|frame-src|connect-src) 'self'/g, (m, k) => (cardReady() ? `${m} ${k === 'connect-src' ? 'https://api.stripe.com' : 'https://js.stripe.com'}` : m))); // CARD-01: Stripe shows the test card's number
+  if (showsForm(req.path) && onPageReady()) res.setHeader('Content-Security-Policy', withStripe(res.getHeader('Content-Security-Policy'))); // PAY-05: Stripe's payment form
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(self), geolocation=()'); // microphone: the web dialer (src/sms-voice), same origin only
   if (process.env.NODE_ENV === 'production') res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   next();
@@ -584,6 +587,8 @@ app.post('/webhooks/stripe', express.raw({ type: 'application/json' }), async (r
       await BP.failFirst(+o.client_reference_id, o.subscription, stripeDeps);
     } else if (ev.type === 'checkout.session.async_payment_failed' && o.metadata?.kind === 'credits') {
       await BP.failCredits(o, stripeDeps);
+    } else if (ev.type === 'checkout.session.completed' && o.mode === 'setup') {
+      await applyCard(o); // PAY-06: a new card or bank account; it changes no plan
     } else if (paidNow && o.metadata?.kind === 'credits') {
       // A credit pack: added once per checkout session, only when the payment went through (a bank payment: days later).
       if (o.payment_status === 'paid') await CR.grant(+o.client_reference_id, +o.metadata.credits, 'purchase', `${(+o.metadata.credits).toLocaleString('en-US')} credits pack`, `stripe:${o.id}`);
@@ -881,10 +886,10 @@ api.use('/pairs', pairsRouter);
 api.use('/statarb', statArbRouter);
 api.use('/statement', statementRouter);
 api.use('/events', eventsRouter);
-api.use('/credits', CR.creditsRouter({ checkout: async (user, pack) => {
+api.use('/credits', CR.creditsRouter({ checkout: async (user, pack, { onPage } = {}) => {
   if (!N.stripeEnabled()) throw Object.assign(new Error('Payments are not set up yet (STRIPE_SECRET_KEY)'), { status: 503 });
-  const s = await N.checkoutCredits({ pack, email: user.email, userId: user.id, baseUrl: PUBLIC_URL });
-  return { url: s.url };
+  const s = await N.checkoutCredits({ pack, email: user.email, userId: user.id, baseUrl: PUBLIC_URL, onPage });
+  return payAnswer(s);
 } }));
 api.use('/sp500', sp500Router);
 api.use('/brokerages', extRouter);
@@ -1651,8 +1656,9 @@ api.get('/portfolio/fundamentals', U, wrap(async (req, res) => {
 }));
 
 // --- billing, funding, fees ---
-api.post('/billing/checkout', U, wrap(async (req, res) => res.json({ url: await startCheckout(req.user, { plan: req.body.plan, interval: req.body.interval, ip: req.ip }) }))); // src/billing/checkout.js
+api.post('/billing/checkout', U, wrap(async (req, res) => res.json(await startCheckout(req.user, { plan: req.body.plan, interval: req.body.interval, ip: req.ip, onPage: req.body.onPage === true })))); // src/billing/checkout.js
 api.use('/billing/texts', PT.payTextsRouter); // PAY-04
+api.use('/billing/manage', manageRouter()); // PAY-06
 // PAY-01: back from Stripe. Asks Stripe about this member's own checkout, so the plan is on even when the webhook is late.
 api.post('/billing/confirm', U, wrap(async (req, res) => res.json(await (await import('./src/billing/confirm.js')).confirmCheckout(req.user.id))));
 // Self-service: change card, switch or cancel plan, download invoices (Stripe Billing Portal).
@@ -1714,8 +1720,8 @@ api.post('/funding/deposit', U, wrap(async (req, res) => {
     await run('INSERT INTO payment_sessions (ledger_id, provider, secret, total, created_at) VALUES (?,?,?,?,?)', ledgerId, 'helcim', h.secretToken, amount + fee, now());
     return res.json({ helcim: { checkoutToken: h.checkoutToken }, ledgerId, fee });
   }
-  const s = await PAY.stripeDeposit({ method, amount, fee, email: req.user.email, userId: req.user.id, ledgerId, baseUrl: PUBLIC_URL });
-  res.json({ url: s.url, fee });
+  const s = await PAY.stripeDeposit({ method, amount, fee, email: req.user.email, userId: req.user.id, ledgerId, baseUrl: PUBLIC_URL, onPage: req.body.onPage === true });
+  res.json({ ...payAnswer(s), fee });
 }));
 // Authorize.net's payment page takes the token by form POST; this page carries it there.
 api.get('/funding/authorizenet/:id', U, wrap(async (req, res) => {

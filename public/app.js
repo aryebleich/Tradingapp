@@ -219,7 +219,7 @@ function trialBanner() {
   const b = document.createElement('div'); b.id = 'trial-banner'; b.dataset.stage = n.stage; b.className = 'maint-banner notice-banner'; b.setAttribute('role', 'status');
   const t = document.createElement('span'); t.textContent = n.text;
   const go = document.createElement('button'); go.type = 'button'; go.className = 'small'; go.textContent = 'Manage or cancel';
-  go.onclick = async () => { try { location.href = (await api('/billing/portal', { body: {} })).url; } catch (e) { alert(e.message); } };
+  go.onclick = () => { location.hash = '#/funding?manage=1'; };
   const x = document.createElement('button'); x.type = 'button'; x.className = 'small ghost'; x.textContent = '×'; x.setAttribute('aria-label', 'Close');
   x.onclick = () => { b.remove(); try { sessionStorage.setItem('qp_trial_hidden', n.stage); } catch {} };
   b.append(t, ' ', go, ' ', x); document.body.prepend(b);
@@ -596,14 +596,14 @@ async function showUpgrade(feature) {
         <div class="seg up-int" role="group" aria-label="Billing" ${p.yearly > 0 ? '' : 'hidden'}><button type="button" data-i="month" class="${yearly ? '' : 'on'}" aria-pressed="${!yearly}">Monthly</button><button type="button" data-i="year" class="${yearly ? 'on' : ''}" aria-pressed="${yearly}">Yearly <span class="save">2 months free</span></button></div>
         <p class="up-price"><b>${price}</b></p>
         ${mine === 'free' ? '<p class="mu small-print" style="margin:0 0 10px"><b>What stays free:</b> your $100,000 paper account, backtests, the strategy library and everything you use now.</p>' : ''}
-        <p class="mu small-print" style="margin:0 0 14px">${trial ? "You won't be charged until the trial ends. Cancel anytime from Manage billing." : subscribed() ? 'Your plan changes in Manage billing; Stripe works out the difference for the rest of this period.' : 'Cancel anytime from Manage billing.'} <a href="#/funding" data-close>See all plans</a></p>
+        <p class="mu small-print" style="margin:0 0 14px">${trial ? "You won't be charged until the trial ends. Cancel anytime from Manage billing." : subscribed() ? 'Your plan changes in Manage billing; you see the difference for the rest of this period first.' : 'Cancel anytime from Manage billing.'} <a href="#/funding" data-close>See all plans</a></p>
         <div class="row" style="justify-content:flex-end"><button class="ghost" value="no">Not now</button><button value="yes">${trial ? `Start ${days}-day free trial of ${esc(p.name)}` : subscribed() ? `Unlock with ${esc(p.name)}` : `Choose ${esc(p.name)}`}</button></div><div class="err"></div></div>`;
       d.querySelector('[value=no]').onclick = () => d.close();
       d.querySelector('[data-close]').onclick = () => d.close();
       d.querySelectorAll('.up-int [data-i]').forEach(b => (b.onclick = () => { yearly = b.dataset.i === 'year'; draw(); }));
       act(d.querySelector('[value=yes]'), async () => {
         if (!CFG?.stripe) { d.close(); location.hash = '#/funding'; return; }
-        location.href = subscribed() ? (await api('/billing/portal', { body: {} })).url : (await api('/billing/checkout', { body: { plan: nextKey, interval: yearly ? 'year' : 'month' } })).url;
+        d.close(); location.hash = subscribed() ? '#/funding?manage=1' : `#/funding?pay=${nextKey}&interval=${yearly ? 'year' : 'month'}`; // PAY-05
       });
     };
     draw();
