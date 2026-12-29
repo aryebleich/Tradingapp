@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "PRO-03",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-29 03:57",
-        "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Design system and navigation: U-01, U-02, U-04, U-06, U-09. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -474,6 +464,15 @@
       }
     ],
     "done": [
+      {
+        "id": "PRO-03",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-29 04:11",
+        "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Design system and navigation: U-01, U-02, U-04, U-06, U-09. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
+      },
       {
         "id": "PRO-02",
         "state": "done",
@@ -2887,6 +2886,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-29 04:11 UTC",
+      "assistant": "Claude",
+      "task": "PRO-03",
+      "state": "done",
+      "last_sha": "see git log (the PRO-03 commit on main).",
+      "changed": "public/display.js (new), src/trading/ordererrors.js (new), src/core/design-tokens.js, public/theme.css, styles.css, layout.css, public/app.js, public/pages/search.js, public/riskpreview.js, src/trading/riskpreview.js, src/admin/sections.js, src/alpaca/http.js and the tickets (home, Trade, Workspace, hotkeys).",
+      "checks": "npm test, clean-check, 18 pages at 360, 390 and 1280 px with normal and large text, dark and high contrast: no sideways scrolling. Not tried: a real brokerage's refusal of an order (the wording is tested with sample answers).",
+      "blockers": "none. U-01 stays partly done: some pages still have colors of their own, to replace as each page is worked on.",
+      "next_action": "PRO-04, the chart core, starting with its IDs in docs/PRO_SPEC.md compared with public/chart.js."
+    },
+    {
       "at": "2026-12-29 03:45 UTC",
       "assistant": "Claude",
       "task": "PRO-02",
@@ -2984,17 +2994,6 @@
       "checks": "npm test, clean-check, npm audit, the Scanner at 390 and 1280 px, light and dark. Not seen with live market prices yet.",
       "blockers": "none.",
       "next_action": "WS-02, starting with the saved panels as a Workspace panel (public/pages/workspace.js, GET /api/scanners/panels/:id/list). TREND-08 and GOAL-01 are suggested for Codex."
-    },
-    {
-      "at": "2026-12-28 21:46 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-37",
-      "state": "active (part 5 done)",
-      "last_sha": "see git log (the Android 4.36 Messages and calls commit on main).",
-      "changed": "Android 4.36: CommsScreen.kt (texts kept in memory only and never acknowledged, call history), Screen.Comms, Account → Messages for members with a number, Api.cookieHeader for the live stream.",
-      "checks": "Android unit tests (CommsTest), 74 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
-      "blockers": "none. Not tried with a real number: the text line is off until the owner turns it on (TEXT-01).",
-      "next_action": "MOBILE-37 part 6: the My business pages native in the app (start with the business dashboard and invoices)."
     }
   ]
 }

@@ -24,7 +24,7 @@ async function dataPage(view) {
       <label>How to choose<select id="mode">${Object.entries(d.modes).map(([k, t]) => `<option value="${k}" ${k === d.mode ? 'selected' : ''}>${H.esc(t)}</option>`).join('')}</select></label>
       <div class="tablewrap"><table class="slim datasrc"><tr><th></th><th>Source</th><th>Quotes</th><th>History</th><th>Key</th><th>Speed (median)</th><th>OK / failed</th><th>Now used</th><th>On</th></tr>
         ${order.map((id, i) => { const p = prov(id); return `<tr><td style="white-space:nowrap"><button type="button" class="small ghost" data-up="${i}" ${i ? '' : 'disabled'} aria-label="Up">▲</button><button type="button" class="small ghost" data-down="${i}" ${i < order.length - 1 ? '' : 'disabled'} aria-label="Down">▼</button></td>
-          <td><b>${H.esc(p.name)}</b><br><span class="mu" style="font-size:12px">${H.esc(p.note)}</span>${p.lastError ? `<br><span class="neg" style="font-size:12px">${H.esc(p.lastError)}</span>` : ''}</td><td>${p.quotes ? '✓' : ''}</td><td>${p.history ? '✓' : ''}</td>
+          <td><b>${H.esc(p.name)}</b><br><span class="mu" style="font-size:var(--t-xs)">${H.esc(p.note)}</span>${p.lastError ? `<br><span class="neg" style="font-size:var(--t-xs)">${H.esc(p.lastError)}</span>` : ''}</td><td>${p.quotes ? '✓' : ''}</td><td>${p.history ? '✓' : ''}</td>
           <td>${!p.key ? 'Not needed' : p.configured ? '<span class="pos">Set</span>' : `<a href="${H.esc(p.signup || '#')}" target="_blank" rel="noopener">Get free key</a> <code data-no-tr>${H.esc(p.key)}</code>`}</td>
           <td>${p.latencyMs == null ? '-' : `<b>${p.latencyMs} ms</b>`}</td><td>${p.ok} / ${p.fail}</td><td>${p.rank >= 0 ? `#${p.rank + 1}` : '-'}</td><td><input type="checkbox" data-on="${id}" ${p.on ? 'checked' : ''}></td></tr>`; }).join('')}</table></div>
       <button id="saveData">Save</button><div class="err"></div><div id="benchOut"></div></div>
@@ -159,10 +159,10 @@ async function originalsPage(view) {
     : st.t === 'vote' ? `${st.conds.map(c => `${fmtM(c.a)} ${c.op} ${fmtM(c.b)}`).join('; ')}: ${st.need}+ → ${st.yes} else → ${st.no}` : `(missing) ${st.label || ''}`;
   view.innerHTML = `<h1>Admin</h1>${H.adminTabs('admin-strategies')}
   <div class="card"><h2>Original strategies</h2><p class="mu" style="margin-top:0">The library's original strategies, saved here with their tickers, recorded figures and rules. Users now start from the renamed designs with empty tickers (Strategy builder). You can open a working copy of an original for yourself.</p></div>
-  ${list.map(t => `<div class="card"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap"><h2 style="margin:0">${H.esc(t.name)} <span class="mu" style="font-size:13px;font-weight:500" data-no-tr>${H.esc(t.id)}</span></h2><button class="small" data-open="${t.id}">Open a copy</button></div>
+  ${list.map(t => `<div class="card"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap"><h2 style="margin:0">${H.esc(t.name)} <span class="mu" style="font-size:var(--t-sm);font-weight:500" data-no-tr>${H.esc(t.id)}</span></h2><button class="small" data-open="${t.id}">Open a copy</button></div>
     <p class="mu">${H.esc(t.tagline)} · ${H.esc(t.rebalance)} · ${H.esc(t.risk)} risk${t.blueprint ? ` · now the design <b>${H.esc(t.blueprint)}</b>` : ''}</p><p>${H.esc(t.about)}</p>
     ${t.qc ? `<p class="mu">Recorded: ${t.qc.cagr5y}%/yr over 5 years · worst drop ${t.qc.maxdd}% · Sharpe (1y) ${t.qc.sharpe1y} · 3 months live ${t.qc.oos3m}%</p>` : ''}
-    ${t.sleeves ? t.sleeves.map(sl => `<h3 class="sleeve">${H.esc(sl.name)} <span class="mu">${Math.round(sl.weight * 100)}%</span></h3><table class="slim">${sl.steps.map(st => `<tr><td><b>${H.esc(st.id)}</b></td><td class="rule" data-no-tr>${H.esc(stepTxt(st))}</td></tr>`).join('')}</table>`).join('') : `<pre style="white-space:pre-wrap;font-size:12px" data-no-tr>${H.esc(JSON.stringify(t.params, null, 1))}</pre>`}
+    ${t.sleeves ? t.sleeves.map(sl => `<h3 class="sleeve">${H.esc(sl.name)} <span class="mu">${Math.round(sl.weight * 100)}%</span></h3><table class="slim">${sl.steps.map(st => `<tr><td><b>${H.esc(st.id)}</b></td><td class="rule" data-no-tr>${H.esc(stepTxt(st))}</td></tr>`).join('')}</table>`).join('') : `<pre style="white-space:pre-wrap;font-size:var(--t-xs)" data-no-tr>${H.esc(JSON.stringify(t.params, null, 1))}</pre>`}
     ${t.note ? `<p class="note">${H.esc(t.note)}</p>` : ''}<div class="err"></div></div>`).join('')}`;
   H.$$('[data-open]', view).forEach(b => H.act(b, async () => { const s = await H.api('/library', { body: { templateId: b.dataset.open } }); location.hash = '#/strategy?id=' + s.id; return ''; }));
 }
@@ -176,7 +176,7 @@ async function seoPage(view) {
   const enc = encodeURIComponent;
   const pageRow = p => {
     const cur = a.pages.find(x => x.key === p.key) || {}, o = s.pages[p.key] || {};
-    return `<div class="seopage" data-key="${p.key}"><h3>${H.esc(p.name)} <span class="mu" data-no-tr style="font-size:13px;font-weight:500">${H.esc(p.path)}</span></h3>
+    return `<div class="seopage" data-key="${p.key}"><h3>${H.esc(p.name)} <span class="mu" data-no-tr style="font-size:var(--t-sm);font-weight:500">${H.esc(p.path)}</span></h3>
       <label>Title <span class="cnt" data-for="t"></span><input data-f="title" maxlength="120" value="${H.esc(o.title || '')}" placeholder="${H.esc(cur.title || '')}"></label>
       <label>Description <span class="cnt" data-for="d"></span><textarea data-f="description" rows="2" maxlength="320" placeholder="${H.esc(cur.description || '')}">${H.esc(o.description || '')}</textarea></label>
       <label class="chk2"><input type="checkbox" data-f="noindex" ${o.noindex ? 'checked' : ''}> Hide from search engines (noindex)</label>
@@ -404,7 +404,7 @@ async function teamCard(el, openId) {
 async function codingAgentsPage(view) {
   const d = await H.api('/admin/agents');
   const pill = r => r.status !== 'completed' ? `<span class="pill">${H.esc(r.status.replace('_', ' '))}</span>` : `<span class="pill ${r.conclusion === 'success' ? 'pos' : r.conclusion === 'failure' ? 'neg' : ''}">${H.esc(r.conclusion || '')}</span>`;
-  const row = r => `<tr><td>${pill(r)}</td><td><a href="${H.esc(H.safeUrl(r.url))}" target="_blank" rel="noopener">${H.esc(r.title || r.name)}</a><div class="mu" style="font-size:12px" data-no-tr>${H.esc(r.sha)} · ${H.date(Date.parse(r.at))}</div></td>
+  const row = r => `<tr><td>${pill(r)}</td><td><a href="${H.esc(H.safeUrl(r.url))}" target="_blank" rel="noopener">${H.esc(r.title || r.name)}</a><div class="mu" style="font-size:var(--t-xs)" data-no-tr>${H.esc(r.sha)} · ${H.date(Date.parse(r.at))}</div></td>
     <td>${r.conclusion === 'failure' ? `<div class="row" style="gap:6px;flex-wrap:wrap"><button class="small ghost" data-log="${r.id}">Log</button><button class="small ghost" data-explain="${r.id}">Explain</button><button class="small" data-fix="${r.id}">Send to agent to fix</button><button class="small ghost" data-rerun="${r.id}">Re-run</button></div>` : ''}</td></tr>`;
   view.innerHTML = `<h1>Admin</h1>${H.adminTabs('admin-agents')}
   <div class="card"><h2>Coding agent on GitHub</h2><p class="mu" style="margin-top:0">Tools that help write, test and debug the app's code. Give the agent (Claude Code) a task: it works on its own branch in GitHub, runs the tests and the end-to-end run, and opens a pull request for you to review and merge. It never changes the live site by itself.</p>

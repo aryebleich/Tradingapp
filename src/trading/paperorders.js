@@ -4,6 +4,7 @@
 // paper account holds, counting shares already promised to other open sell orders.
 // Brackets (BRKT-01): an entry (market or limit) with a target and a stop. Both exits are stored with
 // the entry as 'held', open when it fills, and the first to fill cancels the other.
+import { shortBy } from './ordererrors.js';
 import express from 'express';
 import { one, all, run, tx, now } from '../core/db.js';
 import { requireUser } from '../core/auth.js';
@@ -56,7 +57,7 @@ export async function place(userId, b) {
   } else {
     const a = await one('SELECT cash FROM paper_accounts WHERE user_id = ?', userId);
     const px = limit || stop || await lastPrice(symbol, userId);
-    if (qty * px > (a?.cash || 0) + 1e-6) throw bad(`Not enough paper cash ($${(a?.cash || 0).toFixed(2)})`, 409);
+    if (qty * px > (a?.cash || 0) + 1e-6) throw bad(shortBy(qty * px, a?.cash || 0), 409);
   }
   // The entry and its exits are saved together, so an entry can never fill without them.
   const id = await tx(async t => {

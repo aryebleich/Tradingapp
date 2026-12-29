@@ -15,7 +15,7 @@ import { registerBrokers } from './pages/brokers.js';
 import { registerProtect, getPasskey } from './pages/protect.js';
 import { registerAddons } from './pages/addons.js';
 import * as OD from './pages/orderdesk.js';
-import { riskSlot } from './riskpreview.js';
+import { riskSlot, liveChecks } from './riskpreview.js';
 import { stageButton, stageSlot, wireStage } from './pages/staging.js';
 import { bracketHtml, wireBracket } from './pages/brackets.js';
 import { marketStatus, marketState } from './market-calendar.js';
@@ -23,6 +23,7 @@ import { whenHtml, wireWhen, reviewAndSchedule } from './pages/when.js';
 import { startBell } from './pages/bell.js';
 import { registerStart } from './pages/start.js';
 import { initSearch } from './pages/search.js';
+import * as DP from './display.js'; // U-09: text size, spacing, contrast, motion
 import * as CMD from './pages/commands.js';
 import * as FX from './fx.js';
 import * as HK from './pages/hotkeys.js';
@@ -367,7 +368,7 @@ async function defaultAccount() {
 }
 
 // ---------- chart: the equity line, colored by gain/loss state (chartstates.js), drawing itself in ----------
-const calmMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const calmMotion = () => DP.calm();
 // Under charts other than the portfolio: what each color means (colorful mode only).
 function chartLegend(canvas, series, states, base) {
   if (!canvas.parentElement) return;
@@ -410,7 +411,7 @@ function drawChart(canvas, series, { base, compare, legend = true, dates = null,
   const ticks = axis && w >= 300 && h >= 120 ? niceTicks(lo, hi, Math.max(3, Math.min(6, Math.floor(h / 45)))) : [];
   if (ticks.length) { lo = Math.min(lo, ticks[0]); hi = Math.max(hi, ticks.at(-1)); }
   const tickFmt = axisFormat(ticks, unit);
-  g.font = '11px Inter, system-ui, sans-serif';
+  g.font = `${DP.fontPx(11)}px Inter, system-ui, sans-serif`;
   const gut = ticks.length ? Math.ceil(Math.max(...ticks.map(t => g.measureText(tickFmt(t)).width))) + 12 : 0;
   const pad = 10, padL = pad + gut, padR = pad + gut;
   const X = i => padL + (i / Math.max(series.length - 1, 1)) * (w - padL - padR), Y = v => pad + (1 - (v - lo) / (hi - lo)) * (h - 2 * pad);
@@ -430,7 +431,7 @@ function drawChart(canvas, series, { base, compare, legend = true, dates = null,
   const frame = t => {
     g.clearRect(0, 0, w, h);
     if (ticks.length) {
-      g.font = '11px Inter, system-ui, sans-serif'; g.fillStyle = C('--mu'); g.strokeStyle = C('--bd'); g.lineWidth = 1;
+      g.font = `${DP.fontPx(11)}px Inter, system-ui, sans-serif`; g.fillStyle = C('--mu'); g.strokeStyle = C('--bd'); g.lineWidth = 1;
       for (const t of ticks) {
         const y = Y(t); if (y < 4 || y > h - 4) continue;
         g.globalAlpha = 0.35; g.beginPath(); g.moveTo(padL, y); g.lineTo(w - padR, y); g.stroke(); g.globalAlpha = 1;
@@ -575,20 +576,25 @@ async function showUpgrade(feature) {
 // ---------- routing ----------
 // Pages of add-ons the user can switch off (Settings → Add-ons) leave the menu when off.
 const ADDON_PAGES = { brief: 'brief', taxpilot: 'taxPilot' };
-// The menu: the everyday pages always show; every other group starts folded and opens with its arrow.
-const CORE = [['dashboard', 'Home'], ['start', 'Get started'], ['earn', 'How to earn'], ['trade', 'Trade'], ['positions', 'Positions'], ['orders', 'Orders'], ['workspace', 'Workspace'], ['markets', 'Market overview'], ['funding', 'Plans & billing']]; // Plans & billing always shown (owner request)
+// The menu (U-02): Home and its few pages always show, then one group per job. A tool is in one group only.
+// Trade and Charts start open; the others open with their arrow. A group with a single page is a plain link.
+const EVERYDAY = ['dashboard', 'trade', 'positions', 'orders', 'workspace']; // loaded first in the background
+const CORE = [['dashboard', 'Home'], ['start', 'Get started'], ['earn', 'How to earn'], ['funding', 'Plans & billing']]; // Plans & billing always shown (owner request)
 // The owner's own business books (Admin only): payroll, invoices, bookkeeping and the rest.
 const BIZ_NAV = ['My business', [['business', 'Business dashboard'], ['invoices', 'Invoices & payments'], ['books', 'Bookkeeping'], ['bank', 'Bank & receipts'], ['inventory', 'Inventory'], ['payroll', 'Payroll'], ['bizreports', 'Financial reports']]];
 // The menu is organized by what members want to do (docs/archive/STRUCTURE_AUDIT.md). Pages that do one job
 // together are merged into one entry with tabs (HUBS below); every old address still works.
 const NAV = [
-  ['Research', [['analyze', 'Stock & fund analyzer'], ['research', 'Research & news'], ['scanner', 'Scanners'], ['ai', 'AI assistant'], ['calendar', 'Calendar & events']]],
-  ['Trade tools', [['daytrader', 'Day trading hub'], ['active', 'Active trading desk'], ['chart', 'Chart'], ['options', 'Options'], ['short', 'Short selling'], ['tradetools', 'Planning tools'], ['text', 'Phone & text']]],
-  ['Invest', [['wealth', 'Investing toolkit'], ['portfolios', 'Portfolios'], ['invest', 'Futures, bonds & more'], ['values', 'Values investing'], ['spend', 'Invest as you spend']]],
+  ['Trade', [['trade', 'Trade'], ['positions', 'Positions'], ['orders', 'Orders'], ['daytrader', 'Day trading hub'], ['active', 'Active trading desk'], ['short', 'Short selling'], ['tradetools', 'Planning tools'], ['text', 'Phone & text']]],
+  ['Charts', [['workspace', 'Workspace'], ['chart', 'Chart']]],
+  ['Scan', [['scanner', 'Scanners'], ['markets', 'Market overview']]],
+  ['Options', [['options', 'Options']]],
+  ['Research', [['analyze', 'Stock & fund analyzer'], ['research', 'Research & news'], ['ai', 'AI assistant'], ['calendar', 'Calendar & events']]],
   ['Automate', [['strategies', 'Strategies'], ['levtrio', 'Leveraged ETF trio'], ['bots', 'Bots'], ['signals', 'Alerts & signals'], ['schedule', 'Scheduled trades'], ['pairs', 'Pairs & stat arb'], ['marketplace', 'Marketplace'], ['developers', 'Developers']]],
-  ['Track & plan', [['insights', 'Performance'], ['riskview', 'Risk'], ['tax', 'Taxes'], ['money', 'All my money'], ['retirement', 'Retirement & IRAs']]],
-  ['Account & help', [['accounts', 'Accounts'], ['referrals', 'Invite & earn'], ['learn', 'Learning center'], ['security', 'Security & protection'], ['android', 'Android app'], ['inbox', 'Inbox'], ['settings', 'Settings']]],
+  ['Invest', [['wealth', 'Investing toolkit'], ['portfolios', 'Portfolios'], ['invest', 'Futures, bonds & more'], ['values', 'Values investing'], ['spend', 'Invest as you spend'], ['retirement', 'Retirement & IRAs']]],
+  ['Account', [['accounts', 'Accounts'], ['insights', 'Performance'], ['riskview', 'Risk'], ['tax', 'Taxes'], ['money', 'All my money'], ['referrals', 'Invite & earn'], ['learn', 'Learning center'], ['security', 'Security & protection'], ['android', 'Android app'], ['inbox', 'Inbox'], ['settings', 'Settings']]],
 ];
+const navOpen = () => { try { return JSON.parse(localStorage.getItem('qp_nav_open2')) || ['Trade', 'Charts']; } catch { return ['Trade', 'Charts']; } };
 // Merged pages: one menu entry, tabs across the pages that do the same job. The first tab is the
 // entry's own page (#/bots); the others live at #/<entry>/<tab> (#/bots/aibots), and their old
 // address (#/aibots) redirects there with its query string. Each tab is still its own page, so
@@ -966,7 +972,7 @@ async function render(opts) {
     const groups = ME.role === 'admin' ? [adminNav(), ...NAV] : NAV;
     if (EXTRAS.voice || $('#voiceBtn')) import('./pages/extras.js').then(m => m.voiceButton(shared)).catch(() => {});
     // Groups start folded; their arrow opens them (remembered). The group holding the current page opens.
-    const opened = [...(() => { try { return JSON.parse(localStorage.getItem('qp_nav_open') || '[]'); } catch { return []; } })(), ...$$('#nav .grp.sec[aria-expanded="true"]').map(b => b.dataset.g)];
+    const opened = [...navOpen(), ...$$('#nav .grp.sec[aria-expanded="true"]').map(b => b.dataset.g)];
     const START = await import('./pages/start.js').then(m => m.startDone()).catch(() => true);
     // The menu is built again only when something in it changes (page, plan, add-ons, trading mode):
     // a background refresh of the page never rebuilds it, so a tap on the menu is never lost.
@@ -977,6 +983,7 @@ async function render(opts) {
     const core = [...menuItems(CORE).filter(([k]) => k !== 'start' || ((!START || route === 'start') && helpOn())), ...(TOOL_KEYS.some(k => EXTRAS[k]) && !pageOff('extras') ? [['extras', 'My tools']] : [])];
     $('#nav').innerHTML = `<div class="navcore">${core.map(link).join('')}</div>` + groups.map(([g, items]) => { const list = menuItems(items).filter(([k]) => !(ADDON_PAGES[k] && ME.addons?.[ADDON_PAGES[k]] === false)), open = opened.includes(g) || list.some(([k]) => k === entry);
       if (!list.length) return '';
+      if (list.length === 1 && list[0][0] != null) return `<div class="navone">${link([list[0][0], g])}</div>`;
       return `<button type="button" class="grp sec" data-g="${esc(g)}" aria-expanded="${open}"><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span><span class="gname">${g}</span><span class="gcount" aria-hidden="true">${list.filter(([k]) => k != null).length}</span></button><div class="grpbody" ${open ? '' : 'hidden'}>${list.map(link).join('')}</div>`; }).join('')
       + (isPaid(ME) ? '' : `<a href="#/funding" class="upsell">${icon('star')}${ME.trialUsed ? 'Upgrade to Pro' : 'Try Pro free for 14 days'}</a>`)
       + `<div class="grp">${esc(ME.email)}</div><a href="#" id="navLogout">${icon('account')}Sign out</a>`
@@ -1046,8 +1053,8 @@ addEventListener('click', e => { const b = e.target.closest?.('#view [data-go]')
 $('#nav').addEventListener('click', e => {
   const b = e.target.closest('.grp.sec'); if (!b) return;
   const open = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', open); b.nextElementSibling.hidden = !open;
-  const set = new Set((() => { try { return JSON.parse(localStorage.getItem('qp_nav_open') || '[]'); } catch { return []; } })()); open ? set.add(b.dataset.g) : set.delete(b.dataset.g);
-  try { localStorage.setItem('qp_nav_open', JSON.stringify([...set])); } catch {}
+  const set = new Set(navOpen()); open ? set.add(b.dataset.g) : set.delete(b.dataset.g);
+  try { localStorage.setItem('qp_nav_open2', JSON.stringify([...set])); } catch {}
 });
 
 // ---------- loading every section in the background ----------
@@ -1109,7 +1116,7 @@ function prefetchAll() {
   const groups = ME.role === 'admin' ? [adminNav(), ...NAV] : NAV;
   const light = lightData();
   if (light && navigator.connection?.saveData && !topVisited(1).length) return skip();
-  const all = light ? [...CORE.slice(0, 5).map(([k]) => k), ...topVisited(6)] : [...CORE, ...groups.flatMap(g => g[1])].map(([k]) => k);
+  const all = light ? [...EVERYDAY, ...topVisited(6)] : [...EVERYDAY, ...[...CORE, ...groups.flatMap(g => g[1])].map(([k]) => k)];
   const list = [...new Set(all)].filter(k => routes[k] && !PF_SKIP.has(k) && !pageOff(k) && !(ADDON_PAGES[k] && ME.addons?.[ADDON_PAGES[k]] === false));
   if (!list.length) return skip();
   frame.dataset.used = '1';
@@ -1629,7 +1636,9 @@ routes.mfa = view => {
 // sign-ins), a tick box and, for upgrades, the word UPGRADE. Resolves with the fields or null.
 // onOpen({ dialog, ok }) lets a caller keep its part of the dialog up to date (Equalize positions);
 // the password, the tick box and the buttons stay the same for every caller.
-function reviewOrder({ account, title, rows = [], note = '', okText = 'Send the order', html = '' }) {
+// risk: { symbol, side, qty | notional, price?, stop?, target? } adds the costs, buying power, risk and checks (U-06).
+function reviewOrder({ account, title, rows = [], note = '', okText = 'Send the order', html = '', risk = null }) {
+  if (risk) html += riskSlot(api, { account, ...risk });
   const acct = (ACCTS?.list || []).find(a => a.id === account);
   const live = !!acct?.live;
   return new Promise(resolve => {
@@ -2009,7 +2018,7 @@ const ticketHtml = (a, symbol = 'SPY', { tools = false } = {}) => a.viewOnly ? v
       <div class="row qpx"><label class="qlim" hidden>Limit price<input name="limit_price" type="number" step="any" min="0"></label><label class="qstp" hidden>Stop price<input name="stop_price" type="number" step="any" min="0"></label><label class="qtif" hidden>Good for<select name="time_in_force"><option value="day">Today (Day)</option><option value="gtc">Until cancelled (GTC)</option></select></label></div>
       ${bracketHtml()}
       <label class="check qshort" hidden><input type="checkbox" name="allow_short"> ${state.account === 'paper' ? 'Sell short (practice money: no minimum balance)' : 'Sell short (I do not own it; margin account with $2,000+ needed)'}</label>
-      <div id="qGuide"></div><div id="qCost"></div><div id="qBear"></div>
+      <div id="qGuide"></div><div id="qCost"></div><div id="qChecks" aria-live="polite"></div><div id="qBear"></div>
       ${whenHtml({ locked: isPaid(ME) ? '' : 'Scheduled orders · ' + unlockLabel('Scheduled trades') })}
       <div id="qCard" class="qcard"></div>
       <button id="qPlace">Review order</button> ${stageButton()} <button type="button" class="ghost" id="quote">Quote</button><div class="err"></div>${stageSlot()}
@@ -2043,7 +2052,9 @@ function wireQuickTicket(t, view, a) {
     const all = $('#sellAll', t); if (all) all.onclick = () => { t.qty.value = d.holding.available ?? d.holding.qty; t.notional.value = ''; schedule(); };
     B.refresh();
   };
-  const schedule = () => { clearTimeout(tmr); st.stale = true; tmr = setTimeout(refresh, 300); };
+  // U-06: cost, buying power, risk and checks above the button while the order is typed.
+  const checks = liveChecks($('#qChecks', t), api, () => { const f = form(t), br = B.on() ? B.fields() : null; if (!f.symbol?.trim() || !(+f.qty > 0 || +f.notional > 0)) return null; return { account: state.account, symbol: f.symbol.trim().toUpperCase(), side: st.side, ...(+f.qty > 0 ? { qty: +f.qty } : { notional: +f.notional }), price: +f.limit_price || +f.stop_price || undefined, ...(br ? { stop: br.stop_loss?.stop_price, target: br.take_profit?.limit_price } : {}) }; });
+  const schedule = () => { clearTimeout(tmr); st.stale = true; tmr = setTimeout(refresh, 300); checks(); };
   // The target and the stop sent with a buy, and the saved templates (BRKT-01).
   const B = wireBracket(t, { api, account: () => state.account, side: () => st.side, type: () => st.type, price: () => st.last, equity: () => +a.equity || 0, money: () => +a.cash || 0, onFill: () => schedule(), onLayout: () => layout() });
   const layout = () => {
@@ -2200,7 +2211,7 @@ lazyRoutes(() => import('./pages/admin-ops.js'), 'registerAdminOps', shared, ["a
 lazyRoutes(() => import('./pages/sections.js'), 'registerSections', { ...shared, redrawMenu: () => { render.navKey = null; render({ quiet: true }); } }, ['admin-sections']); // SECT-01
 watchLinks(hrefOff, () => !!ME?.hide?.length);
 // Search lists every tab of a merged page too, under its new address and "Group › Entry".
-initSearch({ ...shared, hrefOff }, [['Main', [...CORE, ['extras', 'My tools'], ['speedlab', 'Speed lab']]], ...NAV.flatMap(([g, items]) => [[g, items.filter(([k]) => !HUBS[k])],
+initSearch({ ...shared, hrefOff, uid: () => ME?.id, settings: () => [...new Set([...SET_SECTIONS.flatMap(x => x[2]), 'When the app opens'])].filter(n => n !== 'Settings in their own pages').map(n => ({ name: n, url: MOVED[n] ? `#/${MOVED[n][0]}` : `#/settings?find=${encodeURIComponent(n)}`, where: MOVED[n]?.[1] || 'Settings' })) }, [['Main', [...CORE, ['extras', 'My tools'], ['speedlab', 'Speed lab']]], ...NAV.flatMap(([g, items]) => [[g, items.filter(([k]) => !HUBS[k])],
   ...items.filter(([k]) => HUBS[k]).map(([k, t]) => [`${g} › ${t}`, HUBS[k][1].map(([x, xt]) => [hubHref(k, x).slice(2), x === k ? t : xt])])])]);
 // My tools: the optional features that have a page.
 routes.extras = async (view, q) => (await import('./pages/extras.js')).page(view, q, shared);
@@ -2214,7 +2225,7 @@ routes.extras = async (view, q) => (await import('./pages/extras.js')).page(view
 // Settings in sections: optional features first, then how it looks, trading and taxes, sign-in
 // and security, connections, your data. Each card keeps its form and its buttons; only its place changes.
 const SET_SECTIONS = [
-  ['look', 'Display and language', ['Settings in their own pages', 'Help for beginners', 'Page guides', 'News pop-ups', 'Portfolio numbers', 'Chart colors', 'Calm mode', 'Language']],
+  ['look', 'Display and language', ['Settings in their own pages', 'Theme', 'Text size, spacing and contrast', 'Help for beginners', 'Page guides', 'News pop-ups', 'Portfolio numbers', 'Chart colors', 'Calm mode', 'Language']],
   ['trade', 'Trading and taxes', ['Taxes', 'Add-ons']],
   ['signin', 'Sign-in and security', ['Password', 'Add a password', 'Two-factor authentication', 'Passkeys', 'Phone for SMS & hotline']],
   ['history', 'Sessions and security log', ['Active sessions', 'Security log']],
@@ -2271,6 +2282,8 @@ function addGear(view, route) {
     (movedCards[0]?.parentElement || view).prepend(note);
     view.prepend(note);
   }
+  // U-09: the whole app's text size, spacing, contrast and motion, next to the theme.
+  if (!$('#displayCard', view)) { const dc = DP.displayCard({ esc, onChange: v => api('/prefs/display', { method: 'PUT', body: { value: v } }).catch(() => {}) }), th = $('#themeCard', view); th ? th.after(dc) : view.prepend(dc); }
   const cards = $$('.card', view).filter(c => !c.classList.contains('pguide') && (c.parentElement === view || (c.parentElement.classList.contains('grid') && c.parentElement.parentElement === view)));
   const title = c => (c.querySelector('h2')?.textContent || '').trim();
   const secs = [['extras', 'Optional features', []], ...SET_SECTIONS.map(([id, t, names]) => [id, t, cards.filter(c => names.includes(title(c)))])];
@@ -2292,6 +2305,12 @@ function addGear(view, route) {
   $$('[data-sec]', nav).forEach(b => (b.onclick = () => $('#' + b.dataset.sec, view)?.scrollIntoView({ behavior: 'smooth', block: 'start' })));
   await (await import('./pages/extras.js')).settingsCard(shared, $('#set-extras .set-extras', view)).catch(e => console.warn('extras', e));
 }; }
+// Search → a setting (#/settings?find=Theme): the card scrolls into view and is marked for a moment.
+function findSetting(view, name) {
+  if (!name) return;
+  const c = $$('.card', view).find(x => (x.querySelector('h2')?.textContent || '').trim() === name); if (!c) return;
+  c.classList.add('foundcard'); c.tabIndex = -1; c.scrollIntoView({ block: 'start' }); c.focus({ preventScroll: true }); setTimeout(() => c.classList.remove('foundcard'), 2500);
+}
 startBell(shared);
 FX.watchAlerts(api, { enabled: () => !!ME && !PREFETCH });
 if (!PREFETCH) HK.startHotkeys(shared); // trading hotkeys, off until turned on (#/active)
@@ -2365,6 +2384,7 @@ lazyRoutes(() => import('./pages/growth.js'), 'registerGrowth', shared, ["divers
   el.innerHTML = `<h2>When the app opens</h2><label class="chk"><input type="checkbox" ${localStorage.getItem('qp_home_first') === '1' ? '' : 'checked'}> Open the page I used last</label><p class="mu">On this device, for 12 hours. Otherwise it opens on Home.</p>`;
   el.querySelector('input').onchange = e => { try { e.target.checked ? localStorage.removeItem('qp_home_first') : localStorage.setItem('qp_home_first', '1'); } catch {} };
   ($('.set-sec .set-one, .set-sec .grid', view) || view).append(el);
+  findSetting(view, q?.get('find'));
 }; }
 // Static files are cached for instant repeat visits (sw.js); pages and data always come fresh.
 if (!PREFETCH && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
@@ -2381,6 +2401,8 @@ if (!PREFETCH) { pfFrameEarly(); setTimeout(() => prefetchAll(), 3000); }
   await startI18n().catch(e => console.warn('i18n', e));
   // Signed in: the language saved to the account wins over this device's choice (it is saved there whenever it changes).
   if (localStorage.getItem('qp_me')) fetch('/api/prefs/lang', { headers: { 'X-Requested-With': 'qp' } }).then(r => (r.ok ? r.json() : null)).then(r => { const v = r?.value; if (v && v !== currentLang() && LANGS[v]) setLangHere(v).then(() => render()); }).catch(() => {});
+  // A new device starts with the display choices saved to the account; a choice made on this device wins.
+  if (localStorage.getItem('qp_me') && !DP.hasOwn()) fetch('/api/prefs/display', { headers: { 'X-Requested-With': 'qp' } }).then(r => (r.ok ? r.json() : null)).then(r => { if (r?.value && !DP.hasOwn()) DP.set(r.value); }).catch(() => {});
   let me = null;
   const known = (() => { try { return JSON.parse(localStorage.getItem('qp_me') || 'null'); } catch { return null; } })();
   const getMe = () => fetch('/api/auth/me', { headers: { 'X-Requested-With': 'qp' } }).then(r => (r.ok ? r.json() : null)).catch(() => null);

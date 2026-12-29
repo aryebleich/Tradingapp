@@ -1,3 +1,4 @@
+import { fontPx } from '../display.js';
 import { unlockLabel } from '../paid-controls.js';
 // Analysis & money: portfolio insights (time-weighted return, P/L by symbol and strategy, the
 // trade journal, live-vs-expected execution, what-if), risk guardrails and the kill switch, values
@@ -26,7 +27,7 @@ function bars(canvas, rows) {
   if (!rows.length) { g.fillStyle = C('--mu'); canvasNote(g, 'No data yet'); return; }
   const max = Math.max(...rows.map(r => Math.abs(r.v)), 1e-9), bw = (w - 20) / rows.length, y0 = h / 2;
   g.strokeStyle = C('--bd'); g.beginPath(); g.moveTo(0, y0); g.lineTo(w, y0); g.stroke();
-  g.font = '11px Inter, system-ui, sans-serif'; g.textAlign = 'center';
+  g.font = `${fontPx(11)}px Inter, system-ui, sans-serif`; g.textAlign = 'center';
   rows.forEach((r, i) => {
     const x = 10 + i * bw, bh = (Math.abs(r.v) / max) * (h / 2 - 22);
     g.fillStyle = r.v >= 0 ? C('--gr') : C('--rd'); g.fillRect(x + bw * 0.18, r.v >= 0 ? y0 - bh : y0, bw * 0.64, bh);
@@ -88,7 +89,7 @@ async function whyTab(view, head, account) {
 // The journal coach (AITOOLS-02): this week against last, then each pattern with the number of trades behind it.
 async function coachTab(view, head, account) {
   const d = await H.api('/insights/coach?account=' + encodeURIComponent(account)), w = d.thisWeek, l = d.lastWeek;
-  const wk = (k, x) => stat(k, `${H.money(x.pnl)}<small class="mu" style="display:block;font-weight:400;font-size:12px">${x.trades} closed · ${x.wins} gained · ${x.losses} lost</small>`, H.cls(x.pnl));
+  const wk = (k, x) => stat(k, `${H.money(x.pnl)}<small class="mu" style="display:block;font-weight:400;font-size:var(--t-xs)">${x.trades} closed · ${x.wins} gained · ${x.losses} lost</small>`, H.cls(x.pnl));
   const icon = { warn: '⚠', good: '✓', info: 'ℹ' };
   view.innerHTML = `${head}<div class="stats">${wk('This week', w)}${wk('Last week', l)}${stat('All closed trades', d.trades)}</div>
     ${d.autos?.length ? `<div class="card"><h2>What your automations did this week</h2><ul class="whylist">${d.autos.map(a => `<li><div class="why-h"><b>${H.esc(a.name)}</b> <span>${a.buys} bought, ${a.sells} sold</span>${a.closed ? ` <span class="${H.cls(a.pnl)}">${H.money(a.pnl)} on ${a.closed} closed</span>` : ''}</div><p>Latest: ${tradeLine(a.last)} ${H.esc(a.last.text)}</p></li>`).join('')}</ul><p><a href="#/insights?tab=why&account=${encodeURIComponent(account)}">See the reason for every trade</a></p></div>` : ''}

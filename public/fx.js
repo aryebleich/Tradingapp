@@ -14,8 +14,9 @@
 //  • while the user scrolls or swipes, the turning borders pause (passive listeners: never delay touch);
 //  • on touch screens and low-end devices (fx-lite) the borders stand still, without blur;
 //  • a price flashes at most once a second, and only a few at once (no strobing, WCAG 2.3.1).
+import { calm as noMotion } from './display.js';
 import { hub } from './live-prices.js';
-const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduced = () => noMotion();
 const calm = () => typeof document !== 'undefined' && document.body?.classList.contains('calm');
 const safe = fn => function (...a) { try { return fn.apply(this, a); } catch { return undefined; } };
 const root = () => (typeof document !== 'undefined' ? document.documentElement : null);

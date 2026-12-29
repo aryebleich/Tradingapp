@@ -1,5 +1,6 @@
 // WS-01: draws every chart type of the Workspace on a canvas. draw(cv, d, view, o) → what the pointer is over.
 // d: { sym, tf, bars, ohlc, others: [{ sym, bars }] }; view: { n, end } = the bars on screen; o: { kind, ind, log, vol, mouse, ext }.
+import { fontPx } from './display.js';
 import * as W from './ws-core.js';
 import { computeKept } from './indicators.js';
 const PAL = ['#2563eb', '#f97316', '#8b5cf6', '#14b8a6', '#e11d48', '#ca8a04'], MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -25,7 +26,7 @@ export function rowsOf(kind, d) {
 export function draw(cv, d, view, o) {
   const dpr = globalThis.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight; if (w < 40 || h < 40) return null;
   if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
-  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); g.font = '11px Inter, system-ui, sans-serif'; g.lineJoin = 'round';
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); g.font = `${fontPx(11)}px Inter, system-ui, sans-serif`; g.lineJoin = 'round';
   const css = getComputedStyle(document.documentElement), C = k => css.getPropertyValue(k).trim(), up = C('--gr'), dn = C('--rd'), ac = C('--ac'), mu = C('--mu'), bd = C('--bd'), tx = C('--tx');
   const say = s => { g.fillStyle = mu; g.textAlign = 'center'; const words = s.split(' '); let line = '', y = h / 2 - 6; for (const q of words) { if (g.measureText(line + q).width > w - 24 && line) { g.fillText(line, w / 2, y); y += 16; line = ''; } line += q + ' '; } g.fillText(line, w / 2, y); return { text: '' }; };
   const kind = o.kind, tint = (v, m) => { g.globalAlpha = 0.12 + 0.78 * Math.min(1, Math.abs(v) / m); g.fillStyle = v >= 0 ? up : dn; };

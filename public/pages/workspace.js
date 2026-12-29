@@ -162,7 +162,7 @@ async function workspace(view) {
       H.$$('[data-s]', f).forEach(x => (x.onclick = () => { side = x.dataset.s; H.$$('[data-s]', f).forEach(y => { y.classList.toggle('on', y === x); y.setAttribute('aria-pressed', String(y === x)); }); }));
       H.act(f.querySelector('button:not([type])'), async () => {
         const v = H.form(f); if (!(+v.notional > 0)) throw new Error('Enter an amount in dollars.');
-        if (!(await H.reviewOrder({ account: v.account, title: `${side === 'buy' ? 'Buy' : 'Sell'} ${p.s}`, rows: [['Amount', H.money(+v.notional)], ['Order type', 'Market']], note: v.account === 'smart' ? 'Smart route picks one of your accounts. It can be a real-money account.' : 'A market order fills at the next price, which can differ from the last one.' }))) return '';
+        if (!(await H.reviewOrder({ account: v.account, title: `${side === 'buy' ? 'Buy' : 'Sell'} ${p.s}`, rows: [['Amount', H.money(+v.notional)], ['Order type', 'Market']], risk: v.account === 'smart' ? null : { symbol: p.s, side, notional: +v.notional }, note: v.account === 'smart' ? 'Smart route picks one of your accounts. It can be a real-money account.' : 'A market order fills at the next price, which can differ from the last one.' }))) return '';
         const r = await H.api('/orders', { body: { symbol: p.s, side, notional: v.notional, account: v.account } }); acct = null; for (const q of board().panels) if (['positions', 'orders', 'posmap', 'alloc', 'posbars', 'equity'].includes(q.t)) fill(q, true);
         return `${r.status}${r.routedTo ? ' at ' + r.routedTo : ''}${r.notes?.length ? '. ' + r.notes.join(' ') : ''}`;
       }, f.querySelector('.err'));

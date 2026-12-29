@@ -124,6 +124,8 @@ const ROWS = [
   ['Loss', 'Pérdida', 'Perte', 'Verlust', 'Prejuízo', 'Убыток', 'הפסד', 'الخسارة', '亏损'],
   ['All accounts', 'Todas las cuentas', 'Tous les comptes', 'Alle Konten', 'Todas as contas', 'Все счета', 'כל החשבונות', 'كل الحسابات', '所有账户'],
   // The menu by what members want to do (2026-11-18): groups and merged pages.
+  ['Charts', 'Gráficos', 'Graphiques', 'Charts', 'Gráficos', 'Графики', 'גרפים', 'الرسوم البيانية', '图表'],
+  ['Scan', 'Buscar', 'Scanner', 'Scannen', 'Buscar', 'Сканирование', 'סריקה', 'المسح', '扫描'],
   ['Research', 'Investigación', 'Recherche', 'Recherche', 'Pesquisa', 'Исследования', 'מחקר', 'البحث', '研究'],
   ['Trade tools', 'Herramientas de trading', 'Outils de trading', 'Handelswerkzeuge', 'Ferramentas de negociação', 'Торговые инструменты', 'כלי מסחר', 'أدوات التداول', '交易工具'],
   ['Invest', 'Invertir', 'Investir', 'Investieren', 'Investir', 'Инвестиции', 'השקעות', 'الاستثمار', '投资'],

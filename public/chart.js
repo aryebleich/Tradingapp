@@ -7,6 +7,7 @@ import { analyze, oiLevelLines, OI_LINE_NOTE } from './chartai.js';
 import { canvasNote } from './i18n.js';
 import { freshBadge } from './fresh.js';
 import { INDICATORS, GROUPS, byId, computeKept } from './indicators.js';
+import { fontPx } from './display.js';
 import * as CS from './chartsync.js';
 import { lineAt, cleanLine, sameLine } from './trendline.js';
 import { run as runScript, backtest as scriptBacktest, EXAMPLE as SCRIPT_EXAMPLE } from './script.js';
@@ -102,6 +103,8 @@ const DEF = { tf: '1Day', layout: 1, studies: [], symbols: ['SPY', 'QQQ', 'AAPL'
 async function chartPage(view, q) {
   const cfg = { ...DEF, ...load('qp_chart', {}) }; cfg.ind = { ...DEF.ind, ...cfg.ind }; cfg.studies = (cfg.studies || []).filter(x => byId(x.id)); cfg.link = CS.links(cfg); cfg.tfs = Array.isArray(cfg.tfs) ? cfg.tfs.map(t => (CS.tfOk(t) ? t : cfg.tf)) : [];
   if (q.get('symbol') && CS.symOk(q.get('symbol').toUpperCase())) { cfg.symbols[0] = q.get('symbol').toUpperCase(); if (cfg.link.symbol) cfg.symbols = cfg.symbols.map(() => cfg.symbols[0]); }
+  // Search → an indicator (#/chart?add=rsi): it is added to the chart, once.
+  if (byId(q.get('add')) && !cfg.studies.some(x => x.id === q.get('add')) && cfg.studies.length < 12) { cfg.studies.push({ id: q.get('add'), params: {} }); keep('qp_chart', cfg); }
   if (q.get('layout')) cfg.layout = +q.get('layout');
   // Charts per layout: 1 on Starter, 4 on the paid plan (src/billing/sale.js).
   const me = H.me(), maxLayout = (me?.role === 'admin' && !me?.previewPlan) || H.paid() ? 4 : 1;
@@ -491,7 +494,7 @@ class Panel {
     const z = b.at(-1), stamp = `${b.length}:${z.t}:${z.c}`;
     if (this.calc?.b !== b || this.calc.stamp !== stamp) this.calc = { b, stamp, m: {}, c: b.map(x => x.c) };
     const c = this.calc.c, m0 = this.calc.m, K = (k, f) => (m0[k] ??= f());
-    g.font = '11px Inter, system-ui, sans-serif';
+    g.font = `${fontPx(11)}px Inter, system-ui, sans-serif`;
     // grid + price axis
     g.strokeStyle = C('--bd'); g.fillStyle = C('--mu'); g.lineWidth = 1; g.textAlign = 'left';
     // Round price levels that follow the prices on screen, labelled on both sides.
@@ -521,14 +524,14 @@ class Panel {
       const R = this.reg;
       for (let i = G.from; i < G.to; i++) if (R.state[i]) { g.fillStyle = R.state[i] === 'bull' ? 'rgba(34,197,94,.07)' : 'rgba(239,68,68,.08)'; g.fillRect(G.X(i) - G.bw / 2, G.top, G.bw + 0.5, G.priceH - G.top); }
       line(g, G, R.s200, '#64748b', 1.6);
-      g.font = '10.5px Inter, system-ui, sans-serif'; g.textAlign = 'center';
+      g.font = `${fontPx(10.5)}px Inter, system-ui, sans-serif`; g.textAlign = 'center';
       for (const m of R.marks) {
         if (m.i < G.from || m.i >= G.to) continue;
         const X = G.X(m.i), up = m.kind === 'golden' || m.kind === 'bull', y = up ? G.Y(b[m.i].l ?? c[m.i]) + 22 : G.Y(b[m.i].h ?? c[m.i]) - 16;
         g.fillStyle = up ? '#16a34a' : '#dc2626'; g.beginPath(); g.arc(X, y, 4, 0, 7); g.fill();
         g.fillText(m.label, X, up ? y + 14 : y - 7);
       }
-      g.font = '11px Inter, system-ui, sans-serif';
+      g.font = `${fontPx(11)}px Inter, system-ui, sans-serif`;
     }
     // candles (or a line for close-only data)
     if (this.ohlc) {
@@ -653,7 +656,7 @@ class Panel {
 function drawAi(g, G, bars, L, C) {
   if (!L || !bars.length) return;
   const X = t => G.X(idx(bars, t)), right = G.w - G.axis, tone = bias => (bias === 'bull' ? '#16a34a' : bias === 'bear' ? '#dc2626' : '#7c3aed');
-  g.save(); g.font = '11px system-ui, sans-serif';
+  g.save(); g.font = `${fontPx(11)}px system-ui, sans-serif`;
   for (const z of L.zones || []) {
     const y1 = G.Y(z.hi), y2 = G.Y(z.lo), x = Math.max(G.axisL, X(z.from));
     g.fillStyle = z.kind === 'support' ? 'rgba(22,163,74,.10)' : 'rgba(220,38,38,.10)'; g.fillRect(x, y1, right - x, Math.max(2, y2 - y1));
@@ -678,7 +681,7 @@ function drawAi(g, G, bars, L, C) {
 }
 function drawOiLines(g, G, lines, C) {
   if (!lines.length) return;
-  const right = G.w - G.axis; g.save(); g.font = '11px system-ui, sans-serif'; g.lineWidth = 1.2; g.setLineDash([6, 4]);
+  const right = G.w - G.axis; g.save(); g.font = `${fontPx(11)}px system-ui, sans-serif`; g.lineWidth = 1.2; g.setLineDash([6, 4]);
   for (const l of lines) {
     const y = G.Y(l.price); if (y < G.top || y > G.priceH) continue;
     g.strokeStyle = l.color; g.beginPath(); g.moveTo(G.axisL, y); g.lineTo(right, y); g.stroke();

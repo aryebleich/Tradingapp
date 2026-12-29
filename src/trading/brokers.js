@@ -1,4 +1,5 @@
 // Market data + broker adapters: Alpaca (paper/live) and the built-in paper simulator.
+import { shortBy } from './ordererrors.js';
 import { cleanWhy } from './why.js';
 import { credRow } from '../core/memo.js';
 import * as DS from '../market/datasources.js';
@@ -453,7 +454,7 @@ async function sendOrder(userId, account, symbol, side, q, n, source, order) {
     if (side === 'buy') {
       const a = await one('SELECT cash FROM paper_accounts WHERE user_id = ?', userId);
       const marginRoom = margin ? await roomIn(t.all, a.cash) : 0;
-      if (qty * price > Math.max(a.cash, margin ? marginRoom : 0) + 1e-6) throw new Error(margin ? `Not enough buying power ($${Math.max(a.cash, marginRoom).toFixed(2)} with margin)` : `Not enough paper cash ($${a.cash.toFixed(2)}). Switch on margin for this account to borrow.`);
+      if (qty * price > Math.max(a.cash, margin ? marginRoom : 0) + 1e-6) throw new Error(margin ? shortBy(qty * price, Math.max(a.cash, marginRoom)) : `${shortBy(qty * price, a.cash)} This is practice money. You can switch on margin for this account to borrow.`);
     } else {
       const p = await one("SELECT qty FROM positions WHERE user_id = ? AND account = 'paper' AND symbol = ?", userId, symbol);
       const held = p?.qty || 0;

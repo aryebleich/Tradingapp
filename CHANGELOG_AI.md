@@ -4,6 +4,15 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-29 · Claude · PRO-03: design and navigation (U-01, U-02, U-04, U-06, U-09)
+
+- U-01: about 35 different font sizes became one scale of 12, and 20 corner sizes became 5. Green and red now mean gains and losses (and buy and sell); done, connected and switched on are teal. Three line-height tokens had a wrong unit; fixed.
+- U-02: the menu is Home, Trade, Charts, Scan, Options, Research, Automate, Invest and Account, each tool in one place. Trade and Charts start open. Admin → Sections follows the same groups. No page was removed and every address still works.
+- U-04: the search also finds indicators (Enter adds one to the chart), settings (it opens and marks the card) and help articles, and shows what was opened last. Names come before related words. The recent list is per account and is cleared at sign-out.
+- U-06: the ticket shows estimated cost, buying power after, the loss at the stop and a list of checks above the button; the Workspace ticket and live hotkeys show them in the review. Refusals say what to change: "You need $312 more buying power". On the practice account with margin on, buying power counts the margin.
+- U-09: Settings → Display: text size (5), spacing (3), high contrast (7:1) and reduced motion, on every page and on charts. A new device starts with the choices saved to the account.
+- Tests: test/display.test.js. Rollback: revert the commit.
+
 ## 2026-12-29 · Claude · PRO-02: speed (P-01, P-02, P-03, P-05, P-10)
 
 - P-01: a usage count on every page visit was emptying everything the app remembered, so pages loaded in the background were loaded again. Fixed: a page opened before draws at once from its saved numbers, with a "Last updated" line while new ones load, and "Try again" if they don't. The app opens on the page used last (12 hours, this device; Settings turns it off). On a slow connection, or during a server restart, the saved app page opens after 0.6 s.

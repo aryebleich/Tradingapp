@@ -24,10 +24,10 @@ function resultHtml(r) {
       <div class="stat"><span>Profit factor</span><b>${num(m.profitFactor)}</b></div>
       <div class="stat"><span>Time in market</span><b>${num(m.exposure, 0)}%</b></div>
     </div>
-    <canvas id="btc"></canvas><p class="mu" style="font-size:12px">Colored line: strategy. Grey: buy & hold. Dashed: starting capital. ${r.holding ? 'Currently in a position.' : 'Currently flat.'}</p></div>
+    <canvas id="btc"></canvas><p class="mu" style="font-size:var(--t-xs)">Colored line: strategy. Grey: buy & hold. Dashed: starting capital. ${r.holding ? 'Currently in a position.' : 'Currently flat.'}</p></div>
   <div class="grid">
     ${p ? `<div class="card"><h2>Projected next-year return</h2>
-      <p class="mu" style="font-size:13px">2,000 simulated years built by resampling this strategy's own daily returns. A range of outcomes, not a promise.</p>
+      <p class="mu" style="font-size:var(--t-sm)">2,000 simulated years built by resampling this strategy's own daily returns. A range of outcomes, not a promise.</p>
       <div class="stats">
         <div class="stat"><span>Bad year (5th pct)</span><b class="${cls(p.p5)}">${pct(p.p5)}</b></div>
         <div class="stat"><span>Typical (median)</span><b class="${cls(p.median)}">${pct(p.median)}</b></div>
@@ -35,8 +35,8 @@ function resultHtml(r) {
         <div class="stat"><span>Chance of a loss</span><b>${num(p.probLoss, 0)}%</b></div>
       </div>
       ${p.odds ? `<h3>Odds of a deep drop within the year</h3><table class="slim"><tr><th>Falls this far from its high</th><th class="num">Chance</th></tr>${[10, 20, 30, 50].map(x => `<tr><td>${x}%${x === 50 ? ' (half gone, "ruin")' : ''}</td><td class="num">${p.odds[x] > 0 && p.odds[x] < 1 ? 'under 1' : num(p.odds[x], 0)}%</td></tr>`).join('')}</table>
-      <p class="mu" style="font-size:13px">The typical simulated year falls ${num(p.typicalDrop, 1)}% at its worst. A 50% loss needs a 100% gain to recover. The simulation only knows days that were in this test, so a worse market than those can do more damage.</p>` : ''}</div>` : ''}
-    ${w ? `<div class="card"><h2>Walk-forward check</h2><p class="mu" style="font-size:13px">Beat buy & hold in ${num(w.beatRate, 0)}% of out-of-sample periods.</p>
+      <p class="mu" style="font-size:var(--t-sm)">The typical simulated year falls ${num(p.typicalDrop, 1)}% at its worst. A 50% loss needs a 100% gain to recover. The simulation only knows days that were in this test, so a worse market than those can do more damage.</p>` : ''}</div>` : ''}
+    ${w ? `<div class="card"><h2>Walk-forward check</h2><p class="mu" style="font-size:var(--t-sm)">Beat buy & hold in ${num(w.beatRate, 0)}% of out-of-sample periods.</p>
       <div class="tablewrap"><table><tr><th>Period</th><th>Strategy</th><th>Buy & hold</th><th>Max DD</th></tr>
       ${w.folds.map(x => `<tr><td>${esc(x.from)} → ${esc(x.to)}</td><td class="${cls(x.ret)}">${pct(x.ret)}</td><td class="${cls(x.bh)}">${pct(x.bh)}</td><td>-${num(x.dd, 1)}%</td></tr>`).join('')}</table></div></div>` : ''}
   </div>
@@ -81,7 +81,7 @@ export function registerLabs(own, kit) {
         <label>Trading costs<select id="costSet"><option value="">My own number</option>${COSTS.map(([n, v]) => `<option value="${v}" ${+(s.cost ?? 0.15) === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
         <label>Cost per side %<input name="cost" type="number" step="any" min="0" value="${esc(s.cost ?? 0.15)}"></label>
       </div>
-      <p class="mu" style="font-size:12px">Indicators: Close, SMA(n), EMA(n), RSI(n), BBU(n,k), BBL(n,k), HIGH(n), LOW(n), ROC(n), MACD(f,s), MACDSIG(f,s,sig). Ops: &gt; &lt; &gt;= &lt;= crosses_above crosses_below.
+      <p class="mu" style="font-size:var(--t-xs)">Indicators: Close, SMA(n), EMA(n), RSI(n), BBU(n,k), BBL(n,k), HIGH(n), LOW(n), ROC(n), MACD(f,s), MACDSIG(f,s,sig). Ops: &gt; &lt; &gt;= &lt;= crosses_above crosses_below.
       Optimizer: put choices in braces, e.g. <code>SMA({10,20,50}) crosses_above SMA({100,200})</code>.</p>
       <button>Run backtest</button> <button type="button" class="ghost" id="save">Save strategy</button> <span class="mu small-print" id="optCost" hidden></span><div class="err"></div>
     </form>

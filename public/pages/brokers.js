@@ -31,14 +31,14 @@ async function brokers(view, q) {
     ${list.map(b => `
     <div class="card lib" data-b="${b.id}"><div class="libhead"><h3>${H.esc(b.name)}</h3>${b.connected ? `<span class="pill pos">Connected${b.live ? ' · live' : ' · test'}${b.account ? ' · …' + H.esc(b.account) : ''}</span>` : '<span class="pill">Not connected</span>'}</div>
       <p class="about">${H.esc(b.about)}</p>
-      ${b.connected ? `<div class="sum mu" style="font-size:13px">Loading balance…</div><div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="ghost" data-dis>Disconnect</button></div><div class="err"></div>`
+      ${b.connected ? `<div class="sum mu" style="font-size:var(--t-sm)">Loading balance…</div><div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="ghost" data-dis>Disconnect</button></div><div class="err"></div>`
         : b.kind === 'token' ? `<form>${b.fields.map(f => f.type === 'checkbox' ? `<label class="chk2"><input type="checkbox" name="${f.k}"> ${H.esc(f.label)}</label>` : `<label>${H.esc(f.label)}<input name="${f.k}" type="${f.secret ? 'password' : 'text'}" autocomplete="off"></label>`).join('')}<button>Connect ${H.esc(b.name)}</button><div class="err"></div></form>`
         : b.available ? `${b.id === 'tradestation' ? '<label class="chk2"><input type="checkbox" data-sim> Use the TradeStation simulator</label>' : ''}<button type="button" data-oauth>Sign in with ${H.esc(b.name)}</button><div class="err"></div>`
-        : `<p class="mu" style="font-size:13px">Not available yet on this server: the owner needs to register a ${H.esc(b.name)} developer app first.</p>`}
+        : `<p class="mu" style="font-size:var(--t-sm)">Not available yet on this server: the owner needs to register a ${H.esc(b.name)} developer app first.</p>`}
     </div>`).join('')}
   </div>
   <div id="snapSlot"></div>
-  <p class="mu" style="font-size:12px">Keys and tokens are encrypted before they are stored, and you can disconnect at any time (also revoke access at the broker). Orders on these brokerages are whole shares only. Live accounts trade real money.</p>`;
+  <p class="mu" style="font-size:var(--t-xs)">Keys and tokens are encrypted before they are stored, and you can disconnect at any time (also revoke access at the broker). Orders on these brokerages are whole shares only. Live accounts trade real money.</p>`;
   import('./snap.js').then(m => m.snapCard(H.$('#snapSlot', view), H)).catch(() => {}); // SNAP-01
   for (const card of H.$$('[data-b]', view)) {
     const id = card.dataset.b, f = H.$('form', card);

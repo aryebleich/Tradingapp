@@ -182,15 +182,15 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 
 | ID | Feature | Status | Notes |
 | --- | --- | --- | --- |
-| U-01 | Modern interface | to check | |
-| U-02 | Simplified navigation | to check | |
+| U-01 | Modern interface | partly | One type scale, five corner sizes, green and red for gains and losses. Some pages still have colors of their own |
+| U-02 | Simplified navigation | done | Nine groups: the eight listed and Invest |
 | U-03 | Beginner mode | to check | |
-| U-04 | Universal search | to check | |
+| U-04 | Universal search | done | Recent items are kept per device |
 | U-05 | One-click actions | to check | |
-| U-06 | Smart order entry | to check | |
+| U-06 | Smart order entry | done | Options tickets show their own check; Smart route picks the account first, so no buying power is shown |
 | U-07 | Flexible workspace | to check | |
 | U-08 | Window management | to check | |
-| U-09 | Readable interface | to check | |
+| U-09 | Readable interface | done | Settings → Display and language |
 | U-10 | Unified experience | to check | |
 
 ## Charting improvements

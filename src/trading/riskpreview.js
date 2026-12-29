@@ -7,6 +7,7 @@
 //    3x fund at three times its value;
 //  - a dry run of the member's own risk rules (checkOrder), so a refusal is seen before the order is sent.
 import { LEVERAGED, RISK_NOTE } from './leveraged.js';
+import { shortBy } from './ordererrors.js';
 
 const LEV = new Map(LEVERAGED.map(x => [x[0], x[2]]));
 export const leverageOf = s => LEV.get(String(s || '').toUpperCase()) || 1;
@@ -52,7 +53,8 @@ export function widensStop(order, change, held) {
 }
 
 // The numbers. acct: accountSummary's shape. vol: annualized 20-day volatility in %.
-export function previewOf({ symbol, side = 'buy', qty, entry, stop = null, target = null, acct, vol = null, riskPct = 0, stopFrom = null }) {
+// power: what the account can still spend (its buying power); left out when the account doesn't say.
+export function previewOf({ symbol, side = 'buy', qty, entry, stop = null, target = null, acct, vol = null, riskPct = 0, stopFrom = null, power = null }) {
   const buy = side !== 'sell', crypto = symbol.includes('/'), equity = +acct.equity || 0, held = +(acct.positions || []).find(p => p.symbol === symbol)?.qty || 0;
   const value = qty * entry, closing = buy ? Math.min(qty, Math.max(0, -held)) : Math.min(qty, Math.max(0, held)), opening = +(qty - closing).toFixed(9);
   const kind = opening > 0 ? (buy ? 'long' : 'short') : 'close', openValue = opening * entry;
@@ -73,6 +75,9 @@ export function previewOf({ symbol, side = 'buy', qty, entry, stop = null, targe
   // Cash and margin. Money borrowed is what cash goes below zero by.
   const cash = +acct.cash || 0, cashAfter = cash + (buy ? -value : value);
   out.cash = { before: r2(cash), after: r2(cashAfter), borrowed: r2(Math.max(0, -cashAfter)), borrowsMore: cashAfter < 0 && cashAfter < cash };
+  // Buying power (U-06). A short sale sets half its value aside; an order that only closes needs none.
+  const need = kind === 'close' ? 0 : kind === 'short' ? openValue / 2 : openValue;
+  out.power = power == null || !Number.isFinite(+power) ? null : { before: r2(+power), need: r2(need), after: r2(+power - need), short: need > +power + 0.005 ? shortBy(need, +power) : null };
   // How it fits.
   const others = (acct.positions || []).filter(p => p.symbol !== symbol), exposure = q => others.reduce((a, p) => a + Math.abs(+p.value || 0) * Math.abs(leverageOf(p.symbol)), 0) + Math.abs(q) * entry * Math.abs(lev);
   out.weight = { before: pct(Math.abs(held) * entry), after: pct(Math.abs(after) * entry) };
@@ -85,6 +90,20 @@ export function previewOf({ symbol, side = 'buy', qty, entry, stop = null, targe
   if (kind !== 'close' && out.weight.after >= 25) W('weight', `${symbol} would be ${Math.round(out.weight.after)}% of this account. One bad day in it moves everything.`);
   if (kind !== 'close' && out.exposure.after > 100.5 && out.exposure.after > (out.exposure.before || 0)) W('exposure', `Counting leveraged funds at their multiple, the account would behave like ${Math.round(out.exposure.after)}% invested.`);
   if (kind !== 'close' && lev !== 1) W('leveraged', RISK_NOTE);
+  return out;
+}
+
+// The checks shown before the button (U-06): each one passed, worth a look, or in the way of the order.
+export function checksOf(p) {
+  const out = [], add = (key, state, text) => out.push({ key, state, text });
+  if (p.power) add('power', p.power.short ? 'stop' : 'ok', p.power.short || (p.kind === 'close' ? 'No buying power needed: this order closes a position.' : `Enough buying power: ${usd(p.power.after)} left after this order.`));
+  add('limits', p.rules?.blocked ? 'stop' : 'ok', p.rules?.blocked ? `Your own rules will refuse this order: ${p.rules.blocked}` : 'Inside your own risk limits.');
+  if (p.kind !== 'close') {
+    if (p.warnings.some(w => w.key === 'stopside')) add('stop', 'look', 'The stop is on the wrong side of the price.');
+    else if (p.atStop) add('stop', 'ok', `At the stop you would lose about ${usd(p.atStop.usd)}${p.atStop.pct == null ? '' : `, ${p.atStop.pct}% of the account`}. A price gap can make it more.`);
+    else add('stop', 'look', 'No stop on this order, so nothing limits the loss.');
+    if (p.weight.after != null) add('size', p.weight.after >= 25 ? 'look' : 'ok', p.weight.after > 100 ? `${p.symbol} would be worth more than this whole account.` : `${p.symbol} would be ${p.weight.after < 0.1 ? 'under 0.1' : p.weight.after}% of this account.`);
+  }
   return out;
 }
 
@@ -118,7 +137,10 @@ export async function riskPreview(userId, b = {}) {
   // No stop on the order: the member's automatic stop-loss (the guardian) is the next best answer.
   let stop = pos(b.stop), stopFrom = stop ? 'order' : null;
   if (!stop && side === 'buy' && s.guardStopPct && s.guardAccounts.includes(account)) { stop = entry * (1 - s.guardStopPct / 100); stopFrom = 'guard'; }
-  const target = pos(b.target), out = previewOf({ symbol, side, qty, entry, stop, target, acct, vol, riskPct: s.riskPct, stopFrom });
+  // The practice account with margin on can hold twice its equity; its cash alone would say too little.
+  let power = sum.buyingPower;
+  if (account === 'paper' && !crypto && await (await import('./shortdesk.js')).marginOn(userId, 'paper').catch(() => false)) power = Math.max(+sum.cash || 0, 2 * (+sum.equity || 0) - sum.positions.reduce((t, p) => t + Math.abs(+p.value || 0), 0));
+  const target = pos(b.target), out = previewOf({ power, symbol, side, qty, entry, stop, target, acct, vol, riskPct: s.riskPct, stopFrom });
   // The first order on a real-money account also shows the paper-to-live checklist (READY-01). It never blocks.
   out.ready = await (await import('./readiness.js')).firstLive(userId, account, !!sum.live).catch(() => null);
   out.rules = { blocked: null, notes: [] };
@@ -126,5 +148,6 @@ export async function riskPreview(userId, b = {}) {
     const c = await checkOrder(userId, account, { symbol, side, qty: pos(b.notional) ? 0 : qty, notional: pos(b.notional) || 0, entry, stopLoss: pos(b.stop), takeProfit: target }, 'web', riskDeps(userId));
     out.rules.notes = c?.notes || [];
   } catch (e) { if (!e.risk) throw e; out.rules.blocked = e.message; }
+  out.checks = checksOf(out);
   return out;
 }

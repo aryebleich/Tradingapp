@@ -174,7 +174,7 @@ export async function execute(s, userId, { overrides, kind = 'manual' } = {}) {
       results.push({ ticker: o.ticker, side, qty, ok: true, price: r.price ?? null, status: r.status });
     } catch (e) {
       // A position sold by hand outside the strategy: forget it instead of failing every day.
-      if (side === 'sell' && /hold|position|insufficient/i.test(e.message)) holdings[o.ticker] = 0;
+      if (side === 'sell' && /hold|position|insufficient/i.test(`${e.message} ${e.raw || ''}`)) holdings[o.ticker] = 0;
       results.push({ ticker: o.ticker, side, qty, ok: false, error: e.message });
     }
   }

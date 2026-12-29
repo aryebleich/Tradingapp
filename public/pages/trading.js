@@ -1,3 +1,4 @@
+import { fontPx } from '../display.js';
 import { unlockLabel } from '../paid-controls.js';
 import { freshBadge } from '../fresh.js';
 import * as TM from '../treemap.js';
@@ -7,7 +8,7 @@ import { contactAlpacaButton, ALP_MARK, connectPanel, wireConnect, connectBanner
 // markets & news, option chains, watchlists, calendar & corporate actions.
 import { canvasNote } from '../i18n.js';
 import * as OD from './orderdesk.js';
-import { riskSlot } from '../riskpreview.js';
+import { riskSlot, liveChecks } from '../riskpreview.js';
 import { stageButton, stageSlot, wireStage } from './staging.js';
 import { templateRow, outcomeLine } from './brackets.js';
 import * as FX from '../fx.js';
@@ -103,7 +104,7 @@ function drawCandles(canvas, bars, tipEl) {
   let lo = Math.min(...bars.map(b => b.l)), hi = Math.max(...bars.map(b => b.h)); if (hi === lo) { hi += 1; lo -= 1; }
   const vmax = Math.max(...bars.map(b => b.v || 0)) || 1, cw = (w - padR) / bars.length;
   const X = i => i * cw + cw / 2, Y = v => 6 + (1 - (v - lo) / (hi - lo)) * (ph - 12);
-  g.font = '11px system-ui'; g.fillStyle = C('--mu'); g.strokeStyle = C('--bd'); g.lineWidth = 1;
+  g.font = `${fontPx(11)}px system-ui`; g.fillStyle = C('--mu'); g.strokeStyle = C('--bd'); g.lineWidth = 1;
   for (let k = 0; k <= 4; k++) { const v = lo + (hi - lo) * k / 4, y = Y(v); g.beginPath(); g.moveTo(0, y); g.lineTo(w - padR, y); g.stroke(); g.fillText(fmt(v, v < 10 ? 3 : 2), w - padR + 4, y + 4); }
   bars.forEach((b, i) => {
     const up = b.c >= b.o, col = up ? C('--gr') : C('--rd'), x = X(i), bw = Math.max(1, cw * 0.7);
@@ -212,7 +213,7 @@ function renderOnboarding(box, me, test = null) {
       <label>Social Security number<input name="ssn" value="${val('ssn')}" required inputmode="numeric" autocomplete="off" placeholder="123-45-6789" pattern="\\d{3}-?\\d{2}-?\\d{4}"></label></div>
       <div class="row"><label>Country of citizenship${sel('citizenship', COUNTRIES)}</label><label>Country of birth${sel('countryOfBirth', COUNTRIES)}</label><label>Tax residence${sel('taxResidence', COUNTRIES)}</label></div>
       <label>Main source of funds${sel('fundingSource', FUNDING)}</label>
-      <p class="mu" style="font-size:13px">Required by law to verify your identity (KYC). Your SSN goes to Alpaca over an encrypted connection and is not stored by Brightolio.</p>`,
+      <p class="mu" style="font-size:var(--t-sm)">Required by law to verify your identity (KYC). Your SSN goes to Alpaca over an encrypted connection and is not stored by Brightolio.</p>`,
     () => `<fieldset><legend>Disclosures</legend>${DISCLOSURES.map(([k, q]) => yn(k, q)).join('')}</fieldset>
       <details><summary>Employment (optional)</summary><div class="row"><label>Employment${sel('employmentStatus', [['EMPLOYED', 'Employed'], ['UNEMPLOYED', 'Unemployed'], ['STUDENT', 'Student'], ['RETIRED', 'Retired']])}</label>
       <label>Employer<input name="employerName" value="${val('employerName')}"></label><label>Position<input name="employmentPosition" value="${val('employmentPosition')}"></label></div></details>`,
@@ -221,9 +222,9 @@ function renderOnboarding(box, me, test = null) {
         <label class="check"><input type="checkbox" name="options" ${yes('options')}> Enable options trading (Options Agreement)</label>
         <label class="check"><input type="checkbox" name="crypto" ${yes('crypto')}> Enable crypto trading (Crypto Agreement)</label></fieldset>
       <fieldset><legend>Agreements</legend>
-        <p style="font-size:14px">Read the <a href="https://alpaca.markets/disclosures" target="_blank" rel="noopener">Alpaca Customer Agreement and disclosures</a>${data.margin ? ', the Margin Agreement' : ''}${data.options ? ', the Options Agreement' : ''}${data.crypto ? ', the Crypto Agreement' : ''}.</p>
+        <p style="font-size:var(--t-base)">Read the <a href="https://alpaca.markets/disclosures" target="_blank" rel="noopener">Alpaca Customer Agreement and disclosures</a>${data.margin ? ', the Margin Agreement' : ''}${data.options ? ', the Options Agreement' : ''}${data.crypto ? ', the Crypto Agreement' : ''}.</p>
         <label class="check"><input type="checkbox" name="agreeCustomer" ${yes('agreeCustomer')} required> I have read and agree to the Alpaca agreements above and the Brightolio Terms. I certify the information I provided is true.</label>
-        <p class="mu" style="font-size:12px">Your agreement is recorded with the time you submit and your IP address, as Alpaca requires.</p></fieldset>`,
+        <p class="mu" style="font-size:var(--t-xs)">Your agreement is recorded with the time you submit and your IP address, as Alpaca requires.</p></fieldset>`,
     () => `${test ? '<p class="mu">Customers can add a photo of their ID here. The test sends no file.</p><div id="docs"></div>' : `<p class="mu">Optional: adding a photo of your ID now can speed up approval. You can also upload later if Alpaca asks for it.</p>
       <div class="row"><label>Document${sel('docKind', DOC_KINDS)}</label><label>File (JPG, PNG or PDF, up to 5 MB)<input type="file" id="docFile" accept="image/jpeg,image/png,application/pdf" multiple></label></div>
       <div id="docs">${docList(data.documents)}</div>`}
@@ -277,7 +278,7 @@ async function renderBrokerAccount(box) {
   const info = a.info, pos = trackPos(a.status), final = ['ACTIVE', 'REJECTED', 'ACCOUNT_CLOSED', 'DISABLED'].includes(a.status);
   const bad = info.tone === 'bad';
   box.innerHTML = `<div class="card kycstat ${info.tone}" id="kycStatus"><div class="row" style="justify-content:space-between;align-items:flex-start">
-      <div><div class="mu" style="font-size:13px">Brokerage account ${H.esc(a.accountNumber || '')}</div><h2 style="margin:4px 0">${H.esc(info.title)}</h2></div>
+      <div><div class="mu" style="font-size:var(--t-sm)">Brokerage account ${H.esc(a.accountNumber || '')}</div><h2 style="margin:4px 0">${H.esc(info.title)}</h2></div>
       <span class="pill ${info.tone === 'ok' ? '' : 'warn'}">${H.esc(a.status)}</span></div>
     <p>${H.esc(info.detail)}${a.kyc?.summary && bad ? ' Result: ' + H.esc(a.kyc.summary) + '.' : ''}${info.action === 'support' ? ' <a href="/contact">Contact support</a>.' : ''}</p>
     <div class="steps">${KYC_TRACK.map(([, t], i) => `<div class="${bad ? '' : pos > i || a.status === 'ACTIVE' ? 'done' : pos === i ? 'cur' : ''}">${t}</div>`).join('')}</div>
@@ -416,7 +417,7 @@ async function renderBanking(achBox, trBox) {
       <label>Account holder name<input name="ownerName" required autocomplete="name"></label>
       <div class="row"><label>Routing number<input name="routingNumber" required inputmode="numeric" pattern="\\d{9}"></label><label>Account number<input name="accountNumber" required inputmode="numeric"></label></div>
       <div class="row"><label>Type<select name="accountType"><option>CHECKING</option><option>SAVINGS</option></select></label><label>Nickname<input name="nickname" placeholder="My checking"></label></div>
-      <button>Link bank</button><div class="err"></div><p class="mu" style="font-size:12px">Sandbox accepts test numbers, e.g. routing 121000358.</p></form></details>`;
+      <button>Link bank</button><div class="err"></div><p class="mu" style="font-size:var(--t-xs)">Sandbox accepts test numbers, e.g. routing 121000358.</p></form></details>`;
   H.act(H.$('#achForm button', achBox), async () => { await A('/broker/ach', { body: H.form(H.$('#achForm', achBox)) }); H.render(); });
   if (H.$('#achPlaid', achBox)) H.act(H.$('#achPlaid', achBox), async () => {
     const { linkToken } = await A('/broker/ach/plaid-token', { body: {} }), pick = await plaidLink(linkToken);
@@ -678,7 +679,7 @@ function renderTicket(box, symbol, kind, acct, lastPx, q, onPlaced) {
         </details>` : ''}
         ${kind === 'option' ? `<label>Position intent<select name="position_intent"><option value="">Automatic</option><option value="${st.side}_to_open">${st.side === 'buy' ? 'Buy' : 'Sell'} to open</option><option value="${st.side}_to_close">${st.side === 'buy' ? 'Buy' : 'Sell'} to close</option></select></label>` : ''}
         ${kind === 'stock' && st.side === 'sell' ? `<label class="check"><input type="checkbox" name="allow_short" ${q.get('short') === '1' ? 'checked' : ''}> ${H.state?.account === 'paper' ? 'Sell short (needs margin switched on)' : 'Sell short (needs margin switched on and approved by the brokerage)'} · <a href="#/short">Short-selling desk</a></label>` : ''}
-        <div id="tkCost"></div><div id="tkBear"></div>
+        <div id="tkCost"></div><div id="tkBear"></div>${kind === 'option' ? '' : '<div id="tkChecks" aria-live="polite"></div>'}
         <div class="kv" style="margin-top:12px"><span>Estimated ${st.side === 'buy' ? 'cost' : 'proceeds'}</span><span id="est">-</span>
           ${acct ? `<span>Buying power</span><span>${usd(kind === 'option' ? acct.optionsBuyingPower ?? acct.buyingPower : kind === 'crypto' ? acct.nonMarginableBuyingPower ?? acct.cash : acct.buyingPower)}</span>` : ''}</div>
         ${kind === 'stock' ? whenHtml({ locked: !H.paid() ? 'Scheduled orders · ' + unlockLabel('Scheduled trades') : '' }) : ''}
@@ -722,12 +723,14 @@ function renderTicket(box, symbol, kind, acct, lastPx, q, onPlaced) {
       H.$('#tkBear', box).innerHTML = st.side === 'sell' && kind === 'stock' && !(d.holding?.qty > 0) ? OD.bearishAlternatives(symbol) : '';
       const all = H.$('#sellAll', box); if (all) all.onclick = () => { st.mode = 'qty'; if (f.qty) { f.qty.value = d.holding.available ?? d.holding.qty; est(); desk(); } };
     };
-    f.oninput = e => { est(); clearTimeout(dt); dt = setTimeout(desk, 350); if (/^(notional|qty)$/.test(e?.target?.name || '') && H.$('#tkMaxNote', box)) H.$('#tkMaxNote', box).textContent = ''; }; est(); desk();
+    // U-06: buying power, risk at the stop and the checks above the review button, while the order is typed.
+    const checks = H.$('#tkChecks', box) ? liveChecks(H.$('#tkChecks', box), H.api, () => { const qty = +f.qty?.value, notional = +f.notional?.value; if (f.order_class?.value === 'oco' || !(qty > 0 || notional > 0)) return null; return { account: H.state?.account || 'alpaca', symbol, side: st.side, ...(qty > 0 ? { qty } : { notional }), price: +f.limit_price?.value || +f.stop_price?.value || undefined, stop: +f.stop_loss_price?.value || undefined, target: +f.take_profit_price?.value || undefined }; }) : () => {};
+    f.oninput = e => { est(); checks(); clearTimeout(dt); dt = setTimeout(desk, 350); if (/^(notional|qty)$/.test(e?.target?.name || '') && H.$('#tkMaxNote', box)) H.$('#tkMaxNote', box).textContent = ''; }; est(); desk();
     OD.wireMax(box, { api: H.api, account: () => H.state?.account || 'alpaca', side: () => st.side, hold: () => st.hold, price: lastPx, note: H.$('#tkMaxNote', box),
       onFill: v => {
         if (f.notional) f.notional.value = v.toFixed(2);
         else if (f.qty) { const n = OD.maxShares(v, +st.desk?.price || lastPx(), { side: st.side, hold: st.hold, fractional: kind === 'crypto' || (kind === 'stock' && st.type === 'market' && st.cls === 'simple') }); if (n > 0) f.qty.value = n; }
-        est(); clearTimeout(dt); dt = setTimeout(desk, 350); } });
+        est(); checks(); clearTimeout(dt); dt = setTimeout(desk, 350); } });
     // When: now, or scheduled through the Scheduled trades engine (market and limit orders).
     const account = H.state?.account || 'alpaca';
     const sched = kind === 'stock' ? wireWhen(box, { api: H.api, order: () => ({ account, symbol, side: st.side, qty: +f.qty?.value || undefined, notional: +f.notional?.value || undefined, orderType: st.type, limitPrice: +f.limit_price?.value || undefined }) }) : null;
@@ -765,8 +768,8 @@ function renderTicket(box, symbol, kind, acct, lastPx, q, onPlaced) {
 
 function newsHtml(items) {
   return items.map(n => `<div class="item"><a href="${H.esc(safeUrl(n.url))}" target="_blank" rel="noopener noreferrer">${H.esc(n.headline)}</a>
-    <div class="mu" style="font-size:13px">${H.esc(n.source || '')} · ${ago(n.created_at)} ${(n.symbols || []).slice(0, 5).map(s => `<a class="pill" href="#/trade?symbol=${encodeURIComponent(s)}" style="font-weight:400">${H.esc(s)}</a>`).join(' ')}</div>
-    ${n.summary ? `<div style="font-size:14px">${H.esc(n.summary.slice(0, 220))}</div>` : ''}</div>`).join('') || '<p class="mu">No recent news.</p>';
+    <div class="mu" style="font-size:var(--t-sm)">${H.esc(n.source || '')} · ${ago(n.created_at)} ${(n.symbols || []).slice(0, 5).map(s => `<a class="pill" href="#/trade?symbol=${encodeURIComponent(s)}" style="font-weight:400">${H.esc(s)}</a>`).join(' ')}</div>
+    ${n.summary ? `<div style="font-size:var(--t-base)">${H.esc(n.summary.slice(0, 220))}</div>` : ''}</div>`).join('') || '<p class="mu">No recent news.</p>';
 }
 
 // =====================================================================
@@ -970,7 +973,7 @@ async function markets(view, q) {
   const tile = r => `<a class="stat mtile" href="#/trade?symbol=${encodeURIComponent(r.symbol)}" data-s="${H.esc(r.symbol)}"><span>${tileName(r)}</span><b data-px${r.price == null ? ' class="mu"' : ''}>${r.price == null ? '—' : fmt(r.price)}</b><span data-chg>${chg(r)}</span>${badge(r)}</a>`;
   const maxAbs = Math.max(1, ...d.sectors.map(x => Math.abs(x.changePct || 0)));
   view.innerHTML = `<h1>Market overview</h1>
-  <div class="card mstatus"><div class="row" style="gap:14px;align-items:center;flex-wrap:wrap"><span class="pill ${stC}" style="font-size:14px">${stT}</span>
+  <div class="card mstatus"><div class="row" style="gap:14px;align-items:center;flex-wrap:wrap"><span class="pill ${stC}" style="font-size:var(--t-base)">${stT}</span>
     <span>${s.open ? `Closes in <b>${until(s.nextClose)}</b>${s.earlyClose ? ' (early close today, 1 PM New York)' : ''}` : `Opens in <b>${until(s.nextOpen)}</b> (${new Date(s.nextOpen).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' })})`}</span>
     <span class="mu">US stocks trade 9:30 AM to 4 PM New York time, Monday to Friday. Crypto trades all the time.</span></div></div>
   <h2 class="sec2">Indexes</h2><div class="stats mtiles" id="ov">${d.indexes.map(tile).join('')}${d.crypto.map(tile).join('')}</div>
@@ -1122,7 +1125,7 @@ async function options(view, q) {
   H.$('#chain', view).innerHTML = `<table class="chain"><tr><th colspan="5" style="text-align:center">Calls</th><th></th><th colspan="5" style="text-align:center">Puts</th></tr>
     <tr><th class="num">Bid</th><th class="num">Ask</th><th class="num">IV</th><th class="num">Δ</th><th class="num">Θ</th><th style="text-align:center">Strike</th><th class="num">Bid</th><th class="num">Ask</th><th class="num">IV</th><th class="num">Δ</th><th class="num">Θ</th></tr>
     ${Object.keys(rows).map(Number).sort((a, b) => a - b).map(k => `<tr class="${spot && k < spot ? 'itm' : ''} ${spot && k > spot ? 'itmp' : ''}">${half(rows[k].call, 'call')}<td class="strike">${fmt(k)}</td>${half(rows[k].put, 'put')}</tr>`).join('')}</table>
-    <p class="mu" style="font-size:12px">Shaded cells are in the money. Greeks and IV from Alpaca's options data feed.</p>`;
+    <p class="mu" style="font-size:var(--t-xs)">Shaded cells are in the money. Greeks and IV from Alpaca's options data feed.</p>`;
   const byS = Object.fromEntries(chain.contracts.map(c => [c.symbol, c]));
   const drawBuilder = () => {
     const b = H.$('#builder', view), lb = H.$('#legBar', view);
@@ -1134,7 +1137,7 @@ async function options(view, q) {
       ${legs.map((l, i) => { const c = byS[l.symbol]; return `<div class="row" style="align-items:center;margin-bottom:6px"><span class="${l.side === 'buy' ? 'pos' : 'neg'}" style="flex:1">${l.side.toUpperCase()} ${l.ratio}× ${c ? `${c.expiration} ${fmt(c.strike)} ${c.type}` : H.esc(l.symbol)}</span><input type="number" min="1" step="1" value="${l.ratio}" data-ratio="${i}" style="width:60px;margin:0"><button class="small ghost" data-rm="${i}">✕</button></div>`; }).join('')}
       ${legs.length ? `<form id="of"><div class="row"><label>${legs.length > 1 ? 'Spreads' : 'Contracts'}<input name="qty" type="number" min="1" step="1" value="1" required></label><label>Type<select name="type"><option value="limit">Limit</option><option value="market">Market</option></select></label></div>
         <label>Limit price ${legs.length > 1 ? '(net; negative = credit)' : ''}<input name="limit_price" type="number" step="0.01" value="${(legs.length > 1 ? net : Math.abs(net)).toFixed(2)}"></label>
-        <p class="mu" style="font-size:13px">Mid ${net >= 0 ? 'debit' : 'credit'} ≈ ${usd(Math.abs(net) * 100)} per ${legs.length > 1 ? 'spread' : 'contract'}</p>
+        <p class="mu" style="font-size:var(--t-sm)">Mid ${net >= 0 ? 'debit' : 'credit'} ≈ ${usd(Math.abs(net) * 100)} per ${legs.length > 1 ? 'spread' : 'contract'}</p>
         <button style="width:100%">Review order</button><div class="err"></div></form>` : ''}`;
     H.$$('[data-rm]', b).forEach(x => (x.onclick = () => { legs.splice(+x.dataset.rm, 1); drawBuilder(); }));
     H.$$('[data-ratio]', b).forEach(x => (x.onchange = () => { legs[+x.dataset.ratio].ratio = Math.max(1, Math.trunc(+x.value || 1)); drawBuilder(); }));
@@ -1250,18 +1253,18 @@ async function calendar(view, q) {
     ${mon.enabled === false ? `<p class="banner">${H.me()?.role === 'admin' ? 'Earnings dates and IPOs appear once FINNHUB_API_KEY is in Admin → Keys.' : 'Earnings dates and IPOs are not available right now.'}</p>` : mon.error ? `<p class="err">${H.esc(mon.error)}</p>` : ''}
     <div class="cal" dir="ltr">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => `<div class="cal-w">${d}</div>`).join('')}${cells.join('')}</div>
     <div id="calDay"></div>
-    ${!conn ? '<p class="mu" style="font-size:12.5px">Connect an Alpaca account to add market holidays, early closes, dividends and splits.</p>' : ''}</div>
+    ${!conn ? '<p class="mu" style="font-size:var(--t-xs)">Connect an Alpaca account to add market holidays, early closes, dividends and splits.</p>' : ''}</div>
   ${conn && clock ? `<div class="card"><div class="stats"><div class="stat"><span>Market</span><b class="${clock.is_open ? 'pos' : ''}">${clock.is_open ? 'Open' : 'Closed'}</b></div>
-    <div class="stat"><span>Next open</span><b style="font-size:15px">${new Date(clock.next_open).toLocaleString()}</b></div><div class="stat"><span>Next close</span><b style="font-size:15px">${new Date(clock.next_close).toLocaleString()}</b></div></div></div>
+    <div class="stat"><span>Next open</span><b style="font-size:var(--t-md)">${new Date(clock.next_open).toLocaleString()}</b></div><div class="stat"><span>Next close</span><b style="font-size:var(--t-md)">${new Date(clock.next_close).toLocaleString()}</b></div></div></div>
   <div class="grid">
     <div class="card tablewrap"><h2>Trading days (next 30 days)</h2><table><tr><th>Date</th><th>Open</th><th>Close</th><th></th></tr>
       ${days.map(d => `<tr><td>${new Date(d.date + 'T12:00:00').toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}</td><td>${H.esc(d.open)}</td><td>${H.esc(d.close)}</td><td>${early(d) ? '<span class="pill warn">Early close</span>' : ''}</td></tr>`).join('')}</table>
-      <p class="mu" style="font-size:12px">Days not listed are market holidays or weekends. Times are New York time.</p></div>
+      <p class="mu" style="font-size:var(--t-xs)">Days not listed are market holidays or weekends. Times are New York time.</p></div>
     <div class="card tablewrap"><div class="row" style="justify-content:space-between"><h2>Corporate actions</h2><form id="cf" class="row"><input name="symbol" value="${H.esc(sym)}" placeholder="Symbol" style="max-width:110px"><button class="small">Filter</button></form></div>
       ${ann?.error ? `<p class="err">${H.esc(ann.error)}</p>` : `<table><tr><th>Symbol</th><th>Type</th><th>Ex-date</th><th>Payable</th><th>Details</th></tr>
       ${(ann || []).map(a => `<tr><td><a href="#/trade?symbol=${encodeURIComponent(a.initiating_symbol || a.target_symbol || '')}">${H.esc(a.initiating_symbol || a.target_symbol || '')}</a></td><td>${H.esc(a.ca_type)}${a.ca_sub_type ? ' · ' + H.esc(a.ca_sub_type) : ''}</td><td>${H.esc(a.ex_date || '-')}</td><td>${H.esc(a.payable_date || '-')}</td>
         <td>${a.cash ? '$' + H.esc(a.cash) + '/sh' : a.new_rate && a.old_rate ? H.esc(a.new_rate) + ':' + H.esc(a.old_rate) : ''}</td></tr>`).join('') || '<tr><td colspan="5" class="mu">No announcements in this window.</td></tr>'}</table>`}
-      <p class="mu" style="font-size:12px">Dividends, splits, mergers and spinoffs announced from 30 days ago to 60 days ahead.</p></div>
+      <p class="mu" style="font-size:var(--t-xs)">Dividends, splits, mergers and spinoffs announced from 30 days ago to 60 days ahead.</p></div>
   </div>` : ''}`;
   const showDay = ds => {
     const ev = byDay[ds] || [];

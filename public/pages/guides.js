@@ -68,7 +68,7 @@ const G = {
     'A receipt for an order or a new key you do not recognize: open Security & protection and lock your account. We keep your latest 300 messages.'],
   bots: ['Bots', 'A bot follows a strategy for you, checking its rules once a day near the close and placing the orders it calls for.',
     ['Start a bot on the practice account and watch it for a few weeks.', 'Every action it takes is listed, with the reason.', 'You can pause or stop it at any time.'],
-    'A bot does exactly what its rules say, also in unusual markets. Risk controls (Track & plan → Risk → Risk controls) set limits it cannot cross.'],
+    'A bot does exactly what its rules say, also in unusual markets. Risk controls (Account → Risk → Risk controls) set limits it cannot cross.'],
   schedule: ['Scheduled trades', 'Places an order automatically at a time you choose, once or on a repeat, for example $100 of an index fund every Monday (dollar-cost averaging).',
     ['Pick the symbol, the amount and when.', 'Choose market (at the price then) or limit (only at your price or better).'],
     'A scheduled order uses the account you pick. Make sure there is enough cash in it.'],
@@ -184,6 +184,8 @@ const put = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStor
 for (const [k, v] of Object.entries(MORE)) if (!G[k]) G[k] = v;
 export const GUIDE_PAGES = Object.keys(G);
 export const guideFor = route => G[route] || null;
+// Every guide as [page, its title, what the page is for]: the help articles in the search (U-04).
+export const guideList = () => Object.entries(G).map(([k, g]) => [k, g[0], g[1]]);
 export const hasGuide = route => !!G[route];
 // The Settings switch: off hides the first-time hints (the dot and "New here? Tap i"); the "i" always stays.
 export const guidesOff = () => get('qp_guides') === 'off' || get('qp_help') === 'off';

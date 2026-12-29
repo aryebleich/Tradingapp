@@ -12,7 +12,7 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 387 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 388 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
@@ -31,11 +31,11 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 387 features.
 | 13. Brightolio Academy | 2 | 9 | 2 |
 | 14. Professional trade journal | 10 | 2 | 1 |
 | 15. Advanced alerts and monitoring | 14 | 1 | 1 |
-| 16. Brightolio Enterprise | 17 | 14 | 5 |
+| 16. Brightolio Enterprise | 18 | 14 | 5 |
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 26 | 8 | 1 |
-| **All** | **240** | **107** | **40** |
+| **All** | **241** | **107** | **40** |
 
 ### The 20 biggest gaps
 
@@ -471,6 +471,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | E-33 | Creator program (GROW-08): rules, draft check, approved creators' links, a record of posts | partial | src/billing/creators.js, public/creators.js, public/pages/creators-admin.js, /api/creators, /api/admin/creators, #/creators, #/admin-money, tables creators and creator_posts; test/creators.test.js | needs-legal-review, off by default (L-CRE1) | Enterprise | Free | legal | 4/2 |
 | E-34 | Website fixes (PRO-01): stand-alone sign-in pages, phone menu, About page, broker labels, company descriptions and search | done | src/admin/seo.js, src/market/stockpage.js, src/market/company-summaries.js, public/site.js, scripts/pages.py; test/website-fixes.test.js | Check the summaries against issuer pages; price chart needs OWN-06 | Enterprise | Free | — | 4/2 |
 | E-35 | Speed (PRO-02): saved numbers, one live-price connection, open on the last page | done | public/live-prices.js, public/app.js, public/sw.js, public/indicators.js, public/freeze-guard.js; test/live-prices.test.js, test/sw.test.js | Measure on a real low-end phone | Enterprise | Free | — | 4/2 |
+| E-36 | Design and navigation (PRO-03): display settings, menu by job, wider search, order checks | done | public/display.js, public/pages/search.js, public/riskpreview.js, src/trading/ordererrors.js, src/core/design-tokens.js; test/display.test.js | Replace the last page-own colors as pages are worked on | Enterprise | Free | — | 4/2 |
 | DATA-01 | Licensed data: non-professional attestation and monthly usage count | done | src/market/datalicense.js (the exchanges' five questions and a typed-name signature, professional answers refused, a per-member monthly count per licensed feed written once a minute; GET /api/datalicense/me, POST /attest rate-limited, GET /admin admin only with a CSV), the check in every member data route (src/routes/alpaca.js dataLimit), public/data-attest.js (the questions dialog after a 428, the report card on #/admin-data), tables data_attestations and data_usage, the gate dataLicensing (L-DATA1, off), test/datalicense.test.js | — | Intelligence | Free | legal | 4/2 |
 
 ## 17. Brightolio Developer Cloud
