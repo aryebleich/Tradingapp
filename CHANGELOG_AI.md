@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-30 · Claude · PRO-11, part 2: levels with a score, more chart patterns, volume by price
+
+- **Support and resistance (C-17):** found from turns of the price, prices where much was traded and round numbers, and scored by how often the price turned back there. Point at a level to read why; a list under the chart draws it as a line, sets an alert, or hides the levels on that chart only.
+- **Chart patterns (C-20)** have their own switch, and flags and wedges are new. Each shape says how closely it fits the textbook one, and every candle pattern its strength, always with "a pattern match, not a prediction". New alerts for any of them, on finished bars, and the scanner knows the new shapes.
+- **Volume by price (C-19):** for the bars on screen, for each day (each month on daily bars), or for a range marked with a new drawing tool. Busiest price, value area (70%, can be changed), busy and thin prices, and the volume of the row under the pointer.
+- **Fixed:** after changing the symbol, the bull and bear marks and candle patterns of the last symbol could stay when both had the same number of bars.
+- New: public/chart-levels.js. Rollback: revert the commit.
+
 ## 2026-12-30 · Claude · PRO-11, part 1: Heikin-Ashi, Renko, point and figure, Fibonacci levels
 
 - **Three chart types on the main chart:** Heikin-Ashi (C-03), Renko (C-04) and point and figure (C-05). The chart always says what it is. The crosshair on averaged candles shows the real and the averaged prices; orders, alerts and the price tag always use real prices.

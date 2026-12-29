@@ -110,10 +110,10 @@ test('SWEEP-01: #/strategy without an id shows the library instead of asking for
 
 test('QA-03: chart replay on an empty chart does nothing (it threw), and the lot comparison asks for a symbol first', () => {
   const c = read('public/chart.js');
-  assert.match(c, /if \(!this\.bars\?\.length && !this\.full\?\.length\) return;/);
+  assert.match(c, /if \(!this\.real\?\.length && !this\.full\?\.length\) return;/);
   assert.match(c, /textContent = p\?\.full && p\.bars\?\.length \?/);
   assert.match(c, /const k = Math\.min\(this\.full\.length, Math\.max\(20, Math\.round\(this\.full\.length \* frac\)\)\);/, 'replay never runs past a short history');
-  assert.match(c, /const k = Math\.min\(this\.full\.length, Math\.max\(20, this\.bars\.length \+ d\)\);/);
+  assert.match(c, /const k = Math\.min\(this\.full\.length, Math\.max\(20, this\.real\.length \+ d\)\);/);
   assert.match(read('public/pages/addons.js'), /if \(!String\(v\.symbol \|\| ''\)\.trim\(\)\) throw new Error\('Enter the symbol/);
 });
 

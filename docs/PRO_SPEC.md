@@ -53,10 +53,10 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 | C-14 | Bollinger Bands | done | %B and band width are in the indicator list |
 | C-15 | Fibonacci retracement tools | done | Points go to highs and lows by themselves |
 | C-16 | Fibonacci extension tools | done |  |
-| C-17 | Support and resistance detection | to check | |
+| C-17 | Support and resistance detection | done | The score says how a level held before, not that it will |
 | C-18 | Trendline drawing tools | done |  |
-| C-19 | Volume profile charts | to check | |
-| C-20 | Price pattern recognition | to check | |
+| C-19 | Volume profile charts | done | Worked out from the chart's own bars, not from single trades |
+| C-20 | Price pattern recognition | done | "Fits the shape" is not a chance of success; the chart says so |
 
 ## Stock scanning and discovery
 

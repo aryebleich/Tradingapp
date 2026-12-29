@@ -3,7 +3,7 @@
 // { x(t), y(p), t(x), p(y), left, right, top, bottom, first, last, at(line, t) }.
 export const TOOLS = {
   trend: ['Trend line', 2], ray: ['Ray (goes on to the right)', 2], ext: ['Extended line (both ways)', 2], hline: ['Horizontal line', 1], vline: ['Vertical line', 1],
-  channel: ['Parallel channel: two points, then its width', 3], rect: ['Box', 2], arrow: ['Arrow', 2], text: ['Text note', 1], fib: ['Fibonacci retracement', 2], fibx: ['Fibonacci extension: start and end of the move, then where the pullback ended', 3],
+  channel: ['Parallel channel: two points, then its width', 3], rect: ['Box', 2], arrow: ['Arrow', 2], text: ['Text note', 1], vpr: ['Volume by price of a range you mark', 2], fib: ['Fibonacci retracement', 2], fibx: ['Fibonacci extension: start and end of the move, then where the pullback ended', 3],
 };
 export const SLOPED = new Set(['trend', 'ray', 'ext', 'channel']), WIDTHS = [1, 2, 3, 4], COLORS = ['#2563eb', '#0f766e', '#7c3aed', '#c2410c', '#be123c', '#a16207', '#475569'];
 export const FIBS = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1], FIBX = [0.618, 1, 1.618, 2.618], MAX_LEVELS = 12;
@@ -19,7 +19,7 @@ function ends(d, S) {
   let { a, b } = d; const line = a.t <= b.t ? { a, b } : { a: b, b: a };
   const inside = q => { if (S.first == null || q.t >= S.first || a.t === b.t) return q; const p = S.at?.(line, S.first); return p == null ? q : { t: S.first, p }; };
   if (S.first != null && a.t < S.first && b.t < S.first) {
-    if (!['ray', 'ext', 'fib', 'fibx'].includes(d.type)) return null; // it ended before the first bar shown
+    if (d.type === 'vpr') return null; if (!['ray', 'ext', 'fib', 'fibx'].includes(d.type)) return null; // it ended before the first bar shown
     const p1 = S.at?.(line, S.first), p2 = S.at?.(line, S.last); if (p1 == null || p2 == null) return null;
     return a.t <= b.t ? [S.x(S.first), S.y(p1), S.x(S.last), S.y(p2)] : [S.x(S.last), S.y(p2), S.x(S.first), S.y(p1)];
   }
@@ -31,6 +31,7 @@ export function pieces(d, S) {
   if (d.type === 'vline') { const x = S.x(d.a.t); return [[x, S.top, x, S.bottom]]; }
   if (d.type === 'text') return [];
   const e = ends(d, S); if (!e) return []; const [x1, y1, x2, y2] = e;
+  if (d.type === 'vpr') return [[x1, S.top, x1, S.bottom], [x2, S.top, x2, S.bottom]];
   if (d.type === 'rect') return [[x1, y1, x2, y1], [x2, y1, x2, y2], [x2, y2, x1, y2], [x1, y2, x1, y1]];
   if (d.type === 'fib') return levelsOf(d).map(r => { const y = S.y(levelPrice(d, r)); return [Math.min(x1, x2), y, S.right, y]; });
   if (d.type === 'fibx') { if (!d.c) return [e]; const cx = S.x(d.c.t), x0 = Math.min(Math.max(S.left, cx), S.right - 90); return [...levelsOf(d).map(r => { const y = S.y(levelPrice(d, r)); return [x0, y, S.right, y]; }), e, [x2, y2, cx, S.y(d.c.p)]]; }

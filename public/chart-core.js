@@ -1,6 +1,8 @@
 // PRO-04 (docs/PRO_SPEC.md: C-01, C-02, C-06 to C-08, C-11 to C-14, CH-01, CH-04, CH-07): the chart's rules without a
 // screen: timeframes, looks, templates and saved layouts, indicator settings, sessions and gaps, and the conditions an
 // indicator alert can watch. Used by the Chart page, by the server (src/core/settings.js, src/market/ind-alerts.js) and tests.
+import { CHART_PATTERNS } from './chartai.js';
+import { PATTERNS } from './patterns.js';
 import { byId, cleanParams } from './indicators.js';
 import { nyParts, isTradingDay, sessionOf, PRE_MIN, AFTER_END_MIN } from './market-calendar.js';
 
@@ -90,20 +92,20 @@ export function quietMarket(bars, info, sym, now = Date.now()) {
 export const TYPES = { candles: ['Candles', 'Open, high, low and close of each bar.'], hollow: ['Hollow candles', 'Hollow when the bar closed above its open. The color compares with the close before.'], volume: ['Candles by volume', 'The more shares a bar traded, the stronger its color.'], bars: ['Bars (OHLC)', 'A line from low to high with ticks for open and close.'], line: ['Line', 'One price of each bar, joined.'], area: ['Area', 'A line with the space below filled.'], baseline: ['Baseline', 'Above or below a price you choose.'],
   heikin: ['Heikin-Ashi', 'Averaged candles that smooth a trend. The crosshair shows the averaged and the real prices; orders and alerts always use real prices.'], renko: ['Renko', 'A brick each time the price moves by one brick size. Time is left out: a quiet week may add nothing.'], pnf: ['Point and figure', 'Columns of X while the price rises and O while it falls. A number or letter is the first box of a month (1 = January, C = December).'] };
 export const SOURCES = { close: 'Close', open: 'Open', high: 'High', low: 'Low', hl2: 'Middle (H+L)/2', hlc3: 'Typical (H+L+C)/3', ohlc4: 'Average (O+H+L+C)/4' };
-export const LOOK = { type: 'candles', src: 'close', base: null, scale: 'lin', ext: true, gaps: false, up: null, down: null, wickUp: null, wickDown: null, edgeUp: null, edgeDown: null, line: null, bg: null, gridColor: null, grid: 'normal', cross: 'dash', font: 0, water: false, left: true, boxBy: 'atr', boxPts: null, boxPct: 1, boxAtr: 14, boxFrom: 'close', rev: 3, sig: false };
-const PICK = { type: Object.keys(TYPES), src: Object.keys(SOURCES), scale: ['lin', 'log', 'pct'], grid: ['off', 'normal', 'strong'], cross: ['dash', 'dots', 'solid', 'off'], boxBy: ['atr', 'pts', 'pct'], boxFrom: ['close', 'hl'] }, COLOR = ['up', 'down', 'wickUp', 'wickDown', 'edgeUp', 'edgeDown', 'line', 'bg', 'gridColor'];
+export const LOOK = { type: 'candles', src: 'close', base: null, scale: 'lin', ext: true, gaps: false, up: null, down: null, wickUp: null, wickDown: null, edgeUp: null, edgeDown: null, line: null, bg: null, gridColor: null, grid: 'normal', cross: 'dash', font: 0, water: false, left: true, boxBy: 'atr', boxPts: null, boxPct: 1, boxAtr: 14, boxFrom: 'close', rev: 3, sig: false, vpKind: 'view', vpRows: 40, vpArea: 70 };
+const PICK = { type: Object.keys(TYPES), src: Object.keys(SOURCES), scale: ['lin', 'log', 'pct'], grid: ['off', 'normal', 'strong'], cross: ['dash', 'dots', 'solid', 'off'], boxBy: ['atr', 'pts', 'pct'], boxFrom: ['close', 'hl'], vpKind: ['view', 'day'] }, COLOR = ['up', 'down', 'wickUp', 'wickDown', 'edgeUp', 'edgeDown', 'line', 'bg', 'gridColor'];
 export function cleanLook(v) {
   const o = { ...LOOK }; if (!v || typeof v !== 'object') return o;
   for (const k in PICK) if (PICK[k].includes(v[k])) o[k] = v[k];
   for (const k of COLOR) if (HEX.test(v[k] || '')) o[k] = v[k].toLowerCase();
   for (const k of ['ext', 'gaps', 'water', 'left', 'sig']) if (typeof v[k] === 'boolean') o[k] = v[k];
-  const num = (k, lo, hi, whole) => { const n = +v[k]; if (v[k] != null && v[k] !== '' && Number.isFinite(n) && n >= lo && n <= hi) o[k] = whole ? Math.round(n) : n; }; num('boxPts', 1e-6, 1e6); num('boxPct', 0.01, 50); num('boxAtr', 2, 100, true); num('rev', 1, 10, true);
+  const num = (k, lo, hi, whole) => { const n = +v[k]; if (v[k] != null && v[k] !== '' && Number.isFinite(n) && n >= lo && n <= hi) o[k] = whole ? Math.round(n) : n; }; num('boxPts', 1e-6, 1e6); num('boxPct', 0.01, 50); num('boxAtr', 2, 100, true); num('rev', 1, 10, true); num('vpRows', 10, 120, true); num('vpArea', 40, 95, true);
   if (Number.isFinite(+v.base) && +v.base > 0) o.base = +v.base; if (Number.isFinite(+v.font)) o.font = Math.max(-1, Math.min(4, Math.round(+v.font)));
   return o;
 }
 
 // ---------- indicators on the chart (C-11 to C-14, CH-07) ----------
-export const MAX_STUDIES = 12, OVERLAYS = { regime: true, vol: true, pat: true, ai: false, oil: false, ord: true, ev: true };
+export const MAX_STUDIES = 12, OVERLAYS = { regime: true, vol: true, pat: true, ai: false, oil: false, ord: true, ev: true, shape: false, vp: false };
 export function cleanStudy(s) {
   const d = byId(s?.id); if (!d) return null;
   const o = { k: /^[a-z0-9]{6,12}$/.test(s.k || '') ? s.k : uid(), id: d.id, params: cleanParams(d.id, s.params) }, c = Array.isArray(s.c) ? s.c.slice(0, 8).map(x => (HEX.test(x || '') ? x.toLowerCase() : null)) : [];
@@ -116,7 +118,7 @@ export function fromOldInd(ind = {}) {
   const S = [['sma20', 'sma', { length: 20 }], ['sma50', 'sma', { length: 50 }], ['ema20', 'ema', { length: 20 }], ['bb', 'bb', {}], ['rsi', 'rsi', {}], ['macd', 'macd', {}]];
   return S.filter(([k]) => ind[k]).map(([, id, params]) => cleanStudy({ id, params }));
 }
-export const cleanOverlays = v => Object.fromEntries(Object.keys(OVERLAYS).map(k => [k, typeof v?.[k] === 'boolean' ? v[k] : OVERLAYS[k]]));
+export const cleanOverlays = v => Object.fromEntries(Object.keys(OVERLAYS).map(k => [k, typeof v?.[k] === 'boolean' ? v[k] : k === 'shape' && v?.ai === true ? true : OVERLAYS[k]])); // `shape` was a part of `ai`
 /** Values of a longer timeframe placed on shorter bars: each bar gets the last FINISHED longer bar, so nothing repaints. */
 export function onLower(bars, high, values) {
   const out = new Array(bars.length).fill(null); let j = -1;
@@ -146,10 +148,12 @@ function side(x) {
   const d = byId(x?.id); if (!d) return null; const line = Math.max(0, Math.min(7, Math.round(+x.line || 0)));
   return { id: d.id, params: cleanParams(d.id, x.params), line };
 }
-/** One condition, checked: { tf, a, op: up | down, b } or { tf, a, div: bull | bear }. Throws a plain sentence. */
+/** One condition, checked: { tf, a, op: up | down, b }, { tf, a, div: bull | bear }, { tf, pat } (a chart pattern) or { tf, candle }. Throws a plain sentence. */
 export function cleanCond(raw) {
   const bad = m => Object.assign(new Error(m), { status: 400 }), info = tfInfo(raw?.tf); if (!info) throw bad('Pick a timeframe for this alert.');
   if (info.min < ALERT_MIN) throw bad(`Indicator alerts need bars of ${ALERT_MIN} minutes or longer. Switch the chart to 5m or longer.`);
+  if (raw.pat != null) { if (!Object.hasOwn(CHART_PATTERNS, String(raw.pat))) throw bad('Pick a chart pattern.'); return { tf: info.tf, pat: raw.pat }; }
+  if (raw.candle != null) { if (!Object.hasOwn(PATTERNS, String(raw.candle))) throw bad('Pick a candlestick pattern.'); return { tf: info.tf, candle: raw.candle }; }
   const a = side(raw.a); if (!a || 'v' in a) throw bad('Pick what the alert watches.');
   if (raw.div) { if (a.id !== 'rsi' || !['bull', 'bear'].includes(raw.div)) throw bad('Divergence alerts work with RSI.'); return { tf: info.tf, a, div: raw.div }; }
   const b = side(raw.b); if (!b || (a.price && b.price)) throw bad('Pick what it is compared with.');
@@ -159,7 +163,7 @@ export function cleanCond(raw) {
 const short = s => { if (s.price) return 'the price'; if ('v' in s) return String(+(+s.v).toFixed(4)); const d = byId(s.id), n = d.name.replace(/ \(.*/, ''), abbr = /\(([A-Z0-9%]{2,6})\)/.exec(d.name)?.[1] || n, p = s.params || {}; const L = { macd: ['MACD', 'its signal line'], bb: ['the upper Bollinger Band', 'the middle Bollinger Band', 'the lower Bollinger Band'], ribbon: [1, 2, 3, 4, 5, 6].map(i => `the ${p[`l${i}`]}-bar average of the ribbon`) }[s.id]; return L?.[s.line] || `${abbr}${p.length ? ` ${p.length}` : ''}`; };
 /** The condition in plain words, for the list, the message and the chart. */
 export function condText(c) {
-  const on = `on ${tfInfo(c.tf)?.label || c.tf} bars`; if (c.div) return `${c.div === 'bull' ? 'bullish' : 'bearish'} RSI divergence ${on}`;
+  const on = `on ${tfInfo(c.tf)?.label || c.tf} bars`; if (c.pat || c.candle) return `${(CHART_PATTERNS[c.pat] || PATTERNS[c.candle]).toLowerCase()} pattern ${on} (a match, not a prediction)`; if (c.div) return `${c.div === 'bull' ? 'bullish' : 'bearish'} RSI divergence ${on}`;
   return `${short(c.a)} crosses ${c.op === 'up' ? 'above' : 'below'} ${short(c.b)} ${on}`;
 }
 /** The alerts offered for an indicator, in the order people use them. others: the averages also on the chart. */

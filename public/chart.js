@@ -2,10 +2,11 @@
 // kept on the account, 1 to 8 linked charts, templates, replay, scripts, the chart co-pilot, the order ticket and the order book.
 // Its parts: chart-core.js (timeframes, looks, templates, alert conditions), chart-data.js (price history), chart-shapes.js and
 // chart-store.js (drawings), chart-panels.js (the settings panels), indicators.js (the math), chartsync.js (links between charts).
-import { detect, PATTERNS } from './patterns.js';
-import { analyze, oiLevelLines, OI_LINE_NOTE } from './chartai.js';
+import { detect, strength, CANDLES, PATTERNS } from './patterns.js';
+import { analyze, oiLevelLines, OI_LINE_NOTE, PATTERN_NOTE } from './chartai.js';
 import { canvasNote } from './i18n.js';
 import * as T from './chart-types.js';
+import * as LV from './chart-levels.js';
 import { freshBadge } from './fresh.js';
 import { INDICATORS, byId, computeKept, sma } from './indicators.js';
 import { fontPx } from './display.js';
@@ -79,7 +80,7 @@ const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } cat
 const DEF = { tf: '1Day', layout: 1, symbols: ['SPY', 'QQQ', 'AAPL', 'BTC/USD', 'MSFT', 'NVDA', 'IWM', 'TLT'] };
 const START = () => [K.cleanStudy({ id: 'sma', params: { length: 20 } }), K.cleanStudy({ id: 'sma', params: { length: 50 } }), K.cleanStudy({ id: 'rsi' })];
 const svg = d => `<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const TOOLBAR = [['none', '<path d="M5 3l10 7-4.5 1L8 16z"/>', 'Pointer: move the chart, pick a drawing'], ['trend', '<path d="M4 15L16 5"/><circle cx="4" cy="15" r="1.6"/><circle cx="16" cy="5" r="1.6"/>'], ['ray', '<path d="M4 14L18 5"/><circle cx="4" cy="14" r="1.6"/><circle cx="11" cy="9.5" r="1.6"/>'], ['ext', '<path d="M2 16L18 4"/><circle cx="7" cy="12.2" r="1.6"/><circle cx="13" cy="7.8" r="1.6"/>'], ['hline', '<path d="M2 10h16"/>'], ['vline', '<path d="M10 2v16"/>'], ['channel', '<path d="M3 12L14 4M6 17L17 9"/>'], ['rect', '<rect x="3.5" y="5.5" width="13" height="9"/>'], ['fib', '<path d="M3 4h14M3 8h14M3 11h14M3 16h14"/>'], ['fibx', '<path d="M3 15L8 7l3 4M12 3h5M12 7h5M12 11h5"/>'], ['arrow', '<path d="M4 16L15 5M8.5 5H15v6.5"/>'], ['text', '<path d="M5 5h10M10 5v11"/>'], ['trade', '<path d="M10 3v14M13.5 6.5C12.500 5 7 4.600 7 7.500s6.500 1.800 6.500 5S7.500 15 6.500 13.500"/>', 'Click to trade: sets the limit price'], ['alert', '<path d="M5.500 14h9l-1.200-1.800V9a3.300 3.300 0 0 0-6.600 0v3.200zM8.800 16.500h2.400"/>', 'Price alert: click a price (or right-click or long-press with any tool)'], ['erase', '<path d="M8 15.500l-4-4 6.500-7 5 4.800-5.800 6.200zM8 15.500h8.500"/>', 'Erase drawing']];
+const TOOLBAR = [['none', '<path d="M5 3l10 7-4.5 1L8 16z"/>', 'Pointer: move the chart, pick a drawing'], ['trend', '<path d="M4 15L16 5"/><circle cx="4" cy="15" r="1.6"/><circle cx="16" cy="5" r="1.6"/>'], ['ray', '<path d="M4 14L18 5"/><circle cx="4" cy="14" r="1.6"/><circle cx="11" cy="9.5" r="1.6"/>'], ['ext', '<path d="M2 16L18 4"/><circle cx="7" cy="12.2" r="1.6"/><circle cx="13" cy="7.8" r="1.6"/>'], ['hline', '<path d="M2 10h16"/>'], ['vline', '<path d="M10 2v16"/>'], ['channel', '<path d="M3 12L14 4M6 17L17 9"/>'], ['rect', '<rect x="3.5" y="5.5" width="13" height="9"/>'], ['fib', '<path d="M3 4h14M3 8h14M3 11h14M3 16h14"/>'], ['fibx', '<path d="M3 15L8 7l3 4M12 3h5M12 7h5M12 11h5"/>'], ['arrow', '<path d="M4 16L15 5M8.5 5H15v6.5"/>'], ['text', '<path d="M5 5h10M10 5v11"/>'], ['vpr', '<path d="M4 3v14M4 5h5M4 8h9M4 11h12M4 14h6"/>'], ['trade', '<path d="M10 3v14M13.5 6.5C12.500 5 7 4.600 7 7.500s6.500 1.800 6.500 5S7.500 15 6.500 13.500"/>', 'Click to trade: sets the limit price'], ['alert', '<path d="M5.500 14h9l-1.200-1.800V9a3.300 3.300 0 0 0-6.600 0v3.200zM8.800 16.500h2.400"/>', 'Price alert: click a price (or right-click or long-press with any tool)'], ['erase', '<path d="M8 15.500l-4-4 6.500-7 5 4.800-5.800 6.200zM8 15.500h8.500"/>', 'Erase drawing']];
 const GRID = { 1: '<rect x="3" y="4" width="14" height="12"/>', 2: '<path d="M3 4h14v12H3zM10 4v12"/>', 3: '<path d="M3 4h14v12H3zM10 4v12M10 10h7"/>', 4: '<path d="M3 4h14v12H3zM10 4v12M3 10h14"/>', 6: '<path d="M3 4h14v12H3zM7.700 4v12M12.300 4v12M3 10h14"/>', 8: '<path d="M3 4h14v12H3zM6.500 4v12M10 4v12M13.500 4v12M3 10h14"/>' };
 
 async function chartPage(view, q) {
@@ -110,7 +111,7 @@ async function chartPage(view, q) {
   document.body.classList.toggle('popout', popout);
   H.onLeave(() => document.body.classList.remove('popout'));
   const accts = await H.accounts(false, true);
-  const IND = { regime: 'Bull / bear', vol: 'Volume', pat: 'Candle patterns', ai: 'Auto support, resistance & chart patterns', oil: 'Options levels (walls, max pain, gamma flip)', ord: 'My orders, buys and sells', ev: 'Earnings and dividends' };
+  const IND = { regime: 'Bull / bear', vol: 'Volume', pat: 'Candle patterns', ai: 'Support and resistance', shape: 'Chart patterns', vp: 'Volume by price', oil: 'Options levels (walls, max pain, gamma flip)', ord: 'My orders, buys and sells', ev: 'Earnings and dividends' };
   const quick = ['5Min', '15Min', '1Hour', '1Day', '1Week'], opt = l => l.map(t => `<option value="${t}">${K.tfInfo(t).label}</option>`).join('');
   view.innerHTML = `<div id="chartRoot"><div class="charttop">
       ${popout ? '' : '<h1 style="margin:0">Chart</h1>'}
@@ -166,11 +167,11 @@ async function chartPage(view, q) {
   const undoState = () => { const s = panels[active]?.store?.steps; const u = H.$('#undo', view); if (!u) return; u.disabled = !s?.canUndo; H.$('#redo', view).disabled = !s?.canRedo; };
   const setTool = t => { tool = t; H.$$('[data-tool]', view).forEach(x => { x.classList.toggle('on', x.dataset.tool === t); x.setAttribute('aria-pressed', String(x.dataset.tool === t)); }); panels.forEach(p => { p.temp = null; if (t !== 'none') p.pick(null); p.cursor(); p.draw(); }); };
   const grid = H.$('#grid', view), sees = typeof IntersectionObserver === 'function' ? new IntersectionObserver(l => { for (const e of l) { const p = panels.find(x => x.el === e.target); if (p) { p.seen = e.isIntersecting; if (p.seen && p.want) p.load(); follow(); } } }, { rootMargin: '200px' }) : null;
-  const page = { cfg, tool: () => tool, focus: i => setActive(i), storeOf, done: () => { if (tool !== 'none') setTool('none'); undoState(); }, magnet: () => cfg.magnet, style: load('qp_drawstyle', {}), root, panels,
+  const page = { cfg, save, tool: () => tool, focus: i => setActive(i), storeOf, done: () => { if (tool !== 'none') setTool('none'); undoState(); }, magnet: () => cfg.magnet, style: load('qp_drawstyle', {}), root, panels,
     active: () => active, press: id => H.$('#' + id, view).click(), stop: () => setTool('none') };
   for (let i = 0; i < cfg.layout; i++) {
     const el = document.createElement('div'); el.className = 'card cpanel';
-    el.innerHTML = `<div class="chead">${cfg.layout > 1 ? `<button type="button" class="cgroup" data-g></button>` : ''}<input class="csym" value="${esc(cfg.symbols[i])}" aria-label="Symbol" autocapitalize="characters" autocomplete="off" spellcheck="false" data-no-tr><span class="ptf mu small-print" data-no-tr></span><span class="ohlc mu" data-no-tr></span><span class="capbadge"></span><span class="regbadge"></span></div><div class="cwrap"><canvas tabindex="0"></canvas><div class="cdraw" role="toolbar" aria-label="Selected drawing" hidden></div></div><div class="calert" role="group" aria-label="Price alert" hidden></div><div class="cstate small-print" role="status"></div><div class="cnote mu small-print"></div>`;
+    el.innerHTML = `<div class="chead">${cfg.layout > 1 ? `<button type="button" class="cgroup" data-g></button>` : ''}<input class="csym" value="${esc(cfg.symbols[i])}" aria-label="Symbol" autocapitalize="characters" autocomplete="off" spellcheck="false" data-no-tr><span class="ptf mu small-print" data-no-tr></span><span class="ohlc mu" data-no-tr></span><span class="capbadge"></span><span class="regbadge"></span></div><div class="cwrap"><canvas tabindex="0"></canvas><div class="cdraw" role="toolbar" aria-label="Selected drawing" hidden></div></div><div class="calert" role="group" aria-label="Price alert" hidden></div><details class="clv" hidden><summary></summary><ul></ul></details><div class="cstate small-print" role="status"></div><div class="cnote mu small-print"></div>`;
     grid.append(el);
     const p = new Panel(el, i, page);
     panels.push(p);
@@ -268,7 +269,7 @@ async function chartPage(view, q) {
   }));
   if (fromOther) setTimeout(() => { if (!gone) sayChanged({ device: 'another device' }, 'Chart settings', () => { takeLast({ look: fromOther.look, ind: fromOther.ov, studies: fromOther.studies, at: Date.now() }); applied(); }); }, 800);
   H.$$('[data-l]', view).forEach(b => (b.onclick = () => { if (b.dataset.locked) { location.hash = '#/funding'; return; } cfg.layout = +b.dataset.l; save(); H.render(); }));
-  H.$$('[data-ind]', view).forEach(c => (c.onchange = () => { cfg.ov[c.dataset.ind] = c.checked; save(); redraw(); if (c.dataset.ind === 'ev') panels.forEach(p => p.loadDates()); }));
+  H.$$('[data-ind]', view).forEach(c => (c.onchange = () => { cfg.ov[c.dataset.ind] = c.checked; save(); redraw(); panels.forEach(p => p.listAuto()); panel.refresh(); if (c.dataset.ind === 'ev') panels.forEach(p => p.loadDates()); }));
 
   // ---------- full screen (a phone turns sideways) ----------
   let turning = false, byTurn = false;
@@ -511,8 +512,8 @@ class Panel {
   }
   /** The real bars, and what is drawn from them (chart-types.js). `bars` is what the time axis counts: the bars, or the bricks. */
   lay(b) {
-    const L = this.cfg.look; this.real = b; this.brick = T.BRICKS.has(L.type) && b.length ? T.shape(L.type, b, L) : null; this.bars = this.brick ? this.brick.rows : b;
-    this.ha = L.type === 'heikin' && this.ohlc ? T.heikin(b) : null; this.sl = this.brick ? null : K.slots(b, this.info, L.gaps); this.ses = null; this.auto = null;
+    const L = this.cfg.look; if (b !== this.real) this.auto = this.mk = null; this.real = b; this.vps = null; this.brick = T.BRICKS.has(L.type) && b.length ? T.shape(L.type, b, L) : null; this.bars = this.brick ? this.brick.rows : b;
+    this.ha = L.type === 'heikin' && this.ohlc ? T.heikin(b) : null; this.sl = this.brick ? null : K.slots(b, this.info, L.gaps); this.ses = null;
   }
   /** Changes when the bars a script was run on are not the ones on screen anymore. */
   barKey() { return `${this.brick ? this.cfg.look.type : ''}:${this.bars.length}`; }
@@ -566,11 +567,57 @@ class Panel {
   autoLayer() {
     const b = this.real, key = b.length + ':' + (b.at(-1)?.t || 0);
     if (this.auto?.key === key) return this.auto.layer;
-    const a = analyze(b, { from: Math.max(0, b.length - 260) }), T = i => b[Math.max(0, Math.min(b.length - 1, i))].t;
+    const a = { ...analyze(b, { from: Math.max(0, b.length - 260) }), zones: LV.levels(b) }, T = i => b[Math.max(0, Math.min(b.length - 1, i))].t;
     const layer = { zones: a.zones.map(z => ({ ...z, from: T(z.from) })), trendlines: a.trendlines.map(l => ({ ...l, a: { t: T(l.a.i), p: l.a.p }, b: { t: T(l.b.i), p: l.b.p } })), patterns: a.patterns.map(p => ({ ...p, points: p.points.map(q => ({ t: T(q.i), p: q.p })), from: T(p.from), to: T(p.to) })) };
     this.auto = { key, layer }; return layer;
   }
   /** Candle patterns and the bull or bear trend: worked out again when a bar is added, not with every price. */
+  /** What was found on this chart, as a list with buttons: for keyboards, screen readers and small screens. */
+  listAuto() {
+    const box = H.$('.clv', this.el), ov = this.cfg.ov, off = this.autoOff(); if (!box) return; const on = (ov.ai || ov.shape || ov.pat) && this.real.length > 30;
+    if (!on) { box.hidden = true; box.dataset.k = ''; return; }
+    const A = ov.ai || ov.shape ? this.autoLayer() : null, z = ov.ai ? A.zones : [], pats = ov.shape ? [...A.patterns].sort((a, b) => b.to - a.to).filter((p, i, l) => l.findIndex(q => q.name === p.name) === i).slice(0, 8) : [], b = this.real, recent = ov.pat ? this.marks().pats.filter(p => p.i >= b.length - 5 && p.bias !== 'neutral').reverse().slice(0, 5) : [], n = z.length + pats.length + recent.length, me = H.me();
+    const key = JSON.stringify([this.sym, this.tf, off, !!me, z.map(x => [x.lo, x.score]), pats.map(p => [p.key, p.to]), recent.map(p => [p.name, b[p.i].t])]); if (box.dataset.k === key) return; box.dataset.k = key; box.hidden = false;
+    const day = t => tlabel(t, this.tf, true), btn = (a, i, t, l) => `<button type="button" class="ghost small" data-${a}="${i}" aria-label="${H.esc(l)}">${t}</button>`, can = this.info.min >= K.ALERT_MIN;
+    H.$('summary', box).textContent = `Found on this chart: ${n || 'nothing right now'}`;
+    H.$('ul', box).innerHTML = z.map((x, i) => `<li><span>${H.esc(LV.levelText(x, fmt))}</span><span class="row">${btn('ln', i, 'Draw a line', `Draw a line at ${fmt(x.p)}`)}${btn('la', i, 'Alert', `Alert at ${fmt(x.p)}`)}</span></li>`).join('')
+      + pats.map((p, i) => `<li><span>${H.esc(p.name)}, ${day(p.from)} to ${day(p.to)}. Fits the shape ${p.fit}%</span>${can ? btn('pa', i, 'Alert next time', `Alert me when a ${p.name} shows again`) : ''}</li>`).join('')
+      + recent.map((p, i) => `<li><span>${PATTERNS[p.name]}, ${day(b[p.i].t)}. Strength ${strength(b, p)} of 100</span>${can ? btn('ca', i, 'Alert next time', `Alert me when a ${PATTERNS[p.name]} shows again`) : ''}</li>`).join('')
+      + `<li class="mu small-print">${PATTERN_NOTE}. Levels and shapes are worked out from past prices and can fail. ${ov.ai || ov.shape ? `<button type="button" class="lnk" data-off>${off ? 'Show them on this chart' : 'Hide them on this chart'}</button>` : ''}</li>`;
+    const on1 = (a, f) => H.$$(`[data-${a}]`, box).forEach(x => (x.onclick = () => f(+x.dataset[a], x)));
+    on1('ln', i => this.add({ type: 'hline', a: { t: b.at(-1).t, p: z[i].p } })); on1('la', i => this.onAlert?.(CS.alertPrice(z[i].p), null, {}));
+    const again = async (cond, x) => { if (!H.me()) return this.say('Sign in to set alerts.'); x.disabled = true; try { await H.api('/alerts', { method: 'POST', body: { symbol: this.sym, kind: 'ind', cond: { tf: this.tf, ...cond } } }); x.textContent = 'Alert set'; } catch (e) { x.disabled = false; this.say(e.message); } };
+    on1('pa', (i, x) => again({ pat: pats[i].key, ...(pats[i].timeframe ? { tf: '1Week' } : {}) }, x)); on1('ca', (i, x) => again({ candle: recent[i].name }, x));
+    const o = H.$('[data-off]', box); if (o) o.onclick = () => { const l = new Set(this.cfg.autoOff || []); l.has(this.i) ? l.delete(this.i) : l.add(this.i); this.cfg.autoOff = [...l]; this.page.save(); this.listAuto(); this.draw(); };
+  }
+  autoOff() { return (this.cfg.autoOff || []).includes(this.i); }
+  /** The level or shape under the pointer, in words. */
+  autoAt(m, G) {
+    if (!m || m.y > G.priceH || this.autoOff()) return ''; const ov = this.cfg.ov, b = this.bars, x = t => G.X(idx(b, t)), A = ov.ai || ov.shape ? this.autoLayer() : null;
+    if (ov.ai) { const z = A.zones.find(z => m.x >= x(z.from) && m.y >= G.Y(z.hi) - 4 && m.y <= G.Y(z.lo) + 4); if (z) return LV.levelText(z, fmt); }
+    if (ov.shape) { const p = A.patterns.find(p => p.points.some((q, i) => { const r = p.points[i + 1]; if (!r) return false; const x1 = x(q.t), x2 = x(r.t); return m.x >= x1 && m.x <= x2 && x2 > x1 && Math.abs(G.Y(q.p + (r.p - q.p) * (m.x - x1) / (x2 - x1)) - m.y) < 8; })); if (p) return `${p.name}. Fits the shape ${p.fit}%. ${PATTERN_NOTE}`; }
+    return '';
+  }
+  // ---------- C-19: volume by price ----------
+  profile(from, to) { const L = this.cfg.look, b = this.bars, k = `${b.length}:${b.at(-1).t}:${b.at(-1).v}:${from}:${to}:${L.vpRows}:${L.vpArea}`, m = (this.vps ||= new Map()); if (!m.has(k)) { if (m.size > 80) m.clear(); m.set(k, LV.profile(b, { rows: L.vpRows, area: L.vpArea, from, to })); } return m.get(k); }
+  volumeAt(g, G, C, { upC, dnC, muted }, right) {
+    const L = this.cfg.look, b = this.bars, out = [];
+    const put = (from, to, x0, w, dir, names) => {
+      const V = to - from > 1 ? this.profile(from, to) : null; if (!V) return; const h = Math.abs(G.Y(V.lo) - G.Y(V.lo + V.step)), X = d => (dir > 0 ? x0 + d : x0 - d);
+      for (let k = 0; k < V.rows; k++) { const y = G.Y(V.lo + (k + 1) * V.step), len = V.v[k] / V.max * w, u = V.up[k] / V.max * w, inn = k >= V.from && k <= V.to; if (len < 0.5) continue; for (const [a, z, c] of [[0, u, upC], [u, len, dnC]]) { g.globalAlpha = inn ? 0.42 : 0.18; g.fillStyle = c; g.fillRect(Math.min(X(a), X(z)), y + 0.5, z - a, Math.max(1, h - 1)); } }
+      const x1 = names ? G.axisL : Math.min(X(0), X(w)), x2 = names ? right : Math.max(X(0), X(w)), ln = (p, dash, t) => { const y = G.Y(p); g.globalAlpha = 0.9; g.strokeStyle = C('--ac'); g.lineWidth = dash ? 1 : 1.6; g.setLineDash(dash ? [4, 4] : []); g.beginPath(); g.moveTo(x1, y); g.lineTo(x2, y); g.stroke(); g.setLineDash([]); if (names) { g.fillStyle = C('--ac'); g.textAlign = 'left'; g.fillText(t, G.axisL + 6, y - 4); } };
+      ln(V.price(V.poc), false, `Busiest price ${fmt(V.price(V.poc))}`); if (names || w > 40) { ln(V.lo + (V.to + 1) * V.step, true, `Value area high ${fmt(V.lo + (V.to + 1) * V.step)}`); ln(V.lo + V.from * V.step, true, `Value area low ${fmt(V.lo + V.from * V.step)}`); }
+      g.globalAlpha = 1; if (names != null) for (const [l, full] of [[[...V.high].sort((p, q) => V.v[q] - V.v[p]).slice(0, 4), true], [[...V.low].sort((p, q) => V.v[p] - V.v[q]).slice(0, 4), false]]) for (const k of l) { const y = G.Y(V.price(k)); g.beginPath(); g.arc(X(3), y, 2.5, 0, 7); g.lineWidth = 1.2; g.strokeStyle = g.fillStyle = C('--tx'); full ? g.fill() : g.stroke(); }
+      out.push({ V, x1: Math.min(X(0), X(w)), x2: Math.max(X(0), X(w)) });
+    };
+    if (this.cfg.ov.vp && this.ohlc) {
+      if (L.vpKind === 'day') { const key = this.info.intraday ? t => nyParts(t).day : t => new Date(t).toISOString().slice(0, this.tf === '1Day' ? 7 : 4); let s = G.from; while (s > 0 && key(b[s - 1].t) === key(b[G.from].t)) s--; for (let i = s + 1; i <= G.to; i++) if (i === G.to || key(b[i].t) !== key(b[s].t)) { const x = Math.max(G.axisL, G.X(s) - G.bw / 2); put(s, i, x, Math.max(6, (G.X(i - 1) + G.bw / 2 - x) * 0.75), 1, null); s = i; } }
+      else put(G.from, G.to, right, Math.min(220, (right - G.axisL) * 0.28), -1, true);
+    }
+    for (const d of this.drawings) if (d.type === 'vpr' && this.ohlc) { const e = this.edit?.cur?.id === d.id ? this.edit.cur : d, t1 = Math.min(e.a.t, e.b.t), t2 = Math.max(e.a.t, e.b.t); if (t2 < b[0].t) continue; const i = idx(b, t1), j = Math.min(b.length, idx(b, t2) + 1), x = G.X(i); if (j > i + 1) put(i, j, x, (G.X(j - 1) - x) * 0.7, 1, false); }
+    g.lineWidth = 1; this.vols = out; return out;
+  }
+  volAt(m, G) { for (const o of this.vols || []) if (m && m.x >= o.x1 && m.x <= o.x2 && m.y < G.priceH) { const p = G.P(m.y), V = o.V; if (p < V.lo || p > V.hi) continue; const k = V.row(p), t = V.high.includes(k) ? ', a busy price' : V.low.includes(k) ? ', a thin price' : ''; return `${fmt(V.lo + k * V.step)} to ${fmt(V.lo + (k + 1) * V.step)}: about ${compact(V.v[k])} traded, ${(V.v[k] / V.total * 100).toFixed(1)}% of the volume${k === V.poc ? ', the busiest price' : t}`; } return ''; }
   marks() { const b = this.real, key = `${b.length}:${b[0].t}:${b.at(-1).t}`; if (this.mk?.key !== key) this.mk = { key, pats: this.ohlc ? detect(b, Math.max(0, b.length - 400)) : [], reg: regimes(b.map(x => x.c)) }; return this.mk; }
   sessions() { return (this.ses ||= this.info.intraday && !this.brick ? this.bars.map(b => K.session(b.t, this.info, this.sym)) : []); }
   oiLines() {
@@ -751,7 +798,9 @@ class Panel {
     const EV = ind.ev && daily ? this.dayMarks() : null;
     if (EV) { g.font = '700 9px Inter, system-ui, sans-serif'; g.textAlign = 'center'; for (const [i, l] of EV) if (i >= G.from && i < G.to) l.slice(0, 2).forEach((x, j) => { const X = G.X(i), Y = G.priceH - 9 - j * 17; g.fillStyle = C('--card'); g.strokeStyle = x.k === 'E' ? C('--ac') : C('--mu'); g.lineWidth = 1.4; g.beginPath(); g.arc(X, Y, 7, 0, 7); g.fill(); g.stroke(); g.fillStyle = C('--tx'); g.fillText(x.k, X, Y + 3.2); }); F(); }
     // automatic structure (support/resistance zones, trendlines, chart patterns) and co-pilot answers
-    if (ind.ai) drawAi(g, G, b, this.autoLayer(), C);
+    this.vols = null; if (ind.vp || this.drawings.some(d => d.type === 'vpr')) this.volumeAt(g, G, C, { upC, dnC, muted }, right);
+    if ((ind.ai || ind.shape) && !this.autoOff()) { const A = this.autoLayer(); drawAi(g, G, b, { zones: ind.ai ? A.zones : [], trendlines: ind.ai ? A.trendlines : [], patterns: ind.shape ? A.patterns : [] }, C); }
+    this.listAuto();
     if (this.copilot) drawAi(g, G, b, this.copilot, C);
     // open-interest levels from the options desk (O-08C), fetched once per symbol when the toggle is on
     if (ind.oil) drawOiLines(g, G, this.oiLines(), C);
@@ -778,6 +827,11 @@ class Panel {
     let at = -1; if (this.kb != null) at = Math.max(0, Math.min(b.length - 1, this.kb)); else if (this.mouse) at = Math.max(G.from, Math.min(G.to - 1, G.I(this.mouse.x))); else if (this.ext != null) { at = CS.barAt(b, this.ext); if (at < G.from || at >= G.to) at = -1; }
     // what kind of chart this is, always on it; for averaged candles also the averages of the bar being read
     if (this.ha || this.brick) { F(); const h = this.ha?.[at < 0 ? b.length - 1 : at], t = T.typeNote(L.type, this.brick?.L, L, fmt) + (h && right - G.axisL > 480 ? `  O ${fmt(h.o)}  H ${fmt(h.h)}  L ${fmt(h.l)}  C ${fmt(h.c)}` : h ? `  C ${fmt(h.c)}` : ''); g.textAlign = 'left'; g.globalAlpha = 0.88; g.fillStyle = L.bg || C('--card'); g.fillRect(G.axisL + 4, G.top + 2, g.measureText(t).width + 10, 18); g.globalAlpha = 1; g.fillStyle = muted; g.fillText(t, G.axisL + 9, G.top + 15); }
+    // the candles of the pattern being read, and the level, shape or volume row under the pointer in words
+    const cp = at >= 0 && ind.pat && !this.brick ? this.marks().pats.find(p => p.i === at && p.bias !== 'neutral') || this.marks().pats.find(p => p.i === at) : null;
+    if (cp) { const n = CANDLES[cp.name] || 1, l = b.slice(at - n + 1, at + 1), y1 = G.Y(Math.max(...l.map(x => x.h))) - 4, y2 = G.Y(Math.min(...l.map(x => x.l))) + 4; g.strokeStyle = cp.bias === 'bull' ? upC : cp.bias === 'bear' ? dnC : muted; g.lineWidth = 1.4; g.strokeRect(G.X(at - n + 1) - G.bw * 0.6, y1, G.bw * (n + 0.2), y2 - y1); g.lineWidth = 1; }
+    const under = this.volAt(this.mouse, G) || this.autoAt(this.mouse, G) || (cp ? `${PATTERNS[cp.name]}. Strength ${strength(b, cp)} of 100. ${PATTERN_NOTE}` : ''), strip = under || (this.vols?.length && ind.vp ? `Volume by price from ${this.info.label} bars${this.info.intraday ? ', delayed' : ''}` : '');
+    if (strip) { F(); const wmax = right - G.axisL - 24, rows = []; let r = ''; for (const q of strip.split(' ')) { if (r && g.measureText(`${r} ${q}`).width > wmax) { rows.push(r); r = q; } else r = r ? `${r} ${q}` : q; } rows.push(r); const hh = rows.length * 15 + 6, y = G.priceH - hh - 4; g.fillStyle = L.bg || C('--card'); g.globalAlpha = 0.93; g.fillRect(G.axisL + 6, y, Math.max(...rows.map(x => g.measureText(x).width)) + 12, hh); g.globalAlpha = 1; g.fillStyle = under ? C('--tx') : muted; g.textAlign = 'left'; rows.forEach((x, i) => g.fillText(x, G.axisL + 12, y + 14 + i * 15)); }
     // panes below the price
     let y0 = G.priceH;
     ST.filter(x => x.r.def.pane === 'sub').slice(0, 6).forEach(({ st, k, r }) => { studyPane(g, G, y0, r, C, { col: j => P.colorOf(st, k, j), w: st.w, at, muted, F }); y0 += G.sub; });
@@ -973,7 +1027,7 @@ function drawAi(g, G, bars, L, C) {
   for (const z of L.zones || []) {
     const y1 = G.Y(z.hi), y2 = G.Y(z.lo), x = Math.max(G.axisL, X(z.from));
     g.fillStyle = z.kind === 'support' ? 'rgba(22,163,74,.10)' : 'rgba(220,38,38,.10)'; g.fillRect(x, y1, right - x, Math.max(2, y2 - y1));
-    g.fillStyle = z.kind === 'support' ? '#15803d' : '#b91c1c'; g.textAlign = 'right'; g.fillText(`${z.kind} ×${z.touches}`, right - 4, y1 - 3);
+    g.fillStyle = z.kind === 'support' ? '#15803d' : '#b91c1c'; g.textAlign = 'right'; g.fillText(z.score != null ? `${z.kind === 'support' ? 'Support' : 'Resistance'} ${z.score}` : `${z.kind} ×${z.touches}`, right - 4, y1 - 3);
   }
   g.setLineDash([6, 4]); g.lineWidth = 1.4;
   for (const l of L.trendlines || []) { g.strokeStyle = l.kind === 'support' ? '#15803d' : '#b91c1c'; g.beginPath(); g.moveTo(X(l.a.t), G.Y(l.a.p)); g.lineTo(X(l.b.t), G.Y(l.b.p)); g.stroke(); }
@@ -983,7 +1037,7 @@ function drawAi(g, G, bars, L, C) {
     p.points.forEach((q, k) => (k ? g.lineTo(X(q.t), G.Y(q.p)) : g.moveTo(X(q.t), G.Y(q.p)))); g.stroke();
     if (p.neckline) { g.setLineDash([3, 3]); g.lineWidth = 1; g.beginPath(); g.moveTo(X(p.from), G.Y(p.neckline)); g.lineTo(Math.min(right, X(p.to) + 30), G.Y(p.neckline)); g.stroke(); g.setLineDash([]); }
     const top = p.points.reduce((a, q) => (q.p > a.p ? q : a), p.points[0]);
-    g.fillStyle = col; g.textAlign = 'center'; g.fillText(p.name + (p.shortSpikes?.length ? ' · short spike' : ''), X(top.t), G.Y(top.p) - 8);
+    g.fillStyle = col; g.textAlign = 'center'; g.fillText(p.name + (p.fit ? ` ${p.fit}%` : '') + (p.shortSpikes?.length ? ' · short spike' : ''), X(top.t), G.Y(top.p) - 8);
   }
   const oi = L.options; if (oi) for (const [list, col, name] of [[oi.calls || [], '#0891b2', 'Call OI'], [oi.puts || [], '#ea580c', 'Put OI']]) for (const x of list) {
     const y = G.Y(x.strike); if (y < G.top || y > G.priceH) continue; g.strokeStyle = col; g.setLineDash([2, 4]); g.beginPath(); g.moveTo(G.axisL, y); g.lineTo(right, y); g.stroke(); g.setLineDash([]);

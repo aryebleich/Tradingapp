@@ -10,7 +10,7 @@
 import { tfOk } from './chart-core.js';
 import { cleanLevels, isFib } from './chart-shapes.js';
 export { tfOk };
-export const SHAPES = ['trend', 'hline', 'rect', 'fib', 'ray', 'ext', 'vline', 'channel', 'arrow', 'text', 'fibx'];
+export const SHAPES = ['trend', 'hline', 'rect', 'fib', 'ray', 'ext', 'vline', 'channel', 'arrow', 'text', 'fibx', 'vpr'];
 const ONE = new Set(['hline', 'vline', 'text']), THREE = new Set(['channel', 'fibx']);
 export const MAX_DRAWINGS = 200; // per symbol and timeframe
 export const LINK_DEFAULT = { symbol: false, tf: true, crosshair: true, range: false };
