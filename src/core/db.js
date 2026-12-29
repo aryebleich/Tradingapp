@@ -1347,11 +1347,14 @@ const MIGRATIONS = [
   'CREATE TABLE IF NOT EXISTS verified_days (user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, account TEXT NOT NULL, day TEXT NOT NULL, equity REAL NOT NULL, flow REAL NOT NULL DEFAULT 0, PRIMARY KEY (user_id, account, day))',
   // SNAP-02: orders left waiting at a linked broker, until they end and the member is told.
   'CREATE TABLE IF NOT EXISTS snap_watch (account TEXT NOT NULL, order_id TEXT NOT NULL, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, symbol TEXT NOT NULL, side TEXT NOT NULL, qty REAL NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (account, order_id))',
+  // BROK-01: when each linked account last answered, and what it said when it didn't.
+  'CREATE TABLE IF NOT EXISTS broker_health (user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, account TEXT NOT NULL, ok_at INTEGER, err_at INTEGER, err TEXT, PRIMARY KEY (user_id, account))',
   'CREATE TABLE IF NOT EXISTS snap_events (id TEXT PRIMARY KEY, type TEXT, at INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS snap_gone (uid TEXT PRIMARY KEY, client TEXT NOT NULL, at INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS snap_months (month TEXT NOT NULL, member INTEGER NOT NULL, PRIMARY KEY (month, member))',
   // ACCT-04 (src/core/signupfrom.js): where the account was opened, and its first use on the website and in the app.
   'ALTER TABLE users ADD COLUMN signup_from TEXT',
+  'ALTER TABLE users ADD COLUMN reset_to TEXT', // SEC-31: the address a reset link was emailed to; it proves only that one
   'ALTER TABLE users ADD COLUMN email_needed INTEGER NOT NULL DEFAULT 0', // EMAIL-01: signed up while the switch was on
   'CREATE TABLE IF NOT EXISTS email_codes (user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, code_hash TEXT, expires INTEGER NOT NULL DEFAULT 0, tries INTEGER NOT NULL DEFAULT 0, sends INTEGER NOT NULL DEFAULT 0, day_at INTEGER NOT NULL)',
   // GROW-08: the creator program (src/billing/creators.js).
@@ -1387,6 +1390,30 @@ const MIGRATIONS = [
   'CREATE INDEX IF NOT EXISTS intraday_log_user ON intraday_log (user_id, at)',
   // CHART-01: chart drawings saved to the account, per symbol and timeframe (src/market/chartdrawings.js).
   'CREATE TABLE IF NOT EXISTS chart_drawings (user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, symbol TEXT NOT NULL, tf TEXT NOT NULL, data TEXT NOT NULL, updated_at INTEGER NOT NULL, PRIMARY KEY (user_id, symbol, tf))',
+  // A-10 (src/core/sync.js): when each synced topic of a member last changed and on which screen, and the versions other screens replaced.
+  'CREATE TABLE IF NOT EXISTS sync_marks (user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, topic TEXT NOT NULL, at INTEGER NOT NULL, screen TEXT, device TEXT, PRIMARY KEY (user_id, topic))',
+  'CREATE TABLE IF NOT EXISTS sync_history (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, k TEXT NOT NULL, v TEXT NOT NULL, at INTEGER NOT NULL, saved_at INTEGER NOT NULL, device TEXT)',
+  'CREATE INDEX IF NOT EXISTS ix_sync_history_user ON sync_history (user_id, k, id)',
+  // PRO-10 (src/market/newsfeed.js): company filings and agency releases of the last 30 days, and the symbols each one is about. Public data.
+  'CREATE TABLE IF NOT EXISTS news_items (id TEXT PRIMARY KEY, kind TEXT NOT NULL, source TEXT NOT NULL, form TEXT, title TEXT NOT NULL, summary TEXT, url TEXT, symbols TEXT, at INTEGER NOT NULL, seen_at INTEGER NOT NULL)',
+  'CREATE INDEX IF NOT EXISTS ix_news_items_at ON news_items (at)',
+  'CREATE INDEX IF NOT EXISTS ix_news_items_seen ON news_items (seen_at)',
+  'CREATE TABLE IF NOT EXISTS news_symbols (symbol TEXT NOT NULL, at INTEGER NOT NULL, id TEXT NOT NULL, PRIMARY KEY (symbol, at, id))',
+  'CREATE INDEX IF NOT EXISTS ix_news_symbols_at ON news_symbols (at)',
+  // MAIL-01 (src/messaging/email.js): what happened to each email (never its words or the full address), addresses that bounced or
+  // complained, one-way marks of a member's browsers and networks, receipts already sent, and news messages with the place reached.
+  'CREATE TABLE IF NOT EXISTS email_log (id TEXT PRIMARY KEY, user_id INTEGER, kind TEXT, to_mask TEXT, status TEXT NOT NULL, note TEXT, at INTEGER NOT NULL, updated_at INTEGER)',
+  'CREATE INDEX IF NOT EXISTS ix_email_log_at ON email_log (at)',
+  'CREATE INDEX IF NOT EXISTS ix_email_log_user ON email_log (user_id)',
+  'CREATE TABLE IF NOT EXISTS email_blocked (email TEXT PRIMARY KEY, reason TEXT NOT NULL, note TEXT, at INTEGER NOT NULL)',
+  'CREATE TABLE IF NOT EXISTS signin_marks (user_id INTEGER NOT NULL, mark TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (user_id, mark))',
+  'CREATE INDEX IF NOT EXISTS ix_signin_marks_at ON signin_marks (at)',
+  'CREATE TABLE IF NOT EXISTS email_once (id TEXT PRIMARY KEY, user_id INTEGER, at INTEGER NOT NULL)',
+  'CREATE INDEX IF NOT EXISTS ix_email_once_user ON email_once (user_id)',
+  'CREATE INDEX IF NOT EXISTS ix_email_once_at ON email_once (at)',
+  'CREATE TABLE IF NOT EXISTS email_news (id INTEGER PRIMARY KEY AUTOINCREMENT, subject TEXT NOT NULL, body TEXT NOT NULL, status TEXT NOT NULL, last_user INTEGER NOT NULL DEFAULT 0, sent INTEGER NOT NULL DEFAULT 0, note TEXT, created_by INTEGER, created_at INTEGER NOT NULL, done_at INTEGER)',
+  "ALTER TABLE email_news ADD COLUMN kind TEXT NOT NULL DEFAULT 'news'", // MAIL-02: 'account' or 'news', the group and how many it was for
+  'ALTER TABLE email_news ADD COLUMN grp TEXT', 'ALTER TABLE email_news ADD COLUMN total INTEGER',
   // Rows read (every row a query scans costs time): an index for every WHERE column the app filters
   // on. user_id on every table that has it, then the scheduler's, housekeeping's and lookups' columns
   // (READS_AUDIT.md lists the full scans these remove).
@@ -1508,6 +1535,25 @@ const MIGRATIONS = [
   'CREATE TABLE IF NOT EXISTS hdiv_runs (month TEXT PRIMARY KEY, day TEXT NOT NULL, picks TEXT NOT NULL, trades TEXT NOT NULL, costs REAL, note TEXT, ai INTEGER NOT NULL DEFAULT 0, at INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS hdiv_nav (day TEXT PRIMARY KEY, equity REAL NOT NULL, cash REAL NOT NULL, divs REAL NOT NULL DEFAULT 0, spy REAL, schd REAL, at INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS hdiv_events (key TEXT PRIMARY KEY, type TEXT NOT NULL, symbol TEXT NOT NULL, day TEXT NOT NULL, rate REAL NOT NULL, amount REAL NOT NULL DEFAULT 0, counted TEXT)',
+  // PRO-05: trailing stops on the practice account (the trail and the best price since it was placed), who placed the
+  // order, and every step of an order with its time and reason.
+  'ALTER TABLE paper_orders ADD COLUMN trail_price REAL',
+  'ALTER TABLE paper_orders ADD COLUMN trail_pct REAL',
+  'ALTER TABLE paper_orders ADD COLUMN water REAL',
+  'ALTER TABLE paper_orders ADD COLUMN source TEXT',
+  `CREATE TABLE IF NOT EXISTS order_events (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, account TEXT NOT NULL,
+    order_id TEXT NOT NULL, state TEXT NOT NULL, note TEXT, qty REAL, price REAL, at INTEGER NOT NULL)`,
+  'CREATE INDEX IF NOT EXISTS order_events_order ON order_events (user_id, account, order_id)',
+  // PRO-07: the whole-market scanner (src/market/marketscan.js) and scans saved with conditions, schedule and alerts.
+  'CREATE TABLE IF NOT EXISTS scan_store (k TEXT PRIMARY KEY, v TEXT NOT NULL, at INTEGER NOT NULL)',
+  'ALTER TABLE scanners ADD COLUMN spec TEXT',
+  'ALTER TABLE scanners ADD COLUMN folder TEXT',
+  'ALTER TABLE scanners ADD COLUMN note TEXT',
+  'ALTER TABLE scanners ADD COLUMN times TEXT',
+  'ALTER TABLE scanners ADD COLUMN alert TEXT',
+  'ALTER TABLE scanners ADD COLUMN state TEXT',
+  'ALTER TABLE scanners ADD COLUMN share_code TEXT',
+  'CREATE UNIQUE INDEX IF NOT EXISTS scanners_share ON scanners (share_code)',
   // DEP-01: member deposits are written down as off (Admin → Security → Legal gates). Runs on every start but
   // only adds the switch when it is missing, so the owner's later choice is never overwritten.
   `INSERT INTO site_settings (k, v, updated_at) VALUES ('legalGates', '{"memberDeposits":{"on":false}}', CAST(strftime('%s', 'now') AS INTEGER) * 1000)
@@ -1641,8 +1687,11 @@ function wrote(sql, args) {
 on('write', ({ t, args }) => { for (const h of writeHooks) { try { h(t, args, true); } catch {} } });
 export const now = () => Date.now();
 
+/** fn(userId, event) after every security-log entry (src/messaging/email.js tells members about some of them). */
+const auditHooks = []; export const onAudit = fn => { auditHooks.push(fn); };
 export async function audit(userId, event, detail, ip) {
   await run('INSERT INTO audit_log (user_id, event, detail, ip, at) VALUES (?,?,?,?,?)', userId ?? null, event, detail ? JSON.stringify(detail) : null, ip ?? null, now());
+  for (const f of auditHooks) try { f(userId, event); } catch { /* a notice never stops the log */ }
 }
 
 // Runs fn inside a write transaction; fn receives one/all/run bound to it.

@@ -911,7 +911,7 @@ class AdminTest {
         assertEquals("Your first pet?", q?.question); assertEquals("Open Admin", q?.title)
         assertNull(AdminAsk.questionOf(ApiException("Forbidden", 403))); assertNull(AdminAsk.questionOf(ApiException("x", 400, JSONObject("""{"adminQuestion":{}}"""))))
         assertEquals(Screen.AdminUsers, Native.screenFor("/app#/admin-users")); assertEquals(Screen.Admin, Admin.screenOf("admin"))
-        assertEquals(35, Admin.GROUPS.sumOf { it.pages.size })
+        assertEquals(36, Admin.GROUPS.sumOf { it.pages.size })
     }
 }
 
@@ -1047,5 +1047,125 @@ class AdminMoneyTest {
         assertEquals("", m.due[0].memo); assertEquals("1.5% + \$0.30", m.serviceFee)
         assertEquals("3", m.stats.toMap()["Signups from referrals"]); assertEquals(1, m.leaders[0].paying)
         assertTrue(AdminMoney.parse(JSONObject("{}"), null).stats.isEmpty())
+    }
+}
+
+class ResetTest {
+    private val base = "https://app.brightolio.com"
+    @Test fun readsOnlyOurResetLinks() {
+        assertEquals("abcDEF0123456789_-xy", Reset.token("$base/app#/reset?token=abcDEF0123456789_-xy", base))
+        assertEquals("abcDEF0123456789xy", Reset.token("$base/app/#/reset?x=1&token=abcDEF0123456789xy", base))
+        assertNull(Reset.token("https://evil.example/app#/reset?token=abcDEF0123456789xy", base))
+        assertNull(Reset.token("http://app.brightolio.com/app#/reset?token=abcDEF0123456789xy", base))
+        assertNull(Reset.token("$base/app#/dashboard?token=abcDEF0123456789xy", base))
+        assertNull(Reset.token("$base/app#/reset?token=short", base))
+        assertNull(Reset.token("$base/app#/reset?token=bad%20token%3Cscript%3E00", base))
+    }
+    @Test fun passwordRuleAndNotes() {
+        assertTrue(Reset.strong("Abcdefghi1")); assertFalse(Reset.strong("abcdefghi1")); assertFalse(Reset.strong("Abcdefgh1"))
+        assertTrue(Reset.sentNote("a@b.co", JSONObject()).contains("a@b.co"))
+        assertTrue(Reset.sentNote("a@b.co", JSONObject().put("unavailable", true)).startsWith("Password emails are not working"))
+    }
+}
+
+class CommsTest {
+    @Test fun numbersLikeTheWebsite() {
+        assertEquals("+18455551234", Comms.toE164("845 555 1234")); assertEquals("+18455551234", Comms.toE164("1 (845) 555-1234"))
+        assertEquals("+447700900123", Comms.toE164("+44 7700 900123")); assertNull(Comms.toE164("555 1234")); assertNull(Comms.toE164("845-555-12a4"))
+        assertEquals("••••1234", Comms.mask("+18455551234"))
+    }
+    @Test fun eventsKeptInMemoryOnce() {
+        val msgs = mutableListOf<Comms.Msg>()
+        val ev = Comms.event(listOf("event: sms.received", "data: {\"id\":7,\"peer\":\"+18455551234\",\"text\":\"Hi\",\"at\":5}"))!!
+        assertEquals("sms.received", ev.first)
+        Comms.apply(msgs, ev.first, ev.second); Comms.apply(msgs, ev.first, ev.second)
+        assertEquals(1, msgs.size)
+        msgs.add(Comms.Msg("+18455551234", "out", "Yo", 9, 8, "queued"))
+        Comms.apply(msgs, "sms.status", JSONObject("""{"id":8,"status":"delivered"}"""))
+        assertEquals("delivered", msgs[1].status)
+        assertEquals(listOf("+18455551234"), Comms.threads(msgs).map { it.peer }); assertEquals("Yo", Comms.threads(msgs)[0].last.text)
+        assertNull(Comms.event(listOf(": keep-alive")))
+    }
+    @Test fun callHistory() {
+        val c = Comms.calls(JSONObject("""{"calls":[{"id":1,"direction":"in","peerLast4":"2231","status":"missed","startedAt":1,"seen":0},{"id":2,"direction":"out","peerLast4":"","status":"completed","durationS":75,"seen":1}]}"""))
+        assertEquals("Missed · ••••2231", Comms.callLine(c[0])); assertEquals("Outgoing · ••••???? · 1m 15s", Comms.callLine(c[1])); assertTrue(c[1].seen)
+    }
+}
+
+class MarginRoomTest {
+    @Test fun readsTheRoomAndAnOrder() {
+        val d = MarginRoom.parse(JSONObject("""{"live":false,"estimated":true,"now":{"equity":100,"required":30,"room":70,"usedPct":30,"loan":0,"borrowed":false,"level":"ok"},
+            "low":{"room":60,"at":5},"rules":[["What it is","Room."]],"order":{"symbol":"TQQQ","price":50,"value":500,"rate":0.9,"leveraged":true},"after":{"room":-380,"usedPct":999,"loan":400,"borrowed":true,"level":"over"}}"""))
+        assertTrue(d.estimated); assertEquals(60.0, d.lowRoom, 1e-9); assertEquals(listOf("What it is" to "Room."), d.rules)
+        assertTrue(d.order!!.leveraged); assertEquals("over", d.after!!.level)
+        assertEquals("−\$380.00", MarginRoom.usd(-380.0))
+        assertTrue(MarginRoom.summary(d.now).startsWith("You have not borrowed"))
+        assertTrue(MarginRoom.summary(d.after!!).startsWith("Your equity is below"))
+        assertEquals("/invest/margin/room?account=paper&symbol=TQQQ&side=sell&qty=2", MarginRoom.query("paper", "TQQQ", "sell", "2"))
+    }
+    @Test fun twoFactorRequired() {
+        assertFalse(TwoStep.mustSetUp(JSONObject("""{"mfa":{"required":false}}""")))
+        assertFalse(TwoStep.mustSetUp(JSONObject("""{"mfa":{"required":true,"done":true}}""")))
+        assertTrue(TwoStep.mustSetUp(JSONObject("""{"mfa":{"required":true,"done":false,"mustSetUp":true}}""")))
+        assertNull(TwoStep.notice(JSONObject("""{"mfa":{"required":true,"done":false,"mustSetUp":true}}""")))
+        assertTrue(TwoStep.notice(JSONObject("""{"mfa":{"required":true,"done":false,"grace":true,"deadline":1767000000000}}"""))!!.startsWith("Your account needs two-factor sign-in by "))
+        assertNull(TwoStep.notice(JSONObject("{}")))
+    }
+}
+
+class PanelsTest {
+    @Test fun readsPanelsAndLists() {
+        val p = Panels.panels(JSONObject("""{"panels":[{"id":"a","name":"N","text":"t","alert":true,"list":"Dow 30","rule":["RSI (14) at most 35"],"sort":"Lowest first by: RSI (14)","how":[{"name":"RSI (14)","calc":"x"}],"spec":{}}]}"""))
+        assertEquals(1, p.size); assertTrue(p[0].alert); assertEquals(listOf("RSI (14) at most 35"), p[0].rule); assertEquals("RSI (14)" to "x", p[0].how[0])
+        val r = Panels.result(JSONObject("""{"cols":["price","change","dollars","relVol","rsi"],"matches":30,"looked":60,"noData":2,"at":0,"rows":[{"symbol":"A","at":{"price":10,"change":-1.5,"dollars":2500,"relVol":2,"rsi":31.6}}],"source":"synthetic","risk":null}"""))
+        assertEquals("-1.50%", Panels.cell("change", r.rows[0].at["change"])); assertEquals("$2.5B", Panels.cell("dollars", 2500.0)); assertEquals("2.0×", Panels.cell("relVol", 2.0)); assertEquals("32", Panels.cell("rsi", 31.6))
+        assertNull(r.risk)
+        assertTrue(Panels.footer(r).startsWith("30 of 60 match, the first 1 shown; 2 without enough data. Prices from"))
+        assertTrue(Panels.footer(r).endsWith("(sample prices, not real, daily bars)."))
+    }
+    @Test fun readsTheLookBack() {
+        val l = Panels.look(JSONObject("""{"met":1200,"onDays":15,"days":251,"from":"2026-01-02","to":"2026-12-28","few":true,"source":"alpaca","ahead":[{"h":5,"rule":{"low":-4,"high":5.5,"mid":0.4,"avg":0.5,"up":54,"worst":-20,"best":30},"every":null}],"per":[{"symbol":"A","met":3,"of":250,"last":"2026-12-01"}],"limits":["x"]}"""))
+        assertEquals("Stocks on this list met the rule 1,200 times on 15 of 251 trading days, from Jan 2, 2026 to Dec 28, 2026.", Panels.lookSummary(l))
+        assertTrue(l.few); assertFalse(l.sample)
+        assertEquals("After the rule: 8 in 10 between -4.0% and +5.5%, the middle one +0.4%; rose 54% of the time", Panels.aheadLine("After the rule", l.ahead[0].rule))
+        assertEquals("All days: no results yet", Panels.aheadLine("All days", l.ahead[0].every))
+    }
+}
+
+class ReplayTest {
+    @Test fun practiceMathMatchesTheWebsite() {
+        var s = Replay.Book()
+        s = Replay.buy(s, 100.0, 0.5, 5); assertEquals(5000.0, s.cash, 1e-9); assertEquals(50.0, s.qty, 1e-9); assertEquals(100.0, s.avg, 1e-9)
+        s = Replay.buy(s, 50.0, 1.0, 6); assertEquals(0.0, s.cash, 1e-9); assertEquals(150.0, s.qty, 1e-9); assertEquals(10000.0 / 150, s.avg, 1e-9)
+        assertTrue(s === Replay.buy(s, 50.0, 1.0, 7))
+        s = Replay.sell(s, 80.0, 8); assertEquals(12000.0, s.cash, 1e-9); assertEquals(2000.0, s.trades.last().pnl!!, 1e-9); assertEquals(0.0, s.qty, 1e-9)
+        val bars = List(10) { Replay.Bar(it.toLong(), 0.0, 0.0, 0.0, 100.0 + it) }
+        val r = Replay.score(s, bars, 5, 9); assertEquals(20.0, r.pct, 1e-9); assertEquals(3.81, r.hold, 1e-9); assertEquals(2, r.buys)
+        assertTrue(Replay.verdict(r).startsWith("You did better"))
+        assertEquals("You didn't buy. Staying out is a choice too.", Replay.verdict(Replay.score(Replay.Book(), bars, 5, 9)))
+    }
+    @Test fun pastDaySkipsTheWeekend() {
+        assertEquals("2026-12-25", Replay.pastDay(java.time.LocalDate.parse("2026-12-28")))
+        assertEquals("2026-12-28", Replay.pastDay(java.time.LocalDate.parse("2026-12-29")))
+        assertEquals("/market-replay?symbol=BRK.B&day=2026-12-28", Replay.query("BRK.B", "2026-12-28"))
+    }
+}
+
+class AccountWatchTest {
+    @Test fun readsAndSends() {
+        val v = AccountWatch.parse(JSONObject("""{"settings":{"on":false,"report":true,"accounts":["paper","gone"],"dropPct":10,"posPct":25.5,"lossPct":80},"accounts":[{"id":"paper","name":"Practice account"},{"id":"a","name":"A"}],"paid":false,"hasLossLimit":false}"""))
+        assertEquals(listOf("paper"), AccountWatch.picked(v)); assertEquals("10", AccountWatch.show(10.0)); assertEquals("25.5", AccountWatch.show(v.settings.posPct)); assertFalse(v.paid)
+        val one = AccountWatch.parse(JSONObject("""{"settings":{},"accounts":[{"id":"paper","name":"P"}]}"""))
+        assertEquals(listOf("paper"), AccountWatch.picked(one)); assertEquals(10.0, one.settings.dropPct, 1e-9)
+        val b = AccountWatch.body(true, false, " 5 ", "", "80", listOf("paper"))
+        assertTrue(b.getBoolean("on")); assertEquals("5", b.getString("dropPct")); assertEquals("", b.getString("posPct")); assertEquals("paper", b.getJSONArray("accounts").getString(0))
+    }
+}
+
+class EmailConfirmTest {
+    @Test fun readsTheSwitch() {
+        val x = EmailConfirm.parse(JSONObject("""{"on":true,"working":false,"missing":"Add an email key first.","waiting":3,"about":"a"}"""))
+        assertTrue(x.on); assertFalse(x.working); assertEquals("Add an email key first.", x.missing); assertEquals(3, x.waiting); assertEquals("New members must confirm their email", x.name)
+        assertNull(EmailConfirm.parse(JSONObject("""{"missing":null}""")).missing)
     }
 }

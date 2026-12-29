@@ -63,7 +63,7 @@ export async function overnightSyncTick(t = Date.now(), listAssets) {
   return listAssets ? syncOvernightAssets(listAssets, t) : 0;
 }
 // The platform's own keys: a Trading API key (ALPACA_KEY_ID / ALPACA_SECRET) or the Broker API.
-async function platformAssetLister() {
+export async function platformAssetLister() {
   const { URLS, request } = await import('../alpaca/http.js');
   const query = { status: 'active', asset_class: 'us_equity' };
   if (process.env.ALPACA_KEY_ID && process.env.ALPACA_SECRET) return () => request(URLS.trading(false), '/v2/assets', { auth: { keys: [process.env.ALPACA_KEY_ID, process.env.ALPACA_SECRET] }, query, timeout: 60000 });

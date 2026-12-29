@@ -1,6 +1,6 @@
 // AKO-01: accounts at other investment firms and banks, linked through Akoya (docs.akoya.com). The member signs in
 // on the institution's own page and picks what to share; Brightolio gets a token, never the password, and can
-// only read. Shown on All my money (src/wealth/money.js). Off until the switch in Admin → Security → Legal gates is
+// only read. Shown on Net Worth (src/wealth/money.js). Off until the switch in Admin → Security → Legal gates is
 // on and the keys are saved; with Akoya's test environment only admins see it, because its accounts are made up.
 //   sign-in  <idp>/auth?connector=…  → code → <idp>/token → id_token (about 15 minutes) and refresh_token (single use)
 //   data     <products>/accounts/v3/<provider>?mode=standard with the id_token as the bearer
@@ -107,7 +107,7 @@ export async function refreshLink(id, force = false) {
 }
 export async function refreshAkoya(user) { if (akoyaFor(user)) for (const l of await all("SELECT id FROM akoya_links WHERE user_id = ? AND status != 'reconnect'", user.id)) await refreshLink(l.id); }
 export const akoyaUsers = () => (akoyaReady() ? all('SELECT DISTINCT u.id, u.role FROM users u JOIN akoya_links l ON l.user_id = u.id') : []);
-/** For All my money: null when the feature is off for this member. */
+/** For Net Worth: null when the feature is off for this member. */
 export async function akoyaView(user) {
   if (!akoyaFor(user)) return null;
   const links = await all('SELECT id, provider, name, accounts, status, refreshed_at FROM akoya_links WHERE user_id = ? ORDER BY id', user.id);

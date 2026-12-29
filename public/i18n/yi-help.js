@@ -95,7 +95,7 @@ export const strings = {
   'Check the session first: open, closed or extended hours.': 'קוקט קודם די סעסיע: אפן, פארמאכט אדער עקסטרע שעות.', 'Each price says where it came from and whether it is live or delayed.': 'יעדער פרייז זאגט פון וואנעט ער קומט און צי ער איז לייוו אדער פארשפעטיגט.',
   'Pick the account at the top.': 'קלייבט די קאנטע אויבן.', 'On a margin account, check the room left in Intraday margin room on the Day trading hub.': 'אויף א מארדזשין קאנטע, קוקט וויפיל פלאץ עס בלייבט אונטער Intraday margin room אויף דער דעי טרעידינג בלאט.', 'Use New order to trade.': 'ניצט "נייע ארדער" צו טרעידן.',
   'Enter what you would buy and where you would give up.': 'שרייבט אריין וואס איר וואלט געקויפט און וואו איר וואלט אויפגעגעבן.', 'The tools show how much you could lose and how many shares fit your risk.': 'די געצייג ווייזן וויפיל איר קענט פארלירן און וויפיל שערס פאסן צו אייער ריזיקע.',
-  'Add a panel, then pick what it shows.': 'לייגט צו א פענעל, דערנאך קלייבט וואס ער ווייזט.', 'Your layout is saved for next time.': 'אייער אויסשטעל ווערט אפגעהיטן פאר דאס קומענדיגע מאל.',
+  'Drag a panel to move it, and pull its edge to make it bigger or smaller.': 'שלעפט א פענעל עס צו באוועגן, און ציט דעם ראנד עס צו מאכן גרעסער אדער קלענער.', 'Add a panel, then pick what it shows.': 'לייגט צו א פענעל, דערנאך קלייבט וואס ער ווייזט.', 'Your layout is saved for next time.': 'אייער אויסשטעל ווערט אפגעהיטן פאר דאס קומענדיגע מאל.',
   'Add and confirm your phone number.': 'לייגט צו און באשטעטיגט אייער טעלעפאן נומער.', 'Text a command such as "price AAPL".': 'שיקט א באפעל ווי "price AAPL".',
   'Pick a tab for one habit.': 'קלייבט א טאב פאר איין געוואוינהייט.', 'Each tab explains the idea first, then gives you the tool.': 'יעדער טאב דערקלערט קודם די אידעע, דערנאך גיט ער אייך דאס געצייג.',
   'Link a card or bank.': 'פארבינדט א קארטל אדער באנק.', 'Choose where the round-ups go.': 'קלייבט וואוהין די ארויפגערונדעטע געלט גייט.',
@@ -134,7 +134,7 @@ export const strings = {
   'Pick two stocks that usually move together.': 'קלייבט צוויי סטאקס וואס באוועגן זיך געווענליך צוזאמען.', 'Backtest the pair before running it.': 'באקטעסט די פאר איידער איר לויפט זי.', 'Start on the practice account.': 'הייבט אן אויף דער פראקטיק קאנטע.',
   // good to know
   'Nothing here uses real money until you connect a brokerage and choose it.': 'גארנישט דא ניצט עכטע געלט ביז איר פארבינדט א בראוקער און קלייבט אים.',
-  'Watchlists are kept in your Alpaca account, so they need an Alpaca connection.': 'וואטש-ליסטעס ווערן געהאלטן אין אייער Alpaca קאנטע, דערפאר דארפן זיי אן Alpaca פארבינדונג.',
+  'Your watchlists are kept in your Brightolio account and are the same on all your devices.': 'אייערע וואטש-ליסטעס ווערן געהאלטן אין אייער Brightolio קאנטע און זענען די זעלבע אויף אלע אייערע דעווייסעס.',
   'A big move in one day is common. It says little about the months ahead.': 'א גרויסע באוועגונג אין איין טאג איז געווענליך. עס זאגט ווייניג וועגן די קומענדיגע חדשים.',
   'Day trading is risky and often loses money.': 'דעי טרעידינג איז ריזיקאליש און פארלירט אפט געלט.',
   'A plan only helps if you follow it when the price moves.': 'א פלאן העלפט נאר אויב איר פאלגט אים ווען דער פרייז באוועגט זיך.',

@@ -51,7 +51,7 @@ async function savings(view, head) {
       <p class="mu small-print">Rates change often; check before opening an account. Brightolio earns nothing from these banks.</p></div>
     <form class="card" id="sg"><h2>Savings goal</h2><div class="row"><label>Start with ($)<input name="start" type="number" min="0" value="1000"></label><label>Add each month ($)<input name="monthly" type="number" min="0" value="300"></label></div>
       <div class="row"><label>Yearly rate (%)<input name="apy" type="number" min="0" max="20" step="0.01" value="${d.tbill3m ? d.tbill3m.rate.toFixed(2) : '4'}"></label><label>Years<input name="years" type="number" min="1" max="50" value="5"></label></div><div id="sgOut"></div></form></div>
-  ${d.linked.length ? `<div class="card"><h2>Your bank accounts</h2><table class="slim">${d.linked.map(a => `<tr><td>${H.esc(a.institution)} · ${H.esc(a.name)}</td><td class="mu">${H.esc(a.subtype || '')}</td><td style="text-align:end">${a.balance == null ? '-' : H.money(a.balance)}</td></tr>`).join('')}</table></div>` : '<div class="card"><p class="mu">Link your bank in <a href="#/money">All my money</a> to see your savings here.</p></div>'}`;
+  ${d.linked.length ? `<div class="card"><h2>Your bank accounts</h2><table class="slim">${d.linked.map(a => `<tr><td>${H.esc(a.institution)} · ${H.esc(a.name)}</td><td class="mu">${H.esc(a.subtype || '')}</td><td style="text-align:end">${a.balance == null ? '-' : H.money(a.balance)}</td></tr>`).join('')}</table></div>` : '<div class="card"><p class="mu">Link your bank in <a href="#/money">Net Worth</a> to see your savings here.</p></div>'}`;
   const f = H.$('#sg', view);
   const calc = () => {
     const v = H.form(f), r = +v.apy / 1200, n = +v.years * 12;

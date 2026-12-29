@@ -21,7 +21,8 @@ test('only listed tickers have a page; the list covers profiles, funds and lever
 
 test('a company page from filings: figures, no price, escaped, structured data', async () => {
   const f = await SP.facts('MOS', { sec: async () => ({ name: 'Mosaic Co <b>', cik: 1285785, fd: { year: 2025, revenue: 391e9, revenueGrowth: 2.0, netIncome: 93.7e9, eps: 6.08, epsGrowth: -0.8, equity: 57e9 } }) });
-  const html = SP.renderStock(f, 'https://brightolio.example');
+  assert.equal(f.name, 'The Mosaic Company'); // Brightolio's own name for it (W-07)
+  const html = SP.renderStock({ ...f, name: f.company.name }, 'https://brightolio.example');
   assert.match(html, /\$391\.00 billion/);
   assert.match(html, /\$6\.08/);
   assert.match(html, /CIK 0001285785/);

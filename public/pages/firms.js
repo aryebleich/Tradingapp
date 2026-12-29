@@ -1,4 +1,4 @@
-// All my money: accounts at other investment firms, linked through Akoya (AKO-01, src/wealth/akoya.js).
+// Net Worth: accounts at other investment firms, linked through Akoya (AKO-01, src/wealth/akoya.js).
 const kind = s => (/^(ira|cd|hsa|401k|403b|529)$/.test(s) ? s.replace('ira', 'IRA').replace('cd', 'CD').replace('hsa', 'HSA').replace('k', '(k)').replace('b', '(b)') : s === 'creditcard' ? 'credit card' : s.replace(/ira\b/g, 'IRA'));
 export function firmsCard(a, { esc, money }) {
   const row = x => {

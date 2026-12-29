@@ -4,6 +4,253 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-29 · Claude · Account alerts and the email-confirmation switch in the Android app (Android 4.40)
+
+- The owner asked to keep bringing the other sessions' changes to the app, to make sure new members confirm their email at sign-up, and that this session works only on the native app.
+- WATCH-01: AccountWatchScreen.kt on GET and PUT /api/account-watch, the website's Risk controls card as a native screen: the alert switch, the three levels (0 skips one), the daily report (Pro; disabled with "Part of Pro" otherwise) and the accounts (the only one is ticked). Markets → Account alerts. Messages go to the inbox and to notifications, never email or text; nothing is bought or sold.
+- EMAIL-01: the sign-up code screen has been in the app since 4.32 (a new email-and-password member sees it right after sign-up, and a 403 confirmEmail opens it). The owner's switch "New members must confirm their email" is now also on the app's Admin → Users (GET and PUT /admin/email-confirm). It stays off until the owner turns it on; the server first sends the owner a test email, and asks no one while email is not working. Not turned on by this session (owner action).
+- The switch card sits below Account check: a list item that starts at zero height at the top of a list is scrolled past.
+- AccountWatchTest, EmailConfirmTest; shots 79 and 80.
+
+## 2026-12-29 · Claude · BROK-01: Brokers is its own section
+
+- Brokers is always in the menu, under Workspace. Your accounts with value, cash, holdings and when each last answered, one total, and buttons to its Positions, Orders and Trade. Pick the account that opens first on every device. A card for each broker: connected, needs action, not connected or coming soon, and what works there (stocks, options, crypto, order types, real or practice).
+- Trade, Positions and Orders have a broker picker. Positions and Orders can show all brokers at once, by broker or by symbol. As on Every broker, the free plan shows one account in the total and Pro adds them up.
+- Net Worth lists each brokerage account. Fixed: test money was counted in the net worth, an account linked twice could count twice, and a broker that didn't answer was left out without a word.
+- Fixed: options held at Tradier, tastytrade, Schwab and TradeStation showed the wrong value or profit, because a contract is for 100 shares.
+- An order a broker refuses now names the broker. The brokers page no longer shows members a note about the server's setup.
+- The old addresses still work. Tests: test/brokerhub.test.js and a browser step. Rollback: revert the commit; the table broker_health can stay.
+
+## 2026-12-29 · Claude · Market replay in the Android app (Android 4.39)
+
+- Scheduled run. The website's Market replay (REPLAY-01) practice mode is now native: ReplayScreen.kt on GET /api/market-replay (symbol and day) and /market-replay/surprise.
+- A native candle chart grows bar by bar with Play or Pause, Next bar and three speeds; the previous close is a dashed line; buys and sells show as a triangle with B or S (never color alone). Buy with half, Buy with all, Sell all and End the day use $10,000 of pretend money counted on the phone only (the website's replay-core math, with ReplayTest). At the end: the result against buying at the start and holding, and the website's sentence about it; Surprise me reveals the stock and day.
+- Showing one of your own journal trades on its chart (?trade=) stays on the website for now.
+- ReplayTest; shot 78.
+## 2026-12-29 · Claude · NAV-03: All my money is now Net Worth
+
+- The new name is in the menu, on the page, in links, help, search and the Android app's list of pages. The address (#/money) stays, and searching for the old name still finds the page. Rollback: revert the commit.
+
+## 2026-12-29 · Claude · NAV-02: Charts and Options in a better place in the menu
+
+- Charts and Options have no pages folded under them, yet stood between the folding groups. They now stand at the top, right after Workspace. Below the line come only groups: Trading tools (it was called Trade, like the page above it), Scan, Research, Automate, Invest, Account. Every page and address stays the same. Rollback: revert the commit.
+
+## 2026-12-29 · Claude · MAIL-02 and NAV-01: Admin → Email, and a menu that always shows Trade, Positions and Workspace
+
+- Admin → Email (new page): write to one person, or to a group (all, paying, trial, free, joined lately, admins). A preview with the number of people comes first; if that number changed, nothing is sent and it asks to look again. Send yourself a test, start from a template, save your own.
+- News, tips and offers go only to confirmed members who asked, behind the legal gate (off), with the postal address and an unsubscribe link. Service messages go to the group without an unsubscribe link, and the page says they may hold nothing promotional.
+- Sent emails with their state and a filter; one member's email choices, whether the address works, and what they were sent. An admin can turn a kind off for a member, never on.
+- Replies and new messages in Calls, texts & email now say when an email couldn't be sent, for example because the address bounced.
+- Menu: Trade, Positions and Workspace are at the top and never in a folded group. How to earn is now in the Account group. On phones the bar at the bottom starts with Workspace; Watchlists is its second tab. Members who know the earlier bar are told once.
+- Tests: test/email.test.js, test/sections.test.js, test/mobile-pro.test.js and two browser steps. Rollback: revert the commit; the new columns of email_news can stay.
+
+## 2026-12-29 · Claude · MAIL-01: everything Resend offers, in one place
+
+- Every email now has the Brightolio look (light and dark), with a plain-text copy, one clear button, and replies going to the contact address. No open or click tracking.
+- Settings, Emails: members choose alerts, reports, order updates and the portfolio summary. Each optional email has a one-click unsubscribe that works without signing in. Codes and account messages always come.
+- Delivery reports from Resend (signed): what arrived, bounced or was marked as spam, in Admin → Calls, texts & email. Addresses that bounce are no longer written to, except for codes; the member sees why and can try again.
+- New kinds, each off until switched on in Admin: new sign-in, security changes, payment receipts, real-money order updates, and a daily or weekly portfolio summary for members who choose it. Admin shows and sends a sample of each.
+- News to members: only to confirmed members who asked for it, with the postal address, behind the legal gate "News emails to members" (off).
+- On Resend's free plan the last part of the day's 100 emails is kept for codes and security messages. A failed send is tried again with the same key, so nobody gets it twice.
+- Fixed: Admin → Calls, texts & email was wider than a 360 px phone.
+- Tests: test/email.test.js and one browser step. Rollback: revert the commit; the tables email_log, email_blocked, signin_marks, email_once and email_news can stay.
+
+## 2026-12-29 · Claude · PRO-10: calendars and news (M-01 to M-05)
+
+- News (#/news): a live feed of company filings (SEC 8-K, 10-Q, 10-K, in plain words by their official category), Federal Reserve and SEC releases, and the headlines the site already had. Filter by holdings, a watchlist, symbols, kind or a word; new items arrive by themselves, wait while a summary is open, and can ring for chosen symbols or words. The sentiment view and the brief are the second tab. The News panel in Workspace and the News card on Home use the same feed.
+- Alerts: a new kind for a word or name in the news, and the news kind now also covers filings.
+- Economic calendar (#/calendar?tab=economic): jobs, CPI, PCE, GDP, PPI, retail sales, JOLTS, jobless claims, and the Fed, ECB, Bank of England and Bank of Japan decisions, with importance, the value before, the result, a timeline of the market day and filters. Big reports also show on the month.
+- Earnings calendar: dates for holdings and watchlists, estimates marked as such, past surprises and the price move after each report. Dividend calendar: ex, record and pay days, amount, yield and the cash for the shares held. Both have a reminder the day before, off until turned on.
+- Charts: E and D marks on daily and weekly bars.
+- New Admin switch "Licensed news and forecasts" (off): the headline stream and economic forecasts.
+- Tests: test/calnews.test.js and one browser step. Rollback: revert the commit; the tables news_items and news_symbols can stay.
+## 2026-12-29 · Claude · My panels in the Android app (Android 4.38)
+
+- Scheduled run. The website's panels from a sentence (TREND-05), their alerts (TREND-06) and the one-year look-back (TREND-07) are now native: PanelsScreen.kt on /api/scanners/panels.
+- Make a panel from a sentence or an example, check the rule (and the AI note when AI read it), Keep or Discard. Saved panels show their rule, the live list (refreshed every 90 seconds; a symbol opens its page), the alert switch, Move up or down and Remove (with a confirm). Look back a year shows how often the rule was met and the next 1, 5 and 20 trading days beside all days, each stock, and the limits, in the website's words. Leveraged lists carry their risk note. A panel never places or prepares an order.
+- Entry: Markets → My panels, and a button at the top of the Scanner. Rename stays on the website for now.
+- PanelsTest; shot 77.
+
+## 2026-12-29 · Claude · PRO-09: watchlists, Workspace and sync (A-08 to A-10, U-07, U-08, P-06, MB-07, MB-09)
+
+- Watchlists: up to 1,000 lists in folders, up to 14 columns of the member's choice (price, change, volume, indicators, company figures, next earnings), sorting, six named color flags, notes. Rows and lists are dragged or moved with the arrow keys. Removing a symbol or deleting a list can be undone.
+- Quick add: a star next to a symbol in the search, the stock profile and the chart, "watch NVDA" in the search, and Shift+W.
+- On a phone a swipe on a row opens the ticket or a price alert; both directions can be changed in Settings, Display.
+- Sync: watchlists, boards, Home layouts, chart settings, drawings, saved scans and alerts show on the member's other open screens within a second or two. The latest change wins; the one it replaced is named and can be brought back (ten versions, 30 days, Settings). Without a connection the saved copy shows with its time and nothing can be changed.
+- Home: choose, order and fold the cards, and keep several layouts (Morning scan, Day trading, Long term). Without a layout Home is as before.
+- Workspace: scanner and price ladder panels, panels that fold, limit orders in its ticket, a Morning scan board. The last boards stay in memory, so switching takes about 10 ms. A panel can open in its own window, linked by symbol and account, and opens where it stood.
+- Fixed: notes typed on a board after a panel was added or removed could be lost. Recent orders showed an options spread with no name and the side "undefined". The Watchlists help said an Alpaca account was needed.
+- Tests: test/sync.test.js, additions to workspace, watchlists and sw tests, two browser steps. Rollback: revert the commit; the two new tables (sync_marks, sync_history) can stay.
+
+## 2026-12-29 · Claude · PRO-08: options, rebuilt (O-01 to O-17, P-09, X-03, MB-04)
+
+- Chain: every listed expiration, weekly, monthly and long-term. Strikes near the price load first, the rest follows, and only the rows on screen are refreshed. 15 columns to pick, filters by strike range and moneyness, arrow keys. On a phone: one side at a time, swipe to change it, tap for the contract card with the next strike one tap or swipe away.
+- Open interest now shows. It never came with the prices, so the levels and max pain had nothing to work with; it is read from the exchanges' contract list.
+- New Analysis tab: calls against puts, open interest by strike with max pain, volatility by strike and by expiration, realized volatility over 10, 20, 30 and 60 days against implied, and the expected move by date.
+- Strategy builder: 25 strategies in six groups (new: calendars, diagonals, short straddle) with delta, width and strike settings. The risk graph shows today, a middle date and expiration, breakevens and the expected move; strikes can be dragged on it or moved with the arrow keys. Sliders for price, days and volatility, fees, a table view, Greeks and chances in plain words, and warnings for unlimited risk, early assignment, wide spreads and no buyers.
+- Covered calls and cash-secured puts list strikes with yearly figures and check the shares held; a covered call can't be sent without the shares.
+- Contracts can be combined on the chain and opened in the builder, and a held position opens there too. All legs go out as one order after the same review as before.
+- Fixed: the old payoff graph treated both dates of a two-date position as one. The options desk called 15-minute-late prices "live".
+- Tests: test/options-core.test.js (textbook prices, 20,000 made-up price paths, every strategy) and test/options-data.test.js. Rollback: revert the commit; no database change.
+
+## 2026-12-29 · Claude · PRO-07: the scanner covers the whole US market (S-01 to S-04, S-06, S-09 to S-16, S-18 to S-20)
+
+- Whole market: every listed US stock and fund instead of lists of up to 60. A year of daily bars per stock is read once a night and kept as a small state; today's prices are laid over it and shared by everyone.
+- 61 figures to filter, sort and show, each with how it is worked out: price, gaps and their filling, relative volume by time of day, highs and lows, RSI, Stochastic, Williams %R, averages, MACD, ATR, company figures from the SEC, dividends and options.
+- Conditions without code, joined with AND, OR and groups, with a live count of matches: figures, sector, exchange, any indicator on any timeframe, divergences, candlestick and chart patterns, trend line breaks, opening ranges, rule lines and scripts. Or described in words. On a phone they open in a bottom sheet and results are cards.
+- 16 ready-made scans, columns to pick, sorting, CSV, live refresh with new matches marked (hourly on the free plan, every 5 minutes on Pro), market breadth and the most traded option contracts.
+- Saved scans: folders, notes, duplicates, share links, a schedule, and alerts when a stock enters or leaves, with a pause per stock, quiet hours and a daily limit. No alert is sent from late, partial or sample prices.
+- The earlier one-tap scans and rule form are replaced by this; scanners saved with them keep running and stay on the page.
+- Tests: test/marketscan.test.js. Rollback: revert the commit; the new table and columns are ignored by the older code.
+
+## 2026-12-29 · Claude · PRO-06: the mobile pass on the website (MB-01, MB-02, MB-03, MB-06, MB-08)
+
+- Bottom bar: Watchlist, Charts, Trade, Positions, Orders and Menu. The symbol being looked at goes along to Charts and Trade, and its rows stand out in the lists. A swipe along the bar, or across one of these pages, moves to the neighbor. Members who know the earlier bar are told once, with a button that keeps it; the choice is in Settings → Display and language. Home is the first page under Menu.
+- Drawing with a finger: a magnifier shows the point under the finger with its price, points snap to the candles (the magnet starts on for touch), larger handles, and a floating toolbar above the bottom bar with undo, redo, the magnet and what to do next. A line or note is placed when the finger lets go.
+- Turning the phone sideways on the chart shows the chart alone, with the tools in a column beside it and everything else in one row above; turning it back brings the page back. With several charts, a swipe on the header or the pager goes to the next, also sideways.
+- Touch targets: every button, field and fold-out is at least 44 by 44 px on a touch screen; the mobile suite fails on a smaller one.
+- Lighter charts: price history is sent in a packed form without rounding (less than half the size before compression). On a weak connection live prices come every 2 seconds and a chart loads less history first, the rest when it is moved back. Back from the background, a chart catches up at once.
+- Fixed on the way: on a phone the chart's settings sheet was fixed to the page instead of the screen, so it could open out of sight. Opening Charts for a symbol that is already in one of several charts no longer changes the first one.
+- Tests: test/mobile-pro.test.js, two finger flows in test/e2e/mobile.mjs. Rollback: revert the commit (nothing in the database changed).
+
+## 2026-12-29 · Claude · PRO-05: order basics on paper (E-01 to E-06, E-15 to E-17, E-19, X-02, X-04, X-06, X-07, X-09, P-07, P-08)
+
+- Tickets: buttons for the bid, middle and ask, a limit that starts at the middle, and a second look before sending: wide spread, closed market, halted stock, a stop on the wrong side, a stop-limit that can't fill, a limit far through the market. Serious ones need a tick. A costly market order offers a limit order.
+- Trailing stops on the practice account, by percent or dollars: the trigger follows the best price and never moves back.
+- Size by risk: dollars or percent at risk and a stop give the shares, with the math, capped by the member's limits and buying power.
+- Orders change in place (price, size, stop, trail, time) from the Orders page, the Home page and the chart. A new entry price of a bracket moves its target and stop by the same amount (practice account). Cancel one, one symbol, or all.
+- Order steps: sent, accepted, changed, partly filled, filled, cancelled, refused, each with its time and the reason. "Sent" shows at once; after 4 seconds without an answer it says so and keeps checking. A practice order that fills, is refused or ends later goes to the inbox and by push.
+- Fills tab: every fill with fees, order number, filters, a CSV file and a link to its bar on the chart.
+- Chart: average cost with the open gain or loss, working orders as lines to drag (with a confirmation), marks where the member bought and sold, a label at the edge for an order outside the prices on screen, and the same orders as a list.
+- Closing: the confirmation shows what is sold and for about how much; closing one symbol cancels its orders first. Close all lists every position.
+- Risk controls: price protection (10% through the market asks, or refuses when chosen; automations are always refused), a spread limit, and no automated buys in a halted stock.
+- Fixed on the way: with the kill switch on, "Close all positions" on the practice account was blocked although the switch says you can still sell by hand. Orders that ended without a fill weren't listed.
+- Tests: test/order-basics.test.js. Rollback: revert the commit (the new columns and the order_events table can stay).
+
+## 2026-12-29 · Claude · PRO-04: the chart core (C-01, C-02, C-06 to C-08, C-11 to C-14, C-18, CH-01 to CH-07, P-04)
+
+- C-01: the last bar moves with live prices. Scale: regular, logarithmic or percent; hours outside the session shaded or hidden; time gaps shown or hidden; drag the price scale to stretch it. One line under the chart says when the market is closed, the connection dropped (with the last update), saved prices are shown, or a busy chart had no trades for ten minutes. Phones: pinch, long-press crosshair with an alert offer, full screen sideways.
+- C-02, C-06: candles, hollow candles, candles by volume, bars, line, area and baseline, with colors for bodies, wicks and borders. The open bar is lighter and dashed.
+- C-07, CH-06: 1, 2, 3, 4, 6 and 8 charts; colored groups that follow each other's symbol, timeframe, crosshair and dates; named layouts. Phones show one chart at a time. Paid plans go from 4 to 8 charts per layout.
+- C-08: any bar from 1 to 59 minutes or 1 to 23 hours; the dates stay when the timeframe changes; an indicator can run on longer bars (finished ones only).
+- C-11 to C-14, CH-07: price source, levels, smoothing, divergences, crossovers, squeeze, weekly, monthly and anchored VWAP, an editable ribbon. Settings with sliders and colors change the chart live. Alerts on indicators, checked on finished bars of 5 minutes or longer.
+- C-18, CH-02, CH-03: ray, extended line, vertical line, channel, arrow and text join the old tools; drag, lock, duplicate, colors, magnet, undo and redo. Drawings show on every timeframe or one, and merge when two devices draw at once (before, the last one to save won).
+- CH-01, CH-04: templates on the account, with a default for every chart, stocks, ETFs or crypto.
+- CH-05, P-04: price history is kept on the device and shared between charts; only new bars are asked for, and a split or dividend reloads it. Sign-out deletes it.
+- Fixed on the way: the chart's order ticket sent a market order when a limit price was typed for an account other than Alpaca, and used the browser's own confirm box. It now sends the limit and shows the full review. Lines that finished loading with a badge in them kept a grey loading bar.
+- Tests: test/chart-core.test.js. Rollback: revert the commit (drawings saved for every timeframe stay in the table under "all").
+
+## 2026-12-29 · Claude · PRO-03: design and navigation (U-01, U-02, U-04, U-06, U-09)
+
+- U-01: about 35 different font sizes became one scale of 12, and 20 corner sizes became 5. Green and red now mean gains and losses (and buy and sell); done, connected and switched on are teal. Three line-height tokens had a wrong unit; fixed.
+- U-02: the menu is Home, Trade, Charts, Scan, Options, Research, Automate, Invest and Account, each tool in one place. Trade and Charts start open. Admin → Sections follows the same groups. No page was removed and every address still works.
+- U-04: the search also finds indicators (Enter adds one to the chart), settings (it opens and marks the card) and help articles, and shows what was opened last. Names come before related words. The recent list is per account and is cleared at sign-out.
+- U-06: the ticket shows estimated cost, buying power after, the loss at the stop and a list of checks above the button; the Workspace ticket and live hotkeys show them in the review. Refusals say what to change: "You need $312 more buying power". On the practice account with margin on, buying power counts the margin.
+- U-09: Settings → Display: text size (5), spacing (3), high contrast (7:1) and reduced motion, on every page and on charts. A new device starts with the choices saved to the account.
+- Tests: test/display.test.js. Rollback: revert the commit.
+
+## 2026-12-29 · Claude · PRO-02: speed (P-01, P-02, P-03, P-05, P-10)
+
+- P-01: a usage count on every page visit was emptying everything the app remembered, so pages loaded in the background were loaded again. Fixed: a page opened before draws at once from its saved numbers, with a "Last updated" line while new ones load, and "Try again" if they don't. The app opens on the page used last (12 hours, this device; Settings turns it off). On a slow connection, or during a server restart, the saved app page opens after 0.6 s.
+- P-02: charts are drawn at most once per screen refresh and look their colors up once per drawing. Pauses of 50 to 200 ms are counted per page in Admin → Hosting.
+- P-03, P-05: one live-price connection per tab (public/live-prices.js) shared by every part of a page. It follows only the watchlist rows on screen, closes in a background tab and reconnects by itself.
+- P-10: indicator results are kept until a bar changes. The slowest of 129 went from 168 ms to 11 ms on 5,000 bars, with the same results.
+- Tests: test/live-prices.test.js, test/sw.test.js, test/freeze-guard.test.js. Rollback: revert the commit.
+
+## 2026-12-29 · Claude · PRO-01: website fixes W-01 to W-07
+
+- W-01: the sign-in and sign-up pages stand alone with the logo and a way home, also for a browser that is still signed in or remembers an earlier visit. Signing out clears the email from the page. The beta notice shows once: the message, or the tag after it is closed.
+- W-02: a credit pack without a price is hidden; the block appears once one has a price in Admin → Prices.
+- W-03: a menu button on phones, on every public page; home page links scroll without a reload.
+- W-04: nothing waits for a scroll to appear.
+- W-05: an About page, and the contact email on Contact. Who runs it and the company name are typed in Admin → SEO.
+- W-06: each broker is live or coming soon, automatic or chosen in Admin → SEO.
+- W-07: a name and a plain description for every company (107 written), a search box on /stocks, and "Test a strategy" on each page. An end-of-day price chart is built and off: showing prices to the public needs a license.
+- Workspace: the toolbar fits a 320 px phone again (WS-03 was 7 px too wide there).
+- docs/PRO_SPEC.md tracks the owner's 150-feature list by ID.
+- Tests: test/website-fixes.test.js. Rollback: revert the commit.
+
+## 2026-12-29 · Claude · The website's latest in the Android app: two-factor required and the intraday margin meter (Android 4.37)
+
+- The owner asked to check the latest website upgrades and add them to a new app version. Checked every website commit since 2026-12-26.
+- SEC-30 (two-factor optional or required): the app ignored the new mfa status, so once required and past the grace days every screen would have failed. Now TwoStep.kt reads /auth/me: during the grace days Home and Account & security show the deadline; after it the app shows only "Set up two-factor sign-in to continue" with the authenticator set-up (the recovery codes stay on screen until Continue), and a 403 mfaSetupRequired from any call opens it. Passkeys stay on the website.
+- MARGIN-02 (intraday margin meter): MarginRoomScreen.kt, from GET /api/invest/margin/room: the meter in the website's words (Plenty of room to No room left), room left, required (from the broker or estimated at 30%), borrowed, the lowest room today, the fall that would use it up, Try an order (reads only, sends nothing; leveraged funds carry their risk note) and what the rule means. Markets → Intraday margin room. The app had no pattern-day-trader wording to remove.
+- SEC-31 is server-side only; the reset link the app reads is unchanged.
+- Next from the website, in later versions: the stock panels from a sentence with their alerts and one-year look-back (TREND-05 to 07), the new Workspace (WS-01), market replay and account alerts (REPLAY-01, WATCH-01).
+- MarginRoomTest (with the two-factor rules); shots 75 and 76.
+## 2026-12-29 · Claude · SEC-32 and SEC-33: Node.js 26 and stronger password hashing
+
+- The server, CI and dev container run Node.js 26 (LTS until April 2029); 22 ends in April 2027. New passkeys can use quantum-safe ML-DSA keys on devices that have them; existing passkeys are unchanged.
+- Passwords, PINs and codes are hashed at OWASP's current minimum (three times the work), off the main thread. Existing passwords keep working and are renewed at the next password sign-in.
+- Closed: a sign-in with the old password that outlived a password change; wrong passwords sent together counting as one; a phone code confirming a number changed meanwhile; the same sign-up sent twice giving an error page. Older hashes don't answer faster than unknown addresses.
+- Tests: test/password-hash.test.js, including one that refuses a password check without await.
+- Rollback: do not go back to a version before this one, because renewed passwords would stop working there. Change COST in src/core/crypto.js or the Node.js version instead.
+
+## 2026-12-29 · Claude · WS-03: Workspace with any number of boards, a map of your positions and more charts
+
+- Boards: no limit. The tabs are one row that scrolls and can be dragged into order; "All boards" lists every board with search, order, rename, copy and delete.
+- New panels: Map of my positions (tile size = market value, color = today's move of the price), What I hold, Gain and loss by position (since bought or today), Account value, and Biggest moves of a list. New ready-made board "My positions".
+- New chart types: trend ribbon, trend channel, volume, who is ahead, correlation over time, change of each bar, returns by period, days of the week. 34 in all.
+- Look: one toolbar with icons, quieter panels, a clear last price and change, date and price tags on the crosshair, and an "Add a panel" picker with pictures, groups and search.
+- Positions without a price move today are hatched, never colored; sample prices are named. The notes on all boards together may now be 400,000 characters (was 40,000).
+- Tests: test/workspace.test.js. Rollback: revert the commit (boards past the eighth would then be dropped at the next save).
+
+## 2026-12-29 · Claude · SEC-31: attack review and readiness for quantum computers
+
+- Review of everything added since SEC-28 (linked brokers and firms, test card, payment texts, Telegram, creators, email confirmation, SEC-30).
+- Fixed: with "confirm email at sign-up" on, a reset link or code sent to a new account's first address could still count after the address was changed. Each now proves only the address it was sent to, and changing the address ends the earlier links. Used links can't be used twice at the same moment.
+- Fixed: the server's automatic updates left out Caddy, which handles all HTTPS. They include it from the next deploy on.
+- Saved secrets and backups are refused when their integrity tag is shortened.
+- Quantum computers: a weekly check that the live site offers the hybrid ML-KEM key exchange; what is ready and what waits for others is in docs/SECURITY_REQUIREMENTS.md. Next: SEC-32, SEC-33.
+- Tests: test/address-proof.test.js. Rollback: revert the commit (the users.reset_to column can stay).
+
+## 2026-12-29 · Claude · SEC-30: two-factor sign-in optional or required for users
+
+- Admin → Security now asks one plain question: two-factor sign-in is Optional (as before, and still the setting) or Required. When required, the owner picks who and how many days they get.
+- New choice "All users (not admins)". It works before any admin has a second factor, and never holds up an admin.
+- Fixed: past the deadline, the website sent members to a page that offered only passkeys, so an authenticator app could not be set up there. The Security page now sets one up, and says why it is asking.
+- The account lock always answers, also for a member who still has to set up.
+- Tests: test/mfa-policy.test.js. Rollback: revert the commit.
+
+## 2026-12-28 · Claude · TREND-07: look back a year at a panel's rule
+
+- Every saved panel has "Look back a year": on how many days of the last year stocks on the list met the rule, and how they moved over the next 1, 5 and 20 trading days, always beside the same stocks on all days.
+- Losses show as clearly as gains: 8 in 10 results as a bar around zero, then the middle, average, share that rose, worst and best. A rule met on fewer than 20 different days says that is too few.
+- Each day uses only that day and the days before it; today is left out because its bar is not finished. The limits are written under it, sample prices are marked, and leveraged lists keep their risk note.
+- Tests: test/panels.test.js. Rollback: revert the commit.
+
+## 2026-12-28 · Claude · MOBILE-37 part 5: Messages and calls in the Android app (Android 4.36)
+
+- CommsScreen.kt: the website's Comms Drawer (public/pages/comms.js) as a native screen, over the same /api/comms routes. It shows only for members who were given a number (GET /api/comms/status); Account → Messages lists it only for them.
+- Texts: the live stream (GET /api/comms/events) while the screen is open; conversations by number, shown masked; New message with the website's number check (toE164) and, for someone new, the "This person agreed to receive text messages from me" confirmation the server requires; STOP and START show as notes; sent texts show their status.
+- Privacy, as the website's design: the server keeps a text only until a device says it has it. The app saves no text on the phone and never sends that acknowledgement, so the browser's inbox still receives and keeps the history; leaving the screen clears what it showed. A text sent from the app is not in the browser's history (the browser keeps only its own sends).
+- Calls: the history (missed calls marked seen, as the website); placing or answering a call needs the website's softphone and microphone, so "Call from the website" opens the browser.
+- CommsTest; shot 74. Not tried against a real number: the text line is still off (TEXT-01, the owner's switch).
+
+## 2026-12-28 · Claude · WS-01: a new Workspace, in the Watchlists place in the menu
+
+- Workspace is an everyday menu entry where Watchlists was. Watchlists is the tab beside it, and can also be a panel on a board. Old addresses (#/watchlists, #/chart/workspace) still open the right page.
+- 26 chart types: candles, hollow, Heikin-Ashi, volume candles, bars, high-low, line, dots, step, area, high-low-close area, baseline, columns, Renko, three-line break, Kagi, point and figure, volume profile, compare, ratio, scatter, fall from the high, volatility, spread of returns, seasons and a daily calendar. Every indicator of the Chart page works on them (up to 5 a chart); zoom, move back in time, log scale, 9 timeframes.
+- Panels move and resize freely on a 12-column board, with a mouse, a finger or the arrow keys. Others make room or swap places. Escape cancels, Undo goes back, Lock holds everything still. Drag a chart type from the tray to its place, or a symbol from a list onto a chart.
+- Up to 8 boards with ready-made ones, link colors (panels change symbol together and share the crosshair), one panel big, full screen. New panels: orders, heatmap of a list, notes.
+- The order ticket opens the same review step as the Trade page before anything is sent. Before, it used a plain browser question.
+- The earlier layout becomes the board "My workspace"; its stored copy is untouched. Rollback: revert the commit.
+- Tests: test/workspace.test.js.
+
+## 2026-12-28 · Claude · EMAIL-01 in the Android app: the email flows match the website (Android 4.35)
+
+- The owner asked (through another session) for the app to use the website's email flows fully: the sign-up code, sending a new code, and password reset.
+- Already in the app since 4.32: the "Check your email" code screen, Send a new code and Wrong address?. Checked against src/core/email-confirm.js; the six code boxes no longer run off narrow phones (they share the width).
+- New, ResetPassword.kt: the reset link from the email (/app#/reset?token=..., only on the app's own https site) opens "Choose a new password" in the app, signed in or not; it was dropped before, because a link waiting to open was only used after sign-in. Saving calls POST /api/auth/reset, as the website; every device is signed out, and the sign-in screen says the password is changed. The token stays in memory only.
+- "Send reset link" now says when the server can't send password emails (its "unavailable" answer), not that a link is on its way.
+- A change the server refuses until the email is confirmed (403 with confirmEmail) now opens the code screen, instead of only showing the error.
+- ResetTest (only our own https links, token checks, password rule); shots 72 (reset) and 73 (code screen). Not tried on a real phone with a real email yet.
+
+## 2026-12-28 · Claude · EMAIL-01: the code screen at sign-up on a desktop
+
+- Fixed: the card was squeezed into the hidden menu's column, 172 px wide at the left edge. It is now centered and 460 px wide, with a centered code and a full-width Confirm button. Phones and tablets look exactly as before.
+- CSS only (public/theme.css). Rollback: revert the commit.
+
 ## 2026-12-28 · Claude · TREND-06: alerts when a stock enters a panel
 
 - Each saved panel has "Tell me when a stock enters", off by default, on for up to 3 panels. Checked every 5 minutes while the US market is open.

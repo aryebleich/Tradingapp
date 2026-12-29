@@ -170,7 +170,7 @@ export const newspicksRouter = (() => {
     if (!isPaid(req.user) && (s.live || s.account !== 'paper')) throw Object.assign(bad('AI morning picks on a real account are part of the Pro plan; on the practice account they are free'), { status: 402, upgrade: true, feature: 'AI morning picks' });
     if (s.live && !prev.live) {
       if (!ELITE(req.user)) throw Object.assign(bad(`Real-money AI picks are part of the ${ELITE_NAME} plan`), { status: 402, upgrade: true, feature: 'AI picks on a real account' });
-      if (!confirmsIdentity(req.user, req.body)) throw bad(req.user.password_set === 0 ? 'Type your email address to confirm' : 'Enter your password to turn on real money', 401);
+      if (!await confirmsIdentity(req.user, req.body)) throw bad(req.user.password_set === 0 ? 'Type your email address to confirm' : 'Enter your password to turn on real money', 401);
       await audit(req.user.id, 'newspicks_live_on', { account: s.account }, req.ip);
     }
     await setSetting(req.user.id, 'newspicks', s); res.json({ settings: s });

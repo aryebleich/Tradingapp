@@ -103,7 +103,7 @@ export async function weeklyBriefs(t = now()) {
     await import('../messaging/webpush.js').then(W => W.pushToUser(u.id, { title: 'Your week in money', body: b.headline, url: '/app#/brief', kind: 'reports' })).catch(() => {});
     if (!u.email) continue;
     const base = (process.env.PUBLIC_URL || '').replace(/\/$/, '');
-    await sendEmail(u.email, `Your week in money: ${b.headline}`, `${b.headline}\n\n${b.paragraphs.join('\n\n')}${b.watch?.length ? `\n\nTo keep an eye on:\n${b.watch.map(w => '- ' + w).join('\n')}` : ''}\n\nRead it in the app: ${base}/app#/brief\n\nFacts from your own accounts, not investment advice.`).catch(e => console.warn('brief email', e.message));
+    await sendEmail(u.email, `Your week in money: ${b.headline}`, `${b.headline}\n\n${b.paragraphs.join('\n\n')}${b.watch?.length ? `\n\nTo keep an eye on:\n${b.watch.map(w => '- ' + w).join('\n')}` : ''}\n\nRead it in the app: ${base}/app#/brief\n\nFacts from your own accounts, not investment advice.`, { kind: 'reports', userId: u.id }).catch(e => console.warn('brief email', e.message));
     sent++; if (sent >= 200) break;
   }
   return sent;

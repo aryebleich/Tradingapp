@@ -13,9 +13,9 @@ test('every way has its risk and links to pages that exist', () => {
   for (const w of WAYS) { assert.ok(w.risk.length > 20, w.id); assert.ok(w.try.length, w.id); for (const [r] of w.try) assert.ok(routes.has(r), `${w.id}: #/${r}`); }
 });
 
-test('no promised returns, no return figures; paper first; in the main menu', () => {
+test('no promised returns, no return figures; paper first; in the Account menu (NAV-01)', () => {
   const s = fs.readFileSync('public/pages/earn.js', 'utf8');
   assert.doesNotMatch(s, /\d+(\.\d+)?\s?%|guarantee[ds]? (a )?return|will earn|you('ll| will) make/i, 'no percentages or promises');
   assert.match(s, /nothing here promises a return/i); assert.match(s, /practice account/);
-  assert.match(fs.readFileSync('public/app.js', 'utf8'), /\['start', 'Get started'\], \['earn', 'How to earn'\]/);
+  assert.match(fs.readFileSync('public/app.js', 'utf8'), /\['learn', 'Learning center'\], \['earn', 'How to earn'\]/);
 });

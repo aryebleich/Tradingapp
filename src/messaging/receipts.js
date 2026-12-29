@@ -18,5 +18,5 @@ export function tokenNoticeText({ kind = 'api', name = '' } = {}) {
 }
 
 const push = async (userId, msg, kind, url) => (await import('./webpush.js')).pushToUser(userId, { ...msg, kind, url }).catch(() => ({ sent: 0 }));
-export const orderReceipt = (userId, o) => (o.account && o.account !== 'paper' ? push(userId, orderReceiptText(o), 'orders', '/app#/orders') : Promise.resolve({ sent: 0 }));
+export const orderReceipt = (userId, o) => (o.account && o.account !== 'paper' ? (import('./email.js').then(M => M.orderEmail(userId, orderReceiptText(o))).catch(() => {}), push(userId, orderReceiptText(o), 'orders', '/app#/orders')) : Promise.resolve({ sent: 0 }));
 export const tokenNotice = (userId, t) => push(userId, tokenNoticeText(t), 'alerts', '/app#/settings');

@@ -116,7 +116,7 @@ test('broker account: open, KYC to ACTIVE, ACH, transfers, then trade through th
   assert.equal((await call('/alpaca/broker/transfers/' + tr.id, null, 'DELETE')).status, 200);
 
   // Orders route through /v1/trading/accounts/{id}/orders with Basic auth.
-  const o = await call('/alpaca/orders', { symbol: 'AAPL', qty: 2, type: 'limit', limit_price: 150, time_in_force: 'gtc' });
+  const o = await call('/alpaca/orders', { symbol: 'AAPL', qty: 2, type: 'limit', limit_price: 150, confirmPrice: true, time_in_force: 'gtc' }); // the mock's quote is $100: far through the market is confirmed (X-07)
   assert.equal(o.status, 200, JSON.stringify(o.body));
   const req = lastReq(r => r.method === 'POST' && /\/v1\/trading\/accounts\/.+\/orders$/.test(r.path));
   assert.ok(req.headers.authorization.startsWith('Basic '));
@@ -258,7 +258,7 @@ test('API keys: every order type, modify/cancel, positions, portfolio, watchlist
     { symbol: 'AAPL', qty: 1, type: 'stop', stop_price: 140, side: 'sell' },
     { symbol: 'AAPL', qty: 1, type: 'trailing_stop', trail_percent: 3, side: 'sell' },
     { symbol: 'AAPL', qty: 1, type: 'limit', limit_price: 100, order_class: 'bracket', take_profit_price: 120, stop_loss_price: 90 },
-    { symbol: 'ETH/USD', qty: 0.5, type: 'limit', limit_price: 3000 },
+    { symbol: 'ETH/USD', qty: 0.5, type: 'limit', limit_price: 3000, confirmPrice: true }, // the mock quotes $100 for it: a limit this far through the market is confirmed (X-07)
     { order_class: 'mleg', qty: 1, type: 'limit', limit_price: 1.5, legs: [{ symbol: 'AAPL261120C00150000', side: 'buy', ratio_qty: 1 }, { symbol: 'AAPL261120P00150000', side: 'buy', ratio_qty: 1 }] },
   ];
   const ids = [];

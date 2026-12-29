@@ -57,7 +57,7 @@ export function parseSignup(text) {
 
 export async function setPasswordEmail(userId, email) {
   const token = randomToken();
-  await run('UPDATE users SET reset_hash = ?, reset_expires = ? WHERE id = ?', sha256(token), now() + 7 * 864e5, userId);
+  await run('UPDATE users SET reset_hash = ?, reset_expires = ?, reset_to = ? WHERE id = ?', sha256(token), now() + 7 * 864e5, email, userId);
   await sendEmail(email, 'Welcome to Brightolio: set your password',
     `Your Brightolio account was opened by text from your phone.\n\nTo use the website and the app too, choose a password (link valid for 7 days):\n${site()}/app#/reset?token=${token}\n\nBy text, just send a ticker like AAPL.${betaLine()}${betaLine() ? '\n\n' : ' '}If you did not sign up, reply to this email and we will remove the account.`).catch(e => console.warn('sms signup email', e.message));
 }

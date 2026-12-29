@@ -14,7 +14,9 @@
 //  • while the user scrolls or swipes, the turning borders pause (passive listeners: never delay touch);
 //  • on touch screens and low-end devices (fx-lite) the borders stand still, without blur;
 //  • a price flashes at most once a second, and only a few at once (no strobing, WCAG 2.3.1).
-const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+import { calm as noMotion } from './display.js';
+import { hub } from './live-prices.js';
+const reduced = () => noMotion();
 const calm = () => typeof document !== 'undefined' && document.body?.classList.contains('calm');
 const safe = fn => function (...a) { try { return fn.apply(this, a); } catch { return undefined; } };
 const root = () => (typeof document !== 'undefined' ? document.documentElement : null);
@@ -66,20 +68,22 @@ export const countTo = safe(function countTo(el, text, ms = 450) {
 
 // ---------- toasts ----------
 const ICON = { fill: '✓', reject: '!', alert: '🔔', info: 'i' };
-export const toast = safe(function toast({ kind = 'info', title, body = '', href = '', ms = 4000 } = {}) {
+export const toast = safe(function toast({ kind = 'info', title, body = '', href = '', ms = 4000, act = null } = {}) {
   if (typeof document === 'undefined' || !title) return null;
   let box = document.getElementById('fxToasts');
   if (!box) { box = Object.assign(document.createElement('div'), { id: 'fxToasts', className: 'fx-toasts' }); box.setAttribute('role', 'status'); box.setAttribute('aria-live', 'polite'); document.body.append(box); }
   while (box.children.length >= 4) box.firstElementChild.remove();
   const t = document.createElement('div');
   t.className = `fx-toast ${kind}`;
-  t.innerHTML = `<span class="fx-ti" aria-hidden="true">${ICON[kind] || 'i'}</span><div class="fx-tb"><b>${esc(title)}</b>${body ? `<span>${esc(body)}</span>` : ''}${href ? `<a href="${esc(href)}">View</a>` : ''}</div><button type="button" class="fx-tx" aria-label="Close">×</button>`;
+  t.innerHTML = `<span class="fx-ti" aria-hidden="true">${ICON[kind] || 'i'}</span><div class="fx-tb"><b>${esc(title)}</b>${body ? `<span>${esc(body)}</span>` : ''}${href ? `<a href="${esc(href)}">View</a>` : ''}${act ? `<button type="button" class="fx-act">${esc(act[0])}</button>` : ''}</div><button type="button" class="fx-tx" aria-label="Close">×</button>`;
   box.append(t);
   requestAnimationFrame(() => t.classList.add('in'));
   let timer;
   const close = () => { clearTimeout(timer); t.classList.remove('in'); setTimeout(() => t.remove(), 250); };
   const arm = () => { clearTimeout(timer); timer = setTimeout(close, ms); };
   t.querySelector('.fx-tx').onclick = close;
+  // One step from the message itself, for example Undo.
+  if (act) t.querySelector('.fx-act').onclick = async e => { e.target.disabled = true; try { await act[1](); close(); } catch (x) { e.target.disabled = false; t.querySelector('.fx-tb b').textContent = x.message; arm(); } };
   t.addEventListener('mouseenter', () => clearTimeout(timer)); t.addEventListener('mouseleave', arm); // reading it keeps it open
   arm();
   return t;
@@ -211,11 +215,6 @@ export async function wireTape(el, { api, symbols, live }) {
 }
 // Live prices over the app's stream (Server-Sent Events) for pages without their own: closed by `leave`.
 export function stream(symbols, onUpdate, onState = () => {}, leave = () => {}) {
-  const list = [...new Set(symbols)].filter(Boolean).slice(0, 30);
-  if (!list.length || typeof EventSource !== 'function') return onState(false);
-  const es = new EventSource('/api/alpaca/stream?symbols=' + encodeURIComponent(list.join(',')));
-  es.onmessage = e => { onState(true); try { JSON.parse(e.data).forEach(onUpdate); } catch {} };
-  es.onerror = () => onState(false);
-  es.addEventListener('hello', e => { try { const on = !!JSON.parse(e.data).live; onState(on); if (!on) es.close(); } catch {} });
-  leave(() => es.close());
+  const sub = hub.subscribe(symbols, onUpdate, onState);
+  leave(sub.stop);
 }

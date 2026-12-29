@@ -65,7 +65,7 @@ test('a waiting entry holds its exits back; cancelling it drops them', async () 
 test('prices on the wrong side, short entries, fractions and too little cash are refused, and nothing is left behind', async () => {
   const m = await member('brk-bad');
   for (const x of [{ take_profit: { limit_price: m.up(0.95) } }, { stop_loss: { stop_price: m.up(1.05) } }, { side: 'sell', take_profit: { limit_price: m.up(0.9) }, stop_loss: { stop_price: m.up(1.1) } }, { qty: 1.5 }, { qty: undefined, notional: 500 }, { take_profit: undefined }, { type: 'stop', stop_price: m.up(1.01) }]) assert.equal((await bracket(m, x)).status, 400, JSON.stringify(x));
-  const poor = await bracket(m, { qty: 1e6 }); assert.ok(poor.status >= 400 && poor.status < 500); assert.match(poor.body.error, /paper cash/);
+  const poor = await bracket(m, { qty: 1e6 }); assert.ok(poor.status >= 400 && poor.status < 500); assert.match(poor.body.error, /more buying power/);
   await P.runPaperOrders(T); assert.equal((await book(m.id)).filter(o => ['open', 'held'].includes(o.status)).length, 0); assert.equal(await held(m.id), 0);
 });
 

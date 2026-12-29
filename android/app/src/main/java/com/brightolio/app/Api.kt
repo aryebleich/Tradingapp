@@ -31,6 +31,9 @@ object Api {
     var base: String = BuildConfig.BASE_URL
         internal set
     private const val COOKIE = "qp_sid"
+
+    /** The session cookie header for a long-lived stream (CommsScreen), or null when signed out. */
+    fun cookieHeader(): String? = token?.let { "$COOKIE=$it" }
     private var store: TokenStore? = null
 
     @Volatile
@@ -56,6 +59,9 @@ object Api {
     }
 
     /** One call. A "busy" answer (503 with shed) is tried again quietly up to [Shed.TRIES] times. */
+    /** EMAIL-01 and SEC-30: the server asked for the email code, or for two-factor set-up, before a change; App reads the account again and opens that screen. */
+    val confirmNeeded = androidx.compose.runtime.mutableStateOf(false)
+
     suspend fun call(method: String, path: String, body: JSONObject? = null): Any? = withContext(Dispatchers.IO) {
         for (attempt in 0..Shed.TRIES) {
             val r = once(method, path, body)
@@ -70,6 +76,7 @@ object Api {
                 else -> null
             }
             if (r.status >= 400) {
+                if (r.status == 403 && (parsed as? JSONObject)?.let { it.optBoolean("confirmEmail") || it.optBoolean("mfaSetupRequired") } == true) confirmNeeded.value = true
                 val msg = (parsed as? JSONObject)?.optString("error").orEmpty()
                 throw ApiException(msg.ifBlank { "Something went wrong (${r.status})" }, r.status, parsed as? JSONObject)
             }

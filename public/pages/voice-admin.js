@@ -5,7 +5,7 @@ export async function yiddishVoice(box, helpers, settings) {
   H = helpers;
   const d = await H.api('/admin/site/phone/clips');
   const total = d.numbers.length + d.sentences.length, done = [...d.numbers, ...d.sentences].filter(x => x.id).length;
-  const row = x => `<tr data-k="${H.esc(x.k)}"><td><span data-no-tr>${H.esc(x.english)}</span>${x.heard ? `<br><span class="mu" style="font-size:12px">heard ${x.heard}×</span>` : ''}</td>
+  const row = x => `<tr data-k="${H.esc(x.k)}"><td><span data-no-tr>${H.esc(x.english)}</span>${x.heard ? `<br><span class="mu" style="font-size:var(--t-xs)">heard ${x.heard}×</span>` : ''}</td>
     <td dir="rtl" lang="yi" data-no-tr>${H.esc(x.yi)}</td>
     <td style="white-space:nowrap">${x.id ? `<button type="button" class="small ghost" data-play="${x.id}" title="Play">▶</button>` : '<span class="mu">-</span>'}
       <button type="button" class="small" data-rec>${x.id ? 'Re-record' : 'Record'}</button>

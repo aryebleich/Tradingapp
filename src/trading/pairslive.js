@@ -291,7 +291,7 @@ export const liveRouter = (() => {
     const days = (st.paperDays || []).length; if (days < MIN_PAPER_DAYS()) throw bad(`Run it on Paper for at least ${MIN_PAPER_DAYS()} trading days first (${days} so far).`, 409);
     if (x.status === 'running' || st.qa || st.qb) throw bad('Stop the paper bot first (it must hold no positions).', 409);
     if (req.body?.understood !== true) throw bad('Confirm that you understand this is experimental and can lose money.', 400);
-    if (!confirmsIdentity(req.user, req.body || {})) throw bad('Enter your password to turn on real money.', 401);
+    if (!await confirmsIdentity(req.user, req.body || {})) throw bad('Enter your password to turn on real money.', 401);
     const problems = await shortability(req.user.id, account, [x.a, x.b]); if (problems.length) throw bad('This account cannot run the pair: ' + problems[0], 409, { problems });
     await run("UPDATE live_pairs SET account = ?, status = 'stopped', updated_at = ? WHERE id = ?", account, now(), x.id);
     await audit(req.user.id, 'live_pair_real_money', { id: x.id, account, a: x.a, b: x.b }, req.ip).catch(() => {});

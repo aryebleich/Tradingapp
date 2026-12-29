@@ -28,6 +28,7 @@ export function qs(params = {}) {
 }
 
 // Alpaca's 401 reaches our pages as 409: a 401 from us means "signed out of Brightolio", and the page would sign the member out.
+import { plainOrderError } from '../trading/ordererrors.js';
 export class AlpacaError extends Error {
   constructor(status, message, code) { super(message); this.status = status >= 500 ? 502 : status === 401 ? 409 : status; this.alpacaStatus = status; this.code = code; }
 }
@@ -59,7 +60,9 @@ export async function request(base, path, { auth, method = 'GET', query, body, t
     if (!r.ok) {
       const msg = (data && (data.message || data.error)) || (typeof data === 'string' && data.slice(0, 200)) || r.statusText;
       if (r.status === 401 && auth.bearer && base !== URLS.broker()) throw new AlpacaError(401, 'Alpaca no longer accepts this sign-in. Open Account → Alpaca account and connect with Alpaca again.', 'alpaca_reconnect');
-      throw new AlpacaError(r.status, r.status === 401 || r.status === 403 ? `Alpaca refused the request (${r.status}): ${msg}` : msg, data?.code);
+      // A refused order says in plain words what to change (U-06); the broker's own words stay on the error.
+      const plain = method !== 'GET' && /\/(orders|positions)\b/.test(path) ? plainOrderError(msg, data) : msg;
+      throw Object.assign(new AlpacaError(r.status, plain === msg && (r.status === 401 || r.status === 403) ? `Alpaca refused the request (${r.status}): ${msg}` : plain, data?.code), { raw: msg });
     }
     return data;
   }

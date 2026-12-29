@@ -4,7 +4,7 @@ let H;
 export function registerAdminOps(routes, helpers) {
   H = helpers;
   const guard = fn => (view, q) => (H.me()?.role === 'admin' ? fn(view, q) : (location.hash = '#/dashboard'));
-  Object.assign(routes, { 'admin-data': guard(dataPage), 'admin-comms': guard(commsPage), 'admin-strategies': guard(originalsPage), 'admin-seo': guard(seoPage), 'admin-agents': guard(agentsPage), 'admin-hosting': guard(hostingPage), 'admin-database': guard(databasePage) });
+  Object.assign(routes, { 'admin-data': guard(dataPage), 'admin-comms': guard(commsPage), 'admin-email': guard(async view => (await import('./mailwrite.js')).mailPage(view, H)), 'admin-strategies': guard(originalsPage), 'admin-seo': guard(seoPage), 'admin-agents': guard(agentsPage), 'admin-hosting': guard(hostingPage), 'admin-database': guard(databasePage) });
 }
 
 async function dataPage(view) {
@@ -24,7 +24,7 @@ async function dataPage(view) {
       <label>How to choose<select id="mode">${Object.entries(d.modes).map(([k, t]) => `<option value="${k}" ${k === d.mode ? 'selected' : ''}>${H.esc(t)}</option>`).join('')}</select></label>
       <div class="tablewrap"><table class="slim datasrc"><tr><th></th><th>Source</th><th>Quotes</th><th>History</th><th>Key</th><th>Speed (median)</th><th>OK / failed</th><th>Now used</th><th>On</th></tr>
         ${order.map((id, i) => { const p = prov(id); return `<tr><td style="white-space:nowrap"><button type="button" class="small ghost" data-up="${i}" ${i ? '' : 'disabled'} aria-label="Up">▲</button><button type="button" class="small ghost" data-down="${i}" ${i < order.length - 1 ? '' : 'disabled'} aria-label="Down">▼</button></td>
-          <td><b>${H.esc(p.name)}</b><br><span class="mu" style="font-size:12px">${H.esc(p.note)}</span>${p.lastError ? `<br><span class="neg" style="font-size:12px">${H.esc(p.lastError)}</span>` : ''}</td><td>${p.quotes ? '✓' : ''}</td><td>${p.history ? '✓' : ''}</td>
+          <td><b>${H.esc(p.name)}</b><br><span class="mu" style="font-size:var(--t-xs)">${H.esc(p.note)}</span>${p.lastError ? `<br><span class="neg" style="font-size:var(--t-xs)">${H.esc(p.lastError)}</span>` : ''}</td><td>${p.quotes ? '✓' : ''}</td><td>${p.history ? '✓' : ''}</td>
           <td>${!p.key ? 'Not needed' : p.configured ? '<span class="pos">Set</span>' : `<a href="${H.esc(p.signup || '#')}" target="_blank" rel="noopener">Get free key</a> <code data-no-tr>${H.esc(p.key)}</code>`}</td>
           <td>${p.latencyMs == null ? '-' : `<b>${p.latencyMs} ms</b>`}</td><td>${p.ok} / ${p.fail}</td><td>${p.rank >= 0 ? `#${p.rank + 1}` : '-'}</td><td><input type="checkbox" data-on="${id}" ${p.on ? 'checked' : ''}></td></tr>`; }).join('')}</table></div>
       <button id="saveData">Save</button><div class="err"></div><div id="benchOut"></div></div>
@@ -59,6 +59,7 @@ async function commsPage(view, q) {
     <div class="inbox">${d.items.map(m => `<div class="msg ${m.direction}" data-id="${m.id}"><div class="row" style="justify-content:space-between"><span><span class="pill">${CH[m.channel] || m.channel}${m.direction === 'out' ? ' sent' : ''}</span> <b data-no-tr>${H.esc(m.name || '')} ${H.esc(m.party)}</b></span><span class="mu">${H.date(m.at)}</span></div>
       ${m.subject ? `<div><b>${H.esc(m.subject)}</b></div>` : ''}<div class="mbody" style="white-space:pre-wrap">${H.esc(m.body)}</div>${m.media ? `<audio controls preload="none" src="${H.esc(m.media)}.mp3"></audio>` : ''}
       ${m.direction === 'in' ? `<div class="row" style="gap:6px;margin-top:6px">${m.status === 'open' ? `<button class="small" data-reply="${m.id}">Reply</button><button class="small ghost" data-done="${m.id}">Done</button>` : '<span class="mu">Answered</span>'}${/^\+\d+$/.test(m.party) ? ` <a href="tel:${H.esc(m.party)}"><button class="small ghost" type="button">Call back</button></a>` : ''}</div><div class="replybox" hidden></div>` : ''}</div>`).join('') || '<p class="mu">Nothing waiting. 🎉</p>'}</div></div>
+  <p class="card">Writing to members, sent emails and which emails go out are in <a href="#/admin-email">Email</a>.</p>
   <section class="card" id="vgCard"></section>
   <section class="card" id="ptCard"></section>
   <section class="card" id="tgCard"></section>
@@ -159,10 +160,10 @@ async function originalsPage(view) {
     : st.t === 'vote' ? `${st.conds.map(c => `${fmtM(c.a)} ${c.op} ${fmtM(c.b)}`).join('; ')}: ${st.need}+ → ${st.yes} else → ${st.no}` : `(missing) ${st.label || ''}`;
   view.innerHTML = `<h1>Admin</h1>${H.adminTabs('admin-strategies')}
   <div class="card"><h2>Original strategies</h2><p class="mu" style="margin-top:0">The library's original strategies, saved here with their tickers, recorded figures and rules. Users now start from the renamed designs with empty tickers (Strategy builder). You can open a working copy of an original for yourself.</p></div>
-  ${list.map(t => `<div class="card"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap"><h2 style="margin:0">${H.esc(t.name)} <span class="mu" style="font-size:13px;font-weight:500" data-no-tr>${H.esc(t.id)}</span></h2><button class="small" data-open="${t.id}">Open a copy</button></div>
+  ${list.map(t => `<div class="card"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap"><h2 style="margin:0">${H.esc(t.name)} <span class="mu" style="font-size:var(--t-sm);font-weight:500" data-no-tr>${H.esc(t.id)}</span></h2><button class="small" data-open="${t.id}">Open a copy</button></div>
     <p class="mu">${H.esc(t.tagline)} · ${H.esc(t.rebalance)} · ${H.esc(t.risk)} risk${t.blueprint ? ` · now the design <b>${H.esc(t.blueprint)}</b>` : ''}</p><p>${H.esc(t.about)}</p>
     ${t.qc ? `<p class="mu">Recorded: ${t.qc.cagr5y}%/yr over 5 years · worst drop ${t.qc.maxdd}% · Sharpe (1y) ${t.qc.sharpe1y} · 3 months live ${t.qc.oos3m}%</p>` : ''}
-    ${t.sleeves ? t.sleeves.map(sl => `<h3 class="sleeve">${H.esc(sl.name)} <span class="mu">${Math.round(sl.weight * 100)}%</span></h3><table class="slim">${sl.steps.map(st => `<tr><td><b>${H.esc(st.id)}</b></td><td class="rule" data-no-tr>${H.esc(stepTxt(st))}</td></tr>`).join('')}</table>`).join('') : `<pre style="white-space:pre-wrap;font-size:12px" data-no-tr>${H.esc(JSON.stringify(t.params, null, 1))}</pre>`}
+    ${t.sleeves ? t.sleeves.map(sl => `<h3 class="sleeve">${H.esc(sl.name)} <span class="mu">${Math.round(sl.weight * 100)}%</span></h3><table class="slim">${sl.steps.map(st => `<tr><td><b>${H.esc(st.id)}</b></td><td class="rule" data-no-tr>${H.esc(stepTxt(st))}</td></tr>`).join('')}</table>`).join('') : `<pre style="white-space:pre-wrap;font-size:var(--t-xs)" data-no-tr>${H.esc(JSON.stringify(t.params, null, 1))}</pre>`}
     ${t.note ? `<p class="note">${H.esc(t.note)}</p>` : ''}<div class="err"></div></div>`).join('')}`;
   H.$$('[data-open]', view).forEach(b => H.act(b, async () => { const s = await H.api('/library', { body: { templateId: b.dataset.open } }); location.hash = '#/strategy?id=' + s.id; return ''; }));
 }
@@ -176,7 +177,7 @@ async function seoPage(view) {
   const enc = encodeURIComponent;
   const pageRow = p => {
     const cur = a.pages.find(x => x.key === p.key) || {}, o = s.pages[p.key] || {};
-    return `<div class="seopage" data-key="${p.key}"><h3>${H.esc(p.name)} <span class="mu" data-no-tr style="font-size:13px;font-weight:500">${H.esc(p.path)}</span></h3>
+    return `<div class="seopage" data-key="${p.key}"><h3>${H.esc(p.name)} <span class="mu" data-no-tr style="font-size:var(--t-sm);font-weight:500">${H.esc(p.path)}</span></h3>
       <label>Title <span class="cnt" data-for="t"></span><input data-f="title" maxlength="120" value="${H.esc(o.title || '')}" placeholder="${H.esc(cur.title || '')}"></label>
       <label>Description <span class="cnt" data-for="d"></span><textarea data-f="description" rows="2" maxlength="320" placeholder="${H.esc(cur.description || '')}">${H.esc(o.description || '')}</textarea></label>
       <label class="chk2"><input type="checkbox" data-f="noindex" ${o.noindex ? 'checked' : ''}> Hide from search engines (noindex)</label>
@@ -205,6 +206,16 @@ async function seoPage(view) {
     <label>Business name in search<input name="orgName" value="${H.esc(s.orgName)}"></label>
     <label>Social and business profiles (one per line: LinkedIn, X, YouTube, Crunchbase…)<textarea name="sameAs" rows="2" dir="ltr">${H.esc((s.sameAs || []).join('\n'))}</textarea></label>
     <label class="chk2"><input type="checkbox" name="faq" ${s.faq ? 'checked' : ''}> Show the homepage questions as an FAQ in search (structured data)</label>
+    <button>Save</button><div class="err"></div></form>
+
+  <form class="card" id="seoAbout"><h2>About, contact and brokers</h2>
+    <p class="mu" style="margin-top:0">Shown on the About and Contact pages, and beside the broker names on the home page. Empty boxes are left out.</p>
+    <label>Who runs Brightolio<textarea name="who" rows="3" maxlength="400" placeholder="For example: founded and run by (name), in (place).">${H.esc(s.about?.who || '')}</textarea></label>
+    <div class="grid2"><label>Company name<input name="company" maxlength="120" value="${H.esc(s.about?.company || '')}" placeholder="The LLC, once it is formed"></label>
+      <label>Contact email<input name="email" type="email" maxlength="120" value="${H.esc(s.about?.email || '')}" dir="ltr"></label></div>
+    <div class="grid2">${Object.entries(d.brokerNames).map(([k, n]) => `<label>${H.esc(n)}<select name="br_${k}">${[['auto', `Automatic (now: ${d.brokersLive[k] ? 'live' : 'coming soon'})`], ['live', 'Live'], ['soon', 'Coming soon']].map(([v, t]) => `<option value="${v}" ${(s.brokers?.[k] || 'auto') === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`).join('')}</div>
+    <p class="mu small-print">Automatic says live when members can link it today. It doesn't mean a real account has been tested.</p>
+    <label class="chk2"><input type="checkbox" name="stockChart" ${s.stockChart ? 'checked' : ''}> Show an end-of-day price chart on the public company pages. Turn this on only with a data license that allows showing prices to the public.</label>
     <button>Save</button><div class="err"></div></form>
 
   <div class="card" id="seoPages"><h2>Pages: titles and descriptions</h2>
@@ -236,6 +247,12 @@ async function seoPage(view) {
   H.act(H.$('button', site), async () => {
     const v = H.form(site);
     await H.api('/admin/seo', { method: 'PUT', body: { search: !!v.search, aiSearch: !!v.aiSearch, llmsOn: !!v.llmsOn, llms: v.llms, google: v.google, bing: v.bing, yandex: v.yandex, twitter: v.twitter, orgName: v.orgName, sameAs: v.sameAs, faq: !!v.faq } });
+    H.render.soon(500); return 'Saved';
+  });
+  const ab = H.$('#seoAbout', view);
+  H.act(H.$('button', ab), async () => {
+    const v = H.form(ab);
+    await H.api('/admin/seo', { method: 'PUT', body: { about: { who: v.who, company: v.company, email: v.email }, brokers: Object.fromEntries(Object.keys(d.brokerNames).map(k => [k, v['br_' + k]])), stockChart: !!v.stockChart } });
     H.render.soon(500); return 'Saved';
   });
   // Live counters and the search-result preview.
@@ -388,7 +405,7 @@ async function teamCard(el, openId) {
 async function codingAgentsPage(view) {
   const d = await H.api('/admin/agents');
   const pill = r => r.status !== 'completed' ? `<span class="pill">${H.esc(r.status.replace('_', ' '))}</span>` : `<span class="pill ${r.conclusion === 'success' ? 'pos' : r.conclusion === 'failure' ? 'neg' : ''}">${H.esc(r.conclusion || '')}</span>`;
-  const row = r => `<tr><td>${pill(r)}</td><td><a href="${H.esc(H.safeUrl(r.url))}" target="_blank" rel="noopener">${H.esc(r.title || r.name)}</a><div class="mu" style="font-size:12px" data-no-tr>${H.esc(r.sha)} · ${H.date(Date.parse(r.at))}</div></td>
+  const row = r => `<tr><td>${pill(r)}</td><td><a href="${H.esc(H.safeUrl(r.url))}" target="_blank" rel="noopener">${H.esc(r.title || r.name)}</a><div class="mu" style="font-size:var(--t-xs)" data-no-tr>${H.esc(r.sha)} · ${H.date(Date.parse(r.at))}</div></td>
     <td>${r.conclusion === 'failure' ? `<div class="row" style="gap:6px;flex-wrap:wrap"><button class="small ghost" data-log="${r.id}">Log</button><button class="small ghost" data-explain="${r.id}">Explain</button><button class="small" data-fix="${r.id}">Send to agent to fix</button><button class="small ghost" data-rerun="${r.id}">Re-run</button></div>` : ''}</td></tr>`;
   view.innerHTML = `<h1>Admin</h1>${H.adminTabs('admin-agents')}
   <div class="card"><h2>Coding agent on GitHub</h2><p class="mu" style="margin-top:0">Tools that help write, test and debug the app's code. Give the agent (Claude Code) a task: it works on its own branch in GitHub, runs the tests and the end-to-end run, and opens a pull request for you to review and merge. It never changes the live site by itself.</p>
@@ -442,7 +459,7 @@ function androidCard(a) {
 function freezeCard(cp) {
   const s = v => (v >= 1000 ? (v / 1000).toFixed(1) + ' s' : Math.round(v) + ' ms');
   return `<h3>Freezes and slow pages</h3><p class="mu small-print" style="margin-top:0">From members' browsers since ${new Date(cp.since).toLocaleString()} (this server's memory): a page "stuck" was still loading after 8 seconds; a "freeze" is a moment the screen could not react. Event-loop delay now: ${cp.lag?.lagP90Ms ?? '—'} ms (p90).</p>
-    ${cp.pages.length ? `<div class="tablewrap"><table><tr><th>Page</th><th class="num">Stuck</th><th class="num">Slow loads</th><th class="num">Freezes</th><th class="num">Over 1 s</th><th class="num">Worst</th></tr>${cp.pages.slice(0, 15).map(p => `<tr><td><a href="#/${H.esc(p.route)}" data-no-tr>${H.esc(p.route)}</a></td><td class="num${p.stuck ? ' neg' : ''}">${p.stuck}</td><td class="num">${p.slow}${p.worstLoad ? ` <small class="mu">(${s(p.worstLoad)})</small>` : ''}</td><td class="num">${p.tasks}</td><td class="num${p.over1s ? ' neg' : ''}">${p.over1s}</td><td class="num">${p.worstTask ? s(p.worstTask) : '—'}</td></tr>`).join('')}</table></div>` : '<p class="mu">Nothing reported: no page was stuck and no freeze over 200 ms.</p>'}
+    ${cp.pages.length ? `<div class="tablewrap"><table><tr><th>Page</th><th class="num">Stuck</th><th class="num">Slow loads</th><th class="num" title="Short pauses of 50 to 200 ms">Hitches</th><th class="num">Freezes</th><th class="num">Over 1 s</th><th class="num">Worst</th></tr>${cp.pages.slice(0, 15).map(p => `<tr><td><a href="#/${H.esc(p.route)}" data-no-tr>${H.esc(p.route)}</a></td><td class="num${p.stuck ? ' neg' : ''}">${p.stuck}</td><td class="num">${p.slow}${p.worstLoad ? ` <small class="mu">(${s(p.worstLoad)})</small>` : ''}</td><td class="num">${p.hitches || 0}</td><td class="num">${p.tasks}</td><td class="num${p.over1s ? ' neg' : ''}">${p.over1s}</td><td class="num">${p.worstTask ? s(p.worstTask) : '—'}</td></tr>`).join('')}</table></div>` : '<p class="mu">Nothing reported: no page was stuck and no freeze over 200 ms.</p>'}
     ${cp.server?.length ? `<p class="mu small-print">Slowest API routes on this server (p95): ${cp.server.slice(0, 6).map(r => `<span data-no-tr>${H.esc(r.route)}</span> ${s(r.p95 || 0)}`).join(' · ')}</p>` : ''}
     ${weekCard(cp.week, s)}`;
 }
@@ -451,7 +468,7 @@ function weekCard(w, s) {
   if (!w) return '';
   const fix = w.fixFirst ? `<div class="banner" role="status"><b>Fix first:</b> ${w.fixFirst.page ? `the <a href="#/${H.esc(w.fixFirst.page)}" data-no-tr>#/${H.esc(w.fixFirst.page)}</a> page` : `<span data-no-tr>${H.esc(w.fixFirst.route)}</span>`} (${H.esc(w.fixFirst.why)} in ${w.days} days).</div>` : '<p class="mu">No stuck loads, freezes over a second or routes slower than 3 s in the last 7 days.</p>';
   return `<h3>Last ${w.days} days <span class="mu small-print">(from ${H.esc(w.from)}, kept across deploys)</span></h3>${fix}
-    ${w.pages.length ? `<div class="tablewrap"><table class="slim"><tr><th>Page</th><th class="num">Stuck</th><th class="num">Slow loads</th><th class="num">Freezes</th><th class="num">Over 1 s</th><th class="num">Worst</th></tr>${w.pages.map(p => `<tr><td><a href="#/${H.esc(p.route)}" data-no-tr>${H.esc(p.route)}</a></td><td class="num">${p.stuck}</td><td class="num">${p.slow}</td><td class="num">${p.tasks}</td><td class="num">${p.over1s}</td><td class="num">${s(Math.max(p.worstTask, p.worstLoad))}</td></tr>`).join('')}</table></div>` : ''}
+    ${w.pages.length ? `<div class="tablewrap"><table class="slim"><tr><th>Page</th><th class="num">Stuck</th><th class="num">Slow loads</th><th class="num" title="Short pauses of 50 to 200 ms">Hitches</th><th class="num">Freezes</th><th class="num">Over 1 s</th><th class="num">Worst</th></tr>${w.pages.map(p => `<tr><td><a href="#/${H.esc(p.route)}" data-no-tr>${H.esc(p.route)}</a></td><td class="num">${p.stuck}</td><td class="num">${p.slow}</td><td class="num">${p.hitches || 0}</td><td class="num">${p.tasks}</td><td class="num">${p.over1s}</td><td class="num">${s(Math.max(p.worstTask, p.worstLoad))}</td></tr>`).join('')}</table></div>` : ''}
     ${w.routes.length ? `<div class="tablewrap"><table class="slim"><tr><th>API route</th><th class="num">Calls</th><th class="num">Average</th><th class="num">p95</th><th class="num">Over 3 s</th><th class="num">Worst</th></tr>${w.routes.map(r => `<tr><td data-no-tr>${H.esc(r.route)}</td><td class="num">${r.count.toLocaleString('en-US')}</td><td class="num">${s(r.avg)}</td><td class="num">${s(r.p95)}</td><td class="num">${r.over3s}</td><td class="num">${s(r.max)}</td></tr>`).join('')}</table></div>
       <p class="mu small-print">p95 is read from bands (100 ms, 300 ms, 1 s, 3 s, 8 s), so it shows the band's upper edge. Routes with fewer than 20 calls are left out.</p>` : ''}`;
 }

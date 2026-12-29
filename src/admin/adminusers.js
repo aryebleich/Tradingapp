@@ -88,7 +88,7 @@ export const adminUsersRouter = (() => {
     if (u.id === req.user.id) throw bad('You cannot delete your own account here; use Settings → Delete account');
     if (u.role === 'admin' || adminByEmail(u)) throw bad('Remove admin access first (Admin → Users, or Admin → Admins)');
     if (String(req.body?.word || '').trim().toUpperCase() !== 'DELETE') throw bad('Type DELETE to confirm');
-    if (!confirmsAdmin(req, req.body || {})) throw bad(req.user.password_set === 0 ? 'Type your email address to confirm' : 'Wrong password', 401);
+    if (!await confirmsAdmin(req, req.body || {})) throw bad(req.user.password_set === 0 ? 'Type your email address to confirm' : 'Wrong password', 401);
     // Stop billing first: any Stripe subscription is cancelled now.
     let stripe = null;
     if (u.stripe_customer && process.env.STRIPE_SECRET_KEY) {

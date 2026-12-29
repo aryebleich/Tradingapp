@@ -1,7 +1,7 @@
 // TREND-05: panels made from a sentence.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { parsePanel, cleanSpec, runSpec, describe, FIELDS } from '../src/market/panels.js';
+import { parsePanel, cleanSpec, runSpec, describe, FIELDS, lookBack, spread } from '../src/market/panels.js';
 import { serve } from './client.js';
 const srv = await serve(); after(() => srv.close());
 const P = t => { const s = parsePanel(t); return { list: s.list, c: s.conds.map(c => c.f + c.op + c.v), unused: s.unused }; };
@@ -56,4 +56,19 @@ test('TREND-06: a notice when a stock enters a panel, once a day, never from old
   assert.equal(await runPanelAlerts(T, look(['A', 'B'])), 1); assert.equal(await runPanelAlerts(T, look(['A', 'B'])), 0); assert.equal(await inbox(), 1);
   for (const i of [1, 2]) await c('/scanners/panels/' + ids[i], { alert: true }, 'PATCH'); assert.equal((await c('/scanners/panels/' + ids[3], { alert: true }, 'PATCH')).status, 400, 'three at most');
   await c('/scanners/panels/' + ids[0], { alert: false }, 'PATCH'); assert.equal(await runPanelAlerts(T, look(['A', 'B', 'C'])), 0, 'switched off, and the two new ones only remember');
+});
+
+test('looking back (TREND-07): days met, the moves after beside all days, and nothing from the future', async () => {
+  const d = i => new Date(Date.UTC(2025, 0, 1) + i * 864e5).toISOString().slice(0, 10), of = c => c.map((x, i) => ({ c: x, v: 100, d: d(i) }));
+  const spec = cleanSpec({ list: 'mega', conds: [{ f: 'change', op: '>=', v: 5 }] }), up = [100, 110, 99, 99, 108.9, 108.9];
+  const r = await lookBack(spec, { AA: of(up), BB: of([50, 50, 50, 50, 50, 50]), NONE: of([1]) });
+  assert.deepEqual([r.met, r.onDays, r.days, r.stocks, r.noData, r.few], [2, 2, 5, 2, 1, true]); assert.deepEqual(r.per[0], { symbol: 'AA', met: 2, of: 5, last: d(4) });
+  assert.deepEqual([r.ahead[0].rule.n, r.ahead[0].rule.worst, r.ahead[0].rule.best, r.ahead[0].rule.up], [2, -10, 0, 0], 'the loss after a jump shows'); assert.equal(r.ahead[0].every.n, 8); assert.equal(r.ahead[2].rule, null, 'not 20 days on yet');
+  const cut = await lookBack(spec, { AA: of(up.slice(0, 5)) }); assert.equal(cut.per[0].met, 2, 'the days after change nothing about the day itself');
+  assert.deepEqual(spread([1, 2, 3, 4, -10]), { n: 5, avg: 0, mid: 2, low: -5.6, high: 3.6, up: 80, worst: -10, best: 4 });
+  const long = Object.fromEntries(Array.from({ length: 60 }, (_, k) => ['S' + k, of(Array.from({ length: 560 }, (_, i) => 100 + 20 * Math.sin((i + k) / 9)))])), t = Date.now();
+  const big = await lookBack(cleanSpec({ conds: [{ f: 'rsi', op: '<=', v: 30 }, { f: 'offHigh', op: '<=', v: -5 }] }), long); assert.equal(big.days, 252); assert.ok(Date.now() - t < 5000, 'took ' + (Date.now() - t));
+  const c = srv.client(), o = srv.client(); await c('/auth/register', { email: 'look@example.com', password: 'Str0ngPassword', agree: true }); await o('/auth/register', { email: 'look2@example.com', password: 'Str0ngPassword', agree: true });
+  const id = (await c('/scanners/panels', { spec: { list: 'mega', conds: [{ f: 'change', op: '>=', v: 1 }] }, name: 'L' })).body.id, a = await c(`/scanners/panels/${id}/lookback`);
+  assert.equal(a.status, 200); assert.ok(a.body.days > 200 && a.body.met > 0 && a.body.limits.length === 4); assert.equal((await o(`/scanners/panels/${id}/lookback`)).status, 404, 'only the member\'s own');
 });

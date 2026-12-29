@@ -11,7 +11,7 @@ test('only gated brokerage choices show a Pro label', () => {
 
 test('every stock and growth lock resolves to a known plan, and each one is Pro', () => {
   const features = new Set();
-  for (const file of ['pages/growth', 'pages/stock', 'pages/analytics', 'pages/wealth', 'pages/pairs', 'pages/build', 'pages/trading', 'pages/signals', 'app', 'pages/taxes', 'pages/labs', 'pages/schedule', 'pages/billing', 'pages/settings', 'pages/admin-main']) {
+  for (const file of ['pages/growth', 'pages/stock', 'pages/analytics', 'pages/wealth', 'pages/pairs', 'pages/build', 'pages/scan', 'pages/trading', 'pages/signals', 'app', 'pages/taxes', 'pages/labs', 'pages/schedule', 'pages/billing', 'pages/settings', 'pages/admin-main']) {
     const source = readFileSync(new URL('../public/' + file + '.js', import.meta.url), 'utf8');
     for (const match of source.matchAll(/(?:unlockLabel\('([^']+)'\)|(?:lockNote|lock)\([^\n]*?, '([^']+)'\))/g)) {
       features.add(match[1] || match[2]);

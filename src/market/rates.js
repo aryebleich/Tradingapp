@@ -41,7 +41,7 @@ export const SECTORS = [['SPY', 'S&P 500', 'The whole market.'], ['XLK', 'Techno
   ['XLF', 'Financials (banks)', 'Banks earn the gap between what they pay on deposits and charge on loans; a steeper curve (long rates above short) usually helps them, an inverted one hurts.']];
 export const EXPLAIN = ['When the Fed raises its rate, borrowing costs rise across the economy, and the 2-year yield usually moves first.', 'The 10-year yield reflects growth and inflation expected over years; it sets mortgage rates and the discount rate used to value stocks.', 'An inverted curve (2-year above 10-year) has come before several recessions, but not on a fixed timetable, and not every inversion was followed by one.', 'These are tendencies over many years, not rules: in any month, earnings, news and sentiment can matter more than rates.'];
 
-async function fred(ids, years = 6) {
+export async function fred(ids, years = 6) {
   if (process.env.FREE_DATA === 'off' && !process.env.FRED_URL) return null;
   const base = (process.env.FRED_URL || 'https://fred.stlouisfed.org').replace(/\/$/, ''), start = new Date(Date.now() - years * 365 * DAY).toISOString().slice(0, 10);
   const txt = await fetch(`${base}/graph/fredgraph.csv?id=${ids.join(',')}&cosd=${start}`, { headers: { 'User-Agent': 'Mozilla/5.0 Brightolio' }, signal: AbortSignal.timeout(15000) }).then(r => (r.ok ? r.text() : '')).catch(() => '');

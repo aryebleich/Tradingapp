@@ -91,6 +91,9 @@ export const JOBS = [
   ['whales', 360, async t => (await import('../market/intel.js')).checkWhales(t)],
   // Scanners and intraday bots check every minute whether their own interval has come round.
   ['scanners', 1, t => runScanners(t)],
+  // PRO-07: scans saved with conditions (their own schedule, enter and leave alerts), and the whole-market list behind them.
+  ['savedscans', 1, async t => (await import('../market/savedscans.js')).startSaved(t)],
+  ['marketscan', 10, async t => (await import('../market/marketscan.js')).runMarketScan(t)],
   // Saved growth-at-a-price filters with alerts: new matches, once a day.
   ['valueAlerts', 1440, async () => (await import('../market/stock.js')).runValueAlerts()],
   ['panelalerts', 5, async t => (await import('../market/panels.js')).runPanelAlerts(t), 'session'], // TREND-06
@@ -143,6 +146,14 @@ export const JOBS = [
   ['books', 1440, t => monthlyBooksEmail(t)],
   // News and volume-spike alerts on watched symbols (src/market/event-alerts.js), every 10 minutes.
   ['eventalerts', 10, async t => (process.env.FREE_DATA === 'off' ? 0 : (await import('../market/event-alerts.js')).runEventAlerts(t))],
+  // The news feed (PRO-10): new company filings every 2 minutes, agency releases every 10 (src/market/newsfeed.js).
+  ['newsfeed', 2, async t => (process.env.FREE_DATA === 'off' ? 0 : (await import('../market/newsfeed.js')).ingest(t))],
+  // The reminder the day before earnings and ex-dividend days, opt-in (src/market/mydates.js).
+  ['eventremind', 60, async t => (process.env.FREE_DATA === 'off' ? 0 : (await import('../market/mydates.js')).runReminders(t)), 'tradingDay'],
+  // Email (MAIL-01, src/messaging/email.js): portfolio summaries after the close, news to members who asked for it, and the daily tidy-up.
+  ['emaildigest', 15, async t => (await import('../messaging/email.js')).runDigests(t), 'tradingDay'],
+  ['emailnews', 2, async t => (await import('../messaging/email.js')).runNews(t)],
+  ['emailtidy', 1440, async t => (await import('../messaging/email.js')).tidy(t)],
   // Insider Form 4 filings from SEC EDGAR's latest-filings feed (src/market/insiders.js), every 30 minutes.
   ['insiders', 30, async () => (process.env.FREE_DATA === 'off' ? 0 : (await import('../market/insiders.js')).ingest())],
   // Congressional trades (I-03): the House Clerk's PTR index and PDFs plus the Senate eFD PTRs (I-03S), every 6 hours (src/market/congress.js).

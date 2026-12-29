@@ -12,97 +12,30 @@ import { nyTime, stockSession } from '../core/time.js';
 import { killed, getRisk } from './risk.js';
 import { notifyUser } from '../messaging/notify-user.js';
 import * as D from '../alpaca/data.js';
+import * as C from '../../public/options-core.js';
+import { greeks } from '../../public/options-core.js';
 
 // ---------- pricing ----------
-const ncdf = x => { const t = 1 / (1 + 0.2316419 * Math.abs(x)), d = 0.3989423 * Math.exp(-x * x / 2); const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return x > 0 ? 1 - p : p; };
-export function bs(S, K, T, iv, type, r = 0.04) {
-  if (T <= 0 || iv <= 0) return { price: Math.max(0, type === 'call' ? S - K : K - S), delta: type === 'call' ? (S > K ? 1 : 0) : (S < K ? -1 : 0) };
-  const d1 = (Math.log(S / K) + (r + iv * iv / 2) * T) / (iv * Math.sqrt(T)), d2 = d1 - iv * Math.sqrt(T);
-  return type === 'call' ? { price: S * ncdf(d1) - K * Math.exp(-r * T) * ncdf(d2), delta: ncdf(d1) } : { price: K * Math.exp(-r * T) * ncdf(-d2) - S * ncdf(-d1), delta: ncdf(d1) - 1 };
-}
+export const bs = (S, K, T, iv, type) => greeks(S, K, T, iv, type); // one copy of the math (public/options-core.js)
 const dte = exp => Math.max(0, (Date.parse(exp + 'T20:00:00Z') - Date.now()) / 864e5);
 
-// legs: { kind: 'call'|'put'|'stock', side: 'buy'|'sell', qty, strike?, premium (per share), iv?, expiration? }
-export function payoff(legs, { spot, daysForward = 0, ivShift = 0, points = 81, range = 0.35 } = {}) {
+// legs: see public/options-core.js. The graph ends on the first expiration; later legs keep their estimated value there.
+export function payoff(legs, { spot, daysForward = 0, ivShift = 0, points = 81, range = 0.35, t = Date.now() } = {}) {
   const lo = spot * (1 - range), hi = spot * (1 + range), xs = Array.from({ length: points }, (_, i) => lo + (hi - lo) * i / (points - 1));
-  const sign = l => (l.side === 'buy' ? 1 : -1), mult = l => (l.kind === 'stock' ? 1 : 100);
-  const valueAt = (S, l, atExpiry) => {
-    if (l.kind === 'stock') return S;
-    if (atExpiry) return Math.max(0, l.kind === 'call' ? S - l.strike : l.strike - S);
-    const T = Math.max(0, dte(l.expiration) - daysForward) / 365;
-    return bs(S, l.strike, T, Math.max(0.01, (l.iv || 0.3) + ivShift / 100), l.kind).price;
-  };
-  const pnl = (S, atExpiry) => legs.reduce((a, l) => a + sign(l) * l.qty * mult(l) * (valueAt(S, l, atExpiry) - l.premium), 0);
-  const expiry = xs.map(S => pnl(S, true)), now_ = xs.map(S => pnl(S, false));
-  const breakevens = []; for (let i = 1; i < xs.length; i++) if (Math.sign(expiry[i]) !== Math.sign(expiry[i - 1])) breakevens.push(+(xs[i - 1] + (xs[i] - xs[i - 1]) * (-expiry[i - 1] / (expiry[i] - expiry[i - 1]))).toFixed(2));
-  const net = legs.reduce((a, l) => a - sign(l) * l.qty * mult(l) * l.premium, 0);
-  // Beyond the chart: a rising (falling) right edge means unlimited gain (loss); the left edge stops at a price of 0.
-  const slope = expiry.at(-1) - expiry.at(-2), atZero = pnl(0, true);
-  return {
-    prices: xs.map(x => +x.toFixed(2)), atExpiry: expiry.map(x => +x.toFixed(2)), atDate: now_.map(x => +x.toFixed(2)), breakevens, netCredit: +net.toFixed(2),
-    maxProfit: slope > 1e-6 ? 'unlimited' : +Math.max(...expiry, atZero).toFixed(2), maxLoss: slope < -1e-6 ? 'unlimited' : +Math.min(...expiry, atZero).toFixed(2),
-  };
+  const R = C.read(legs, spot, { t }), end = C.endOf(legs) ?? t, day = Math.min(end, t + daysForward * C.DAY), r = x => +x.toFixed(2);
+  return { prices: xs.map(r), atExpiry: xs.map(x => r(C.pnlAt(legs, x, end))), atDate: xs.map(x => r(C.pnlAt(legs, x, day, { shift: ivShift / 100 }))), breakevens: R.breakevens, netCredit: R.net, maxProfit: R.maxProfit, maxLoss: R.maxLoss, probProfit: R.probProfit };
 }
 
 // ---------- templates ----------
-export const TEMPLATES = {
-  covered_call: { name: 'Covered call', desc: 'Own 100 shares, sell a call above the price. Income, gives up gains above the strike.' },
-  cash_secured_put: { name: 'Cash-secured put', desc: 'Sell a put below the price with cash set aside. Income, or buy the shares cheaper.' },
-  bull_call: { name: 'Bull call spread', desc: 'Buy a call, sell a higher call. Limited cost and limited gain.' },
-  bear_put: { name: 'Bear put spread', desc: 'Buy a put, sell a lower put. Profits if the price falls, limited risk.' },
-  bull_put: { name: 'Bull put credit spread', desc: 'Sell a put, buy a lower put. Income if the price stays above the short strike.' },
-  bear_call: { name: 'Bear call credit spread', desc: 'Sell a call, buy a higher call. Income if the price stays below the short strike.' },
-  iron_condor: { name: 'Iron condor', desc: 'Credit spreads on both sides. Income if the price stays in a range.' },
-  straddle: { name: 'Long straddle', desc: 'Buy a call and a put at the same strike. Profits from a big move either way.' },
-  strangle: { name: 'Long strangle', desc: 'Buy an out-of-the-money call and put. Cheaper bet on a big move.' },
-  butterfly: { name: 'Call butterfly', desc: 'Buy 1 low, sell 2 middle, buy 1 high call. Profits if the price ends near the middle.' },
-  collar: { name: 'Collar', desc: 'Own shares, buy a protective put, sell a call to pay for it.' },
-  long_call: { name: 'Long call', desc: 'Buy a call. Profits if the price rises above the strike plus the premium; the most you lose is the premium.' },
-  long_put: { name: 'Long put', desc: 'Buy a put. Profits if the price falls below the strike minus the premium; the most you lose is the premium.' },
-  protective_put: { name: 'Protective put', desc: 'Own 100 shares and buy a put below the price: insurance that sets a floor under the shares.' },
-  risk_reversal: { name: 'Risk reversal', desc: 'Sell a put and buy a call, often for little or no cost. Bullish; you may have to buy the shares at the put strike.' },
-  iron_butterfly: { name: 'Iron butterfly', desc: 'Sell a call and a put at the same middle strike, buy wings above and below. Bigger credit than an iron condor, narrower profit zone.' },
-  put_butterfly: { name: 'Put butterfly', desc: 'Buy 1 high, sell 2 middle, buy 1 low put. Low cost; profits if the price ends near the middle strike.' },
-  jade_lizard: { name: 'Jade lizard', desc: 'Sell a put, and sell a call spread above. No risk to the upside when the credit is larger than the call spread\'s width.' },
-  ratio_call: { name: 'Call ratio spread', desc: 'Buy 1 call, sell 2 higher calls. Cheap or a credit; profits up to the short strike, risk above it is unlimited.' },
-  short_strangle: { name: 'Short strangle', desc: 'Sell an out-of-the-money call and put. Income in a quiet market; the risk is unlimited on both sides.' },
-};
+export const TEMPLATES = Object.fromEntries(Object.entries(C.STRATEGIES).map(([k, s]) => [k, { name: s.name, desc: s.desc }]));
 const mid = c => (c.bid > 0 && c.ask > 0 ? (c.bid + c.ask) / 2 : c.last || c.ask || c.bid || 0);
 const byDelta = (list, target) => list.filter(c => c.greeks?.delta != null).sort((a, b) => Math.abs(Math.abs(a.greeks.delta) - target) - Math.abs(Math.abs(b.greeks.delta) - target))[0];
-const nearStrike = (list, k) => [...list].sort((a, b) => Math.abs(a.strike - k) - Math.abs(b.strike - k))[0];
 const leg = (c, side, qty = 1) => c && { kind: c.type, side, qty, strike: c.strike, premium: +mid(c).toFixed(2), iv: c.iv || 0.3, expiration: c.expiration, symbol: c.symbol, delta: c.greeks?.delta ?? null };
 const wing = (list, from, dir, steps = 2) => { const s = list.map(c => c.strike).filter(k => (dir > 0 ? k > from : k < from)).sort((a, b) => dir * (a - b)); return list.find(c => c.strike === s[Math.min(steps, s.length) - 1]); };
 
 export function buildTemplate(id, contracts, spot, expiration) {
-  const exp = expiration || [...new Set(contracts.map(c => c.expiration))].find(e => dte(e) >= 20) || contracts[0]?.expiration;
-  const calls = contracts.filter(c => c.type === 'call' && c.expiration === exp), puts = contracts.filter(c => c.type === 'put' && c.expiration === exp);
-  if (!calls.length || !puts.length) throw Object.assign(new Error('No contracts for that expiration'), { status: 404 });
-  const atmC = nearStrike(calls, spot), atmP = nearStrike(puts, spot), stock = { kind: 'stock', side: 'buy', qty: 100, premium: spot, symbol: contracts[0].root };
-  const L = {
-    covered_call: () => [stock, leg(byDelta(calls, 0.3) || wing(calls, spot, 1), 'sell')],
-    cash_secured_put: () => [leg(byDelta(puts, 0.3) || wing(puts, spot, -1), 'sell')],
-    bull_call: () => [leg(atmC, 'buy'), leg(wing(calls, atmC.strike, 1, 3), 'sell')],
-    bear_put: () => [leg(atmP, 'buy'), leg(wing(puts, atmP.strike, -1, 3), 'sell')],
-    bull_put: () => { const s = byDelta(puts, 0.3) || wing(puts, spot, -1); return [leg(s, 'sell'), leg(wing(puts, s.strike, -1, 2), 'buy')]; },
-    bear_call: () => { const s = byDelta(calls, 0.3) || wing(calls, spot, 1); return [leg(s, 'sell'), leg(wing(calls, s.strike, 1, 2), 'buy')]; },
-    iron_condor: () => { const sp = byDelta(puts, 0.2) || wing(puts, spot, -1, 3), sc = byDelta(calls, 0.2) || wing(calls, spot, 1, 3); return [leg(wing(puts, sp.strike, -1, 2), 'buy'), leg(sp, 'sell'), leg(sc, 'sell'), leg(wing(calls, sc.strike, 1, 2), 'buy')]; },
-    straddle: () => [leg(atmC, 'buy'), leg(nearStrike(puts, atmC.strike), 'buy')],
-    strangle: () => [leg(byDelta(calls, 0.25) || wing(calls, spot, 1, 2), 'buy'), leg(byDelta(puts, 0.25) || wing(puts, spot, -1, 2), 'buy')],
-    butterfly: () => [leg(wing(calls, atmC.strike, -1, 2), 'buy'), leg(atmC, 'sell', 2), leg(wing(calls, atmC.strike, 1, 2), 'buy')],
-    collar: () => [stock, leg(byDelta(puts, 0.25) || wing(puts, spot, -1, 2), 'buy'), leg(byDelta(calls, 0.25) || wing(calls, spot, 1, 2), 'sell')],
-    long_call: () => [leg(byDelta(calls, 0.5) || atmC, 'buy')],
-    long_put: () => [leg(byDelta(puts, 0.5) || atmP, 'buy')],
-    protective_put: () => [stock, leg(byDelta(puts, 0.3) || wing(puts, spot, -1, 2), 'buy')],
-    risk_reversal: () => [leg(byDelta(puts, 0.25) || wing(puts, spot, -1, 2), 'sell'), leg(byDelta(calls, 0.25) || wing(calls, spot, 1, 2), 'buy')],
-    iron_butterfly: () => [leg(wing(puts, atmP.strike, -1, 2), 'buy'), leg(atmP, 'sell'), leg(nearStrike(calls, atmP.strike), 'sell'), leg(wing(calls, atmP.strike, 1, 2), 'buy')],
-    put_butterfly: () => [leg(wing(puts, atmP.strike, 1, 2), 'buy'), leg(atmP, 'sell', 2), leg(wing(puts, atmP.strike, -1, 2), 'buy')],
-    jade_lizard: () => { const sc = byDelta(calls, 0.25) || wing(calls, spot, 1, 2); return [leg(byDelta(puts, 0.3) || wing(puts, spot, -1, 2), 'sell'), leg(sc, 'sell'), leg(wing(calls, sc.strike, 1, 1), 'buy')]; },
-    ratio_call: () => [leg(atmC, 'buy'), leg(byDelta(calls, 0.3) || wing(calls, atmC.strike, 1, 2), 'sell', 2)],
-    short_strangle: () => [leg(byDelta(calls, 0.2) || wing(calls, spot, 1, 3), 'sell'), leg(byDelta(puts, 0.2) || wing(puts, spot, -1, 3), 'sell')],
-  }[id];
-  if (!L) throw Object.assign(new Error('Unknown template'), { status: 400 });
-  const legs = L().filter(Boolean);
-  if (legs.some(l => l.kind !== 'stock' && !l.symbol)) throw Object.assign(new Error('The chain does not have the strikes this template needs'), { status: 404 });
+  const dates = [...new Set(contracts.map(c => c.expiration))].sort(), exp = expiration || dates.find(e => dte(e) >= 20) || dates[0], later = dates.find(e => dte(e) >= dte(exp) + 21) || dates.filter(e => e > exp).at(-1);
+  const legs = C.build(id, { S: spot, u: contracts[0]?.root, near: contracts.filter(c => c.expiration === exp), far: contracts.filter(c => c.expiration === later) });
   return { template: id, ...TEMPLATES[id], expiration: exp, dte: +dte(exp).toFixed(1), spot, legs, payoff: payoff(legs, { spot }) };
 }
 

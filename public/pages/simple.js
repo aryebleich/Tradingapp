@@ -1,6 +1,7 @@
 // Trade, Positions and Orders for the practice account and the brokerages other than Alpaca
 // (Schwab, tastytrade, Tradier, TradeStation). The account is the one chosen in the side panel;
 // Alpaca accounts get the full screens in trading.js.
+import * as OK from '../orderkit.js';
 import * as OD from './orderdesk.js';
 import * as FX from '../fx.js';
 import * as LD from './ladder.js';
@@ -53,10 +54,9 @@ export async function positions(view, q, H) {
       if (msg) { const e = H.$('#posErr', view); e.className = 'ok'; e.textContent = msg; }
     }));
     H.$$('[data-close]', view).forEach(b => (b.onclick = async () => {
-      const qty = +b.dataset.qty, sym = b.dataset.close, short = qty < 0;
-      if (!confirm(`${a.live ? 'LIVE ORDER WITH REAL MONEY\n' : ''}${short ? 'Buy back' : 'Sell'} ${Math.abs(qty)} ${sym} at the market price?`)) return;
+      const sym = b.dataset.close, p = rows.find(x => x.symbol === sym);
       b.disabled = true;
-      try { await H.api('/orders', { body: { account, symbol: sym, side: short ? 'buy' : 'sell', qty: Math.abs(qty) } }); H.render.soon(800); }
+      try { if (await OK.closeSymbol(H.api, account, { ...p, pnl: p.pl }, { live: !!a.live, name })) H.render.soon(800); b.disabled = false; } // X-09: shows what is sold, cancels its open orders first
       catch (e) { b.disabled = false; H.$('#posErr', view).textContent = e.message; }
     }));
   };
@@ -71,11 +71,12 @@ export async function orders(view, q, H) {
   const account = H.state.account;
   let list, sched; try { [list, sched] = await Promise.all([H.api('/orders?account=' + account), scheduledFor(H.api, account)]); } catch (e) { return failed(view, 'Orders', e, H); }
   const open = list.filter(o => o.orderId || /^(open|new|accepted|pending|partially_filled|filling|working|queued)/i.test(o.status || ''));
-  const tab = q.get('status') === 'all' ? 'all' : q.get('status') === 'closed' ? 'closed' : open.length ? (q.get('status') || 'open') : 'all';
+  const tab = q.get('status') === 'fills' ? 'fills' : q.get('status') === 'all' ? 'all' : q.get('status') === 'closed' ? 'closed' : open.length ? (q.get('status') || 'open') : 'all';
   const rows = tab === 'open' ? open : tab === 'closed' ? list.filter(o => !open.includes(o)) : list;
+  const editable = OK.canEdit(account), syms = editable ? [...new Set(open.map(o => o.symbol))] : [];
   const sc = tab === 'closed' ? [] : sched; // scheduled orders sit with the open ones (Open and All)
   view.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h1>Orders</h1><div class="row" style="gap:10px;align-items:center"><span class="mu">${H.esc(await acctName(H))}</span>
-    <div class="chips">${[['open', `Open (${open.length + sched.length})`], ['closed', 'Filled & closed'], ['all', 'All']].map(([k, t]) => `<a href="#/orders?status=${k}"><button type="button" class="${k === tab ? 'on' : ''}">${t}</button></a>`).join('')}</div></div></div>
+    <div class="chips">${[['open', `Open (${open.length + sched.length})`], ['closed', 'Filled & closed'], ['all', 'All'], ['fills', 'Fills']].map(([k, t]) => `<a href="#/orders?status=${k}"><button type="button" class="${k === tab ? 'on' : ''}">${t}</button></a>`).join('')}</div></div></div>
   ${(() => {
     // Key numbers first: what is waiting, and today's fills by side (New York day).
     const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
@@ -84,15 +85,19 @@ export async function orders(view, q, H) {
     const t = list.filter(day), sum = side => t.filter(o => o.side === side).reduce((a, o) => a + val(o), 0);
     return `<div class="stats ordkpis"><div class="stat"><span>Open orders</span><b>${open.length}</b>${sched.length ? `<small class="mu">+ ${sched.length} scheduled</small>` : ''}</div><div class="stat"><span>Filled today</span><b>${t.length}</b></div><div class="stat"><span>Bought today</span><b>${H.money(sum('buy'))}</b></div><div class="stat"><span>Sold today</span><b>${H.money(sum('sell'))}</b></div></div>`;
   })()}
-  <div class="card tablewrap"><table class="ordtable"><tr><th>Time</th><th>Symbol</th><th>Side</th><th class="num">Amount</th><th class="num">Price</th><th class="num">Value</th><th>Status</th><th>Price source</th><th></th></tr>
+  ${tab === 'fills' ? '<div class="card" id="fillsBox"></div>' : `${syms.length ? `<div class="row okcancel">${syms.length > 1 ? `<select id="cancelSym" aria-label="Cancel the open orders of one symbol"><option value="">Cancel one symbol…</option>${syms.map(s => `<option>${H.esc(s)}</option>`).join('')}</select>` : ''}<button type="button" class="danger small" id="cancelAll">Cancel all open</button></div>` : ''}<div class="card tablewrap"><table class="ordtable"><tr><th>Time</th><th>Symbol</th><th>Side</th><th class="num">Amount</th><th class="num">Price</th><th class="num">Value</th><th>Status</th><th>Price source</th><th></th></tr>
   ${sc.map(o => { const c = scheduledCells(o); return `<tr class="schedrow"><td>Runs ${H.esc(c.when)}</td><td><a href="#/trade?symbol=${encodeURIComponent(c.symbol)}" data-no-tr>${H.esc(c.symbol)}</a></td><td class="${c.side === 'sell' ? 'neg' : 'pos'}">${c.side === 'sell' ? 'Sell' : 'Buy'}</td><td class="num">${H.esc(c.amount)}</td><td class="num">${H.esc(c.price || '-')}</td><td class="num">-</td><td><span class="pill ${c.paused ? '' : 'warn'}">${H.esc(c.status)}</span></td><td class="mu small-print"><span class="pill">Scheduled</span> ${H.esc(c.note)}</td><td><a class="small" href="#/schedule">Edit</a> <button class="small ghost" data-scancel="${H.esc(String(c.id))}">Cancel</button></td></tr>`; }).join('')}
   ${rows.map(o => {
-    const st = String(o.status || '').replace(/_/g, ' '), pc = /fill/i.test(st) ? 'pos' : /cancel|expire/i.test(st) ? '' : /reject/i.test(st) ? 'neg' : 'warn';
-    const v = +o.qty && +o.price ? +o.qty * +o.price : null;
-    const src = o.priceSource || (o.source && !o.orderId) ? `${H.esc(o.priceSource || 'Not recorded (an older fill)')}${o.at ? ` · ${new Date(o.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : ''}` : o.orderId ? `${o.bracket ? `<b>${H.esc(o.bracket[0].toUpperCase() + o.bracket.slice(1))}</b>. ` : ''}Fills at the market price when it reaches yours` : '';
-    return `<tr><td>${o.at ? H.date(o.at) : '-'}</td><td><a href="#/trade?symbol=${encodeURIComponent(o.symbol)}" data-no-tr>${H.esc(o.symbol)}</a></td><td class="${o.side === 'sell' ? 'neg' : 'pos'}">${o.side === 'sell' ? 'Sell' : 'Buy'}</td><td class="num">${o.qty ? (Number.isInteger(+o.qty) ? (+o.qty).toLocaleString('en-US') : H.num(o.qty, 4)) : o.notional ? H.money(o.notional) : '-'}</td><td class="num">${o.price ? H.money(o.price) : '-'}</td><td class="num">${v == null ? '-' : H.money(v)}</td><td><span class="pill ${pc}">${H.esc(st || '-')}</span></td><td class="mu small-print"${o.source ? ` title="Placed from: ${H.esc(o.source)}"` : ''}>${src}</td><td>${o.orderId ? `<button class="small ghost" data-pcancel="${H.esc(String(o.orderId))}">Cancel</button>` : ''}</td></tr>`;
+        const v = +o.qty && +o.price ? +o.qty * +o.price : null;
+    const src = o.priceSource || (o.source && !o.orderId) ? `${H.esc(o.priceSource || 'Not recorded (an older fill)')}${o.at ? ` · ${new Date(o.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : ''}` : o.orderId ? `${o.bracket ? `<b>${H.esc(o.bracket[0].toUpperCase() + o.bracket.slice(1))}</b>. ` : ''}Fills at the market price when it reaches yours` : o.reason ? H.esc(o.reason) : '';
+    return `<tr><td>${o.at ? H.date(o.at) : '-'}</td><td>${o.spread ? 'Options spread' : `<a href="#/trade?symbol=${encodeURIComponent(o.symbol)}" data-no-tr>${H.esc(o.symbol)}</a>`}</td><td class="${o.side ? o.side === 'sell' ? 'neg' : 'pos' : ''}">${o.side ? o.side === 'sell' ? 'Sell' : 'Buy' : '-'}</td><td class="num">${o.qty ? (Number.isInteger(+o.qty) ? (+o.qty).toLocaleString('en-US') : H.num(o.qty, 4)) : o.notional ? H.money(o.notional) : '-'}</td><td class="num">${o.price ? H.money(o.price) : '-'}</td><td class="num">${v == null ? '-' : H.money(v)}</td><td>${OK.pill(o.status)}</td><td class="mu small-print"${o.source ? ` title="Placed from: ${H.esc(o.source)}"` : ''}>${src}</td><td><span class="okacts">${o.orderId ? `<button class="small ghost" data-pedit="${H.esc(String(o.orderId))}">Change</button> <button class="small ghost" data-pcancel="${H.esc(String(o.orderId))}">Cancel</button>` : ''}${o.bookId || (account !== 'paper' && o.id) ? ` <button class="small ghost" data-steps="${H.esc(String(o.bookId || o.id))}">Steps</button>` : ''}</span></td></tr>`;
   }).join('') || (sc.length ? '' : `<tr><td colspan="9" class="mu">${tab === 'open' ? 'No open orders.' : 'No orders yet.'} <a href="#/trade">Place a trade</a></td></tr>`)}
-  </table></div><p class="mu small-print">The latest 50 orders of this account. A fill's price source is where its price came from (the practice account fills at that quote).${sc.length ? ' ' + SCHEDULED_NOTE : ''}</p>`;
+  </table></div><p class="mu small-print">The latest 50 orders of this account. A fill's price source is where its price came from (the practice account fills at that quote).${sc.length ? ' ' + SCHEDULED_NOTE : ''}</p>`}`;
+  if (tab === 'fills') OK.fillsView(H.$('#fillsBox', view), H.api, account); // E-17
+  const wipe = async symbol => { if (!await OK.ask({ title: symbol ? `Cancel the open orders for ${symbol}?` : 'Cancel all open orders?', html: `<p>${symbol ? 'Every open order for this symbol' : `All ${open.length} open orders`} in this account will be cancelled. Your positions stay.</p>`, ok: 'Cancel them', cancel: 'Keep them', danger: true })) return; try { await H.api('/orders/cancel', { body: { account, symbol } }); } catch (e) { return OK.ask({ title: 'Not cancelled', html: `<p>${H.esc(e.message)}</p>`, ok: '', cancel: 'Close' }); } H.render(); };
+  if (H.$('#cancelAll', view)) H.$('#cancelAll', view).onclick = () => wipe(''); if (H.$('#cancelSym', view)) H.$('#cancelSym', view).onchange = e => { const s = e.target.value; e.target.value = ''; if (s) wipe(s); };
+  H.$$('[data-pedit]', view).forEach(b => (b.onclick = async () => { const o = list.find(x => String(x.orderId) === b.dataset.pedit); if (await OK.editOrder(H.api, account, { ...o, id: o.orderId })) H.render(); }));
+  H.$$('[data-steps]', view).forEach(b => (b.onclick = () => OK.showSteps(H.api, account, b.dataset.steps)));
   H.$$('[data-pcancel]', view).forEach(b => H.act(b, async () => { await H.api('/paper/orders/' + b.dataset.pcancel, { method: 'DELETE' }); H.render(); return ''; }));
   wireScheduled(view, H.api, () => H.render());
 }

@@ -96,7 +96,7 @@ test('margin switch: off by default, shorts refused until it is on, buying power
   const r = await u('/orders', { symbol: 'AAPL', side: 'sell', qty: 1, account: 'paper', allowShort: true });
   assert.equal(r.status, 409); assert.match(r.body.error, /needs margin/);
   // Without margin a buy is limited to the cash; with it, to Reg T (2x equity).
-  assert.match((await u('/orders', { symbol: 'AAPL', side: 'buy', notional: 150000, account: 'paper' })).body.error, /Not enough paper cash/);
+  assert.match((await u('/orders', { symbol: 'AAPL', side: 'buy', notional: 150000, account: 'paper' })).body.error, /You need \$[\d,]+ more buying power.*switch on margin/);
   assert.equal((await u('/shortdesk/margin', { account: 'paper', on: true }, 'PUT')).body.status, 'on');
   const big = await u('/orders', { symbol: 'AAPL', side: 'buy', notional: 150000, account: 'paper' });
   assert.equal(big.status, 200, JSON.stringify(big.body));

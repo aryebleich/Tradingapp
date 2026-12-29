@@ -9,6 +9,7 @@ import { accountSummary } from '../trading/brokers.js';
 import { getSetting, setSetting } from '../core/settings.js';
 import { nyTime } from '../core/time.js';
 import { isTradingDay } from '../market/market-calendar.js';
+import { isSnap } from './snaptrade.js';
 import * as BC from '../trading/brightcash.js';
 
 const bad = (m, status = 400, more = {}) => Object.assign(new Error(m), { status, ...more });
@@ -32,8 +33,13 @@ export async function readAll(userId) {
     const base = { id: a.id, name: a.name, live: !!a.live, viewOnly: !!a.viewOnly, manual: !!a.manual }, x = alp.find(r => r.id === a.id);
     if (/^alpaca/.test(a.id)) return x && !x.error ? { ...base, equity: x.equity, cash: x.cash, positions: x.positions, counted: x.counted !== false } : { ...base, error: 'This broker did not answer. Refresh in a minute.', positions: [] };
     try { const s = await timed(accountSummary(userId, a.id)); return { ...base, equity: +s.equity || 0, cash: +s.cash || 0, currency: s.currency || 'USD', positions: s.positions || [], counted: !s.currency || s.currency === 'USD' }; }
-    catch (e) { return { ...base, error: e.status >= 400 && e.status < 500 ? e.message : 'This broker did not answer. Refresh in a minute.', positions: [] }; }
+    catch (e) { return { ...base, error: e.status === 409 && !isSnap(a.id) && !/again|first/i.test(e.message) ? `${a.name} asks you to connect again.` : e.status >= 400 && e.status < 500 ? e.message : 'This broker did not answer. Refresh in a minute.', positions: [] }; }
   }));
+}
+/** Real accounts for a net worth: test money never counts, the same money never twice, and one that didn't answer says so. */
+export async function realAccounts(userId) {
+  const rows = (await readAll(userId)).filter(r => r.live);
+  return { rows: rows.map(r => ({ id: r.id, name: r.name, value: r.error ? null : r2(r.equity), ...(r.error ? { error: r.error } : r.counted === false ? { left: r.currency && r.currency !== 'USD' ? r.currency : 'twice' } : {}) })), total: r2(rows.filter(r => r.counted && !r.error).reduce((s, r) => s + r.equity, 0)) };
 }
 /** The accounts one member may see here: real ones, or practice ones when there are no real ones. Free members see one. */
 export function visible(rows, paid, pick) {

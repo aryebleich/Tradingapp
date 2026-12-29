@@ -84,7 +84,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 import org.json.JSONObject
 
-private enum class Phase { Loading, Welcome, SignedOut, Mfa, Confirm, SignedIn }
+private enum class Phase { Loading, Welcome, SignedOut, Mfa, Confirm, MfaSetup, SignedIn }
 
 /** The fingerprint / face / screen-lock gate, run by MainActivity. */
 class LockControl(val unlocked: State<Boolean>, val unlock: (onError: (String) -> Unit) -> Unit)
@@ -104,6 +104,7 @@ fun App(handoff: MutableState<String?>, prefs: Prefs, onTheme: (ThemeMode) -> Un
             user = u
             phase = when {
                 u != null && u.optBoolean("confirmEmail") -> Phase.Confirm // EMAIL-01
+                u != null && TwoStep.mustSetUp(u) -> Phase.MfaSetup // SEC-30
                 u != null -> Phase.SignedIn
                 me.optBoolean("mfaPending") -> Phase.Mfa
                 else -> Phase.SignedOut
@@ -134,6 +135,18 @@ fun App(handoff: MutableState<String?>, prefs: Prefs, onTheme: (ThemeMode) -> Un
         }
     }
     val signOut: () -> Unit = { Api.forget(); WebSession.clear(); user = null; phase = Phase.SignedOut }
+    var signInNote by remember { mutableStateOf<String?>(null) }
+    // EMAIL-01 and SEC-30: the server refused a change until the email is confirmed or two-factor is set up: open that screen.
+    LaunchedEffect(Api.confirmNeeded.value) {
+        if (Api.confirmNeeded.value) { Api.confirmNeeded.value = false; if (phase == Phase.SignedIn) refreshMe() }
+    }
+    // A password-reset link from the email, signed in or not. The reset signs every device out.
+    Reset.pending.value?.let { token ->
+        ResetPasswordScreen(token, onDone = {
+            Reset.pending.value = null; signOut(); error = null; signInNote = "Your password is changed. Sign in with the new one."
+        }, onCancel = { Reset.pending.value = null })
+        return
+    }
 
     AnimatedContent(phase, transitionSpec = { fadeIn(tween(300)) togetherWith fadeOut(tween(200)) }, label = "phase") { ph ->
         when (ph) {
@@ -145,8 +158,9 @@ fun App(handoff: MutableState<String?>, prefs: Prefs, onTheme: (ThemeMode) -> Un
                 }
             }
             Phase.Welcome -> Welcome { prefs.welcomed = true; phase = Phase.SignedOut }
-            Phase.SignedOut -> SignIn(error) { scope.launch { error = null; refreshMe() } }
+            Phase.SignedOut -> SignIn(error, signInNote) { signInNote = null; scope.launch { error = null; refreshMe() } }
             Phase.Mfa -> MfaScreen(onDone = { scope.launch { refreshMe() } }, onCancel = { Api.forget(); phase = Phase.SignedOut })
+            Phase.MfaSetup -> MfaSetupScreen(user ?: JSONObject(), onDone = { scope.launch { refreshMe() } }, onCancel = signOut)
             Phase.Confirm -> ConfirmEmailScreen(user?.optString("email").orEmpty(), onDone = { scope.launch { refreshMe() } }, onCancel = signOut)
             Phase.SignedIn -> {
                 if (prefs.appLock && !lock.unlocked.value) LockScreen(lock, signOut)
@@ -254,7 +268,7 @@ private const val SLOW = "Brightolio is taking too long to answer. Check your co
 
 /** Every way to sign in, in the app: email, a new account, a reset link, a text code and Google. */
 @Composable
-internal fun SignIn(initialError: String?, onSignedIn: () -> Unit) {
+internal fun SignIn(initialError: String?, initialNote: String? = null, onSignedIn: () -> Unit) {
     val signCtx = androidx.compose.ui.platform.LocalContext.current
     val prefs = remember { Prefs.of(signCtx) }
     // The beta notice before sign-in (MOBILE-36): from the server, so the Admin switch removes it here too.
@@ -270,7 +284,7 @@ internal fun SignIn(initialError: String?, onSignedIn: () -> Unit) {
     var show by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var err by remember { mutableStateOf(initialError) }
-    var note by remember { mutableStateOf<String?>(null) }
+    var note by remember { mutableStateOf(initialNote) }
 
     fun act(done: () -> Unit = { onSignedIn() }, call: suspend () -> Unit) {
         if (busy) return
@@ -380,9 +394,8 @@ internal fun SignIn(initialError: String?, onSignedIn: () -> Unit) {
                         emailField()
                         Spacer(Modifier.height(16.dp))
                         GradientButton(if (busy) "Sending…" else "Send reset link", enabled = validEmail && !busy, busy = busy) {
-                            act(done = { note = "If an account uses $email, a reset link is on its way. Open it on this phone, then sign in here with your new password." }) {
-                                Api.post("/auth/forgot", JSONObject().put("email", email))
-                            }
+                            var sent: JSONObject? = null
+                            act(done = { note = Reset.sentNote(email, sent) }) { sent = Api.post("/auth/forgot", JSONObject().put("email", email)) }
                         }
                         BackLink("Back to sign in") { go(Mode.SignIn) }
                     }
@@ -435,7 +448,7 @@ private fun OrLine() {
 }
 
 @Composable
-private fun BackLink(text: String, onClick: () -> Unit) {
+internal fun BackLink(text: String, onClick: () -> Unit) {
     Spacer(Modifier.height(6.dp))
     Text(text, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge, modifier = Modifier.clip(RoundedCornerShape(10.dp)).pressable(onClick = onClick).padding(12.dp))
 }
@@ -477,7 +490,7 @@ private fun MfaScreen(onDone: () -> Unit, onCancel: () -> Unit) {
 
 /** EMAIL-01: a new member enters the 6-digit code we emailed (only while the owner's switch is on). */
 @Composable
-private fun ConfirmEmailScreen(first: String, onDone: () -> Unit, onCancel: () -> Unit) {
+internal fun ConfirmEmailScreen(first: String, onDone: () -> Unit, onCancel: () -> Unit) {
     val scope = rememberCoroutineScope()
     var email by rememberSaveable { mutableStateOf(first) }
     var edit by rememberSaveable { mutableStateOf(false) }
@@ -540,11 +553,12 @@ private fun ConfirmEmailScreen(first: String, onDone: () -> Unit, onCancel: () -
 
 @Composable
 private fun CodeBoxes(code: String) {
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    // Six equal boxes that share the width, so the last one is never cut off on a narrow phone.
+    Row(Modifier.fillMaxWidth().widthIn(max = 336.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         repeat(6) { i ->
             val on = i == code.length
             Box(
-                Modifier.size(46.dp, 56.dp).clip(RoundedCornerShape(14.dp)).background(Pal.card)
+                Modifier.weight(1f).height(56.dp).clip(RoundedCornerShape(14.dp)).background(Pal.card)
                     .then(if (on) Modifier.background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)) else Modifier),
                 contentAlignment = Alignment.Center,
             ) { Text(code.getOrNull(i)?.toString() ?: "", style = numStyle(MaterialTheme.typography.headlineSmall.fontSize)) }

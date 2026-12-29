@@ -1,3 +1,4 @@
+import { fontPx } from '../display.js';
 import { unlockLabel } from '../paid-controls.js';
 // Analysis & money: portfolio insights (time-weighted return, P/L by symbol and strategy, the
 // trade journal, live-vs-expected execution, what-if), risk guardrails and the kill switch, values
@@ -26,7 +27,7 @@ function bars(canvas, rows) {
   if (!rows.length) { g.fillStyle = C('--mu'); canvasNote(g, 'No data yet'); return; }
   const max = Math.max(...rows.map(r => Math.abs(r.v)), 1e-9), bw = (w - 20) / rows.length, y0 = h / 2;
   g.strokeStyle = C('--bd'); g.beginPath(); g.moveTo(0, y0); g.lineTo(w, y0); g.stroke();
-  g.font = '11px Inter, system-ui, sans-serif'; g.textAlign = 'center';
+  g.font = `${fontPx(11)}px Inter, system-ui, sans-serif`; g.textAlign = 'center';
   rows.forEach((r, i) => {
     const x = 10 + i * bw, bh = (Math.abs(r.v) / max) * (h / 2 - 22);
     g.fillStyle = r.v >= 0 ? C('--gr') : C('--rd'); g.fillRect(x + bw * 0.18, r.v >= 0 ? y0 - bh : y0, bw * 0.64, bh);
@@ -88,7 +89,7 @@ async function whyTab(view, head, account) {
 // The journal coach (AITOOLS-02): this week against last, then each pattern with the number of trades behind it.
 async function coachTab(view, head, account) {
   const d = await H.api('/insights/coach?account=' + encodeURIComponent(account)), w = d.thisWeek, l = d.lastWeek;
-  const wk = (k, x) => stat(k, `${H.money(x.pnl)}<small class="mu" style="display:block;font-weight:400;font-size:12px">${x.trades} closed · ${x.wins} gained · ${x.losses} lost</small>`, H.cls(x.pnl));
+  const wk = (k, x) => stat(k, `${H.money(x.pnl)}<small class="mu" style="display:block;font-weight:400;font-size:var(--t-xs)">${x.trades} closed · ${x.wins} gained · ${x.losses} lost</small>`, H.cls(x.pnl));
   const icon = { warn: '⚠', good: '✓', info: 'ℹ' };
   view.innerHTML = `${head}<div class="stats">${wk('This week', w)}${wk('Last week', l)}${stat('All closed trades', d.trades)}</div>
     ${d.autos?.length ? `<div class="card"><h2>What your automations did this week</h2><ul class="whylist">${d.autos.map(a => `<li><div class="why-h"><b>${H.esc(a.name)}</b> <span>${a.buys} bought, ${a.sells} sold</span>${a.closed ? ` <span class="${H.cls(a.pnl)}">${H.money(a.pnl)} on ${a.closed} closed</span>` : ''}</div><p>Latest: ${tradeLine(a.last)} ${H.esc(a.last.text)}</p></li>`).join('')}</ul><p><a href="#/insights?tab=why&account=${encodeURIComponent(account)}">See the reason for every trade</a></p></div>` : ''}
@@ -202,6 +203,9 @@ async function risk(view) {
     <h3>Rules for each trade</h3><p class="mu small-print">Checked on entries that carry a stop, such as bracket orders. Every order review also shows what the order could lose before you send it.</p>
     <div class="row"><label>Most to lose at the stop (% of account)<input name="riskPct" type="number" min="0" max="100" step="0.1" value="${s.riskPct || 0}"></label><label>Smallest reward to risk (2 means 2:1)<input name="minRewardRisk" type="number" min="0" max="20" step="0.1" value="${s.minRewardRisk || 0}"></label></div>
     <label class="chk"><input type="checkbox" name="lockStops" ${s.lockStops ? 'checked' : ''}> Lock my stops: a protective stop can be moved closer to the price, never further away (Alpaca accounts; you can still cancel it)</label>
+    <h3>Price protection</h3><p class="mu small-print">For orders that look like a mistake. 0 turns a check off.</p>
+    <div class="row"><label>Limit price this % or more through the market<input name="bandPct" type="number" min="0" max="90" step="0.5" value="${s.bandPct ?? 10}"></label><label>When that happens<select name="bandMode"><option value="confirm"${s.bandMode === 'block' ? '' : ' selected'}>Ask me to confirm</option><option value="block"${s.bandMode === 'block' ? ' selected' : ''}>Refuse the order</option></select></label><label>Ask for a tick when the spread is wider than (%)<input name="spreadPct" type="number" min="0" max="50" step="0.1" value="${s.spreadPct ?? 1}"></label></div>
+    <label class="chk"><input type="checkbox" name="haltPause" ${s.haltPause !== false ? 'checked' : ''}> Automation buys nothing in a stock while its trading is halted (sells still go out). Automated orders far through the market are always refused.</label>
     <h3>Automatic stop-loss and take-profit</h3><p class="mu small-print">Checked every 5 minutes on the accounts you tick: a position down (or up) this much from your average price is sold.</p>
     <div class="row"><label>Sell when down %<input name="guardStopPct" type="number" min="0" max="95" step="0.1" value="${s.guardStopPct}"></label><label>Sell when up %<input name="guardTakePct" type="number" min="0" step="0.1" value="${s.guardTakePct}"></label></div>
     <div class="chips">${accts.filter(a => a.connected).map(a => `<label class="chk"><input type="checkbox" name="ga" value="${a.id}" ${s.guardAccounts.includes(a.id) ? 'checked' : ''}>${H.esc(H.acctLabel(a))}</label>`).join('')}</div>
@@ -218,7 +222,7 @@ async function risk(view) {
     return on ? `Trading stopped${r.cancelled ? `, ${r.cancelled} open orders cancelled` : ''}.` : 'Trading is back on.';
   });
   const f = H.$('#rk', view);
-  H.act(H.$('button', f), async () => { await H.api('/risk', { method: 'PUT', body: { ...H.form(f), guardAccounts: H.$$('[name=ga]:checked', f).map(i => i.value) } }); return 'Saved'; });
+  H.act(H.$('button', f), async () => { await H.api('/risk', { method: 'PUT', body: { ...H.form(f), haltPause: f.haltPause.checked, guardAccounts: H.$$('[name=ga]:checked', f).map(i => i.value) } }); return 'Saved'; });
 }
 
 // ---------- values investing: screens, maaser, Shabbos and Yom Tov ----------
@@ -356,12 +360,14 @@ async function spend(view) {
 
 // ---------- news, sentiment, brief and podcast ----------
 async function news(view, q) {
+  const tabs = on => `<nav class="chips cal-tabs" aria-label="News"><a href="#/news" class="chip${on === 'feed' ? ' on' : ''}"${on === 'feed' ? ' aria-current="page"' : ''}>Live feed</a><a href="#/news?view=tone" class="chip${on === 'tone' ? ' on' : ''}"${on === 'tone' ? ' aria-current="page"' : ''}>Sentiment and brief</a></nav>`;
+  if (q.get('view') !== 'tone' && !q.get('symbols')) return (await import('./newsfeed.js')).newsPage(H, view, q, tabs);
   const syms = q.get('symbols') || 'SPY, AAPL, NVDA, TSLA';
-  view.innerHTML = `<div class="pagehead"><h1>News & sentiment</h1><p class="mu">Headlines scored for tone, what traders on StockTwits are saying, and an AI brief you can read or listen to like a short podcast.</p></div>
+  view.innerHTML = `<div class="pagehead"><h1>News & sentiment</h1><p class="mu">Headlines scored for tone, what traders on StockTwits are saying, and an AI brief you can read or listen to like a short podcast.</p></div>${tabs('tone')}
     <form class="card row" id="nf"><label style="flex:3">Symbols<input name="symbols" value="${H.esc(syms)}" data-no-tr></label><button>Update</button><button type="button" class="ghost" id="brief">Brief me</button></form>
     <div id="briefOut"></div><div id="sent"><div class="skel"><div class="box"></div></div></div>`;
   const f = H.$('#nf', view), list = () => f.symbols.value;
-  f.onsubmit = e => { e.preventDefault(); location.hash = '#/news?symbols=' + encodeURIComponent(list()); };
+  f.onsubmit = e => { e.preventDefault(); location.hash = '#/news?view=tone&symbols=' + encodeURIComponent(list()); };
   H.onLeave(() => window.speechSynthesis?.cancel());
   const tone = l => ({ positive: 'ok', negative: 'bad' }[l] || '');
   const d = await H.api('/news/sentiment?symbols=' + encodeURIComponent(syms)).catch(e => ({ error: e.message }));

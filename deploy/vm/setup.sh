@@ -39,6 +39,8 @@ Unattended-Upgrade::Automatic-Reboot-Time "04:00";
 APT::Periodic::Update-Package-Lists "1";
 APT::Periodic::Unattended-Upgrade "1";
 EOF
+# Caddy (all HTTPS) comes from its own package source, which Ubuntu's automatic updates skip unless it is named here.
+echo 'Unattended-Upgrade::Origins-Pattern:: "site=dl.cloudsmith.io";' >/etc/apt/apt.conf.d/53brightolio-caddy
 
 echo "== Firewall: SSH, HTTP, HTTPS only"
 ufw default deny incoming && ufw default allow outgoing

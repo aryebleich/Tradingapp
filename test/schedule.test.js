@@ -465,7 +465,7 @@ test('scheduled trailing-stop and bracket orders reach Alpaca with their fields,
   const before = sent().length;
   await run("INSERT INTO scheduled_orders (user_id, account, symbol, side, qty, repeat, next_run, created_at, order_type, trail_percent, grace_min) VALUES (?, 'alpaca', 'AAPL', 'sell', 1, 'once', ?, 0, 'trailing_stop', 2, 15)", u, t + MIN);
   const { placeOrder } = await import('../src/trading/brokers.js');
-  await assert.rejects(placeOrder(u, 'paper', { symbol: 'AAPL', side: 'sell', qty: 1, type: 'trailing_stop', trail_percent: 2 }, 'schedule'), /Alpaca accounts/);
+  assert.match((await placeOrder(u, 'paper', { symbol: 'AAPL', side: 'sell', qty: 1, type: 'trailing_stop', trail_percent: 2 }, 'schedule')).status, /open/); // the practice account has trailing stops since PRO-05
   await S.runScheduledOrders(t + MIN);
   assert.equal(sent().length, before + 1);
 });

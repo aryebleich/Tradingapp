@@ -12,5 +12,5 @@ export async function notifyUser(userId, msg) {
   // An admin whose updates go by Vonage (VON-01) already got this as a text: email it too, not a second text.
   const texted = u?.role === 'admin' && await import('./vonage.js').then(V => V.covers(userId)).catch(() => false);
   if (!texted && u?.phone && u.phone_verified && isPaid(u) && await trySpend({ ...u, id: userId }, 'sms', { memo: 'alert' }).catch(() => false)) await sendSms(u.phone, msg).catch(e => console.warn('sms', e.message));
-  else if (u?.email) await sendEmail(u.email, 'Brightolio: ' + msg.slice(0, 60), msg).catch(e => console.warn('email', e.message));
+  else if (u?.email) await sendEmail(u.email, 'Brightolio: ' + msg.slice(0, 60), msg, { kind: 'alerts', userId }).catch(e => console.warn('email', e.message));
 }

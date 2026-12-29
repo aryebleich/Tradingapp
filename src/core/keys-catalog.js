@@ -46,7 +46,7 @@ const K = [
   ['TRADESTATION_CLIENT_SECRET', 'Brokers', 'TradeStation client secret.', 'optional', 'https://developer.tradestation.com/'],
   ['SNAPTRADE_CLIENT_ID', 'Brokers', 'SnapTrade client ID (a Commercial key): Pro members link more brokers. Then set the webhook address shown in Admin → Brokerage accounts.', 'optional', 'https://dashboard.snaptrade.com/'],
   ['SNAPTRADE_CONSUMER_KEY', 'Brokers', 'SnapTrade consumer key, from the same key as the client ID.', 'optional', 'https://dashboard.snaptrade.com/'],
-  ['PLAID_CLIENT_ID', 'Brokers', 'Plaid: bank links for All my money.', 'optional', 'https://dashboard.plaid.com/developers/keys'],
+  ['PLAID_CLIENT_ID', 'Brokers', 'Plaid: bank links for Net Worth.', 'optional', 'https://dashboard.plaid.com/developers/keys'],
   ['PLAID_SECRET', 'Brokers', 'Plaid secret.', 'optional', 'https://dashboard.plaid.com/developers/keys'],
   ['PLAID_ENV', 'Brokers', 'Plaid environment (sandbox, development, production).', 'optional', null],
   ['AKOYA_CLIENT_ID', 'Brokers', 'Akoya: members link investment accounts at other firms, view only. In the Data Recipient Hub, add the redirect address: this site, then /oauth/akoya/callback.', 'optional', 'https://recipient.ddp.akoya.com/'],
@@ -63,8 +63,8 @@ const K = [
   ['FRED_API_KEY', 'Market data', 'FRED (free): interest rates and economic data.', 'optional', 'https://fredaccount.stlouisfed.org/apikeys', v => ({ url: `https://api.stlouisfed.org/fred/series?series_id=GDP&file_type=json&api_key=${encodeURIComponent(v)}` })],
   ['SEC_CONTACT', 'Market data', 'The contact address sent to SEC EDGAR with every request (its rules ask for one).', 'recommended', 'https://www.sec.gov/os/accessing-edgar-data'],
   ['MARGIN_FEED_URL', 'Market data', 'A feed of margin rates.', 'optional', null],
-  ['BTC_API_URL', 'Market data', 'A Bitcoin balance service for All my money.', 'optional', null],
-  ['ETH_RPC_URL', 'Market data', 'An Ethereum node for All my money.', 'optional', null],
+  ['BTC_API_URL', 'Market data', 'A Bitcoin balance service for Net Worth.', 'optional', null],
+  ['ETH_RPC_URL', 'Market data', 'An Ethereum node for Net Worth.', 'optional', null],
   // Payments
   ['STRIPE_SECRET_KEY', 'Payments', 'Stripe: plans, credit packs and card deposits.', 'recommended', 'https://dashboard.stripe.com/apikeys', v => ({ url: 'https://api.stripe.com/v1/balance', headers: bearer(v) })],
   ['STRIPE_WEBHOOK_SECRET', 'Payments', 'Stripe webhook signing secret: payments are only counted after Stripe confirms them here.', 'recommended', 'https://dashboard.stripe.com/webhooks'],
@@ -81,6 +81,8 @@ const K = [
   ['SQUARE_ACCESS_TOKEN', 'Payments', 'Square payments.', 'optional', 'https://developer.squareup.com/apps'],
   // Email and SMS
   ['RESEND_API_KEY', 'Email and SMS', 'Resend: sign-in codes, receipts and alerts by email.', 'recommended', 'https://resend.com/api-keys', v => ({ url: 'https://api.resend.com/domains', headers: bearer(v) })],
+  ['RESEND_WEBHOOK_SECRET', 'Email and SMS', 'Resend tells the app which emails arrived, bounced or were marked as spam. Admin → Email → Connect saves it by itself.', 'recommended', 'https://resend.com/webhooks'],
+  ['EMAIL_REPLY_TO', 'Email and SMS', 'Where replies to the app\'s emails go. Empty: the contact address in Admin → SEO.', 'optional', null],
   ['EMAIL_FROM', 'Email and SMS', 'The sender of the app\'s emails ("Brightolio <hi@…>").', 'optional', null],
   ['TWILIO_ACCOUNT_SID', 'Email and SMS', 'Twilio: SMS alerts and the phone line (the account SID).', 'optional', 'https://console.twilio.com/', (v, get) => ({ url: `https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(v)}.json`, headers: { authorization: 'Basic ' + Buffer.from(`${v}:${get('TWILIO_AUTH_TOKEN')}`).toString('base64') } })],
   ['TWILIO_AUTH_TOKEN', 'Email and SMS', 'Twilio auth token (also checks that phone-line requests really come from Twilio).', 'optional', 'https://console.twilio.com/', (v, get) => get('TWILIO_ACCOUNT_SID') ? ({ url: `https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(get('TWILIO_ACCOUNT_SID'))}.json`, headers: { authorization: 'Basic ' + Buffer.from(`${get('TWILIO_ACCOUNT_SID')}:${v}`).toString('base64') } }) : null],

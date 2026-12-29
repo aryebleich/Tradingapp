@@ -95,7 +95,7 @@ export function registerSettings(own, kit) {
         <div id="taxBox"><p class="mu">Loading…</p></div></form>
       <form class="card" id="pw"><h2>${pw ? 'Password' : 'Add a password'}</h2>${h.me().google ? '<p class="mu"><span class="pill">Google</span> Sign in with Google is connected.</p>' : ''}${h.me().github ? '<p class="mu"><span class="pill">GitHub</span> Sign in with GitHub is connected.</p>' : ''}
         ${pw ? '<label>Current<input type="password" name="current" autocomplete="current-password"></label>' : '<p class="mu">Add one to also sign in with your email and password.</p>'}<label>New<input type="password" name="next" autocomplete="new-password"></label><button>${pw ? 'Change password' : 'Save password'}</button><div class="err"></div>
-        <p class="mu" style="font-size:12px">${pw ? 'Changing it signs out every other device.' : '10+ characters with upper, lower and a digit.'}</p></form>
+        <p class="mu" style="font-size:var(--t-xs)">${pw ? 'Changing it signs out every other device.' : '10+ characters with upper, lower and a digit.'}</p></form>
     </div>
     <div class="card"><h2>Your data</h2><p class="mu">Download everything we store about you, or permanently delete your account.</p>
       <a href="/api/auth/export"><button type="button" class="ghost">Download my data</button></a>

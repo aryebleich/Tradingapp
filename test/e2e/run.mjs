@@ -79,7 +79,7 @@ const unlockHighRisk = p => p.evaluate(async () => {
 });
 // Home's ticket: "Review order" opens our review dialog (costs, fees, price source); "Place order" sends it.
 const placeTicket = async p => { await p.click('#qPlace'); await p.waitForSelector('dialog.orderreview[open]', { timeout: 15000 }); await p.click('dialog.orderreview[open] button[value=yes]'); };
-const confirmDialog = async (p, tap) => { await p.waitForSelector('dialog[open]'); await p[tap ? 'tap' : 'click']('dialog[open] button[value=yes]'); };
+const confirmDialog = async (p, tap) => { await p.waitForSelector('dialog[open]'); const yes = async () => { for (const c of await p.$$('dialog[open] input[type=checkbox][required]')) await c.check(); await p[tap ? 'tap' : 'click']('dialog[open] button[value=yes]'); }; await yes(); if (await p.waitForSelector('dialog[open] >> text=Check the price', { timeout: 1500 }).catch(() => null)) await yes(); }; // the ticks a member gives for a price far from the market (PRO-05)
 
 // ---------- desktop ----------
 console.log('Desktop (1360x900)');
@@ -154,7 +154,7 @@ console.log('Desktop (1360x900)');
   });
   await step('bracket order', async () => {
     await p.goto(B + '/app#/trade?symbol=AAPL'); await p.waitForSelector('#tk');
-    await p.selectOption('#tk [name=type]', 'limit'); await p.click('#tk summary'); await p.selectOption('#tk [name=order_class]', 'bracket');
+    await p.selectOption('#tk [name=type]', 'limit'); await p.click('#tk details:not(.oksize) > summary'); await p.selectOption('#tk [name=order_class]', 'bracket');
     await p.fill('#tk [name=qty]', '2'); await p.fill('#tk [name=limit_price]', '100'); await p.fill('#tk [name=take_profit_price]', '120'); await p.fill('#tk [name=stop_loss_price]', '90');
     await p.click('#review'); await confirmDialog(p); await p.waitForSelector('#tkErr.ok');
   });
@@ -164,7 +164,7 @@ console.log('Desktop (1360x900)');
   });
   await step('modify, cancel, cancel all', async () => {
     await p.goto(B + '/app#/orders'); await p.waitForSelector('[data-mod]');
-    await p.click('[data-mod][data-type=limit]'); await p.fill('dialog[open] [name=limit_price]', '149'); await p.click('dialog[open] button[value=yes]'); await p.waitForTimeout(800);
+    await p.click('[data-mod][data-type=limit]'); await p.fill('dialog[open] [name=limit_price]', '108'); await p.click('dialog[open] button[value=yes]'); await p.waitForTimeout(800);
     const before = await p.$$eval('[data-cancel]', e => e.length); await p.click('[data-cancel] >> nth=0'); await p.waitForTimeout(800);
     if (!((await p.$$eval('[data-cancel]', e => e.length)) < before)) throw new Error('cancel did not remove the order');
     await p.click('#cancelAll'); await confirmDialog(p); await p.waitForTimeout(1200);
@@ -243,7 +243,28 @@ console.log('Desktop (1360x900)');
     await p.fill('#add [name=symbol]', 'MSFT'); await p.click('#add button'); await p.waitForSelector('tr[data-s=MSFT]');
     await p.click('[data-rm=MSFT]'); await p.waitForTimeout(800); if (await p.$('tr[data-s=MSFT]')) throw new Error('not removed');
   });
+  await step('watchlist folders, columns, flags, undo and quick add (PRO-09)', async () => {
+    await p.click('.chips button:has-text("Tech")'); await p.fill('#add [name=symbol]', 'MSFT, NVDA'); await p.click('#add button'); await p.waitForSelector('tr[data-s=NVDA]'); await p.waitForTimeout(1500);
+    await p.click('[data-flag=NVDA]'); await p.waitForSelector('[data-flag=NVDA].f1'); await p.focus('[data-grip=NVDA]'); await p.keyboard.press('ArrowUp'); await p.waitForFunction(() => document.querySelector('.wltable tbody tr').dataset.s === 'NVDA');
+    await p.click('[data-rm=NVDA]'); await p.click('.fx-toast:has-text("NVDA removed") .fx-act'); await p.waitForSelector('[data-flag=NVDA].f1');
+    await p.click('#wlSet'); await p.fill('.wl-dlg [name=folder]', 'Growth'); await p.keyboard.press('Enter'); await p.waitForSelector('[data-fold=Growth]');
+    await p.click('[data-more=NVDA]'); await p.click('.wl-dlg [data-wladd=NVDA]'); await p.waitForSelector('dialog.wladd input:checked'); await p.click('dialog.wladd button[data-x]');
+  });
+  await step('Home layouts (MB-07) and Workspace folding, switching and windows (PRO-09)', async () => {
+    await p.goto(B + '/app#/dashboard'); await p.$$eval('.fx-toast', l => l.forEach(x => x.remove())); await p.click('.hc-edit'); await p.click('.hc-dlg [data-t=morning]'); await p.click('.hc-dlg button[data-x]'); await p.waitForSelector('[data-card=watch]'); await p.click('.hc-bar button:has-text("Standard")'); await p.waitForSelector('[data-card=watch]', { state: 'detached' });
+    await p.goto(B + '/app#/workspace'); await p.waitForSelector('.wpanel canvas'); await p.click('.wpanel [data-fold]'); await p.waitForSelector('.wpanel.fold'); await p.click('.wpanel.fold [data-fold]'); await p.waitForSelector('.wpanel.fold', { state: 'detached' });
+    const [w] = await Promise.all([p.waitForEvent('popup'), p.click('.wpanel:has(canvas) [data-out]')]); await w.waitForSelector('.wpanel canvas'); await p.waitForSelector('.wp-away'); await p.click('[data-back]'); await p.waitForSelector('.wp-away', { state: 'detached' });
+  });
+  await step('economic, earnings and dividend calendars and the news feed (PRO-10)', async () => {
+    await p.goto(B + '/app#/calendar?tab=economic'); await p.waitForSelector('.tl'); await p.selectOption('#ecI', '3'); await p.click('[data-wk="14"]'); await p.waitForTimeout(500); await p.click('[data-wk="0"]'); await p.waitForSelector('.ec-l, .empty');
+    await p.goto(B + '/app#/calendar?tab=earnings'); await p.waitForSelector('#calL .ec, #calL .empty'); await p.check('#calRem [data-r=earnings]'); await p.waitForTimeout(500); if (!await p.isChecked('#calRem [data-r=earnings]')) throw new Error('the reminder was not kept');
+    await p.goto(B + '/app#/calendar?tab=dividends'); await p.waitForSelector('#calL table, #calL .empty');
+    await p.goto(B + '/app#/news'); await p.waitForSelector('.nf-i, #nfList .empty'); await p.click('#nfSnd'); await p.waitForSelector('.nf-dlg[open]'); await p.keyboard.press('Escape');
+    const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (over > 0) throw new Error('the page is wider than the screen');
+  });
   await step('calendar & events', async () => { await p.goto(B + '/app#/calendar'); await p.waitForSelector('text=Early close'); await p.waitForSelector('text=dividend'); });
+  await step('menu: trade, positions and workspace always shown', async () => { await p.goto(B + '/app#/dashboard'); for (const k of ['trade', 'positions', 'workspace', 'brokers', 'chart', 'options']) await p.waitForSelector(`#nav .navcore a[href="#/${k}"]`); if (await p.isVisible('#nav .navcore a[href="#/earn"]')) throw new Error('How to earn is at the top of the menu'); await p.waitForSelector('#nav .grpbody a[href="#/earn"]', { state: 'attached' }); }); // NAV-01
+  await step('email choices', async () => { await p.goto(B + '/app#/settings'); await p.waitForSelector('#mailChoices [data-mc=alerts]'); await p.click('#mailChoices [data-mc=alerts]'); await p.waitForSelector('#mailChoices .mcmsg.ok'); await p.click('#mailChoices [data-mc=alerts]'); await p.waitForSelector('#mailChoices .mcmsg.ok'); });
   await step('admin: every owner page is in the menu and opens', async () => {
     for (const [k, h] of [['admin', 'Funnel'], ['admin-users', 'Changing a plan here'], ['admin-money', 'Payment processors'], ['admin-support', 'Support inbox'], ['admin-setup', 'Alpaca Broker API']]) {
       await navTo(p, k); await p.waitForSelector(`.admintabs button.on`); await p.waitForSelector(`text=${h}`);
@@ -266,6 +287,7 @@ console.log('Desktop (1360x900)');
     await p.goto(B + '/app#/admin-phone'); await p.waitForSelector('text=Yiddish voice'); await p.waitForSelector('tr[data-k="press"]');
     // Accounts opened by phone and by text; the private README is shown to read, with no editor.
     await p.goto(B + '/app#/admin-phoneaccts'); await p.waitForSelector('#paSet'); await p.click('#paSet button'); await p.waitForFunction(() => /Saved/.test(document.querySelector('#paSet .ok')?.textContent || ''));
+    await p.goto(B + '/app#/admin-email'); await p.waitForSelector('#mailCard [data-sw]'); await p.fill('#mwSubj', 'Charts work again'); await p.fill('#mwBody', 'The charts are fixed. Nothing to do.'); await p.selectOption('#mwTo', 'admins'); await p.click('#mwLook'); await p.waitForSelector('#mwPv iframe'); // MAIL-02
     await p.goto(B + '/app#/admin-readme'); await p.waitForSelector('#rmView', { state: 'attached' }); if (await p.$('#rmText, #rmSave')) throw new Error('the private README still has an editor');
     await p.goto(B + '/app#/admin-system'); await p.waitForSelector('text=Setup problems customers ran into');
     // View as each plan from the header, then back to the owner view.
@@ -472,7 +494,7 @@ console.log('Settings → Language');
     for (const k of ['chart', 'ai', 'scanner', 'options', 'portfolios', 'signals', 'insights', 'riskview', 'values', 'money', 'tax', 'funding', 'invest', 'analyze', 'short', 'text', 'strategies', 'bots', 'developers', 'accounts']) await p.waitForSelector(`#nav a[href="#/${k}"]`, { state: 'attached' });
     const groups = await p.$$eval('#nav button.grp.sec', b => b.map(x => x.dataset.g).filter(g => !/^(Owner|Admin|My business)/.test(g)));
     if (groups.length < 6 || groups.length > 8) throw new Error('member menu groups: ' + groups.join(', '));
-    for (const [old, now] of [['workspace', 'chart/workspace'], ['brief', 'insights/brief'], ['optionslab', 'options/optionslab'], ['fleet', 'signals/fleet'], ['risk', 'riskview/risk'], ['private', 'money/private'], ['rules', 'portfolios/rules'], ['taxpilot', 'tax/taxpilot'], ['leaders', 'scanner/leaders'], ['margin', 'riskview/margin'], ['aifunds', 'portfolios/aifunds'], ['hotline', 'text/hotline'], ['aibots', 'bots/aibots'], ['backtest', 'strategies/backtest']]) {
+    for (const [old, now] of [['watchlists', 'workspace/watchlists'], ['brief', 'insights/brief'], ['optionslab', 'options/optionslab'], ['fleet', 'signals/fleet'], ['risk', 'riskview/risk'], ['private', 'money/private'], ['rules', 'portfolios/rules'], ['taxpilot', 'tax/taxpilot'], ['leaders', 'scanner/leaders'], ['margin', 'riskview/margin'], ['aifunds', 'portfolios/aifunds'], ['hotline', 'text/hotline'], ['aibots', 'bots/aibots'], ['backtest', 'strategies/backtest']]) {
       await p.goto(B + '/app#/' + old); await p.waitForFunction(h => location.hash === h, '#/' + now, { timeout: 10000 });
       await p.waitForSelector(`.hubtabs a[aria-current="page"][href="#/${now}"]`, { timeout: 15000 });
       if (!(await p.$(`#nav a.on[href="#/${now.split('/')[0]}"]`))) throw new Error(old + ': the menu does not mark its entry');
@@ -499,8 +521,8 @@ console.log('Settings → Language');
     await p.waitForSelector('.msg.user', { timeout: 5000 }).catch(async () => { throw new Error(`the question was not sent; the form was ${await p.$('#ask[data-e2e]') ? 'not ' : ''}replaced after it appeared`); });
     await p.waitForSelector('.msg.assistant:not(.typing)', { timeout: 20000 });
   });
-  await step('scanner runs', async () => { await go('#/scanner', '#scan'); await p.fill('#scan textarea[name=rules]', 'Close > 0'); await p.click('#runScan'); await p.waitForSelector('#scanOut table', { timeout: 30000 }); });
-  await step('scanner saves', async () => { await p.click('#saveScan button'); await okText('#saveScan'); });
+  await step('scanner runs', async () => { await go('#/scanner', '#scn [data-p]'); await p.selectOption('#scn [data-list]', 'dow30'); await p.waitForSelector('#scn .sc-t, #scn [data-out] .empty', { timeout: 30000 }); await p.click('#scn [data-edit]'); await p.waitForSelector('.sc-sheet [data-add]'); await p.selectOption('.sc-sheet [data-add]', 'rule'); await p.fill('.sc-sheet [data-rl]', 'Close > 0'); await p.click('.sc-sheet [data-ok]'); await p.waitForSelector('.sc-conds:has-text("Close > 0")'); await p.waitForSelector('#scn .sc-t, #scn [data-out] .empty', { timeout: 30000 }); });
+  await step('scanner saves', async () => { await p.click('#scn [data-save]'); await p.waitForSelector('.sc-sheet form'); await p.fill('.sc-sheet [name=name]', 'E2E scan'); await p.click('.sc-sheet form .sc-foot button'); await p.waitForSelector('#myScans .sc-saved:has-text("E2E scan")', { timeout: 15000 }); });
   await step('portfolio backtest and save', async () => {
     await go('#/portfolios', '#bk'); await p.selectOption('#bk select[name=universe]', 'etfs'); await p.click('#bkTest'); await p.waitForSelector('#bkCh', { timeout: 60000 });
     await p.click('#bkSave button'); await p.waitForSelector('[data-a=deploy]', { timeout: 30000 });
@@ -526,6 +548,7 @@ console.log('Settings → Language');
   await step('private markets', async () => {
     await go('#/private', '#add'); await p.fill('#add [name=name]', 'Seed round'); await p.fill('#add [name=invested]', '5000'); await p.fill('#add [name=value]', '8000'); await p.click('#add button'); await p.waitForSelector('text=Seed round');
   });
+  await step('brokers: a card for each, and all brokers in one list', async () => { await go('#/accounts/brokers', '.bk-card'); await p.waitForFunction(() => location.hash === '#/brokers'); await p.waitForSelector('.bk-acct[data-a="paper"]'); await go('#/positions?broker=all', 'text=No broker is connected.'); await go('#/orders?broker=all', 'text=No broker is connected.'); });
   await step('all my money and a crypto wallet form', async () => { await go('#/money', '#wf'); await p.waitForSelector('text=Cash flow'); });
   await step('all accounts: add a sub account, group, equalize preview', async () => {
     await go('#/accounts', '#addAcc');
@@ -648,6 +671,17 @@ console.log('Settings → Language');
     await (await p.$('#ticket')).screenshot({ path: path.join(OUT, 'order-type-box.png') });
     await placeTicket(p); await p.waitForFunction(() => /open/.test(document.querySelector('#ticket .ok')?.textContent || ''), null, { timeout: 15000 });
     await go('#/dashboard', '[data-pcancel]'); await p.click('[data-pcancel]'); await p.waitForTimeout(800);
+  });
+  await step('orders (PRO-05): change in place, its steps, the fills, and a line dragged on the chart', async () => {
+    await go('#/dashboard', '#ticket'); await p.fill('#ticket [name=symbol]', 'SPY'); await p.waitForTimeout(900); await p.selectOption('#ticket [name=type]', 'limit'); await p.fill('#ticket [name=qty]', '1');
+    await p.waitForSelector('#ticket .okpx button'); await p.fill('#ticket [name=limit_price]', '104.3'); await placeTicket(p); // inside the stand-in bars, so its line is on screen await p.waitForFunction(() => /open/.test(document.querySelector('#ticket .ok')?.textContent || ''), null, { timeout: 15000 });
+    await go('#/orders?status=open', '[data-pedit]'); await p.click('[data-pedit]'); await p.fill('dialog[open] [name=qty]', '2'); await p.click('dialog[open] button[value=yes]'); await p.waitForSelector('dialog[open]', { state: 'detached' });
+    await p.waitForTimeout(600); await p.click('[data-steps]'); await p.waitForSelector('dialog[open] .oksteps'); if (!/shares 1 to 2/.test(await p.textContent('dialog[open]'))) throw new Error('the change is not in the steps'); await p.click('dialog[open] button[value=no]');
+    await go('#/chart?symbol=SPY', '#chOwn .chorders'); await p.waitForTimeout(1500); const cv = p.locator('#grid canvas').first(); await cv.scrollIntoViewIfNeeded(); const b = await cv.boundingBox(), x = b.x + b.width * 0.7; let y = 0;
+    for (let k = 10; k < b.height * 0.75 && !y; k += 3) { await p.mouse.move(x, b.y + k); if (await cv.evaluate(e => e.style.cursor) === 'ns-resize') y = b.y + k + 2; } if (!y) throw new Error('no order line on the chart');
+    await p.mouse.down(); await p.mouse.move(x, y + 15, { steps: 4 }); await p.mouse.up(); await p.waitForSelector('dialog[open]'); if (!/Move the limit/.test(await p.textContent('dialog[open]'))) throw new Error('a drag did not ask'); await p.click('dialog[open] button[value=yes]'); await p.waitForSelector('dialog[open]', { state: 'detached' });
+    await go('#/orders?status=open', '#cancelAll'); await p.click('#cancelAll'); await p.click('dialog[open] button[value=yes]'); await p.waitForSelector('[data-pedit]', { state: 'detached' });
+    await go('#/orders?status=fills', '#fillsBox .oklist');
   });
   await setPlan('features@example.com', 'pro');
   await step('schedule from the quick ticket: after a delay; the review states the timing and that the price may differ; then cancel it', async () => {
@@ -842,7 +876,7 @@ console.log('Settings → Language');
     await p.click('#searchBtn'); await p.fill('dialog.search #sq', 'futures'); await p.waitForSelector('dialog.search a.sitem[href="#/invest"]'); await p.keyboard.press('Escape');
   });
   await step('round-ups import', async () => { await go('#/spend', '#csv'); await p.fill('#csv', '2026-10-20,STARBUCKS #1,5.45\n2026-10-21,AMAZON,23.10'); await p.click('#imp'); await p.waitForFunction(() => /purchases read/.test(document.body.textContent), null, { timeout: 15000 }); });
-  await step('news sentiment', async () => { await go('#/news', '#nf'); await p.waitForSelector('#sent .cards', { timeout: 20000 }); });
+  await step('news sentiment', async () => { await go('#/news?view=tone', '#nf'); await p.waitForSelector('#sent .cards', { timeout: 20000 }); });
   await step('chart draws with candles and a trend line', async () => {
     await go('#/chart?symbol=AAPL', '.cpanel canvas'); await p.waitForFunction(() => /Scroll|Daily|Simulated/.test(document.querySelector('.cnote')?.textContent || ''), null, { timeout: 20000 });
     await p.click('[data-tool=trend]'); const b = await p.locator('.cpanel canvas').boundingBox();
@@ -915,7 +949,7 @@ for (const [device, width, lang] of [['iPhone 13', 390, 'en'], ['iPhone SE', 320
   await p.evaluate(() => fetch('/api/alpaca/keys', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'qp' }, body: JSON.stringify({ keyId: 'AUDIT' + innerWidth, secret: 'S' }) }));
   await p.evaluate(() => localStorage.setItem('qp_account', 'alpaca'));
   const lib = await p.evaluate(() => fetch('/api/library', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'qp' }, body: JSON.stringify({ blueprintId: 'bp_four_sleeve', fillExamples: true }) }).then(r => r.json()));
-  for (const r of ['/', '/yi', '/terms', '/app#/register', '/app#/login', '#/dashboard', '#/trade?symbol=AAPL', '#/orders', '#/positions', '#/watchlists', '#/markets', '#/options?underlying=AAPL', '#/calendar', '#/account', '#/open-account', '#/brokers', '#/strategies', `#/strategy?id=${lib.id}`, '#/signals', '#/pairs', '#/statarb', '#/sp500', '#/backtest', '#/bots', '#/schedule', '#/text', '#/tax', '#/funding', '#/settings', '#/chart?symbol=AAPL', '#/ai', '#/agents', '#/code', '#/news', '#/scanner', '#/optionslab', '#/institutions', '#/portfolios', '#/portfolios?tab=mine', '#/fleet', '#/extras', '#/extras?tab=family', '#/marketplace', '#/aimarket', '#/sharedstrategies', '#/sharedportfolios', '#/signalchannels', '#/insights', '#/insights?tab=journal', '#/risk', '#/spend', '#/values', '#/values?tab=maaser', '#/values?tab=shabbos', '#/private', '#/realestate', '#/money', '#/rules', '#/android', '#/luach', '#/luach?tab=month', '#/luach?tab=tzedakah', '#/brief', '#/taxpilot', '#/invest', '#/invest?tab=funds', '#/invest?tab=savings', '#/security', '#/execution', '#/learn', '#/longterm', '#/workspace', '#/accounts', '#/wealth', '#/wealth?tab=compound', '#/wealth?tab=auto', '#/wealth?tab=hold', '#/wealth?tab=drip', '#/wealth?tab=understand', '#/wealth?tab=tax', '#/wealth?tab=core', '#/wealth?tab=diversify', '#/alpaca-tools', '#/referrals', '#/riskview', '#/riskview?add=SPY:1000', '#/research', '#/tokenized', '#/protection', '#/retirement', '#/business', '#/invoices', '#/books', '#/bank', '#/inventory', '#/payroll', '#/bizreports', '#/business?tab=settings', '#/traders', '#/robo', '#/currencies', '#/learn?tab=glossary', '#/learn?tab=calc', '#/analyze?symbol=AAPL', '#/analyze?symbol=VOO', '#/lowcost', '#/earnings', '#/leaders', '#/short', '#/margin', '#/aifunds', '#/hotline', '#/admin-sponsored', '#/admin-agents', '#/agenthub', '#/aibots', '#/aibots?tab=new', '#/aibots?tab=mine', '#/aibots?tab=market', '#/aisignals', '#/intel']) {
+  for (const r of ['/', '/yi', '/terms', '/app#/register', '/app#/login', '#/dashboard', '#/trade?symbol=AAPL', '#/orders', '#/positions', '#/watchlists', '#/markets', '#/options?underlying=AAPL', '#/calendar', '#/calendar?tab=economic', '#/calendar?tab=earnings', '#/calendar?tab=dividends', '#/news', '#/account', '#/open-account', '#/brokers', '#/strategies', `#/strategy?id=${lib.id}`, '#/signals', '#/pairs', '#/statarb', '#/sp500', '#/backtest', '#/bots', '#/schedule', '#/text', '#/tax', '#/funding', '#/settings', '#/chart?symbol=AAPL', '#/ai', '#/agents', '#/code', '#/news', '#/scanner', '#/optionslab', '#/institutions', '#/portfolios', '#/portfolios?tab=mine', '#/fleet', '#/extras', '#/extras?tab=family', '#/marketplace', '#/aimarket', '#/sharedstrategies', '#/sharedportfolios', '#/signalchannels', '#/insights', '#/insights?tab=journal', '#/risk', '#/spend', '#/values', '#/values?tab=maaser', '#/values?tab=shabbos', '#/private', '#/realestate', '#/money', '#/rules', '#/android', '#/luach', '#/luach?tab=month', '#/luach?tab=tzedakah', '#/brief', '#/taxpilot', '#/invest', '#/invest?tab=funds', '#/invest?tab=savings', '#/security', '#/execution', '#/learn', '#/longterm', '#/workspace', '#/accounts', '#/wealth', '#/wealth?tab=compound', '#/wealth?tab=auto', '#/wealth?tab=hold', '#/wealth?tab=drip', '#/wealth?tab=understand', '#/wealth?tab=tax', '#/wealth?tab=core', '#/wealth?tab=diversify', '#/alpaca-tools', '#/referrals', '#/riskview', '#/riskview?add=SPY:1000', '#/research', '#/tokenized', '#/protection', '#/retirement', '#/business', '#/invoices', '#/books', '#/bank', '#/inventory', '#/payroll', '#/bizreports', '#/business?tab=settings', '#/traders', '#/robo', '#/currencies', '#/learn?tab=glossary', '#/learn?tab=calc', '#/analyze?symbol=AAPL', '#/analyze?symbol=VOO', '#/lowcost', '#/earnings', '#/leaders', '#/short', '#/margin', '#/aifunds', '#/hotline', '#/admin-sponsored', '#/admin-agents', '#/agenthub', '#/aibots', '#/aibots?tab=new', '#/aibots?tab=mine', '#/aibots?tab=market', '#/aisignals', '#/intel']) {
     await step(r, async () => {
       await p.goto(r.startsWith('#') ? B + '/app' + r : B + r); if (r === '#/dashboard') await p.reload();
       await p.waitForTimeout(r.includes('strategy') || r.includes('sp500') ? 3000 : 1300);

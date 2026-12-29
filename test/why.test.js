@@ -56,7 +56,7 @@ test('the reason is saved with the fill, also through a resting order and an Alp
   assert.equal((await srv.client()('/why')).status, 401);
   const c = srv.client(), u = await c.signup('why@example.com'), other = srv.client(); await other.signup('why2@example.com');
   await placeOrder(u.id, 'paper', { symbol: 'SPY', side: 'buy', qty: 2, why: 'Rule bot "A": <b>RSI</b> was 27.' }, 'bot');
-  await placeOrder(u.id, 'paper', { symbol: 'SPY', side: 'buy', qty: 1, type: 'limit', limit_price: 1000, time_in_force: 'day', why: 'Leveraged ETF breakout: test.' }, 'levorb');
+  await placeOrder(u.id, 'paper', { symbol: 'SPY', side: 'buy', qty: 1, type: 'limit', limit_price: 330, time_in_force: 'day', why: 'Leveraged ETF breakout: test.' }, 'levorb');
   await placeOrder(u.id, 'paper', { symbol: 'SPY', side: 'sell', qty: 1 }, 'web');
   await saveIntent(u.id, 'alpaca', 'ord-1', { symbol: 'QQQ', side: 'sell', source: 'income', why: 'Options income on QQQ: test.' });
   await recordFill(u.id, 'alpaca', 'QQQ', 'sell', 1, 2, 'alpaca', { brokerId: 'ord-1' });

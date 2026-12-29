@@ -1,6 +1,7 @@
 // REPLAY-01: Market replay (Trade tools → Chart → Market replay, #/chart/marketreplay). A past day plays bar by bar
 // and the member practices with pretend money, or one of their own closed trades is shown on its chart (?trade=<id>).
 // Data: src/trading/marketreplay.js. The practice numbers stay in this page (public/replay-core.js).
+import { fontPx } from '../display.js';
 import { fresh, buy, sell, score, worth } from '../replay-core.js';
 import { isTradingDay, nyParts } from '../market-calendar.js';
 let H;
@@ -39,7 +40,7 @@ function draw(cv, bars, i, { marks = [], level = null } = {}) {
   for (const m of marks) if (m.i <= i) { lo = Math.min(lo, m.price); hi = Math.max(hi, m.price); }
   const pad = (hi - lo || hi * 0.01) * 0.12; lo -= pad; hi += pad;
   const y = p => 8 + (hi - p) / (hi - lo) * (h - 32), x = n => 4 + step * (n + 0.5);
-  g.font = '11px system-ui, sans-serif'; g.textBaseline = 'middle'; g.lineWidth = 1;
+  g.font = `${fontPx(11)}px system-ui, sans-serif`; g.textBaseline = 'middle'; g.lineWidth = 1;
   for (let n = 0; n <= 4; n++) { const p = lo + (hi - lo) * n / 4; g.strokeStyle = C('--bd'); g.beginPath(); g.moveTo(0, y(p)); g.lineTo(w - pr, y(p)); g.stroke(); g.fillStyle = C('--mu'); g.fillText(p.toFixed(p < 10 ? 3 : 2), w - pr + 6, y(p)); }
   if (level) { g.setLineDash([5, 4]); g.strokeStyle = C('--mu'); g.beginPath(); g.moveTo(0, y(level)); g.lineTo(w - pr, y(level)); g.stroke(); g.setLineDash([]); }
   seen.forEach((b, n) => {

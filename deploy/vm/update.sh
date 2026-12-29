@@ -67,6 +67,12 @@ if [ -f "$CF" ] && command -v caddy >/dev/null && ! { cmp -s deploy/vm/caddy-app
   if grep -q "import $CA" "$CF" && caddy validate --config "$CF" --adapter caddyfile >/dev/null 2>&1 && systemctl reload caddy; then log "Caddy now reaches every app process"
   else cp -p "$CF.before-app" "$CF" 2>/dev/null || true; if [ -f "$CA.before" ]; then cp -p "$CA.before" "$CA"; fi; systemctl reload caddy || true; log "Caddy routing NOT changed (validation failed); still one upstream"; fi
 fi
+# SEC-31: Caddy handles all HTTPS but comes from its own package source, which Ubuntu's automatic updates skip
+# unless it is named. Servers made before this line get it here; the nightly update then keeps Caddy current.
+UU=/etc/apt/apt.conf.d/53brightolio-caddy
+if [ ! -f "$UU" ] && command -v caddy >/dev/null; then
+  if echo 'Unattended-Upgrade::Origins-Pattern:: "site=dl.cloudsmith.io";' >"$UU" && apt-config dump >/dev/null 2>&1; then log "Caddy now gets automatic updates"; else rm -f "$UU"; log "Caddy automatic updates NOT set"; fi
+fi
 command -v sqlite3 >/dev/null || { apt-get install -y -qq sqlite3 >/dev/null 2>&1 || true; }
 docker build -q --pull --build-arg GIT_COMMIT="$NEW" -t brightfolio:new . >/dev/null
 cd "$APP"

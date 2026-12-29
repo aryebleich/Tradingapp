@@ -7,13 +7,14 @@
 //    (src/market/chartdrawings.js).
 // No DOM here: the page (public/chart.js) and the tests use the same functions.
 
-export const TF_IDS = ['5Min', '15Min', '1Hour', '1Day', '1Week'];
-export const SHAPES = ['trend', 'hline', 'rect', 'fib'];
+import { tfOk } from './chart-core.js';
+export { tfOk };
+export const SHAPES = ['trend', 'hline', 'rect', 'fib', 'ray', 'ext', 'vline', 'channel', 'arrow', 'text'];
+const ONE = new Set(['hline', 'vline', 'text']);
 export const MAX_DRAWINGS = 200; // per symbol and timeframe
-export const LINK_DEFAULT = { symbol: false, tf: true, crosshair: true };
+export const LINK_DEFAULT = { symbol: false, tf: true, crosshair: true, range: false };
 
 export const symOk = s => typeof s === 'string' && /^[A-Z0-9][A-Z0-9.\-/]{0,14}$/.test(s);
-export const tfOk = t => TF_IDS.includes(t);
 
 const point = x => (x && Number.isFinite(+x.t) && +x.t > 0 && Number.isFinite(+x.p) ? { t: Math.round(+x.t), p: +x.p } : null);
 // Only the known shapes with real points; anything else in the list is dropped, never stored.
@@ -24,18 +25,25 @@ export function cleanDrawings(list) {
     if (out.length >= MAX_DRAWINGS) break;
     if (!SHAPES.includes(d?.type)) continue;
     const a = point(d.a); if (!a) continue;
-    if (d.type === 'hline') { out.push({ type: 'hline', a }); continue; }
-    const b = point(d.b); if (!b) continue;
-    out.push({ type: d.type, a, b });
+    const txt = d.type === 'text' ? String(d.txt || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 120) : '', b = ONE.has(d.type) ? null : point(d.b), c = d.type === 'channel' ? point(d.c) : null;
+    if ((!ONE.has(d.type) && !b) || (d.type === 'channel' && !c) || (d.type === 'text' && !txt)) continue;
+    // C-18, CH-02, CH-03: an id (so two devices can merge), color, width, dashes, lock, and "only on the timeframe it was drawn on".
+    out.push({ ...(/^[a-z0-9]{6,12}$/.test(d.id || '') ? { id: d.id } : {}), type: d.type, a, ...(b ? { b } : {}), ...(c ? { c } : {}), ...(txt ? { txt } : {}), ...(/^#[0-9a-f]{6}$/i.test(d.col || '') ? { col: d.col.toLowerCase() } : {}), ...([1, 2, 3, 4].includes(d.w) ? { w: d.w } : {}), ...(d.dash === true ? { dash: true } : {}), ...(d.lock === true ? { lock: true } : {}), ...(d.only === true ? { only: true } : {}) });
   }
   return out;
 }
 
 // The links, with the defaults for anything missing.
 export const links = cfg => ({ ...LINK_DEFAULT, ...(cfg?.link || {}) });
+// CH-06: the color group of a pane: 1 to 4, or 0 for a chart that follows nothing. Links work inside a group, so blue
+// charts can follow one symbol and orange ones another. Everything starts in group 1.
+export const GROUP_NAMES = ['Not linked', 'Blue', 'Orange', 'Green', 'Purple'];
+export const groupOf = (cfg, i) => ([0, 1, 2, 3, 4].includes(cfg?.groups?.[i]) ? cfg.groups[i] : 1);
+export const peers = (cfg, i) => { const g = groupOf(cfg, i), out = []; for (let j = 0; j < (cfg.layout || 1); j++) if (j === i || (g && groupOf(cfg, j) === g)) out.push(j); return out; };
+const shared = (cfg, i) => links(cfg).tf && groupOf(cfg, i) === 1;
 // The timeframe of pane i: the shared one when linked, else the pane's own.
 export function paneTf(cfg, i) {
-  if (links(cfg).tf) return cfg.tf;
+  if (shared(cfg, i)) return cfg.tf;
   const own = cfg.tfs?.[i];
   return tfOk(own) ? own : cfg.tf;
 }
@@ -43,9 +51,10 @@ export function paneTf(cfg, i) {
 export function setTf(cfg, active, tf) {
   if (!tfOk(tf)) return [];
   const n = cfg.layout || 1;
-  if (links(cfg).tf) { cfg.tf = tf; return [...Array(n).keys()]; }
-  cfg.tfs = Array.from({ length: Math.max(n, cfg.tfs?.length || 0) }, (_, j) => (j === active ? tf : paneTf(cfg, j)));
-  return [active];
+  const on = links(cfg).tf ? peers(cfg, active) : [active];
+  if (shared(cfg, active)) { cfg.tf = tf; return on; }
+  cfg.tfs = Array.from({ length: Math.max(n, cfg.tfs?.length || 0) }, (_, j) => (on.includes(j) ? tf : paneTf(cfg, j)));
+  return on;
 }
 // Set a pane's symbol: every pane shown when the symbol is linked. Returns the panes to reload.
 export function setSymbol(cfg, i, sym) {
@@ -53,8 +62,14 @@ export function setSymbol(cfg, i, sym) {
   const n = cfg.layout || 1;
   if (!links(cfg).symbol) { cfg.symbols[i] = sym; return [i]; }
   const changed = [];
-  for (let j = 0; j < n; j++) if (cfg.symbols[j] !== sym || j === i) { cfg.symbols[j] = sym; changed.push(j); }
+  for (const j of peers(cfg, i)) if (j < n && (cfg.symbols[j] !== sym || j === i)) { cfg.symbols[j] = sym; changed.push(j); }
   return changed;
+}
+/** Put a pane in another group: it takes that group's symbol and timeframe where those are linked. Returns true when it must load again. */
+export function setGroup(cfg, i, g) {
+  const n = cfg.layout || 1, was = `${cfg.symbols[i]}|${paneTf(cfg, i)}`, tf = paneTf(cfg, i); cfg.groups = Array.from({ length: Math.max(n, cfg.groups?.length || 0) }, (_, j) => (j === i ? ([0, 1, 2, 3, 4].includes(g) ? g : 1) : groupOf(cfg, j)));
+  const j = peers(cfg, i).find(x => x !== i); cfg.tfs = Array.from({ length: Math.max(n, cfg.tfs?.length || 0) }, (_, x) => (x === i ? (j != null && links(cfg).tf ? paneTf(cfg, j) : tf) : cfg.tfs?.[x] || cfg.tf));
+  if (j != null && links(cfg).symbol) cfg.symbols[i] = cfg.symbols[j]; return was !== `${cfg.symbols[i]}|${paneTf(cfg, i)}`;
 }
 // Turning a link on makes the panes agree with the active one at once.
 export function toggleLink(cfg, key, active) {
@@ -62,8 +77,8 @@ export function toggleLink(cfg, key, active) {
   const n = cfg.layout || 1;
   if (key === 'symbol' && l.symbol) return setSymbol(cfg, active, cfg.symbols[active] || 'SPY');
   if (key === 'tf') {
-    if (l.tf) { cfg.tf = cfg.tfs?.[active] && tfOk(cfg.tfs[active]) ? cfg.tfs[active] : cfg.tf; return [...Array(n).keys()]; }
-    cfg.tfs = Array.from({ length: n }, () => cfg.tf); return [];
+    if (l.tf) { const t = tfOk(cfg.tfs?.[active]) ? cfg.tfs[active] : cfg.tf; return setTf(cfg, active, t); }
+    cfg.tfs = Array.from({ length: n }, (_, j) => (groupOf(cfg, j) === 1 ? cfg.tf : tfOk(cfg.tfs?.[j]) ? cfg.tfs[j] : cfg.tf)); return [];
   }
   return [];
 }

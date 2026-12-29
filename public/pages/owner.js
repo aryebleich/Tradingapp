@@ -178,7 +178,7 @@ async function upgrades(view, q) {
   const last = u.history[0];
   const head = `<h1>Admin</h1>${H.adminTabs('admin-upgrades')}<div class="card upgradehead"><div class="uphead"><div><h2 style="margin:0">Upgrades</h2>
     <p class="mu" style="margin:4px 0 0">Every change to how the business runs, in one place. Each one asks you to confirm, is logged, and moves the site version up.</p></div>
-    <div class="ver"><span class="mu">Site version</span><b>${H.esc(u.version)}</b>${last ? `<span class="mu" style="font-size:12px">${H.esc(last.what)} · ${H.date(last.at)}</span>` : ''}</div></div></div>${sub}`;
+    <div class="ver"><span class="mu">Site version</span><b>${H.esc(u.version)}</b>${last ? `<span class="mu" style="font-size:var(--t-xs)">${H.esc(last.what)} · ${H.date(last.at)}</span>` : ''}</div></div></div>${sub}`;
   const card = (p, current, act) => `<div class="card aplan ${current ? 'cur' : ''}"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">${H.esc(p.name)}</h3><span class="pill ${current ? 'pos' : ''}">${current ? 'Current' : p.price ? `$${p.price}/month` : 'Free'}</span></div><p class="mu">${H.esc(p.text)}</p>${current ? '' : act}</div>`;
   let body = '';
   if (tab === 'mode') {
@@ -330,7 +330,7 @@ Trade
   <div class="card"><h2>What callers hear</h2><pre class="ivrtree" data-no-tr>${H.esc(tree)}</pre>
     <p class="mu small-print">Safety: a PIN on every action that changes an account, an extra confirmation before closing everything, ${Number(s.maxQty).toLocaleString()} shares at most per order, the account's own risk rules on every order, and the call ends after 3 wrong PINs (the owner of the number gets a text).</p></div>
   <div class="card tablewrap"><h2>Call log</h2><table><tr><th>When</th><th>What</th><th>Account</th><th>Details</th><th>From</th></tr>
-    ${d.log.map(l => `<tr><td>${new Date(l.at).toLocaleString()}</td><td>${H.esc(LOGNAMES[l.event] || l.event)}</td><td data-no-tr>${H.esc(l.email || '-')}</td><td data-no-tr class="mu" style="font-size:12.5px">${H.esc(l.detail ? JSON.stringify(l.detail).slice(0, 120) : '')}</td><td data-no-tr>${H.esc(l.ip || '')}</td></tr>`).join('') || '<tr><td colspan="5" class="mu">No calls yet</td></tr>'}</table></div>`;
+    ${d.log.map(l => `<tr><td>${new Date(l.at).toLocaleString()}</td><td>${H.esc(LOGNAMES[l.event] || l.event)}</td><td data-no-tr>${H.esc(l.email || '-')}</td><td data-no-tr class="mu" style="font-size:var(--t-xs)">${H.esc(l.detail ? JSON.stringify(l.detail).slice(0, 120) : '')}</td><td data-no-tr>${H.esc(l.ip || '')}</td></tr>`).join('') || '<tr><td colspan="5" class="mu">No calls yet</td></tr>'}</table></div>`;
   const f = H.$('#ivrf', view);
   H.act(H.$('button', f), async () => {
     await H.api('/admin/site/phone', { method: 'PUT', body: { enabled: f.enabled.checked, allowSignup: f.allowSignup.checked, freePaper: f.freePaper.checked, greeting: f.greeting.value, tickers: f.tickers.value, maxQty: f.maxQty.value, voice: f.voice.value } });
@@ -381,7 +381,7 @@ async function aiPrivacy(view) {
       <li>Blocking stops new reading. What a crawler took before stays with that company until it refreshes its data; Google lets site owners ask for removal in Search Console.</li></ul></div>
   <form class="card" id="aif"><h2>AI crawlers</h2>
     <div class="tablewrap"><table><tr><th>Company</th><th>Crawlers</th><th>Allowed to read the public pages</th></tr>
-    ${Object.entries(d.crawlers).map(([k, c]) => `<tr><td><b>${H.esc(c.name)}</b>${c.note ? `<div class="mu" style="font-size:12px">${H.esc(c.note)}</div>` : ''}</td><td class="mu" style="font-size:12.5px" data-no-tr>${H.esc(c.agents.join(', '))}</td><td><label class="switch"><input type="checkbox" name="allow_${k}" aria-label="Allow ${H.esc(c.name)}" ${s.allow[k] ? 'checked' : ''}><i></i></label></td></tr>`).join('')}</table></div>
+    ${Object.entries(d.crawlers).map(([k, c]) => `<tr><td><b>${H.esc(c.name)}</b>${c.note ? `<div class="mu" style="font-size:var(--t-xs)">${H.esc(c.note)}</div>` : ''}</td><td class="mu" style="font-size:var(--t-xs)" data-no-tr>${H.esc(c.agents.join(', '))}</td><td><label class="switch"><input type="checkbox" name="allow_${k}" aria-label="Allow ${H.esc(c.name)}" ${s.allow[k] ? 'checked' : ''}><i></i></label></td></tr>`).join('')}</table></div>
     <label class="check"><input type="checkbox" name="search" ${s.search ? 'checked' : ''}> Search engines (Google Search, Bing) may list the public pages</label>
     <h3>What AI tools may say (llms.txt)</h3>
     <label class="check"><input type="checkbox" name="llmsOn" ${s.llmsOn ? 'checked' : ''}> Publish this short description at <code data-no-tr>/llms.txt</code> for AI tools</label>
@@ -603,19 +603,20 @@ async function security(view) {
   const p = d.policy, when = t => (t ? new Date(t).toLocaleString() : '');
   const noAdmin = !d.admins.withFactor;
   view.innerHTML = `<div class="pagehead"><h1>Security</h1><p class="mu" style="margin:4px 0 0">Sign-in security for every account.</p></div>
-  <form class="card" id="mfaForm"><h2>Require two-factor sign-in</h2>
-    <p class="mu">While this is off, nothing changes: members can still turn on an authenticator app or add a passkey themselves in Settings → Security, and sign-in asks for a code only if they did. Passkeys always count as two-factor.</p>
-    <label class="chk"><input type="checkbox" name="required" ${p.required ? 'checked' : ''}> Require two-factor sign-in</label>
-    <div class="row">
+  <form class="card" id="mfaForm"><h2>Two-factor sign-in (2FA) for users <span class="pill ${p.required ? 'warn' : ''}">${p.required ? 'Required' : 'Optional'}</span></h2>
+    <div role="radiogroup" aria-label="Two-factor sign-in" style="display:grid;gap:8px">
+      <label class="chk"><input type="radio" name="mode" value="optional" ${p.required ? '' : 'checked'}> <span><b>Optional.</b> Users choose. Sign-in asks for a code only if they turned it on.</span></label>
+      <label class="chk"><input type="radio" name="mode" value="required" ${p.required ? 'checked' : ''}> <span><b>Required.</b> Users must set up an authenticator app or a passkey to keep using the app.</span></label></div>
+    <div class="row" id="mfaWho" ${p.required ? '' : 'hidden'}>
       <label>Who it applies to<select name="scope">${Object.entries(d.scopes).map(([k, v]) => `<option value="${k}" ${p.scope === k ? 'selected' : ''}>${H.esc(v)}</option>`).join('')}</select></label>
-      <label>Grace period (days)<input name="graceDays" type="number" min="0" max="90" value="${p.graceDays}"></label>
+      <label>Days to set it up<input name="graceDays" type="number" min="0" max="90" value="${p.graceDays}"></label>
     </div>
-    <p class="mu small-print">During the grace period, members it applies to see a banner with "Set up now". After it, they set it up at their next sign-in before using the app. The set-up pages always stay open, so nobody is locked out.</p>
-    ${noAdmin ? '<p class="err" role="alert">No admin has two-factor or a passkey yet. Set one up for your own account first (Settings → Security); until then it can\'t be turned on.</p>' : `<p class="mu small-print">${d.admins.withFactor} of ${d.admins.admins} admins have two-factor or a passkey.</p>`}
+    <p class="mu small-print" id="mfaHow" ${p.required ? '' : 'hidden'}>During those days, users see a banner with "Set up now". After that, they must set it up before using the app. New users get the same number of days from the day they join. The set-up page always stays open.</p>
+    ${noAdmin ? '<p class="mu small-print">No admin has two-factor or a passkey yet. You can require it for users now; to require it for admins too, set one up for your own account first (Security page).</p>' : `<p class="mu small-print">${d.admins.withFactor} of ${d.admins.admins} admins have two-factor or a passkey.</p>`}
     <button>Save</button> <span class="ok" role="status"></span><div class="err" role="alert"></div>
-    <p class="mu small-print">${p.changedAt ? `Last changed by ${H.esc(p.changedBy || 'an admin')} on ${H.esc(when(p.changedAt))}.` : 'Never changed: off by default.'}</p>
+    <p class="mu small-print">${p.changedAt ? `Last changed by ${H.esc(p.changedBy || 'an admin')} on ${H.esc(when(p.changedAt))}.` : 'Never changed: optional by default.'}</p>
   </form>
-  <div class="card"><h2>Changes</h2>${d.log.length ? `<ul class="plain">${d.log.map(l => { let x = {}; try { x = JSON.parse(l.detail || '{}'); } catch {} return `<li>${H.esc(when(l.at))} · ${H.esc(l.email || 'admin')} · ${x.required ? `on (${H.esc(d.scopes[x.scope] || x.scope)}, ${x.graceDays} days' grace)` : 'off'}</li>`; }).join('')}</ul>` : '<p class="mu">No changes yet.</p>'}</div>`;
+  <div class="card"><h2>Changes</h2>${d.log.length ? `<ul class="plain">${d.log.map(l => { let x = {}; try { x = JSON.parse(l.detail || '{}'); } catch {} return `<li>${H.esc(when(l.at))} · ${H.esc(l.email || 'admin')} · ${x.required ? `required (${H.esc(d.scopes[x.scope] || x.scope)}, ${x.graceDays} days to set it up)` : 'optional'}</li>`; }).join('')}</ul>` : '<p class="mu">No changes yet.</p>'}</div>`;
   // Legal gates: switches for the parts that move real money or sell trade ideas; off until the owner turns one on (no sign-off step since 2026-12-09).
   const lg = await H.api('/admin/security/legal-gates').catch(() => null);
   if (lg) {
@@ -638,12 +639,13 @@ async function security(view) {
       catch (err) { c.checked = !c.checked; H.$('.err', box).textContent = err.message; }
     }));
   }
-  const f = H.$('#mfaForm', view);
+  const f = H.$('#mfaForm', view), need = () => f.mode.value === 'required';
+  H.$$('[name=mode]', f).forEach(r => (r.onchange = () => { H.$('#mfaWho', f).hidden = H.$('#mfaHow', f).hidden = !need(); }));
   f.onsubmit = async e => {
     e.preventDefault(); H.$('.err', f).textContent = ''; H.$('.ok', f).textContent = '';
     try {
-      await H.api('/admin/security/mfa-policy', { method: 'PUT', body: { required: f.required.checked, scope: f.scope.value, graceDays: +f.graceDays.value } });
-      await security(view);
+      await H.api('/admin/security/mfa-policy', { method: 'PUT', body: { required: need(), scope: f.scope.value, graceDays: +f.graceDays.value } });
+      await security(view); H.$('#mfaForm .ok', view).textContent = 'Saved.';
     } catch (err) { H.$('.err', f).textContent = err.message; }
   };
 }

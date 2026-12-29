@@ -6,8 +6,6 @@
 import express from 'express';
 import { one, all, run, now, audit } from '../core/db.js';
 import { requireUser } from '../core/auth.js';
-import { accountSummary } from '../trading/brokers.js';
-import { accountsFor } from '../ext/routes.js';
 
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });
 const num = (v, lo = -1e12, hi = 1e12) => { const n = +v; if (!Number.isFinite(n) || n < lo || n > hi) throw bad('Enter a valid number'); return Math.round(n * 100) / 100; };
@@ -68,15 +66,9 @@ export const altsRouter = (() => {
   r.get('/platforms', (req, res) => res.json({ ...PLATFORMS, privateTypes: PRIVATE_TYPES }));
   // Net worth: brokerage accounts (real money only) plus private investments.
   r.get('/networth', async (req, res) => {
-    const accounts = [];
-    for (const a of await accountsFor(req.user.id).catch(() => [])) {
-      if (a.id === 'paper' || a.connected === false) continue;
-      const s = await accountSummary(req.user.id, a.id).catch(() => null);
-      if (s) accounts.push({ id: a.id, name: a.name || a.id, equity: +(+s.equity).toFixed(2) });
-    }
+    const { rows, total: brokerage } = await (await import('../ext/brokertools.js')).realAccounts(req.user.id), accounts = rows.filter(a => a.value != null).map(a => ({ id: a.id, name: a.name, equity: a.value }));
     const p = await list(req.user.id, 'private');
     const priv = +p.reduce((s, a) => s + a.stats.value, 0).toFixed(2);
-    const brokerage = +accounts.reduce((s, a) => s + a.equity, 0).toFixed(2);
     res.json({ accounts, brokerage, private: priv, total: +(brokerage + priv).toFixed(2) });
   });
   r.get('/:kind', async (req, res) => {

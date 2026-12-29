@@ -139,6 +139,49 @@ export async function runPanel(spec, userId, limit = 25) {
   return { ...runSpec(spec, got.v.bars, limit), looked: symbols.length, at: got.at, late: got.late, source: got.v.source, instead, risk };
 }
 
+// ---------- TREND-07: looking back at a rule ----------
+// On which full trading days of the last year each stock met the rule, and how it moved over the next 1, 5 and 20 trading
+// days, always beside the same stocks on all days. What happened, never what will happen.
+export const LOOK_DAYS = 252, AHEAD = [1, 5, 20], FEW_DAYS = 20;
+export function spread(a) {
+  if (!a.length) return null; const s = Float64Array.from(a).sort(), q = p => { const k = (s.length - 1) * p, i = Math.floor(k); return s[i] + ((s[i + 1] ?? s[i]) - s[i]) * (k - i); };
+  return { n: s.length, avg: r2(avg(a)), mid: r2(q(0.5)), low: r2(q(0.1)), high: r2(q(0.9)), up: Math.round(a.filter(x => x > 0).length / s.length * 100), worst: r2(s[0]), best: r2(s.at(-1)) };
+}
+/** Bars { SYM: [{ c, v, d }] } of full days, oldest first. Every figure on a day uses only that day and the days before it. */
+export async function lookBack(spec, bars, days = LOOK_DAYS) {
+  const rule = AHEAD.map(() => []), every = AHEAD.map(() => []), per = [], dates = new Set(), looked = new Set(); let met = 0, noData = 0;
+  for (const [symbol, list] of Object.entries(bars)) {
+    await new Promise(r => setImmediate(r)); // other requests go in between
+    const c = list.map(x => x.c), v = list.map(x => x.v); let of = 0, hits = 0, last = null;
+    for (let i = Math.max(0, c.length - days); i < c.length; i++) {
+      if (!(c[i] > 0)) continue; const from = Math.max(0, i - 259), b = { c: c.slice(from, i + 1), v: v.slice(from, i + 1) };
+      const at = spec.conds.map(k => r2(FIELDS[k.f].of(b))); if (at.some(x => x == null)) continue;
+      of++; looked.add(list[i].d); const ok = spec.conds.every((k, j) => (k.op === '>=' ? at[j] >= k.v : at[j] <= k.v)); if (ok) { hits++; last = list[i].d; dates.add(last); }
+      AHEAD.forEach((h, j) => { if (!(c[i + h] > 0)) return; const m = (c[i + h] / c[i] - 1) * 100; every[j].push(m); if (ok) rule[j].push(m); });
+    }
+    if (!of) { noData++; continue; } met += hits; per.push({ symbol, met: hits, of, last });
+  }
+  const D = [...looked].sort(); per.sort((a, b) => b.met - a.met || (a.symbol < b.symbol ? -1 : 1));
+  return { met, onDays: dates.size, days: D.length, from: D[0] || null, to: D.at(-1) || null, few: dates.size < FEW_DAYS, stocks: per.length, noData, ahead: AHEAD.map((h, j) => ({ h, rule: spread(rule[j]), every: spread(every[j]) })), per };
+}
+export async function lookBackPanel(spec, userId) {
+  let symbols = await symbolsFor(spec.list, userId), instead = null;
+  if (!symbols) { symbols = (await import('./scanner.js')).UNIVERSES.mega.symbols; instead = 'The most traded list is not available right now, so this looks through US mega caps.'; }
+  if (!symbols.length) throw bad('This list has no stocks yet. Add some first.');
+  // Only the small answer is kept (an hour), not two years of bars.
+  const got = await sharedSoon('panelyear:' + JSON.stringify([spec.conds, symbols]), 3600e3, 0, async () => {
+    const { loadBars } = await import('./scanner.js'), { nyTime } = await import('../core/time.js'), today = nyTime().day, b = await loadBars(userId, symbols, '1Day', 860); if (!Object.keys(b).length) throw bad('Prices are not available right now. Try again in a minute.', 503);
+    const full = Object.fromEntries(Object.entries(b).map(([s, x]) => [s, (x.ohlc ? x.ohlc.map(k => ({ c: k.c, v: k.v, d: String(k.t).slice(0, 10) })) : x.closes.map((c, i) => ({ c, v: NaN, d: String(x.dates?.[i] || '').slice(0, 10) }))).filter(k => k.d && k.d < today)]));
+    return { ...(await lookBack(spec, full)), source: [...new Set(Object.values(b).map(x => x.source))].join(', ') };
+  }, { wait: 25e3 });
+  const risk = spec.list === 'leveraged' ? (await import('../trading/leveraged.js')).RISK_NOTE : null;
+  return { ...got.v, instead, risk, limits: [
+    `It uses ${spec.list === 'watch' ? 'your watchlist' : 'the list'} as it is today. Stocks that are on it now have often done well already, so the past looks better than it was.`,
+    'The same stock can meet the rule many days in a row, and stocks move together, so the number of days says more than the number of times.',
+    'Daily closing prices, adjusted for splits and dividends. No trading costs, spreads or taxes. Volume is for the full day.',
+    'This is what happened in one year. It does not say what happens next.'] };
+}
+
 // ---------- saved panels ----------
 // Read straight from the database: the settings cache of the other server process can be a minute behind.
 const saved = async uid => { const r = await one("SELECT v FROM user_settings WHERE user_id = ? AND k = 'panels'", uid); try { const l = JSON.parse(r?.v || '[]'); return Array.isArray(l) ? l : []; } catch { return []; } };
@@ -201,6 +244,7 @@ export const panelsRouter = (() => {
     await save(req.user.id, [...l, p]); res.json(out(p));
   });
   r.get('/:id/list', limit('run', 120, 60e3), async (req, res) => { const p = (await saved(req.user.id)).find(x => x.id === req.params.id); if (!p) throw bad('Panel not found', 404); res.json({ ...out(p), result: await runPanel(cleanSpec(p.spec), req.user.id) }); });
+  r.get('/:id/lookback', limit('look', 15, 600e3), async (req, res) => { const p = (await saved(req.user.id)).find(x => x.id === req.params.id); if (!p) throw bad('Panel not found', 404); res.json(await lookBackPanel(cleanSpec(p.spec), req.user.id)); });
   // { name } renames it; { move: -1 | 1 } moves it one place; { alert } turns its notices on or off (TREND-06).
   r.patch('/:id', limit('', 60, 600e3), async (req, res) => {
     const l = await saved(req.user.id), i = l.findIndex(x => x.id === req.params.id); if (i < 0) throw bad('Panel not found', 404);

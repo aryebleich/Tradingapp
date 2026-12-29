@@ -34,7 +34,7 @@ async function sp500(view) {
     <div class="stat"><span>Last 12 months</span><b class="${H.cls(s.y1)}">${pc(s.y1)}</b></div><div class="stat"><span>5 years, per year</span><b class="${H.cls(s.cagr5)}">${pc(s.cagr5)}</b></div>
     <div class="stat"><span>10 years, per year</span><b class="${H.cls(s.cagr10)}">${pc(s.cagr10)}</b></div><div class="stat"><span>Worst drop since ${s.since.slice(0, 4)}</span><b class="neg">-${s.maxDrawdown.toFixed(0)}%</b></div></div>
     <canvas id="spx" style="height:220px;margin-top:14px"></canvas>
-    <p class="mu" style="font-size:12px">Dividends included (adjusted prices). Best year ${s.bestYear.year}: ${pc(s.bestYear.ret)} · worst year ${s.worstYear.year}: ${pc(s.worstYear.ret)}. Data: ${H.esc(s.source)}.</p>
+    <p class="mu" style="font-size:var(--t-xs)">Dividends included (adjusted prices). Best year ${s.bestYear.year}: ${pc(s.bestYear.ret)} · worst year ${s.worstYear.year}: ${pc(s.worstYear.ret)}. Data: ${H.esc(s.source)}.</p>
     <div class="years">${s.years.slice(-20).map(y => `<span class="${y.ret >= 0 ? 'up' : 'down'}" title="${y.year}: ${pc(y.ret)}"><i style="height:${Math.min(50, Math.abs(y.ret) * 1.2)}%"></i><em>${String(y.year).slice(2)}</em></span>`).join('')}</div>
   </div>
   <div class="sgrid">
@@ -56,7 +56,7 @@ async function sp500(view) {
         ${s.plans.map(p => `<tr><td><b>${H.esc(p.symbol)}</b> <span class="mu">${H.esc(H.acctLabel(accts.find(a => a.id === p.account) || { id: p.account, name: p.account }))}</span></td><td>${H.money(p.notional)}</td><td>${H.esc(p.repeat)}</td><td>${new Date(p.next_run).toLocaleDateString()}</td><td><button class="small ghost" data-stop="${p.id}">Stop</button></td></tr>`).join('') || '<tr><td colspan="5" class="mu">No automatic plan yet.</td></tr>'}</table></div>
     </div>
   </div>
-  <p class="mu" style="font-size:12px">Projections resample real 12-month stretches of S&amp;P 500 history (crashes included) 2,000 times. They are not a forecast or a promise; the market can fall for years.</p>`;
+  <p class="mu" style="font-size:var(--t-xs)">Projections resample real 12-month stretches of S&amp;P 500 history (crashes included) 2,000 times. They are not a forecast or a promise; the market can fall for years.</p>`;
   H.drawChart(H.$('#spx', view), s.chart, { base: s.chart[0] });
   const pf = H.$('#pf', view);
   H.act(H.$('button', pf), async () => {
@@ -65,7 +65,7 @@ async function sp500(view) {
       <div class="stat"><span>You put in</span><b>${big(r.contributed)}</b></div><div class="stat"><span>Typical result</span><b class="pos">${big(r.p50)}</b></div>
       <div class="stat"><span>Bad case (1 in 10)</span><b>${big(r.p10)}</b></div><div class="stat"><span>Good case (1 in 10)</span><b>${big(r.p90)}</b></div></div>
       <canvas id="bands" style="height:220px;margin-top:12px"></canvas>
-      <p class="mu" style="font-size:12px">Shaded: 8 out of 10 outcomes. Line: the middle outcome. Dashed: money you put in. Chance of ending below what you put in: ${r.lossChance.toFixed(1)}%. Fund costs (${r.fund.fee}%/yr) included; taxes not.</p>
+      <p class="mu" style="font-size:var(--t-xs)">Shaded: 8 out of 10 outcomes. Line: the middle outcome. Dashed: money you put in. Chance of ending below what you put in: ${r.lossChance.toFixed(1)}%. Fund costs (${r.fund.fee}%/yr) included; taxes not.</p>
       ${r.goal ? `<p class="note">To reach ${big(r.goal.goal)} in ${r.years} years at the long-run average, invest about <b>${H.money(r.goal.perMonthTypical)}</b> a month.</p>` : ''}`;
     drawBands(H.$('#bands', view), r.bands, +f.perMonth || 0, +f.initial || 0);
     return '';

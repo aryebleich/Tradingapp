@@ -80,6 +80,7 @@ fun SecurityScreen() {
                 Line("Plan", u.optString("plan").ifBlank { "free" }.replaceFirstChar { it.uppercase() })
             }
             PasswordCard(u.optBoolean("hasPassword")) { refreshMe() }
+            TwoStep.notice(u)?.let { Banner(it, Pal.live) }
             TwoFactorCard(u.optBoolean("totpEnabled"), u.optBoolean("hasPassword")) { refreshMe() }
             Section("Signed-in devices", "Sign out a device you don't recognise. Scheduled orders and alerts keep running.") {
                 val list = sessions.data
@@ -140,7 +141,7 @@ private fun PasswordCard(has: Boolean, onDone: suspend () -> Unit) {
 }
 
 @Composable
-private fun TwoFactorCard(on: Boolean, hasPassword: Boolean, onDone: suspend () -> Unit) {
+internal fun TwoFactorCard(on: Boolean, hasPassword: Boolean, onDone: suspend () -> Unit) {
     val ctx = LocalContext.current
     var setup by remember { mutableStateOf<JSONObject?>(null) }
     var code by remember { mutableStateOf("") }

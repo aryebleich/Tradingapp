@@ -3,11 +3,15 @@
 // these pages opens (lazyRoutes in app.js). `h` is the app's page kit: ME, CFG and the theme are read
 // through it (they change while the app runs), the rest are the app's own helpers.
 let h, routes, $, $$, accountOptions, accounts, act, api, esc, form, isPaid, money, num, render, reviewAndSchedule, unlockLabel, whenHtml, wireWhen;
+import { condText } from '../chart-core.js';
+import { onSync, sayChanged } from '../sync.js';
+let unsync = () => {};
 // ALERT-02: an alert in plain words.
 const alertText = a => {
   const k = a.kind || 'price', S = `<b>${esc(a.symbol)}</b>`;
   if (k === 'price') return `${S} ${a.op} ${money(a.price)}`;
   if (k === 'trend') return `${S} crosses ${a.op} a <a href="#/chart?symbol=${encodeURIComponent(a.symbol)}">trend line</a> you drew (${money(a.price)} when set)`;
+  if (k === 'ind') { try { return `${S}: ${esc(condText(JSON.parse(a.line)))} (<a href="#/chart?symbol=${encodeURIComponent(a.symbol)}">chart</a>)`; } catch { return `${S}: an indicator alert`; } }
   if (k === 'sma') return `${S} crosses ${a.op} its ${+a.price}-day average`;
   return `${S} ${a.op === 'above' ? 'up' : 'down'} ${+a.price}% from ${k === 'pct_close' ? "yesterday's close" : "today's open"}`;
 };
@@ -23,6 +27,9 @@ export function registerSchedule(own, kit) {
   // ---------- scheduled trades + alerts ----------
   own.schedule = async view => {
     const [rows, alerts, accts] = await Promise.all([api('/schedule'), api('/alerts'), accounts()]);
+    // A-10: an alert changed on another screen shows here at once, unless something is being typed.
+    unsync(); let typed = false; view.oninput = () => (typed = true);
+    unsync = onSync('alerts', d => { if (!view.isConnected || !/^#\/(schedule|signals)/.test(location.hash)) return unsync(); sayChanged(d, 'Alerts'); if (!typed && !document.querySelector('dialog[open]')) render(); });
     const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     const when = o => {
       if (o.when_kind === 'close') return o.close_offset ? `${o.close_offset} min before the close` : `At the close${o.tif === 'cls' ? ' (closing auction)' : ''}`;
@@ -62,7 +69,7 @@ export function registerSchedule(own, kit) {
       <div class="row"><label>Price condition<select name="condOp"><option value="">None: always run</option><option value="above">Only if the price is above</option><option value="below">Only if the price is below</option></select></label>
         <label id="cpL" hidden>Price level<input name="condPrice" type="number" step="any" min="0"></label></div>
       ${whenHtml({ repeat: true, locked: isPaid(h.me()) ? '' : 'Scheduled orders · ' + unlockLabel('Scheduled trades'), kinds: [['at', 'At a date and time'], ['close', 'Before the close'], ['open', 'At the next open'], ['delay', 'After a delay']] })}
-      <p class="mu" style="font-size:12.5px;margin:4px 0 10px">Times are New York (exchange) time. Weekends and market holidays are skipped; on early-close days the market closes at 1:00 PM. An order that cannot be sent within its window is cancelled, never sent late.</p>
+      <p class="mu" style="font-size:var(--t-xs);margin:4px 0 10px">Times are New York (exchange) time. Weekends and market holidays are skipped; on early-close days the market closes at 1:00 PM. An order that cannot be sent within its window is cancelled, never sent late.</p>
       <p class="mu" id="editing" hidden></p>
       <div class="row"><button id="schGo">Review</button><button type="button" class="ghost" id="schStop" hidden>Stop editing</button></div><div class="err"></div></form>
     <div class="card tablewrap"><table><tr><th>#</th><th>Order</th><th>Account</th><th>When</th><th>Next run</th><th>Run history</th><th></th></tr>
@@ -146,8 +153,8 @@ export function registerSchedule(own, kit) {
     const ev = document.createElement('div'); ev.className = 'card'; ev.id = 'evAlerts'; view.append(ev);
     const drawEv = async () => {
       const d = await api('/event-alerts').catch(() => null); if (!d) { ev.remove(); return; }
-      ev.innerHTML = `<h2>News and volume alerts</h2><p class="mu" style="margin-top:0">Get a message when a stock you follow is in the news, trades unusually heavily for the time of day, or shows up in a new insider or congressional filing. They come the same way as your other alerts (notifications on devices where you turned them on, texts on paid plans, otherwise email).</p>
-        <form class="row" id="evForm" style="align-items:flex-end"><label>Symbol<input name="symbol" required placeholder="AAPL" autocomplete="off" spellcheck="false"></label>
+      ev.innerHTML = `<h2>News and volume alerts</h2><p class="mu" style="margin-top:0">Get a message when a stock you follow is in the news or files with the SEC, trades unusually heavily for the time of day, or shows up in a new insider or congressional filing, or when a word you choose appears in a headline. They come the same way as your other alerts (notifications on devices where you turned them on, texts on paid plans, otherwise email).</p>
+        <form class="row" id="evForm" style="align-items:flex-end"><label>Symbol or word<input name="symbol" required maxlength="40" placeholder="AAPL" autocomplete="off" spellcheck="false"></label>
           <label>Alert me on<select name="kind">${Object.entries(d.kinds).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('')}</select></label>
           <label>Spike at (× usual volume)<input name="factor" type="number" min="1.5" max="10" step="0.5" value="3"></label><button>Add alert</button></form><div class="err" role="alert"></div>
         ${d.alerts.length ? `<div class="tablewrap" tabindex="0" role="region" aria-label="News and volume alerts"><table class="slim"><thead><tr><th>Symbol</th><th>On</th><th>Last sent</th><th></th></tr></thead><tbody data-no-fig>${d.alerts.map(a => `<tr><td data-no-tr><b>${esc(a.symbol)}</b></td><td>${esc(d.kinds[a.kind] || a.kind)}${a.kind === 'volume' ? ` (${a.factor}×)` : ''}</td><td>${a.last_sent_at ? esc(new Date(a.last_sent_at).toLocaleString()) : '—'}</td><td><button type="button" class="small ghost" data-ev="${a.id}" data-on="${a.active ? 0 : 1}">${a.active ? 'Turn off' : 'Turn on'}</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="mu">No news or volume alerts yet.</p>'}
@@ -213,7 +220,7 @@ export function registerSchedule(own, kit) {
   own.referrals = async view => {
     const r = await api('/referrals');
     view.innerHTML = `<h1>Invite & earn</h1>
-    <div class="card" style="background:var(--grad);color:#fff;border:0"><h2 style="color:#fff;font-size:20px">${refHeadline(r)}</h2>
+    <div class="card" style="background:var(--grad);color:#fff;border:0"><h2 style="color:#fff;font-size:var(--t-h2)">${refHeadline(r)}</h2>
       <p style="margin:0;opacity:.9">${refBody(r)}</p></div>
     <div class="card"><h2>Your invite link</h2><div class="refbox"><input id="reflink" readonly value="${esc(r.link)}" aria-label="Your invite link"><button id="copy">Copy</button>${navigator.share ? '<button class="ghost" id="share">Share</button>' : ''}</div><div class="err"></div></div>
     <div class="card"><div class="stats">
