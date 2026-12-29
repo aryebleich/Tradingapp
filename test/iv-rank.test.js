@@ -69,5 +69,5 @@ test('wired: the chain returns iv, the daily job runs after 3:45 PM on trading d
   assert.match(fs.readFileSync('src/trading/optionsdesk.js', 'utf8'), /iv: await \(await import\('\.\/ivhistory\.js'\)\)\.deskIv\(u, all\.contracts, S\)/);
   assert.match(fs.readFileSync('src/core/scheduler.js', 'utf8'), /n\.minutes >= 945 && trading && await claimOnce\('ivhistory:'/);
   assert.match(fs.readFileSync('src/core/db.js', 'utf8'), /CREATE TABLE IF NOT EXISTS iv_history/);
-  assert.match(fs.readFileSync('public/pages/optionsdesk.js', 'utf8'), /\$\{ivStrip\(d\.iv\)\}/);
+  assert.match(fs.readFileSync('public/pages/optchain.js', 'utf8'), /\$\{ivStrip\(d\.iv\)\}/);
 });

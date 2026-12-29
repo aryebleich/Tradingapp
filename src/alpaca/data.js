@@ -176,15 +176,22 @@ export async function orderbook(symbol) {
 }
 
 // Option chain for an underlying: one row per contract with quote, Greeks and implied volatility.
-export async function optionChain(underlying, { expiration, type, strikeMin, strikeMax } = {}) {
+const contractRows = snaps => Object.entries(snaps || {}).map(([symbol, s]) => {
+  const p = parseOcc(symbol);
+  return p && { symbol, ...p, bid: s.latestQuote?.bp, ask: s.latestQuote?.ap, last: s.latestTrade?.p, iv: s.impliedVolatility, greeks: s.greeks || null, volume: s.dailyBar?.v, openInterest: s.openInterest };
+}).filter(Boolean);
+/** Prices of up to 200 contracts by symbol. */
+export async function optionSnapshots(symbols) {
+  const out = [];
+  for (let i = 0; i < Math.min(200, symbols.length); i += 100) out.push(...contractRows((await get('/v1beta1/options/snapshots', { symbols: symbols.slice(i, i + 100), feed: process.env.ALPACA_OPTIONS_FEED || 'indicative', limit: 100 })).snapshots));
+  return out;
+}
+export async function optionChain(underlying, { expiration, type, strikeMin, strikeMax, days = 75 } = {}) {
   const q = { feed: process.env.ALPACA_OPTIONS_FEED || 'indicative', limit: 1000, type, strike_price_gte: strikeMin, strike_price_lte: strikeMax };
   if (expiration) q.expiration_date = expiration;
-  else { q.expiration_date_gte = new Date().toISOString().slice(0, 10); q.expiration_date_lte = new Date(Date.now() + 75 * 86400e3).toISOString().slice(0, 10); }
+  else { q.expiration_date_gte = new Date().toISOString().slice(0, 10); q.expiration_date_lte = new Date(Date.now() + days * 86400e3).toISOString().slice(0, 10); }
   const snaps = await getPaged(`/v1beta1/options/snapshots/${encodeURIComponent(String(underlying).toUpperCase())}`, q, 'snapshots', 5);
-  const rows = Object.entries(snaps).map(([symbol, s]) => {
-    const p = parseOcc(symbol);
-    return p && { symbol, ...p, bid: s.latestQuote?.bp, ask: s.latestQuote?.ap, last: s.latestTrade?.p, iv: s.impliedVolatility, greeks: s.greeks || null, volume: s.dailyBar?.v, openInterest: s.openInterest };
-  }).filter(Boolean);
+  const rows = contractRows(snaps);
   rows.sort((a, b) => a.expiration.localeCompare(b.expiration) || a.strike - b.strike || a.type.localeCompare(b.type));
   return { underlying: String(underlying).toUpperCase(), expirations: [...new Set(rows.map(r => r.expiration))], contracts: rows };
 }

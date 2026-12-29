@@ -87,23 +87,23 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 
 | ID | Feature | Status | Notes |
 | --- | --- | --- | --- |
-| O-01 | Full options chain | to check | |
-| O-02 | Calls and puts analysis | to check | |
-| O-03 | Options Greeks | to check | |
-| O-04 | Implied volatility analysis | to check | |
-| O-05 | Historical volatility analysis | to check | |
-| O-06 | Options probability calculator | to check | |
-| O-07 | Options profit-and-loss calculator | to check | |
-| O-08 | Options strategy builder | to check | |
-| O-09 | Covered call | to check | |
-| O-10 | Cash-secured put | to check | |
-| O-11 | Iron condor | to check | |
-| O-12 | Iron butterfly | to check | |
-| O-13 | Bull call spreads | to check | |
-| O-14 | Bear put spreads | to check | |
-| O-15 | Calendar spreads | to check | |
-| O-16 | Diagonal spreads | to check | |
-| O-17 | Straddles and strangles | to check | |
+| O-01 | Full options chain | done | Prices are labeled delayed until the data switch (OWN-06) |
+| O-02 | Calls and puts analysis | done | Open interest is counted once a day by the exchanges |
+| O-03 | Options Greeks | done |  |
+| O-04 | Implied volatility analysis | done | Rank and percentile show after 20 recorded trading days per symbol |
+| O-05 | Historical volatility analysis | done |  |
+| O-06 | Options probability calculator | done |  |
+| O-07 | Options profit-and-loss calculator | done |  |
+| O-08 | Options strategy builder | done |  |
+| O-09 | Covered call | done |  |
+| O-10 | Cash-secured put | done |  |
+| O-11 | Iron condor | done |  |
+| O-12 | Iron butterfly | done |  |
+| O-13 | Bull call spreads | done |  |
+| O-14 | Bear put spreads | done |  |
+| O-15 | Calendar spreads | done |  |
+| O-16 | Diagonal spreads | done |  |
+| O-17 | Straddles and strangles | done |  |
 | O-18 | Options risk profile visualization | to check | |
 | O-19 | Options backtesting | to check | |
 | O-20 | Options rolling and adjustment tools | to check | |
@@ -175,7 +175,7 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 | P-06 | Instant workspace switching | to check | |
 | P-07 | Fast order submission | done |  |
 | P-08 | Instant execution feedback | done |  |
-| P-09 | Fast options chains | to check | |
+| P-09 | Fast options chains | done | Rows on screen are refreshed every 5 seconds from one shared answer, not a live stream |
 | P-10 | Indicator optimization | done | Kept results; slowest 11 ms on 5,000 bars |
 
 ## Interface and experience
@@ -214,7 +214,7 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 | --- | --- | --- | --- |
 | X-01 | Custom hotkeys | to check | |
 | X-02 | Automatic position sizing | done |  |
-| X-03 | Visual options builder | to check | |
+| X-03 | Visual options builder | done |  |
 | X-04 | Easy order modification | done |  |
 | X-05 | Advanced automation | to check | |
 | X-06 | Transparent order status | done |  |
@@ -230,7 +230,7 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 | MB-01 | Professional mobile charts | done | An iPhone has no page full screen: there the chart fills the window when turned |
 | MB-02 | Touch-friendly drawing | done | Not tried on a real phone yet |
 | MB-03 | Adaptive interface | done | The mobile suite fails on a target under 44 px |
-| MB-04 | Advanced mobile options chain | to check | |
+| MB-04 | Advanced mobile options chain | done | Checked at 320 and 360 px in the browser, not on a real phone yet |
 | MB-05 | Consistent updates | to check | |
 | MB-06 | Fast mobile charts | done | Weak connection tried in tests only |
 | MB-07 | Mobile workspace customization | to check | |

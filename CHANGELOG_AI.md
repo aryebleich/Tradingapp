@@ -4,6 +4,17 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-29 · Claude · PRO-08: options, rebuilt (O-01 to O-17, P-09, X-03, MB-04)
+
+- Chain: every listed expiration, weekly, monthly and long-term. Strikes near the price load first, the rest follows, and only the rows on screen are refreshed. 15 columns to pick, filters by strike range and moneyness, arrow keys. On a phone: one side at a time, swipe to change it, tap for the contract card with the next strike one tap or swipe away.
+- Open interest now shows. It never came with the prices, so the levels and max pain had nothing to work with; it is read from the exchanges' contract list.
+- New Analysis tab: calls against puts, open interest by strike with max pain, volatility by strike and by expiration, realized volatility over 10, 20, 30 and 60 days against implied, and the expected move by date.
+- Strategy builder: 25 strategies in six groups (new: calendars, diagonals, short straddle) with delta, width and strike settings. The risk graph shows today, a middle date and expiration, breakevens and the expected move; strikes can be dragged on it or moved with the arrow keys. Sliders for price, days and volatility, fees, a table view, Greeks and chances in plain words, and warnings for unlimited risk, early assignment, wide spreads and no buyers.
+- Covered calls and cash-secured puts list strikes with yearly figures and check the shares held; a covered call can't be sent without the shares.
+- Contracts can be combined on the chain and opened in the builder, and a held position opens there too. All legs go out as one order after the same review as before.
+- Fixed: the old payoff graph treated both dates of a two-date position as one. The options desk called 15-minute-late prices "live".
+- Tests: test/options-core.test.js (textbook prices, 20,000 made-up price paths, every strategy) and test/options-data.test.js. Rollback: revert the commit; no database change.
+
 ## 2026-12-29 · Claude · PRO-07: the scanner covers the whole US market (S-01 to S-04, S-06, S-09 to S-16, S-18 to S-20)
 
 - Whole market: every listed US stock and fund instead of lists of up to 60. A year of daily bars per stock is read once a night and kept as a small state; today's prices are laid over it and shared by everyone.

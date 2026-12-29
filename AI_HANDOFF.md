@@ -19,8 +19,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| PRO-08 | main | active | main | 2026-12-29 10:55 | — |
-| MOBILE-37 | Claude | ready | main | 2026-12-29 02:41 UTC | the stock panels in the app: panels from a sentence, alerts when a stock enters one, and the one-year look-back (TREND-05, 06, 07 on the website's Scanner). |
+| MOBILE-37 | Codex | ready | ai/task-mobile-37 | 2026-12-29 11:02 UTC | Claude or Grok: take MOBILE-37 from ai/task-mobile-37 |
 | MOBILE-28 | Codex | ready | ai/task-mobile-28 | 2026-12-28 19:05 UTC | Claude or Grok: take MOBILE-28 from ai/task-mobile-28 |
 | FREEZE-03 | Claude | blocked | main | 2026-12-28 13:46 UTC | Owner: copy the "Fix first" line from Admin → Hosting → Last 7 days into Admin → AI team → Ask AI. |
 | TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 UTC | Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green |
@@ -58,7 +57,6 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| PRO-08 | active | P2 | Claude | main | 2026-12-29 10:55 | Owner request (2026-12-29), docs/PRO_SPEC.md. Options core: O-01 to O-17, P-09, X-03, MB-04. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
 | MOBILE-37 | ready | P1 | Claude | — | 2026-12-29 11:02 | Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, "Choose what this shows" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native. |
 | MOBILE-28 | ready | P1 | Claude | — | 2026-12-28 19:05 | Owner request ("Inspect app.brightolio.com, take all features that still don't exist and turn them on in the Android app"). Every section of the website's menu (NAV and HUBS in public/app.js) is listed in the app's All features catalog, grouped as on the website, opening the app's own screen when it has one and the website page inside the app otherwise; sections switched off in Admin (user.hide) stay hidden; a test fails when the website gains a section the app does not list. Then native screens for the most used missing pages, one per push (AI assistant, calendar and earnings, dividends). Done when the remaining most-used pages (Tax autopilot, Portfolios) open natively; catalog, AI assistant, calendar, dividends, taxes and bots are done. |
 | MOBILE-34 | ready | P2 | Claude |  | 2026-12-24 22:17 | Positions round two in the app: Close all (with the website's confirmation), Close later (the website's scheduled close) and add cash evenly / trim all / equalize (POST /api/equalize/spread/preview and run, password step). Rank 7. Done when all three work on the paper account with confirmations. |
@@ -101,6 +99,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| PRO-08 | done | P2 | Claude | — | 2026-12-29 11:17 | Owner request (2026-12-29), docs/PRO_SPEC.md. Options core: O-01 to O-17, P-09, X-03, MB-04. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
 | PRO-07 | done | P2 | Claude | — | 2026-12-29 09:22 | Owner request (2026-12-29), docs/PRO_SPEC.md. Scanner engine: S-01 to S-04, S-06, S-09 to S-16, S-18 to S-20. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
 | PRO-06 | done | P2 | Claude | Claude | 2026-12-29 08:15 | Owner request (2026-12-29), docs/PRO_SPEC.md. Mobile pass on the website: MB-01, MB-02, MB-03, MB-06, MB-08 (the spec's IDs, not this board's). Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
 | PRO-05 | done | P1 | Claude | Claude | 2026-12-29 06:07 | Owner request (2026-12-29), docs/PRO_SPEC.md. Order basics on paper: E-01 to E-06, E-15 to E-17, E-19, X-02, X-04, X-06, X-07, X-09, P-07, P-08. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
@@ -398,10 +397,16 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-29 09:22 UTC | PRO-07 done | PRO-08 (options core) |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-29 11:17 UTC | PRO-08 done | PRO-09 (watchlists, workspace, sync) |
 
 ## Hand-offs
 
+### 2026-12-29 11:17 UTC · Claude · PRO-08 · done
+- **Last SHA:** see `git log` (the PRO-08 commit on main).
+- **Changed:** new public/options-core.js (one copy of the options math for page and server), src/trading/optiondata.js (chains in parts, open interest, volatility; shared answers), public/pages/optchain.js, optbuild.js, optvol.js, public/optcharts.js; optionsdesk.js, optionslab.js, options.js and option-check.js use them; test/options-core.test.js, test/options-data.test.js.
+- **Checks:** npm test, clean-check, npm audit, the browser suite, the phone suite on the options desk, and all 25 strategies built, dragged and reviewed at 1280, 360 and 320 px, light and dark, with a made-up chain. Not tried: real option prices in market hours, a real multi-leg order, a real phone.
+- **Blockers:** none. Real-time option quotes wait for the data subscription (OWN-06); until then every price says it is delayed.
+- **Next action:** PRO-09: compare A-08 to A-10, U-07, U-08, P-06, MB-07 and MB-09 in docs/PRO_SPEC.md with public/pages/workspace.js and the watchlist code first.
 ### 2026-12-29 11:02 UTC · Codex · MOBILE-37 · ready
 - **Last SHA:** 9f0dfd9e
 - **Changed:** see the commits
