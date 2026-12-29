@@ -1400,7 +1400,6 @@ export default {
  "A color I pick": "א קאליר וואס איך וועל אליין אויסוועלן",
  "Near its high": "נאנט צום סאמע שפיץ",
  "Gain, pulling back": "געווינסן, ציט זיך צוריק",
- "All my money": "מיין גאנצע געלט",
  "Luach & tzedakah": "לוח און צדקה",
  "What you own": "וואס איר פארמאגט",
  "Investments at other firms": "אינוועסטמענטס אין אנדערע קאמפאניס",

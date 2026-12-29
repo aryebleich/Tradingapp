@@ -4,6 +4,10 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-29 · Claude · NAV-03: All my money is now Net Worth
+
+- The new name is in the menu, on the page, in links, help, search and the Android app's list of pages. The address (#/money) stays, and searching for the old name still finds the page. Rollback: revert the commit.
+
 ## 2026-12-29 · Claude · NAV-02: Charts and Options in a better place in the menu
 
 - Charts and Options have no pages folded under them, yet stood between the folding groups. They now stand at the top, right after Workspace. Below the line come only groups: Trading tools (it was called Trade, like the page above it), Scan, Research, Automate, Invest, Account. Every page and address stays the same. Rollback: revert the commit.
