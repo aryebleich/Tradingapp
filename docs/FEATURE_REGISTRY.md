@@ -12,7 +12,7 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 381 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 382 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
@@ -34,8 +34,8 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 381 features.
 | 16. Brightolio Enterprise | 15 | 14 | 5 |
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
-| 19. Security and infrastructure | 23 | 8 | 1 |
-| **All** | **234** | **107** | **40** |
+| 19. Security and infrastructure | 24 | 8 | 1 |
+| **All** | **235** | **107** | **40** |
 
 ### The 20 biggest gaps
 
@@ -540,6 +540,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | SEC-28 | Sign-in hardening: proven addresses, reset codes, two-factor and lockout, with the owner's ways in kept open | done | src/core/auth.js (claimAccount), src/core/google.js, src/admin/github.js, src/messaging/notify.js, /.well-known/security.txt, test/signin-hardening.test.js | — | Security | Free | — | 5/2 |
 | SEC-29 | Confirm email at sign-up (EMAIL-01): new members with an email and password enter a 6-digit emailed code before they can change anything; Google and GitHub count as confirmed; off until the owner's switch in Admin → Users | done | src/core/email-confirm.js, public/pages/confirm-email.js, /api/auth/confirm-email, /api/admin/email-confirm, #/confirm, table email_codes, test/emailconfirm.test.js | — | Security | Free | — | 4/1 |
 | SEC-30 | Two-factor sign-in optional or required for users | done | src/core/mfa-policy.js, public/pages/owner.js, public/pages/protect.js; test/mfa-policy.test.js | Android: open the Security screen when set-up is required | Security | Free | — | 4/1 |
+| SEC-31 | Links and codes prove only the address they were sent to; automatic Caddy updates; weekly check of the quantum-safe HTTPS key exchange | done | src/core/auth.js, src/core/email-confirm.js, src/core/crypto.js, deploy/vm/update.sh, scripts/pq-check.mjs, .github/workflows/security.yml, test/address-proof.test.js | — | Security | Free | — | 5/2 |
 
 ## Data sources and their terms
 

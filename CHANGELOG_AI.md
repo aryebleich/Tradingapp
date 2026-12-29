@@ -4,6 +4,15 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-29 · Claude · SEC-31: attack review and readiness for quantum computers
+
+- Review of everything added since SEC-28 (linked brokers and firms, test card, payment texts, Telegram, creators, email confirmation, SEC-30).
+- Fixed: with "confirm email at sign-up" on, a reset link or code sent to a new account's first address could still count after the address was changed. Each now proves only the address it was sent to, and changing the address ends the earlier links. Used links can't be used twice at the same moment.
+- Fixed: the server's automatic updates left out Caddy, which handles all HTTPS. They include it from the next deploy on.
+- Saved secrets and backups are refused when their integrity tag is shortened.
+- Quantum computers: a weekly check that the live site offers the hybrid ML-KEM key exchange; what is ready and what waits for others is in docs/SECURITY_REQUIREMENTS.md. Next: SEC-32, SEC-33.
+- Tests: test/address-proof.test.js. Rollback: revert the commit (the users.reset_to column can stay).
+
 ## 2026-12-29 · Claude · SEC-30: two-factor sign-in optional or required for users
 
 - Admin → Security now asks one plain question: two-factor sign-in is Optional (as before, and still the setting) or Required. When required, the owner picks who and how many days they get.

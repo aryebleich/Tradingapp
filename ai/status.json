@@ -125,6 +125,24 @@
         "claimedBy": null,
         "updated": "2026-12-28 23:46",
         "task": "Item 42. Goals (home, education, retirement) tied to the S&P 500 plan, with the range of outcomes and no promised return. Done when a goal shows its monthly amount and range."
+      },
+      {
+        "id": "SEC-32",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-29 02:23",
+        "task": "Move from Node.js 22 to the current LTS line before 22 stops getting security fixes (April 2027): .node-version, Dockerfile, security/node-floor.json, engines, CI. Passkeys can then use quantum-safe ML-DSA keys where a device has them. Done when every test and the live site run on it and old passkeys still sign in."
+      },
+      {
+        "id": "SEC-33",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-29 02:23",
+        "task": "Raise the password hash cost (src/core/crypto.js: scrypt N=2^15, p=1) to OWASP's current minimum (p=3 at the same memory), off the main thread, and renew old hashes at the next sign-in. Done when old passwords still work and sign-in does not slow the leader process."
       }
     ],
     "blocked": [
@@ -356,6 +374,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-29 02:16",
         "task": "Owner request: Admin → Security chooses whether two-factor sign-in is optional (as today) or required for users, with who it applies to and how many days they get."
+      },
+      {
+        "id": "SEC-31",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-29 02:23",
+        "task": "Owner request: attack review of everything added since SEC-28, and readiness for quantum computers. Links and codes tied to their address, automatic Caddy updates, weekly quantum-safe check."
       },
       {
         "id": "TREND-07",
@@ -2707,6 +2734,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-29 02:23 UTC",
+      "assistant": "Claude",
+      "task": "SEC-31",
+      "state": "done",
+      "last_sha": "see git log (the SEC-31 commit on main).",
+      "changed": "src/core/auth.js, email-confirm.js, crypto.js, db.js (users.reset_to), src/messaging/smssignup.js, src/admin/backup.js; deploy/vm/setup.sh and update.sh (automatic Caddy updates; this changes one apt settings file on the server at the next deploy, so that the program behind HTTPS gets security fixes); scripts/pq-check.mjs and security.yml; docs.",
+      "checks": "npm test, clean-check, npm audit; every admin route in server.js refuses visitors and members. SEC-30 reviewed: no problem found.",
+      "blockers": "none.",
+      "next_action": "Codex reviews SEC-31, then SEC-32 (Node.js LTS)."
+    },
+    {
       "at": "2026-12-29 02:16 UTC",
       "assistant": "Claude",
       "task": "SEC-30",
@@ -2804,17 +2842,6 @@
       "checks": "npm test, clean-check, npm audit, the new pages and admin cards at 390 and 1280 px. The research comes from search summaries, not the original pages.",
       "blockers": "none. The creator program needs a legal review before its switch goes on.",
       "next_action": "TREND-06: alerts when a stock enters a saved panel, starting from runSpec in src/market/panels.js."
-    },
-    {
-      "at": "2026-12-28 17:46 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-37",
-      "state": "active (part 4 done)",
-      "last_sha": "see git log (the MOBILE-37 Money & fees commit on main).",
-      "changed": "Android 4.34: AdminMoneyScreen in AdminPagesScreen.kt, Screen.AdminMoney, \"/app#/admin-money\" (with web=1 still the website's page).",
-      "checks": "Android unit tests (AdminMoneyTest), 71 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
-      "blockers": "none.",
-      "next_action": "MOBILE-37 part 5: the Messages and calls panel native in the app, without saving anyone's text history on the phone."
     }
   ]
 }

@@ -431,7 +431,7 @@ router.post('/forgot', async (req, res) => {
     let devCode;
     if (u && rateLimit('forgotsms:' + phone, 3, 3600e3)) {
       const code = String(crypto.randomInt(100000, 1000000));
-      await run('UPDATE users SET reset_hash = ?, reset_expires = ? WHERE id = ?', sha256('sms:' + code), now() + 15 * 60e3, u.id);
+      await run('UPDATE users SET reset_hash = ?, reset_expires = ?, reset_to = NULL WHERE id = ?', sha256('sms:' + code), now() + 15 * 60e3, u.id);
       const sent = await sendSms(phone, `Brightolio password reset code: ${code} (valid 15 minutes)`).catch(e => { console.warn('reset sms', e.message); return {}; });
       if (sent.simulated && process.env.NODE_ENV !== 'production') devCode = code;
       await audit(u.id, 'password_reset_requested', { by: 'sms' }, req.ip);
@@ -443,7 +443,7 @@ router.post('/forgot', async (req, res) => {
   const u = await userByEmail(req.body.email);
   if (u) {
     const token = randomToken();
-    await run('UPDATE users SET reset_hash = ?, reset_expires = ? WHERE id = ?', sha256(token), now() + 3600e3, u.id);
+    await run('UPDATE users SET reset_hash = ?, reset_expires = ?, reset_to = ? WHERE id = ?', sha256(token), now() + 3600e3, u.email, u.id);
     await sendEmail(u.email, 'Reset your Brightolio password',
       `Someone asked to reset your password.\n\nChoose a new one (link valid for 1 hour):\n${appUrl(req)}/app#/reset?token=${token}\n\nIf this was not you, ignore this message.`)
       .catch(e => { console.warn('reset email', e.message); noteEmailError(e.message); });
@@ -463,10 +463,12 @@ router.post('/reset', async (req, res) => {
     // A texted code is stored as "sms:<code>" and only counts together with its phone number, above.
     const token = String(req.body.token || '');
     u = token.startsWith('sms:') ? null : await one('SELECT * FROM users WHERE reset_hash = ? AND reset_expires > ?', sha256(token), now());
-    if (!u) return res.status(400).json({ error: 'This link is invalid or expired' });
+    // SEC-31: a link works only while the account still has the address it was sent to.
+    if (!u || (u.reset_to && u.reset_to !== u.email)) return res.status(400).json({ error: 'This link is invalid or expired' });
   }
   if (!validPassword(req.body.password)) return res.status(400).json({ error: 'Password needs 10+ characters with upper, lower and a digit' });
-  await run('UPDATE users SET pass_hash = ?, password_set = 1, reset_hash = NULL, reset_expires = NULL, failed_logins = 0, locked_until = 0, email_verified = CASE WHEN ? THEN 1 ELSE email_verified END WHERE id = ?', hashSecret(req.body.password), req.body.phone ? 0 : 1, u.id); // a text proves the phone, never the email (SEC-28)
+  const done = await run('UPDATE users SET pass_hash = ?, password_set = 1, reset_hash = NULL, reset_expires = NULL, reset_to = NULL, failed_logins = 0, locked_until = 0, email_verified = CASE WHEN email = ? THEN 1 ELSE email_verified END WHERE id = ? AND reset_hash = ?', hashSecret(req.body.password), req.body.phone ? null : u.reset_to, u.id, u.reset_hash); // a text proves the phone, never the email (SEC-28); a link proves only the address it went to (SEC-31)
+  if (!done.changes) return res.status(400).json({ error: 'This link is invalid or expired' }); // used a moment ago
   await run('DELETE FROM sessions WHERE user_id = ?', u.id);
   await audit(u.id, 'password_reset', null, req.ip);
   res.json({ ok: true });

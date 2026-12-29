@@ -1352,6 +1352,7 @@ const MIGRATIONS = [
   'CREATE TABLE IF NOT EXISTS snap_months (month TEXT NOT NULL, member INTEGER NOT NULL, PRIMARY KEY (month, member))',
   // ACCT-04 (src/core/signupfrom.js): where the account was opened, and its first use on the website and in the app.
   'ALTER TABLE users ADD COLUMN signup_from TEXT',
+  'ALTER TABLE users ADD COLUMN reset_to TEXT', // SEC-31: the address a reset link was emailed to; it proves only that one
   'ALTER TABLE users ADD COLUMN email_needed INTEGER NOT NULL DEFAULT 0', // EMAIL-01: signed up while the switch was on
   'CREATE TABLE IF NOT EXISTS email_codes (user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, code_hash TEXT, expires INTEGER NOT NULL DEFAULT 0, tries INTEGER NOT NULL DEFAULT 0, sends INTEGER NOT NULL DEFAULT 0, day_at INTEGER NOT NULL)',
   // GROW-08: the creator program (src/billing/creators.js).

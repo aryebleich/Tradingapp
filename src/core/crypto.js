@@ -32,7 +32,7 @@ export function encrypt(obj) {
 }
 export function decrypt(blob) {
   const [iv, tag, data] = blob.split('.').map(s => Buffer.from(s, 'base64'));
-  const d = crypto.createDecipheriv('aes-256-gcm', masterKey(), iv);
+  const d = crypto.createDecipheriv('aes-256-gcm', masterKey(), iv, { authTagLength: 16 }); // never a shortened tag
   d.setAuthTag(tag);
   return JSON.parse(Buffer.concat([d.update(data), d.final()]).toString('utf8'));
 }

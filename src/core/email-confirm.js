@@ -22,13 +22,14 @@ export const MESSAGE = 'Confirm your email first: enter the 6-digit code we sent
 const refuse = () => Object.assign(bad(MESSAGE, 403), { confirmEmail: true });
 export async function needConfirmed(userId) { if (confirmOn() && await stillMust(await one('SELECT * FROM users WHERE id = ?', userId))) throw refuse(); }
 
-const hash = (id, code) => sha256(`email:${id}:${code}`);
+// The address is part of the hash (SEC-31): a code confirms only the address it was sent to, whatever happens at the same moment.
+const hash = (id, email, code) => sha256(`email:${id}:${email}:${code}`);
 /** Sends a new code; the one before it stops working. At most six a day per account. */
 export async function sendCode(u) {
   const t = now(), code = String(crypto.randomInt(100000, 1000000));
   await run('INSERT OR IGNORE INTO email_codes (user_id, sends, day_at) VALUES (?, 0, ?)', u.id, t);
   await run('UPDATE email_codes SET sends = 0, day_at = ? WHERE user_id = ? AND day_at < ?', t, u.id, t - DAY);
-  const r = await run('UPDATE email_codes SET code_hash = ?, expires = ?, tries = 0, sends = sends + 1 WHERE user_id = ? AND sends < ?', hash(u.id, code), t + LIFE, u.id, SENDS);
+  const r = await run('UPDATE email_codes SET code_hash = ?, expires = ?, tries = 0, sends = sends + 1 WHERE user_id = ? AND sends < ?', hash(u.id, u.email, code), t + LIFE, u.id, SENDS);
   if (!r.changes) throw bad('We sent several codes today already. Use the newest one, or try again tomorrow.', 429);
   try {
     await sendEmail(u.email, `Your Brightolio code: ${code}`, `Welcome to Brightolio. Your code is ${code}\n\nEnter it on the sign-up screen to finish. It works for one hour.\n\nWe never ask for this code by phone or message. If you did not sign up, ignore this email: nobody can use the account without the code.`);
@@ -61,7 +62,7 @@ export function confirmRouter({ rateLimit }) {
     // The try is counted before the code is compared, so tries sent together can't get past the limit.
     const t = await run('UPDATE email_codes SET tries = tries + 1 WHERE user_id = ? AND expires > ? AND tries < ? AND code_hash IS NOT NULL', u.id, now(), TRIES);
     if (!t.changes) throw bad('This code no longer works. Ask for a new one.', 410);
-    const ok = await run('UPDATE email_codes SET code_hash = NULL WHERE user_id = ? AND code_hash = ?', u.id, hash(u.id, code)); if (!ok.changes) throw bad('That code is not right. Check the newest email.');
+    const ok = await run('UPDATE email_codes SET code_hash = NULL WHERE user_id = ? AND code_hash = ?', u.id, hash(u.id, u.email, code)); if (!ok.changes) throw bad('That code is not right. Check the newest email.');
     await run('UPDATE users SET email_verified = 1, email_needed = 0, verify_hash = NULL WHERE id = ? AND email = ?', u.id, u.email);
     await audit(u.id, 'email_verified', null, req.ip); res.json({ ok: true });
   });
@@ -74,7 +75,8 @@ export function confirmRouter({ rateLimit }) {
     if (email !== u.email) {
       if (await one('SELECT id FROM users WHERE email = ?', email)) throw bad('Email already registered', 409);
       await run('UPDATE email_codes SET code_hash = NULL WHERE user_id = ?', u.id); // the old address's code can't confirm the new one
-      await run('UPDATE users SET email = ? WHERE id = ? AND email_verified = 0', email, u.id); await audit(u.id, 'signup_email_changed', { from: mask(u.email), to: mask(email) }, req.ip);
+      // A link sent to the old address ends too: used later, it would have confirmed the new one (SEC-31).
+      await run('UPDATE users SET email = ?, reset_hash = NULL, reset_expires = NULL, reset_to = NULL, verify_hash = NULL WHERE id = ? AND email_verified = 0', email, u.id); await audit(u.id, 'signup_email_changed', { from: mask(u.email), to: mask(email) }, req.ip);
     }
     await sendCode({ ...u, email }); res.json({ ok: true, email });
   });
