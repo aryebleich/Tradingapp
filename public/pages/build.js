@@ -1,6 +1,5 @@
 import { periodHtml } from '../period-check.js';
 import { accountPlanSuffix, unlockLabel } from '../paid-controls.js';
-import { freshBadge } from '../fresh.js';
 import { levAllCard } from '../levall.js';
 // Build & share: the 24/7 scanner, rule-based portfolios (backtest, deploy with scheduled
 // contributions, community), the signal fleet (channels, mirroring into many accounts) and the
@@ -41,84 +40,24 @@ async function extendedCard(view, session) {
   H.$$('[data-ses]', el).forEach(b => (b.onclick = () => extendedCard(view, b.dataset.ses)));
 }
 // ---------- scanner ----------
-// One-tap scans (SCAN-02, src/market/scanpresets.js): the button labels; the server sends each one's rule and risk note.
-const PRESET_BTNS = [['unusual', 'Unusual volume'], ['high52', '52-week high'], ['range', 'Range breakout'], ['momentum', 'Momentum'], ['penny', 'Penny stocks']];
-const presetCell = (k, r) => (k === 'unusual' ? `${r.relVol}×` : k === 'high52' ? `${r.offHighPct > 0 ? '+' : ''}${r.offHighPct}%` : k === 'range' ? `${r.rangePct}% range` : k === 'momentum' ? `+${r.roc3m}%` : `$${r.dollarVolume == null ? '?' : (r.dollarVolume / 1e6).toFixed(1)}M/day${r.thin ? ' <span class="pill neg">Thin</span>' : ''}`);
-const PRESET_COL = { unusual: 'Volume vs 20-day', high52: 'From the high', range: 'Range width', momentum: '3 months', penny: 'Traded a day' };
-async function runPresetScan(view, k) {
-  const o = H.$('#psOut', view); o.innerHTML = '<div class="skel" role="status" aria-label="Scanning"><div></div><div class="w60"></div></div>';
-  H.$$('#psTab button', view).forEach(b => b.classList.toggle('on', b.dataset.ps === k));
-  try {
-    const d = await H.api('/scanners/preset', { body: { preset: k, universe: H.$('#psUni', view).value } });
-    const head = `<p class="small-print"><b>${H.esc(d.name)}:</b> ${H.esc(d.about)}</p>`, note = `<p class="mu small-print">${H.esc(d.note)} Candidates, not recommendations.</p>`;
-    if (d.unavailable) { o.innerHTML = head + `<p class="mu">${H.esc(d.message)}</p>` + note; return; }
-    o.innerHTML = head + (d.matches.length ? `<div class="tablewrap" tabindex="0" role="region" aria-label="${H.esc(d.name)} matches"><table class="slim"><tr><th>Symbol</th><th class="num">Price</th><th class="num">Today</th><th class="num">${PRESET_COL[k]}</th><th>Why</th></tr>
-      ${d.matches.map(r => `<tr><td><a href="#/chart?symbol=${encodeURIComponent(r.symbol)}" data-no-tr><b>${H.esc(r.symbol)}</b></a></td><td class="num">${H.money(r.price)}</td><td class="num ${r.changePct > 0 ? 'pos' : r.changePct < 0 ? 'neg' : ''}">${r.changePct == null ? '-' : (r.changePct > 0 ? '+' : '') + r.changePct + '%'}</td><td class="num">${presetCell(k, r)}</td><td class="mu small-print">${H.esc(r.why || '')} <button type="button" class="small ghost" data-why="${H.esc(r.symbol)}" aria-expanded="false">Why?</button></td></tr>`).join('')}</table></div>`
-      : `<div class="empty"><b>No matches right now.</b><span>${d.scanned} stocks checked.</span></div>`)
-      + (d.matches.length ? '<div class="sharerow"></div>' : '')
-      + (d.more ? `<p class="small-print">${d.more} more match${d.more === 1 ? '' : 'es'} on the full list. <a href="#/funding">${H.esc(unlockLabel('Full scanner results'))}</a></p>` : '') + (d.matches.length ? `<p class="mu small-print">${d.scanned} stocks checked on daily bars.</p>` : '') + note;
-    // Share this list (GROW-06): the symbols and why each matched, no prices.
-    const sr = H.$('.sharerow', o);
-    if (sr) import('../sharecard.js').then(m => sr.append(m.shareButton(H, 'Share this list', { kind: 'scan', title: d.name, items: d.matches.map(r => ({ symbol: r.symbol, why: r.why || '' })), scanned: d.scanned })));
-    // Why it matched (AITOOLS-04): opens a row under the match with the figures and that day's headlines.
-    H.$$('[data-why]', o).forEach(b => (b.onclick = async () => {
-      const tr = b.closest('tr'), next = tr.nextElementSibling;
-      if (next?.classList.contains('whyrow')) { next.remove(); b.setAttribute('aria-expanded', 'false'); return; }
-      b.setAttribute('aria-expanded', 'true');
-      const row = document.createElement('tr'); row.className = 'whyrow'; row.innerHTML = `<td colspan="5"><span class="mu small-print">Loading…</span></td>`; tr.after(row);
-      try {
-        const w = await H.api('/scanners/why/' + encodeURIComponent(b.dataset.why));
-        row.firstElementChild.innerHTML = w.unavailable ? `<p class="mu small-print">${H.esc(w.message)}</p>` : `<ul class="plain small-print">${w.lines.map(l => `<li>${H.esc(l)}</li>`).join('')}</ul>
-          ${w.headlines.length ? `<p class="small-print"><b>That day's news:</b> ${w.headlines.map(n => `<a href="${H.esc(H.safeUrl(n.url))}" target="_blank" rel="noopener">${H.esc(n.title)}</a>${n.source ? ` <span class="mu">(${H.esc(n.source)})</span>` : ''}`).join(' · ')}</p>` : '<p class="mu small-print">No headlines found for that day.</p>'}
-          <p class="mu small-print">${H.esc(w.note)} <a href="#/chart?symbol=${encodeURIComponent(w.symbol)}">Open the chart</a></p>`;
-      } catch (e) { row.firstElementChild.innerHTML = `<p class="err">${H.esc(e.message)}</p>`; }
-    }));
-  } catch (e) { o.innerHTML = `<p class="err">${H.esc(e.message)}</p>`; }
-}
-async function scanner(view) {
-  const [meta, saved, accts] = await Promise.all([H.api('/scanners/meta'), H.api('/scanners'), H.accounts()]);
+async function scanner(view, q) {
+  const [meta, saved] = await Promise.all([H.api('/scanners/meta'), H.api('/scanners')]);
   setTimeout(() => extendedCard(view).catch(() => {}), 0);
   setTimeout(() => import('../panels.js').then(m => { const el = H.$('#myPanels', view); if (el) return m.panelsCard(el, H); }).catch(() => {}), 0);
-  view.innerHTML = `<div class="pagehead"><h1>Scanner</h1><p class="mu">Check a list of stocks or crypto against your rules and candlestick patterns. Saved scanners run around the clock: stocks during market hours, crypto any time, and alert you or buy.</p></div>
+  view.innerHTML = `<div class="pagehead"><h1>Scanner</h1><p class="mu">Search the US market with ready-made scans or your own conditions. Save a scan and it tells you when a stock starts or stops matching.</p></div>
     <div class="banner">New: <a href="#/leaders"><b>New leaders</b></a>: stocks whose relative strength just jumped into the top fifth, at or near a 52-week high. See the whole market at a glance on the <a href="#/markets"><b>Market map</b></a>.</div>
+  <div class="card" id="scn"><div class="skel" role="status" aria-label="Loading"><div></div><div class="w60"></div></div></div>
   <div class="card" id="myPanels"></div>
-  <div class="card" id="presets"><h2>One-tap scans</h2>
-    <div class="seg wrap" id="psTab" role="group" aria-label="Scan presets">${PRESET_BTNS.map(([k, t]) => `<button type="button" data-ps="${k}">${t}</button>`).join('')}</div>
-    <label class="inline small-print" style="margin-top:8px">List <select id="psUni">${Object.entries(meta.universes).filter(([k]) => k !== 'crypto').map(([k, u]) => `<option value="${k}" ${k === 'mega' ? 'selected' : ''}>${H.esc(u.name)} (${u.count})</option>`).join('')}</select></label><p class="mu small-print" style="margin:4px 0 0">Penny stocks use today's most active stocks instead of the list.</p>
-    <div id="psOut" aria-live="polite"><p class="mu small-print">Pick a scan. Each one finds candidates and says why; none of them says what to buy.</p></div></div>
   <div class="card" id="levAll"></div>
   <div class="card" id="gv"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Growth and value stocks</h2><div class="seg" id="gvTab"><button type="button" data-g="growth" class="on">Growth</button><button type="button" data-g="value">Value</button></div></div>
     <p class="mu" style="margin:6px 0 10px"><b>Growth</b>: sales and earnings rising fast (the market pays up for them). <b>Value</b>: priced low compared with earnings and assets (P/E and price-to-book). From each company's SEC filings and today's prices, across 130 large US companies.</p>
     <div id="gvOut"><button type="button" id="gvRun">Scan the market</button></div></div>
-  <form class="card" id="scan">
-    <div class="row">
-      <label>Universe<select name="universe">${Object.entries(meta.universes).map(([k, u]) => `<option value="${k}">${H.esc(u.name)} (${u.count})</option>`).join('')}<option value="custom">My symbols...</option></select></label>
-      <label id="symsL" hidden>Symbols<input name="symbols" placeholder="AAPL, MSFT, BTC/USD" data-no-tr></label>
-      <label>Bars<select name="timeframe">${meta.timeframes.map(t => `<option value="${t}" ${!meta.intraday && t !== '1Day' ? 'disabled' : ''}>${{ '1Day': 'Daily', '1Hour': 'Hourly', '15Min': '15 minutes' }[t]}</option>`).join('')}</select></label>
-    </div>
-    <label>Rules (every line must be true on the latest bar)<textarea name="rules" rows="3" placeholder="RSI(14) < 35&#10;Close > SMA(200)" data-no-tr></textarea></label>
-    <div class="mu small-print">Candlestick patterns (any of the ticked ones must appear on the latest bar; needs open/high/low data):</div>
-    <div class="chips pats">${Object.entries(meta.patterns).map(([k, t]) => `<label class="chk"><input type="checkbox" value="${k}">${H.esc(t)}</label>`).join('')}</div>
-    <div class="row"><button id="runScan">Scan now</button></div><div class="err"></div>
-  </form>
-  <div id="scanOut"></div>
-  <form class="card" id="saveScan"><h2>Run it automatically</h2>
-    <div class="row">
-      <label>Name<input name="name" value="My scanner"></label>
-      <label>Check every<select name="everyMin">${[5, 15, 30, 60, 240, 1440].map(m => `<option value="${m}" ${m === 60 ? 'selected' : ''}>${m < 60 ? m + ' minutes' : m === 1440 ? 'day' : m / 60 + ' hours'}${m < 60 && !H.paid() ? ' · ' + unlockLabel('Sub-hourly scanners') : ''}</option>`).join('')}</select></label>
-      <label>When it finds a match<select name="action"><option value="alert">Alert me</option><option value="buy">Buy</option></select></label>
-      <label class="buyOnly" hidden>Account<select name="account">${H.accountOptions(accts, 'paper', H.paid())}</select></label>
-      <label class="buyOnly" hidden>Amount per buy ($)<input name="notional" type="number" value="100" min="1"></label>
-    </div>
-    <button>Save scanner${saved.scanners.length >= 2 && !H.paid() ? ' · ' + unlockLabel('More scanners') : ''}</button><div class="err"></div>
-    <p class="mu small-print">The free plan has 2 scanners checked hourly. Pro checks as often as every 5 minutes and can buy on real accounts. Each symbol triggers at most once a day per scanner. Risk limits from the Risk page apply to every buy.</p>
-  </form>
-  <div class="card"><h2>My scanners</h2><div class="tablewrap"><table><tr><th>Name</th><th>Universe</th><th>Rules</th><th>Every</th><th>Action</th><th>Last run</th><th></th></tr>
+  <div class="card">${saved.scanners.length ? `<h2>My rule scanners</h2><p class="mu small-print">Made with the earlier scanner. They keep running as before.</p><div class="tablewrap"><table><tr><th>Name</th><th>Universe</th><th>Rules</th><th>Every</th><th>Action</th><th>Last run</th><th></th></tr>
     ${saved.scanners.map(s => `<tr data-id="${s.id}"><td>${H.esc(s.name)}</td><td>${H.esc(meta.universes[s.universe]?.name || s.universe)}</td><td><code>${H.esc(s.rules || '-')}</code>${s.config.patterns?.length ? `<div class="mu small-print">${s.config.patterns.map(p => H.esc(meta.patterns[p])).join(', ')}</div>` : ''}</td>
       <td>${s.every_min} min</td><td>${s.action === 'buy' ? `buy $${s.notional} · ${H.esc(s.account)}` : 'alert'}</td><td>${s.last_run_at ? ago(s.last_run_at) : '-'}</td>
-      <td class="nowrap"><button class="small ghost" data-act="${s.active ? 'pause' : 'resume'}">${s.active ? 'Pause' : 'Resume'}</button> <button class="small ghost" data-act="del">Delete</button></td></tr>`).join('') || '<tr><td colspan="7" class="mu">No saved scanners yet</td></tr>'}
-  </table></div>
-  <h2 style="margin-top:18px">Recent matches</h2><div class="tablewrap"><table><tr><th>When</th><th>Symbol</th><th>Price</th><th>Result</th></tr>
+      <td class="nowrap"><button class="small ghost" data-act="${s.active ? 'pause' : 'resume'}">${s.active ? 'Pause' : 'Resume'}</button> <button class="small ghost" data-act="del">Delete</button></td></tr>`).join('')}
+  </table></div>` : ''}
+  <h2>Recent matches of my scans</h2><div class="tablewrap"><table><tr><th>When</th><th>Symbol</th><th>Price</th><th>Result</th></tr>
     ${saved.hits.slice(0, 30).map(h => `<tr><td>${ago(h.at)}</td><td><a href="#/chart?symbol=${encodeURIComponent(h.symbol)}">${H.esc(h.symbol)}</a></td><td>${H.money(h.price)}</td><td>${H.esc(h.result)}</td></tr>`).join('') || '<tr><td colspan="4" class="mu">Nothing yet</td></tr>'}
   </table></div></div>`;
   // Growth and value screen.
@@ -134,24 +73,9 @@ async function scanner(view) {
   H.$$('#gvTab button', view).forEach(b => (b.onclick = () => { gvTab = b.dataset.g; H.$$('#gvTab button', view).forEach(x => x.classList.toggle('on', x === b)); if (gvData) gvDraw(); }));
   const run = async e => { e.target.disabled = true; e.target.textContent = 'Scanning about 130 companies…'; try { gvData = await H.api('/fundamentals/screen'); gvDraw(); } catch (x) { H.$('#gvOut', view).innerHTML = `<p class="err">${H.esc(x.message)}</p>`; } };
   H.$('#gvRun', view).onclick = run;
-  H.$$('#psTab button', view).forEach(b => (b.onclick = () => runPresetScan(view, b.dataset.ps)));
+  import('./scan.js').then(m => m.scanCard(H.$('#scn', view), H, q)).catch(e => { const x = H.$('#scn', view); if (x) x.innerHTML = `<p class="err">${H.esc(e.message)}</p>`; });
   levAllCard(H.$('#levAll', view), H, { max: 15, link: true });
 
-  const f = H.$('#scan', view), sf = H.$('#saveScan', view);
-  f.universe.onchange = () => (H.$('#symsL', view).hidden = f.universe.value !== 'custom');
-  sf.action.onchange = () => H.$$('.buyOnly', sf).forEach(x => (x.hidden = sf.action.value !== 'buy'));
-  const spec = () => ({ universe: f.universe.value === 'custom' ? f.symbols.value : f.universe.value, timeframe: f.timeframe.value, rules: f.rules.value, patterns: H.$$('.pats input:checked', f).map(i => i.value) });
-  H.act(H.$('#runScan', view), async () => {
-    const rows = await H.api('/scanners/run', { body: spec() }), hits = rows.filter(r => r.match).length;
-    H.$('#scanOut', view).innerHTML = `<div class="card"><h2>${hits} of ${rows.length} match</h2><div class="tablewrap"><table><tr><th>Symbol</th><th>Match</th><th>Price</th><th>RSI</th><th>1 month</th><th>From 52w high</th><th>Above 200-day</th><th>Patterns</th></tr>
-      ${rows.map(r => `<tr class="${r.match ? 'hit' : ''}"><td><a href="#/chart?symbol=${encodeURIComponent(r.symbol)}">${H.esc(r.symbol)}</a></td><td>${r.match ? '<span class="pill ok">match</span>' : `<span class="mu">${H.esc(r.reason || 'no')}</span>`}</td>
-        <td>${r.price != null ? H.money(r.price) : '-'}</td><td>${r.rsi14 ?? '-'}</td><td class="${H.cls(r.roc1m)}">${pc(r.roc1m)}</td><td>${pc(r.fromHighPct)}</td><td>${r.aboveSma200 == null ? '-' : r.aboveSma200 ? 'yes' : 'no'}</td><td>${(r.patterns || []).map(p => H.esc(meta.patterns[p])).join(', ')}</td></tr>`).join('')}
-      </table></div>${rows.some(r => r.dataSource === 'synthetic') ? '<p class="mu small-print">Simulated prices: no market data source is set on the server.</p>' : `<p class="mu small-print">Prices: ${freshBadge('close', [...new Set(rows.map(r => r.dataSource).filter(Boolean))].join(', '))}</p>`}</div>`;
-  });
-  H.act(H.$('button', sf), async () => {
-    await H.api('/scanners', { body: { ...spec(), ...H.form(sf) } });
-    later(600); return 'Saved. It runs on its schedule from now on.';
-  });
   H.$$('[data-act]', view).forEach(b => (b.onclick = async () => {
     const id = b.closest('tr').dataset.id;
     if (b.dataset.act === 'del') { if (!confirm('Delete this scanner?')) return; await H.api('/scanners/' + id, { method: 'DELETE' }); }

@@ -27,7 +27,7 @@ test('every freshness level the server sends has words on the pages', () => {
 });
 
 test('the trade, chart, scanner and stock pages label prices through the one helper', () => {
-  const pages = { 'public/pages/trading.js': 2, 'public/chart.js': 2, 'public/pages/build.js': 1, 'public/pages/stock.js': 1 };
+  const pages = { 'public/pages/trading.js': 2, 'public/chart.js': 2, 'public/pages/scan.js': 1, 'public/pages/stock.js': 1 };
   for (const [f, n] of Object.entries(pages)) {
     const s = fs.readFileSync(f, 'utf8');
     assert.match(s, /import \{ freshBadge \} from '\.\.?\/(\.\.\/)?fresh\.js';/, f);

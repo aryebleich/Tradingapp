@@ -62,26 +62,26 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 
 | ID | Feature | Status | Notes |
 | --- | --- | --- | --- |
-| S-01 | Advanced stock screener | to check | |
-| S-02 | Real-time stock scanner | to check | |
-| S-03 | Custom scanning conditions | to check | |
-| S-04 | Unusual volume scanner | to check | |
+| S-01 | Advanced stock screener | done | Float is the public float in dollars from the annual report; a share count needs licensed data |
+| S-02 | Real-time stock scanner | done | Hourly on the free plan, 5 minutes on Pro, 1 minute only with the data switch |
+| S-03 | Custom scanning conditions | done | Live count covers figures; conditions on bars are counted when the scan runs |
+| S-04 | Unusual volume scanner | done | Volume is one exchange (IEX) until the data subscription |
 | S-05 | Unusual options activity scanner | to check | |
-| S-06 | Gap-up and gap-down scanner | to check | |
+| S-06 | Gap-up and gap-down scanner | done | From 4:00 AM with the trades this price feed has |
 | S-07 | Premarket stock scanner | to check | |
 | S-08 | After-hours stock scanner | to check | |
-| S-09 | Breakout stock scanner | to check | |
-| S-10 | Oversold and overbought scanner | to check | |
-| S-11 | High-volatility stock scanner | to check | |
-| S-12 | Penny stock scanner | to check | |
-| S-13 | Dividend stock scanner | to check | |
-| S-14 | Fundamental stock scanner | to check | |
-| S-15 | Technical indicator-based scanner | to check | |
-| S-16 | Options liquidity scanner | to check | |
+| S-09 | Breakout stock scanner | done |  |
+| S-10 | Oversold and overbought scanner | done |  |
+| S-11 | High-volatility stock scanner | done | Implied volatility rank shows after 60 trading days of history |
+| S-12 | Penny stock scanner | done | OTC stocks are not in the price feed, so they are left out and the page says so |
+| S-13 | Dividend stock scanner | done | Years of growth from up to 10 annual reports |
+| S-14 | Fundamental stock scanner | done | Yearly figures; filing dates fill in over the first nights |
+| S-15 | Technical indicator-based scanner | done |  |
+| S-16 | Options liquidity scanner | done | About 120 of the most traded underlyings, read twice a day |
 | S-17 | High-short-interest scanner | to check | |
-| S-18 | New 52-week highs and lows scanner | to check | |
-| S-19 | Custom saved scanning strategies | to check | |
-| S-20 | Automatic scan alerts | to check | |
+| S-18 | New 52-week highs and lows scanner | done |  |
+| S-19 | Custom saved scanning strategies | done |  |
+| S-20 | Automatic scan alerts | done | Telegram for the owner only; a real alert is not tried yet |
 
 ## Options trading
 

@@ -499,8 +499,8 @@ console.log('Settings → Language');
     await p.waitForSelector('.msg.user', { timeout: 5000 }).catch(async () => { throw new Error(`the question was not sent; the form was ${await p.$('#ask[data-e2e]') ? 'not ' : ''}replaced after it appeared`); });
     await p.waitForSelector('.msg.assistant:not(.typing)', { timeout: 20000 });
   });
-  await step('scanner runs', async () => { await go('#/scanner', '#scan'); await p.fill('#scan textarea[name=rules]', 'Close > 0'); await p.click('#runScan'); await p.waitForSelector('#scanOut table', { timeout: 30000 }); });
-  await step('scanner saves', async () => { await p.click('#saveScan button'); await okText('#saveScan'); });
+  await step('scanner runs', async () => { await go('#/scanner', '#scn [data-p]'); await p.selectOption('#scn [data-list]', 'dow30'); await p.waitForSelector('#scn .sc-t, #scn [data-out] .empty', { timeout: 30000 }); await p.click('#scn [data-edit]'); await p.waitForSelector('.sc-sheet [data-add]'); await p.selectOption('.sc-sheet [data-add]', 'rule'); await p.fill('.sc-sheet [data-rl]', 'Close > 0'); await p.click('.sc-sheet [data-ok]'); await p.waitForSelector('.sc-conds:has-text("Close > 0")'); await p.waitForSelector('#scn .sc-t, #scn [data-out] .empty', { timeout: 30000 }); });
+  await step('scanner saves', async () => { await p.click('#scn [data-save]'); await p.waitForSelector('.sc-sheet form'); await p.fill('.sc-sheet [name=name]', 'E2E scan'); await p.click('.sc-sheet form .sc-foot button'); await p.waitForSelector('#myScans .sc-saved:has-text("E2E scan")', { timeout: 15000 }); });
   await step('portfolio backtest and save', async () => {
     await go('#/portfolios', '#bk'); await p.selectOption('#bk select[name=universe]', 'etfs'); await p.click('#bkTest'); await p.waitForSelector('#bkCh', { timeout: 60000 });
     await p.click('#bkSave button'); await p.waitForSelector('[data-a=deploy]', { timeout: 30000 });

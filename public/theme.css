@@ -1920,7 +1920,22 @@ html.lv2 #view .wl-row { display: grid; } html.lv2 #view .tm-t { display: flex; 
 .aihonest .aih-how summary { cursor: pointer; font-weight: 600; }
 .aihonest .aih-how p { margin: 6px 0 0; }
 /* SCAN-02: the one-tap scan buttons wrap on phones. */
-#presets .seg.wrap { display: flex; flex-wrap: wrap; }
+/* The scanner (PRO-07, public/pages/scan.js). */
+#scn .seg.wrap { display: flex; flex-wrap: wrap; } #scn h2 { margin: 0; } .sc-head p { margin: 4px 0 10px; }
+.sc-pre { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; } .sc-about { margin: 6px 0; } .sc-risk { margin: 8px 0; }
+.sc-knobs label, .sc-list { max-width: 260px; } .sc-knobs select, .sc-list select { max-width: 100%; }
+.sc-rule { border-top: 1px solid var(--bd); margin-top: 12px; padding-top: 12px; } [data-rule] { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: flex-end; }
+.sc-conds { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; flex: 1 1 260px; min-width: 0; } .sc-conds .pill { white-space: normal; text-align: start; max-width: 100%; } .sc-join { font-size: var(--t-xs); color: var(--mu); }
+.sc-act { align-items: center; margin-top: 12px; gap: 8px; } .sc-live { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; } .sc-live input { width: auto; margin: 0; }
+.sc-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-top: 16px; } .sc-bar p { margin: 0; } .sc-tools { display: flex; flex-wrap: wrap; gap: 6px; }
+.sc-sort { background: none; border: 0; box-shadow: none; color: inherit; font: inherit; padding: 4px 0; cursor: pointer; text-align: inherit; min-height: 0; } .sc-sort:hover { text-decoration: underline; } .sc-t .pos-sub { display: block; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sc-t .sc-new td { background: var(--acs); } .sc-breadth { margin-top: 16px; }
+.sc-saved { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; padding: 12px 0; border-top: 1px solid var(--bd); } .sc-saved > div:first-child { flex: 1 1 300px; min-width: 0; overflow-wrap: anywhere; } .sc-saved p { margin: 3px 0 0; } .sc-sact { display: flex; flex-wrap: wrap; gap: 6px; align-content: flex-start; }
+dialog.sc-sheet { width: min(560px, 100vw); } .sc-sheet .info-in, .sc-sheet .info-body, .sc-sheet form { background: inherit; } dialog.sc-sheet .info-in { overflow-x: hidden; } .sc-sheet h3 { margin: 16px 0 6px; font-size: var(--t-md); } .sc-sheet input:not([type=checkbox]), .sc-sheet select, .sc-sheet textarea { max-width: 100%; }
+.sc-group { border: 1px solid var(--bd); border-radius: var(--r-sm); padding: 10px; margin: 0 0 10px; } .sc-group .sc-group { background: var(--bg2); margin-top: 10px; } .sc-gh { display: flex; flex-wrap: wrap; gap: 8px; } .sc-gh select { flex: 1 1 200px; margin: 0; }
+.sc-cond { display: flex; gap: 8px; align-items: flex-start; border-top: 1px solid var(--bd); margin-top: 10px; padding-top: 10px; } .sc-c { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; } .sc-c select { flex: 1 1 150px; min-width: 0; margin: 0; } .sc-c input:not([type=checkbox]) { margin: 0; flex: 1 1 90px; min-width: 0; } .sc-c textarea, .sc-calc { flex: 1 1 100%; margin: 0; } .sc-c .chips { flex: 1 1 100%; }
+.sc-val { display: inline-flex; align-items: center; gap: 6px; flex: 1 1 110px; min-width: 0; } .sc-side { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 100%; min-width: 0; } .sc-side select { width: 100%; } .sc-side label { flex: 0 1 120px; } .sc-add { display: block; margin-top: 12px; } .sc-via { border: 0; padding: 0; margin: 8px 0; }
+.sc-sheet .sc-foot { position: sticky; bottom: calc(-28px - env(safe-area-inset-bottom)); background: inherit; padding: 10px 0 calc(14px + env(safe-area-inset-bottom)); margin-bottom: calc(-28px - env(safe-area-inset-bottom)); border-top: 1px solid var(--bd); align-items: center; justify-content: space-between; } .sc-foot p { margin: 0; flex: 1; }
 /* AITOOLS-02: the journal coach findings. */
 .coach li { padding: 6px 0; border-bottom: 1px solid var(--bd); }
 .coach li:last-child { border-bottom: 0; }

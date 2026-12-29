@@ -4,6 +4,16 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-29 · Claude · PRO-07: the scanner covers the whole US market (S-01 to S-04, S-06, S-09 to S-16, S-18 to S-20)
+
+- Whole market: every listed US stock and fund instead of lists of up to 60. A year of daily bars per stock is read once a night and kept as a small state; today's prices are laid over it and shared by everyone.
+- 61 figures to filter, sort and show, each with how it is worked out: price, gaps and their filling, relative volume by time of day, highs and lows, RSI, Stochastic, Williams %R, averages, MACD, ATR, company figures from the SEC, dividends and options.
+- Conditions without code, joined with AND, OR and groups, with a live count of matches: figures, sector, exchange, any indicator on any timeframe, divergences, candlestick and chart patterns, trend line breaks, opening ranges, rule lines and scripts. Or described in words. On a phone they open in a bottom sheet and results are cards.
+- 16 ready-made scans, columns to pick, sorting, CSV, live refresh with new matches marked (hourly on the free plan, every 5 minutes on Pro), market breadth and the most traded option contracts.
+- Saved scans: folders, notes, duplicates, share links, a schedule, and alerts when a stock enters or leaves, with a pause per stock, quiet hours and a daily limit. No alert is sent from late, partial or sample prices.
+- The earlier one-tap scans and rule form are replaced by this; scanners saved with them keep running and stay on the page.
+- Tests: test/marketscan.test.js. Rollback: revert the commit; the new table and columns are ignored by the older code.
+
 ## 2026-12-29 · Claude · PRO-06: the mobile pass on the website (MB-01, MB-02, MB-03, MB-06, MB-08)
 
 - Bottom bar: Watchlist, Charts, Trade, Positions, Orders and Menu. The symbol being looked at goes along to Charts and Trade, and its rows stand out in the lists. A swipe along the bar, or across one of these pages, moves to the neighbor. Members who know the earlier bar are told once, with a button that keeps it; the choice is in Settings → Display and language. Home is the first page under Menu.

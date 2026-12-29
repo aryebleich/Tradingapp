@@ -12,7 +12,7 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 391 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 392 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
@@ -31,11 +31,11 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 391 features.
 | 13. Brightolio Academy | 2 | 9 | 2 |
 | 14. Professional trade journal | 10 | 2 | 1 |
 | 15. Advanced alerts and monitoring | 14 | 1 | 1 |
-| 16. Brightolio Enterprise | 21 | 14 | 5 |
+| 16. Brightolio Enterprise | 22 | 14 | 5 |
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 26 | 8 | 1 |
-| **All** | **245** | **106** | **40** |
+| **All** | **246** | **106** | **40** |
 
 ### The 20 biggest gaps
 
@@ -475,6 +475,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | E-37 | Chart core (PRO-04): 7 price styles, own timeframes, drawings with undo, templates, 1 to 8 linked charts, indicator alerts | done | public/chart.js, chart-core.js, chart-data.js, chart-shapes.js, chart-store.js, chart-panels.js, src/market/ind-alerts.js; test/chart-core.test.js | Bars shorter than a minute (needs the data switch); a default template per account or workspace | Enterprise | Free | — | 4/2 |
 | E-38 | Order basics (PRO-05): checks before sending, size by risk, trailing stops on paper, change in place, order steps, fills with CSV, orders on the chart, price protection | done | public/order-core.js, orderkit.js, chart-orders.js, src/trading/ordercenter.js, protect.js, orderlog.js, src/market/halts.js; test/order-basics.test.js | A real brokerage account and a real halt are not tried yet | Enterprise | Free | — | 4/2 |
 | E-39 | Mobile pass (PRO-06): bottom bar that keeps the symbol, finger drawing with a magnifier, chart on its side, 44 px targets, lighter charts on a weak connection | done | public/tabbar.js, net.js, bars-pack.js, chart.js, layout.css; test/mobile-pro.test.js, test/e2e/mobile.mjs | Simulated phones only; a real phone is not tried yet | Enterprise | Free | — | 4/2 |
+| E-40 | Whole-market scanner (PRO-07): conditions with AND, OR and groups, ready-made scans, saved scans with schedule and alerts, breadth, option contracts | done | public/scan-core.js, public/pages/scan.js, src/market/marketscan.js, scanstate.js, savedscans.js, /api/scanners/market; test/marketscan.test.js | Volume is one exchange (IEX) until the data subscription; not tried through a full live market day yet | Enterprise | Free | — | 4/2 |
 | DATA-01 | Licensed data: non-professional attestation and monthly usage count | done | src/market/datalicense.js (the exchanges' five questions and a typed-name signature, professional answers refused, a per-member monthly count per licensed feed written once a minute; GET /api/datalicense/me, POST /attest rate-limited, GET /admin admin only with a CSV), the check in every member data route (src/routes/alpaca.js dataLimit), public/data-attest.js (the questions dialog after a 428, the report card on #/admin-data), tables data_attestations and data_usage, the gate dataLicensing (L-DATA1, off), test/datalicense.test.js | — | Intelligence | Free | legal | 4/2 |
 
 ## 17. Brightolio Developer Cloud
@@ -763,6 +764,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | bell.js | AL-01 |
 | brokers.js | T-14 |
 | build.js | AT-01 |
+| scan.js | E-40 |
 | business.js | E-06 |
 | chatmd.js | A-01 |
 | clock.js | N-03 |

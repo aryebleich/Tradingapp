@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "PRO-07",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": "2026-12-29 08:57",
-        "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Scanner engine: S-01 to S-04, S-06, S-09 to S-16, S-18 to S-20. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -438,6 +428,15 @@
       }
     ],
     "done": [
+      {
+        "id": "PRO-07",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-29 09:22",
+        "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Scanner engine: S-01 to S-04, S-06, S-09 to S-16, S-18 to S-20. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
+      },
       {
         "id": "PRO-06",
         "state": "done",
@@ -2887,6 +2886,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-29 09:22 UTC",
+      "assistant": "Claude",
+      "task": "PRO-07",
+      "state": "done",
+      "last_sha": "see git log (the PRO-07 commit on main).",
+      "changed": "new public/scan-core.js (figures, conditions, ready-made scans; shared by page and server), src/market/scanstate.js (a year of bars per stock as a small state), marketscan.js (nightly build, today's prices on top, scans, breadth, options), savedscans.js (save, folders, share, schedule, alerts), public/pages/scan.js (the page); build.js, scanner.js, db.js, jobs.js; test/marketscan.test.js.",
+      "checks": "npm test, clean-check, npm audit, the mobile suite on the scanner page, 320 to 1280 px, light and dark, and a made-up market of 5,500 stocks (20 MB of memory, a few milliseconds a scan). Not tried: real live prices through a full market day, and a real alert by phone, email or text.",
+      "blockers": "none. The first whole-market list is built a few minutes after the deploy; sectors and filing dates fill in over the first nights, implied volatility rank after 60 trading days.",
+      "next_action": "PRO-08, options core: compare O-01 to O-17, P-09, X-03 and MB-04 in docs/PRO_SPEC.md with public/pages/optionsdesk.js and optionslab.js first."
+    },
+    {
       "at": "2026-12-29 08:15 UTC",
       "assistant": "Claude",
       "task": "PRO-06",
@@ -2984,17 +2994,6 @@
       "checks": "npm test, clean-check, the page at 390, 1280 and 1440 px in light and dark, 43 boards, and the WS-01 drag, resize, undo and keyboard checks again. Today's moves were filled in by the test; not seen with live prices yet.",
       "blockers": "none.",
       "next_action": "WS-02, starting with the saved Scanner panels as a Workspace panel (public/pages/workspace.js, GET /api/scanners/panels/:id/list)."
-    },
-    {
-      "at": "2026-12-29 02:23 UTC",
-      "assistant": "Claude",
-      "task": "SEC-31",
-      "state": "done",
-      "last_sha": "see git log (the SEC-31 commit on main).",
-      "changed": "src/core/auth.js, email-confirm.js, crypto.js, db.js (users.reset_to), src/messaging/smssignup.js, src/admin/backup.js; deploy/vm/setup.sh and update.sh (automatic Caddy updates; this changes one apt settings file on the server at the next deploy, so that the program behind HTTPS gets security fixes); scripts/pq-check.mjs and security.yml; docs.",
-      "checks": "npm test, clean-check, npm audit; every admin route in server.js refuses visitors and members. SEC-30 reviewed: no problem found.",
-      "blockers": "none.",
-      "next_action": "Codex reviews SEC-31, then SEC-32 (Node.js LTS)."
     }
   ]
 }

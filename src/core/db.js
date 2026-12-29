@@ -1518,6 +1518,16 @@ const MIGRATIONS = [
   `CREATE TABLE IF NOT EXISTS order_events (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, account TEXT NOT NULL,
     order_id TEXT NOT NULL, state TEXT NOT NULL, note TEXT, qty REAL, price REAL, at INTEGER NOT NULL)`,
   'CREATE INDEX IF NOT EXISTS order_events_order ON order_events (user_id, account, order_id)',
+  // PRO-07: the whole-market scanner (src/market/marketscan.js) and scans saved with conditions, schedule and alerts.
+  'CREATE TABLE IF NOT EXISTS scan_store (k TEXT PRIMARY KEY, v TEXT NOT NULL, at INTEGER NOT NULL)',
+  'ALTER TABLE scanners ADD COLUMN spec TEXT',
+  'ALTER TABLE scanners ADD COLUMN folder TEXT',
+  'ALTER TABLE scanners ADD COLUMN note TEXT',
+  'ALTER TABLE scanners ADD COLUMN times TEXT',
+  'ALTER TABLE scanners ADD COLUMN alert TEXT',
+  'ALTER TABLE scanners ADD COLUMN state TEXT',
+  'ALTER TABLE scanners ADD COLUMN share_code TEXT',
+  'CREATE UNIQUE INDEX IF NOT EXISTS scanners_share ON scanners (share_code)',
   // DEP-01: member deposits are written down as off (Admin → Security → Legal gates). Runs on every start but
   // only adds the switch when it is missing, so the owner's later choice is never overwritten.
   `INSERT INTO site_settings (k, v, updated_at) VALUES ('legalGates', '{"memberDeposits":{"on":false}}', CAST(strftime('%s', 'now') AS INTEGER) * 1000)

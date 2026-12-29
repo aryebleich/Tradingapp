@@ -91,6 +91,9 @@ export const JOBS = [
   ['whales', 360, async t => (await import('../market/intel.js')).checkWhales(t)],
   // Scanners and intraday bots check every minute whether their own interval has come round.
   ['scanners', 1, t => runScanners(t)],
+  // PRO-07: scans saved with conditions (their own schedule, enter and leave alerts), and the whole-market list behind them.
+  ['savedscans', 1, async t => (await import('../market/savedscans.js')).startSaved(t)],
+  ['marketscan', 10, async t => (await import('../market/marketscan.js')).runMarketScan(t)],
   // Saved growth-at-a-price filters with alerts: new matches, once a day.
   ['valueAlerts', 1440, async () => (await import('../market/stock.js')).runValueAlerts()],
   ['panelalerts', 5, async t => (await import('../market/panels.js')).runPanelAlerts(t), 'session'], // TREND-06
