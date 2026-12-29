@@ -30,6 +30,7 @@ import * as HC from './home-cards.js'; // MB-07
 import * as TB from './tabbar.js'; // MB-08: the bar at the bottom of a phone
 import * as DP from './display.js'; // U-09: text size, spacing, contrast, motion
 import * as CMD from './pages/commands.js';
+import * as HELD from './held-watch.js';
 import * as FX from './fx.js';
 import * as HK from './pages/hotkeys.js';
 import { attachGlossary } from './pages/glossary.js';
@@ -58,7 +59,7 @@ const date = t => new Date(t).toLocaleString();
 // only reads, and hands every answer to the visible app.
 const PREFETCH = window.parent !== window && new URLSearchParams(location.search).has('prefetch');
 if (PREFETCH) Object.assign(window, { alert: () => {}, confirm: () => false, prompt: () => null });
-const SWR = new Map(), SWR_SKIP = /^\/(auth|alpaca\/stream|notifications|admin\/agents|sponsored|alpaca\/data\/bars|chart\/drawings|sync|newsfeed)/; // charts keep their own copy (chart-data.js)
+const SWR = new Map(), SWR_SKIP = /^\/(auth|positions\/held|alpaca\/stream|notifications|admin\/agents|sponsored|alpaca\/data\/bars|chart\/drawings|sync|newsfeed)/; // charts keep their own copy (chart-data.js)
 const KEEP_KEY = 'qp_keep', LAST_KEY = 'qp_last';
 // P-01: the app opens on the page used last on this device (within 12 hours; Settings can turn it off).
 // Only the page's name is kept, never an admin page, and signing out forgets it.
@@ -137,11 +138,11 @@ async function apiOnce(path, opts = {}, retried) {
       const route = location.hash;
       // Refreshed once in the background; the remembered copy stays until the fresh one arrives.
       if (!hit.refreshing) {
-        hit.refreshing = true; savedStart(hit.at);
+        hit.refreshing = true; savedStart(hit.at); const asked = Date.now();
         apiCall(path, {}).then(d => {
           savedEnd(true);
           const json = JSON.stringify(d);
-          SWR.set(path, { at: Date.now(), used: Date.now(), data: d, json, ok: true, p: Promise.resolve(d) }); keepSave();
+          if (asked > changedAt) SWR.set(path, { at: Date.now(), used: Date.now(), data: d, json, ok: true, p: Promise.resolve(d) }); keepSave();
           if (json !== hit.json && location.hash === route) { clearTimeout(swrRedraw); swrRedraw = setTimeout(() => location.hash === route && !userBusySince(render.startedAt) && render({ quiet: true }), 150); }
         }).catch(() => { hit.refreshing = false; savedEnd(false); });
       }
@@ -149,12 +150,15 @@ async function apiOnce(path, opts = {}, retried) {
     }
     const got = structuredClone(await fetchJson(path)); used(); return got;
   }
-  return apiCall(path, opts, retried);
+  if (get || LIGHT.test(path)) return apiCall(path, opts, retried);
+  // POS-08: what was read while an order was on its way can still hold the position it closed, so it is forgotten too.
+  try { return await apiCall(path, opts, retried); } finally { SWR.clear(); changedAt = Date.now(); }
 }
+let changedAt = 0; // when the last change finished: an answer asked for before it is never remembered
 // A read that is remembered (see above); failures are not remembered.
 function fetchJson(path) {
   const e = { at: Date.now(), ok: false };
-  e.p = apiCall(path, {}).then(d => { Object.assign(e, { data: d, json: JSON.stringify(d), ok: true }); if (PREFETCH) parent.postMessage({ qpData: [path, d] }, location.origin); else keepSave(); return d; }, err => { SWR.delete(path); throw err; });
+  e.p = apiCall(path, {}).then(d => { Object.assign(e, { data: d, json: JSON.stringify(d), ok: true }); if (PREFETCH) parent.postMessage({ qpData: [path, d, e.at] }, location.origin); else keepSave(); return d; }, err => { SWR.delete(path); throw err; });
   SWR.set(path, e);
   if (SWR.size > 300) SWR.delete(SWR.keys().next().value);
   return Promise.resolve(e.p);
@@ -1107,7 +1111,7 @@ const PF_SKIP = new Set(['start', 'code', 'quantconnect', 'android', 'leaders', 
 addEventListener('message', e => {
   if (e.origin !== location.origin || PREFETCH) return;
   const d = e.data?.qpData; if (!d) return;
-  const [path, data] = d, json = JSON.stringify(data);
+  const [path, data, asked = Date.now()] = d, json = JSON.stringify(data); if (asked <= changedAt) return;
   SWR.set(path, { at: Date.now(), used: SWR.get(path)?.used, data, json, ok: true, p: Promise.resolve(data) }); keepSave();
 });
 let pfQuietUntil = 0;
@@ -1191,12 +1195,36 @@ for (const ev of ['pointerdown', 'keydown', 'wheel', 'touchstart', 'input']) add
 // A page where the user typed or picked something is never redrawn under them (it would lose it).
 addEventListener('input', e => { const v = e.target?.closest?.('#view > div'); if (v) v.dataset.dirty = '1'; }, true);
 addEventListener('change', e => { const v = e.target?.closest?.('#view > div'); if (v) v.dataset.dirty = '1'; }, true);
+// Nothing a redraw could wipe: no typing, no open box, no touch for a moment. The sections of the positions list
+// (details.pg-sec) remember by themselves whether they are open, so they never hold a refresh back.
+function pageIdle(ms) {
+  if (liveBusy || Date.now() - lastTouch < ms || document.querySelector('#view > div[data-dirty], dialog[open], #view details[open]:not(.pg-sec), #view .userMore:not([hidden])')) return false;
+  const a = document.activeElement; return !(a && a.matches('input, textarea, select, [contenteditable="true"]'));
+}
+// POS-08: the row of a closed position goes at once (held-watch.js); the page's other figures follow with a quiet redraw
+// as soon as the person is not in the middle of something.
+let settleT = null;
+function redrawWhenIdle() {
+  const at = location.hash; clearInterval(settleT); refreshTopPnl(true);
+  settleT = setInterval(() => {
+    if (location.hash !== at) return clearInterval(settleT);
+    if (document.hidden || !pageIdle(1500)) return;
+    clearInterval(settleT); liveBusy = true; render({ quiet: true }).finally(() => { liveBusy = false; });
+  }, 400);
+}
+/** Takes closed positions out of the list in `el` right away. o: { shown, onGone, onChange } (held-watch.js); before() runs
+ *  ahead of the quiet redraw. */
+function watchPositions(el, accounts, o = {}) {
+  if (PREFETCH) return;
+  HELD.watchHeld({ api, el, accounts, ...o, onChange: gone => {
+    SWR.clear(); // the remembered lists still hold it
+    o.before?.(); if (o.onChange) o.onChange(gone); else if (gone.length || PREFS.live !== false) redrawWhenIdle();
+  } });
+}
 async function liveRefresh() {
   const route = pageOf((location.hash.slice(2) || 'dashboard').split('?')[0]);
   if (liveBusy || !ME || document.hidden || !LIVE_PAGES.has(route) || PREFS.live === false) return;
-  if (Date.now() - lastTouch < 8000 || document.querySelector('#view > div[data-dirty]') || document.querySelector('dialog[open]') || document.querySelector('#view details[open], #view .userMore:not([hidden])')) return;
-  const a = document.activeElement;
-  if (a && a.matches('input, textarea, select, [contenteditable="true"]')) return;
+  if (!pageIdle(8000)) return;
   liveBusy = true;
   try { await render({ quiet: true }); } finally { liveBusy = false; }
 }
@@ -1987,6 +2015,11 @@ routes.dashboard = async (view, q) => {
     $('#posBox', view).innerHTML = positionsTable(src.positions, n.equity, sort); wireSort(); $(`[data-sort="${k}"]`, view)?.focus();
   }));
   wireSort();
+  watchPositions($('#posBox', view), [src.acct], { shown: () => src.positions, onGone: rows => {
+    src.positions = src.positions.filter(p => !rows.includes(p));
+    $('#posBox', view).innerHTML = positionsTable(src.positions, n.equity, sort); wireSort();
+    const c = $('.dash-positions .count', view); c.textContent = src.positions.length; c.setAttribute('aria-label', `${src.positions.length} open positions`);
+  } });
   // Live mode: the numbers update quietly every minute (never the whole page), and the chart redraws
   // only when its data changed. Nothing updates while a finger or the mouse is on the chart.
   if (P.mode !== 'since') {
@@ -2213,7 +2246,7 @@ function lazyRoutes(load, fn, helpers, keys) {
 }
 // Trading pages (pages/trading.js, 120 KB) load the first time one opens (APP-01). Home asks it whether
 // Alpaca is connected through alpacaReady below, which loads it and gives it the same helpers first.
-const TRADING_KIT = { paid: () => isPaid(ME), safeUrl, evidenceHtml, reviewOrder, pnlTotals, accountBoxes, preBuyCard, secureConfirm, accounts, $, $$, esc, money, pct, num, cls, date, api, form, act, drawChart, approvalsBanner, statementRow, wireStatement, prefs: () => PREFS.portfolio, sinceLastLook, sinceStat, onLeave, render, updateBadge, me: () => ME, refreshMe, state };
+const TRADING_KIT = { watchPositions, followOrder: followSent, paid: () => isPaid(ME), safeUrl, evidenceHtml, reviewOrder, pnlTotals, accountBoxes, preBuyCard, secureConfirm, accounts, $, $$, esc, money, pct, num, cls, date, api, form, act, drawChart, approvalsBanner, statementRow, wireStatement, prefs: () => PREFS.portfolio, sinceLastLook, sinceStat, onLeave, render, updateBadge, me: () => ME, refreshMe, state };
 lazyRoutes(() => import('./creators.js'), 'registerCreators', TRADING_KIT, ['creators']); // GROW-08
 lazyRoutes(() => import('./assist.js'), 'registerAssist', TRADING_KIT, ['assist']); // ASSIST-01
 lazyRoutes(() => import('./pages/trading.js'), 'registerTrading', TRADING_KIT, ["account", "open-account", "portfolio", "trade", "orders", "positions", "markets", "options", "optionschain", "calendar"]);
@@ -2235,7 +2268,7 @@ const marketTabs = on => hubTabs(on); // the Marketplace tabs are a merged page'
 // The line under every AI answer: how sure it is, what it was built on, and that it promises nothing
 // (src/ai/ai-evidence.js, registry A-19).
 const evidenceHtml = ev => (ev ? `<p class="mu small-print evidence">${esc(ev.confidenceText)}${ev.basis?.length ? ` Based on: ${esc(ev.basis.join(', '))}.` : ''} ${esc(ev.notAdvice)}</p>` : '');
-const shared = { reviewOrder, setTheme: t => setTheme(t), pnlTotals, evidenceHtml, adminUnlocked, safeUrl, preBuyCard, upgrade: feature => showUpgrade(feature), related: (items, here) => relatedHtml(items, here || ''), extras: () => EXTRAS, setExtras: on => { EXTRAS = on; render.navKey = null; }, marketTabs, $, $$, esc, money, pct, num, cls, date, api, form, act, drawChart, onLeave, render, refreshMe, accounts, accountOptions, acctLabel, state, adminTabs, adminPage, secureConfirm, me: () => ME, paid: () => isPaid(ME), showRecoveryCodes };
+const shared = { watchPositions, reviewOrder, setTheme: t => setTheme(t), pnlTotals, evidenceHtml, adminUnlocked, safeUrl, preBuyCard, upgrade: feature => showUpgrade(feature), related: (items, here) => relatedHtml(items, here || ''), extras: () => EXTRAS, setExtras: on => { EXTRAS = on; render.navKey = null; }, marketTabs, $, $$, esc, money, pct, num, cls, date, api, form, act, drawChart, onLeave, render, refreshMe, accounts, accountOptions, acctLabel, state, adminTabs, adminPage, secureConfirm, me: () => ME, paid: () => isPaid(ME), showRecoveryCodes };
 // APP-01: pages moved out of this file, loaded the first time they open. KIT is what they use from here;
 // ME, CFG and the theme change while the app runs, so they are read through functions.
 const KIT = { routes, shared, me: () => ME, cfg: () => CFG, setCfg: v => (CFG = v), theme: () => theme, $, $$, EVENT_LABELS, LANGS, PREFS, R, RICH_STATES, accountOptions, accounts, act, adminGroup, api, chartSeen, cls, currentLang, date, drawChart, esc, form, helpOn, isPaid, money, money0, num, pct, preBuyCard, refreshMe, render, reviewAndSchedule, secureConfirm, setCalm, setLang, setTheme, showRecoveryCodes, state, subscribed, toastsOn, unlockLabel, whenHtml, wireWhen };

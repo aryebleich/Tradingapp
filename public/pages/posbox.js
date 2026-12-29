@@ -146,6 +146,8 @@ export function mountPositions(H, el, rows, opts = {}) {
     document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
   draw();
+  // POS-08: a position that was closed leaves the table; the search, the sort and the filter stay as they are.
+  table.drop = syms => { rows = rows.filter(r => !syms.includes(r.symbol)); draw(); };
 }
 
 // The value-over-time card (both Positions pages): daily account values [{ day: 'YYYY-MM-DD', equity }].

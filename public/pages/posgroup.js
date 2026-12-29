@@ -242,7 +242,7 @@ export function detailDialog(H, p, { grp, account, acctName }) {
 
 // Both Positions pages: draw the list (grouped or combined), bind Details on every redraw, and wire
 // the gear. grp: the /posstrategy answer (null when it failed: the combined list, as before).
-export function mountWithStrategies(H, view, { rows, mopts, mount, grp, account, acctName, live }) {
+export function mountWithStrategies(H, view, { rows, mopts, mount, grp, account, acctName, live, totals }) {
   const g = grp || null;
   let prefs = cleanPrefs(g?.prefs || {}), classes = null;
   const draw = () => {
@@ -268,6 +268,12 @@ export function mountWithStrategies(H, view, { rows, mopts, mount, grp, account,
   draw();
   // P/E for every row, after the list is on screen (one cached request); drawn again only when shown.
   loadEps(H, rows.map(r => r.symbol)).then(m => { if (!m) return; addPe(rows, m); if (prefs.cols.includes('pe')) draw(); });
+  // POS-08: a closed position leaves at once, in every view. `totals` reads the account again for the Total box.
+  H.watchPositions?.(H.$('#posList', view), [account], { shown: () => rows, onGone: gone => {
+    const list = H.$('#posList', view), syms = gone.map(r => r.symbol), tables = H.$$('.pb-table', list); rows = rows.filter(r => !syms.includes(r.symbol));
+    if (rows.length && tables.length === 1 && tables[0].drop && !H.$('.pg-sec', list)) tables[0].drop(syms); else draw();
+    totals?.(rows);
+  } });
   const gear = H.$('#posGear', view);
   if (gear) gear.onclick = async () => {
     const next = await settingsDialog(H, prefs);

@@ -161,7 +161,7 @@ async function workspace(view, q) {
     return l.map(x => ({ s: x.symbol, v: x.price, c: x.price == null ? null : x.changePct }));
   };
   // the account, asked for once however many panels show it
-  let acct = null; const mine = () => H.state.account || 'paper', account = () => { const id = mine(); if (acct && acct.id === id && Date.now() - acct.at < 20e3) return acct.p; const p = H.api('/account?account=' + encodeURIComponent(id)); acct = { id, at: Date.now(), p }; p.catch(() => { acct = null; }); return p; };
+  let acct = null; const mine = () => H.state.account || 'paper', account = () => { const id = mine(); if (acct && acct.id === id && Date.now() - acct.at < 20e3) return acct.p; const p = H.api('/account?account=' + encodeURIComponent(id)); const own = acct = { id, at: Date.now(), p }; p.then(v => { own.got = v?.positions || []; }, () => { acct = null; }); return p; };
   const where = a => `<p class="wp-from mu">${esc(accts.find(x => x.id === mine())?.label || accts.find(x => x.id === mine())?.name || (mine() === 'paper' ? 'Paper account' : 'Your account'))}${/sample/i.test(a.priceInfo?.label || '') ? '. Sample prices, not real.' : ''}</p>`;
   const none = '<p class="mu">No positions in this account. They show here after you buy something.</p>';
   /** A panel that is drawn again when its size changes. */
@@ -403,5 +403,8 @@ async function workspace(view, q) {
   const esc27 = e => { if (e.key === 'Escape' && big && !drag) { big = null; place(); redraw(); } }; addEventListener('keydown', esc27); document.addEventListener('fullscreenchange', onFull);
   const tick = setInterval(() => { if (document.hidden || drag) return; board().panels.forEach((p, i) => { if (LIVE.has(p.t)) setTimeout(() => panel(p.id) === p && !gone && fill(p, true), i * 150); }); }, REFRESH);
   H.onLeave(() => { gone = true; clearInterval(tick); ro.disconnect(); strip.disconnect(); theme.disconnect(); removeEventListener('keydown', esc27); document.removeEventListener('fullscreenchange', onFull); charts.forEach(c => c.stop()); rooms.forEach(drop); document.body.classList.remove('ws-busy'); if (timer) send(); WIN.stop(); });
+  // POS-08: a closed position leaves the account's panels at once, not at the next minute.
+  const MONEY = new Set(['positions', 'orders', 'posmap', 'alloc', 'posbars', 'equity']);
+  H.watchPositions?.(ws, [mine()], { shown: () => (acct?.got || []).map(p => ({ symbol: p.symbol })), onGone: () => {}, onChange: () => { acct = null; if (!drag) for (const p of board().panels) if (MONEY.has(p.t)) fill(p, true); } });
   build(); if (savedAt('/prefs/boards')) tell(`No connection. Boards as saved ${savedText(savedAt('/prefs/boards'))}`);
 }

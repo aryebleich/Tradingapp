@@ -22,13 +22,14 @@ export async function trade(view, q, H) {
     <div>
       <div class="card"><h2>This account</h2><div class="stats acctstats"><div class="stat"><span>Cash</span><b>${H.money(a.cash)}</b></div><div class="stat"><span>Buying power</span><b>${H.money(a.buyingPower ?? a.cash)}</b></div><div class="stat"><span>Value</span><b>${H.money(a.equity)}</b></div></div>
         ${held ? `<p class="mu" style="margin-bottom:0">You hold <b>${Number.isInteger(+held.qty) ? (+held.qty).toLocaleString('en-US') : H.num(held.qty, 4)}</b> <span data-no-tr>${H.esc(symbol)}</span>, worth ${H.money(held.value)}.</p>` : ''}</div>
-      <div class="card"><h2>Positions</h2>${a.positions.length ? `<div class="tablewrap"><table class="slim"><tr><th>Symbol</th><th class="num">Qty</th><th class="num">Value</th><th class="num">P/L</th></tr>${a.positions.slice(0, 12).map(p => `<tr><td><a href="#/trade?symbol=${encodeURIComponent(p.symbol)}" data-no-tr>${H.esc(p.symbol)}</a></td><td class="num">${Number.isInteger(+p.qty) ? (+p.qty).toLocaleString('en-US') : H.num(p.qty, 4)}</td><td class="num">${H.money(p.value)}</td><td class="num ${H.cls(p.pnl)}">${H.money(p.pnl)}</td></tr>`).join('')}</table></div><p style="margin-bottom:0"><a href="#/positions">All positions →</a></p>` : '<p class="mu" style="margin-bottom:0">Nothing held yet. Your first purchase shows up here.</p>'}</div>
+      <div class="card"><h2>Positions</h2>${a.positions.length ? `<div class="tablewrap"><table class="slim"><tr><th>Symbol</th><th class="num">Qty</th><th class="num">Value</th><th class="num">P/L</th></tr>${a.positions.slice(0, 12).map(p => `<tr data-held="${H.esc(p.symbol)}"><td><a href="#/trade?symbol=${encodeURIComponent(p.symbol)}" data-no-tr>${H.esc(p.symbol)}</a></td><td class="num">${Number.isInteger(+p.qty) ? (+p.qty).toLocaleString('en-US') : H.num(p.qty, 4)}</td><td class="num">${H.money(p.value)}</td><td class="num ${H.cls(p.pnl)}">${H.money(p.pnl)}</td></tr>`).join('')}</table></div><p style="margin-bottom:0"><a href="#/positions">All positions →</a></p>` : '<p class="mu" style="margin-bottom:0">Nothing held yet. Your first purchase shows up here.</p>'}</div>
       ${OD.toolsCard(symbol)}
       ${a.viewOnly ? '' : LD.ladderCard(symbol)}
       ${/^(paper)$/.test(account) ? '<p class="mu small-print">Charts, options and every order type on one screen come with an Alpaca account: switch the Trading mode to Live after you <a href="#/brokers">connect one</a>.</p>' : ''}
     </div>
   </div>`;
   H.wireQuickTicket(H.$('#ticket', view), view, a);
+  if (a.positions.length) H.watchPositions?.(view, [account]);
   if (!a.viewOnly) LD.wireLadder(H.$('#ladderCard', view), { api: H.api, symbol, account, crypto: symbol.includes('/'), ticket: () => H.$('#ticket', view), onLeave: H.onLeave });
   FX.wireTape(H.$('.fx-tape', view), { api: H.api, symbols: [...a.positions.map(p => p.symbol).slice(0, 4), ...FX.TAPE], live: (syms, on, st) => FX.stream(syms, on, st, H.onLeave) });
 }
@@ -63,8 +64,13 @@ export async function positions(view, q, H) {
   PB.mountHistory(H, H.$('#posHist', view), a.history || []);
   const mopts = { key: 'qp_pos_view', cash: +a.cash || 0, file: 'positions-' + account, bind: wire,
     actions: p => a.viewOnly ? `<span class="pill viewonly">View only</span> ${PG.detailBtn(H, p.symbol)}` : `${PG.detailBtn(H, p.symbol)} <button class="small ghost" data-close="${H.esc(p.symbol)}" data-qty="${p.qtyAvailable}">Close</button> <button class="small ghost" data-later="${H.esc(p.symbol)}" data-qty="${p.qty}">Close later</button>` };
+  // After a close: the Total box from the rows that are left and the account's new cash.
+  const totals = async left => {
+    const x = await H.api('/account?light=1&account=' + encodeURIComponent(account)).catch(() => null), box = H.$('.posbox', view); if (!x || !box) return;
+    box.outerHTML = PB.totalBox(H, PB.summarize(left, { cash: x.cash == null ? null : +x.cash, equity: x.equity == null ? null : +x.equity }), { bp: x.buyingPower ?? null });
+  };
   // Positions grouped by strategy (POS-03).
-  PG.mountWithStrategies(H, view, { rows, mopts, mount: PB.mountPositions, grp: await grpP, account, acctName: name, live: !!a.live });
+  PG.mountWithStrategies(H, view, { rows, mopts, mount: PB.mountPositions, grp: await grpP, account, acctName: name, live: !!a.live, totals });
 }
 
 export async function orders(view, q, H) {

@@ -904,7 +904,11 @@ async function positions(view) {
         <label>Quantity or percent (for partial)<input name="amount" type="number" step="any" min="0"></label>`, 'Close position');
       if (!f) return;
       const q2 = [f.mode === 'qty' ? 'qty=' + f.amount : f.mode === 'percentage' ? 'percentage=' + f.amount : '', qs].filter(Boolean).join('&');
-      try { await A('/positions/' + encodeURIComponent(b.dataset.close) + (q2 ? '?' + q2 : ''), { method: 'DELETE' }); } catch (e) { return alert(e.message); }
+      try {
+        const o = await A('/positions/' + encodeURIComponent(b.dataset.close) + (q2 ? '?' + q2 : ''), { method: 'DELETE' });
+        FX.toast({ kind: 'info', title: 'Close order sent', body: `${b.dataset.close} leaves this list as soon as the order fills.`, href: '#/orders' });
+        H.followOrder?.(o, acct);
+      } catch (e) { return alert(e.message); }
       H.render.soon(1200);
     }));
     H.$$('[data-later]', view).forEach(b => (b.onclick = async () => {
@@ -922,8 +926,13 @@ async function positions(view) {
     sub: p => `${p.side === 'short' ? ' · short' : ''}${p.kind && p.kind !== 'us_equity' ? ` · ${H.esc(p.kind === 'us_option' ? 'option' : p.kind)}` : ''}`,
     empty: 'No open positions. <a href="#/trade">Place a trade</a>',
     actions: p => { const r = raw[p.symbol]; return `${M0.detailBtn(H, p.symbol)} <button class="small ghost" data-close="${H.esc(p.symbol)}" data-qty="${r.qtyAvailable}">Close</button>${r.assetClass === 'us_option' ? '' : ` <button class="small ghost" data-later="${H.esc(p.symbol)}" data-qty="${r.side === 'short' ? -Math.abs(r.qtyAvailable) : r.qtyAvailable}">Close later</button>`}${r.assetClass === 'us_option' && r.side === 'long' ? ` <button class="small ghost" data-ex="${H.esc(p.symbol)}">Exercise</button>` : ''}`; } };
+  // After a close: the Total box from the rows that are left and the account's new cash.
+  const totals = async left => {
+    const x = await A('/account' + (qs ? '?' + qs : '')).catch(() => null), box = H.$('.posbox', view); if (!x || !box) return;
+    box.outerHTML = PB.totalBox(H, PB.summarize(left, { cash: x.cash == null ? null : +x.cash, equity: x.equity == null ? null : +x.equity }), { bp: x.buyingPower ?? null });
+  };
   // Positions grouped by strategy (POS-03): the gear switches the view; Details moves a position.
-  M0.mountWithStrategies(H, view, { rows, mopts, mount: PB.mountPositions, grp: await grpP, account: acct, acctName, live: !!alp.find(a => a.id === acct)?.live });
+  M0.mountWithStrategies(H, view, { rows, mopts, mount: PB.mountPositions, grp: await grpP, account: acct, acctName, live: !!alp.find(a => a.id === acct)?.live, totals });
   if (H.$('#closeAll', view)) H.$('#closeAll', view).onclick = async () => {
     if (!(await confirmBox('Close ALL positions?', '<p>Market orders will be sent to close every position, and open orders will be cancelled.</p>', 'Close everything', true))) return;
     await A('/positions' + (qs ? '?' + qs : ''), { method: 'DELETE' }); H.render.soon(1500);
