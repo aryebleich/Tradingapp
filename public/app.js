@@ -60,7 +60,7 @@ let swrOn = false, swrRedraw = null, keepTimer = null;
 const LIGHT = /^\/(prefs|learn\/ack|sponsored)\//;
 const keepLoad = uid => { try { const k = JSON.parse(sessionStorage.getItem(KEEP_KEY) || 'null'); if (!k || k.uid !== uid || Date.now() - k.at > 864e5) return; for (const [p, d] of k.e) SWR.set(p, { at: k.at, data: d, json: JSON.stringify(d), ok: true, p: Promise.resolve(d), kept: true }); } catch {} };
 const keepSave = () => { clearTimeout(keepTimer); keepTimer = setTimeout(() => { if (!ME) return; try { const e = [...SWR].filter(([, v]) => v.ok && !v.kept && v.json.length < 60000).slice(-60).map(([k, v]) => [k, v.data]); sessionStorage.setItem(KEEP_KEY, JSON.stringify({ uid: ME.email || ME.phone, at: Date.now(), e })); } catch {} }, 1500); };
-const keepClear = () => { SWR.clear(); commsFor = null; document.dispatchEvent(new Event('qp:signout')); try { navigator.serviceWorker?.controller?.postMessage('qp-clear-user'); } catch {} try { sessionStorage.removeItem(KEEP_KEY); localStorage.removeItem('qp_me'); } catch {} };
+const keepClear = () => { SWR.clear(); commsFor = null; document.dispatchEvent(new Event('qp:signout')); try { navigator.serviceWorker?.controller?.postMessage('qp-clear-user'); } catch {} try { sessionStorage.removeItem(KEEP_KEY); localStorage.removeItem('qp_me'); localStorage.removeItem('qp_hdr_scope'); } catch {} };
 // Orders sent from any ticket: a toast when they fill, wait or are rejected (public/fx.js).
 const ORDER_PATH = /^\/(orders|alpaca\/orders|paper\/orders)$/;
 async function api(path, opts = {}, retried) {
@@ -145,14 +145,15 @@ function betaBanner() {
   try { shut = localStorage.getItem('qp_beta_closed') === '1'; } catch {}
   let tag = $('.betatag'), bar = $('#betaBar');
   if (!b) { tag?.remove(); bar?.remove(); return; }
-  if (!tag && brand) { tag = document.createElement('span'); tag.className = 'pill betatag'; brand.append(tag); }
+  if (!shut) { tag?.remove(); tag = null; } // one notice at a time: the message first, the tag once it is closed
+  if (shut && !tag && brand) { tag = document.createElement('span'); tag.className = 'pill betatag'; brand.append(tag); }
   if (tag) { tag.textContent = b.label; tag.title = b.text; }
   if (shut) { bar?.remove(); return; }
   if (bar) return;
   bar = document.createElement('div'); bar.id = 'betaBar'; bar.className = 'beta-bar'; bar.setAttribute('role', 'status');
   const t = document.createElement('span'), x = document.createElement('button'); t.textContent = b.text;
   x.type = 'button'; x.className = 'small ghost'; x.textContent = '×'; x.setAttribute('aria-label', 'Close');
-  x.onclick = () => { bar.remove(); try { localStorage.setItem('qp_beta_closed', '1'); } catch {} };
+  x.onclick = () => { bar.remove(); try { localStorage.setItem('qp_beta_closed', '1'); } catch {} betaBanner(); };
   bar.append(t, x); document.body.prepend(bar);
 }
 // The free trial ends in 3 days or less (src/billing/trial-notice.js): the date and the price, and one tap to
@@ -901,7 +902,12 @@ async function render(opts) {
   if (!ME && route === 'open-account') keepNext(); // a link from a text message: back here after signing in
   // Signed in, the legal links live at the bottom of the menu: the page has no footer that could move.
   document.body.classList.toggle('signedin', !!ME); document.body.classList.toggle('signedout', !ME);
-  $('#top').hidden = !ME; $('#nav').hidden = !ME; $('#tabs').hidden = !ME; $('#closeAllBtn').hidden = !ME;
+  // W-01: the sign-in and sign-up pages stand alone, also for someone still signed in; nothing of an earlier
+  // visit (email, balance) stays in the page once signed out.
+  const solo = !ME || AUTH_PAGES.has(route);
+  document.body.classList.toggle('authpage', AUTH_PAGES.has(route)); authTop(solo && AUTH_PAGES.has(route));
+  if (!ME) { $('#nav').replaceChildren(); render.navKey = null; $('#topPnl').replaceChildren(); $('#viewAs').replaceChildren(); }
+  $('#top').hidden = solo; $('#nav').hidden = solo; $('#tabs').hidden = solo; $('#closeAllBtn').hidden = solo;
   document.body.classList.toggle('confirming', !!ME?.confirmEmail);
   $('#inboxBtn').hidden = !ME; if (ME && !PREFETCH) inboxCount();
   // Owner: switch between the full owner view and the view of each plan.
@@ -963,6 +969,7 @@ async function render(opts) {
     if (curBody?.hidden) { curBody.hidden = false; curBody.previousElementSibling?.setAttribute('aria-expanded', 'true'); }
     updateBadge(); refreshTopPnl();
   }
+  if (ME && !PREFETCH && (route === 'login' || route === 'login-phone' || route === 'register')) { alreadyIn(view); if (swap) { for (const c of [...$('#view').children]) if (c !== view) c.remove(); view.style.cssText = ''; } return; }
   const show = () => { for (const c of [...$('#view').children]) if (c !== view) c.remove(); view.style.cssText = ''; scrollTo(0, keepY); };
   try {
     await loadPrefs();
@@ -1429,6 +1436,23 @@ function wireModeSwitch() {
 }
 
 // ---------- auth ----------
+const AUTH_PAGES = new Set(['login', 'login-phone', 'register', 'mfa', 'forgot', 'reset']);
+// The logo and the way back, above every sign-in page.
+function authTop(on) {
+  let el = $('#authTop');
+  if (!on) { el?.remove(); return; }
+  if (el) return;
+  el = document.createElement('div'); el.id = 'authTop';
+  el.innerHTML = '<a class="brand" href="/" data-no-tr><img src="/favicon.svg" alt="" width="30" height="30"><b>Bright<span>olio</span></b></a><a class="authhome" href="/">Back to the home page</a>';
+  $('#shell').before(el);
+}
+// Opened a sign-in page while still signed in: no form, and no email on screen (it may be a shared phone).
+function alreadyIn(view) {
+  document.title = 'Sign in · Brightolio';
+  view.innerHTML = `<div class="card auth" id="alreadyIn"><h1 class="auth-h">You're already signed in</h1><p class="mu">On a shared phone or computer, sign out when you're done.</p>
+    <a class="btnlike" href="#/dashboard"><button type="button" tabindex="-1">Open Brightolio</button></a><button type="button" class="ghost" id="otherAcct" style="width:100%;margin-top:8px">Sign out and use another account</button></div>`;
+  $('#otherAcct', view).onclick = async () => { const to = location.hash; keepClear(); try { indexedDB.deleteDatabase('bo-open'); } catch { /* none kept */ } await api('/auth/logout', { body: {} }).catch(() => {}); ME = null; location.hash = to; render(); };
+}
 // "Continue with Google" (shown only when the server has Google sign-in set up).
 const G_LOGO = '<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 const GH_LOGO = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>';
@@ -1443,8 +1467,7 @@ async function oauthButtons(verb) {
 routes.login = async (view, q) => {
   const g = await oauthButtons('Continue');
   view.innerHTML = `
-  <div class="hero"><h1 data-no-tr>Bright<span style="color:var(--ac)">olio</span></h1><p class="mu">Backtest, paper trade and automate stock strategies. Connect your brokerage, trade by text or phone.</p></div>
-  <form class="card auth"><h2>Sign in</h2>${g}
+  <form class="card auth"><h1 class="auth-h">Sign in</h1>${g}
     <label>Email<input name="email" type="email" autocomplete="username" required></label>
     <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
     <button>Sign in</button><div class="err"></div>
@@ -2332,7 +2355,8 @@ if (!PREFETCH) { pfFrameEarly(); setTimeout(() => prefetchAll(), 3000); }
   const known = (() => { try { return JSON.parse(localStorage.getItem('qp_me') || 'null'); } catch { return null; } })();
   const getMe = () => fetch('/api/auth/me', { headers: { 'X-Requested-With': 'qp' } }).then(r => (r.ok ? r.json() : null)).catch(() => null);
   const knownId = known && (known.email || known.phone);
-  if (knownId) {
+  // On a sign-in page nothing remembered is drawn before the server says who is signed in.
+  if (knownId && !AUTH_PAGES.has(location.hash.slice(2).split('?')[0])) {
     // Signed in last time: the page draws at once from what this browser remembers, while the
     // server confirms the sign-in (signed out elsewhere: back to the sign-in page).
     ME = known; keepLoad(knownId); render();
@@ -2352,6 +2376,7 @@ if (!PREFETCH) { pfFrameEarly(); setTimeout(() => prefetchAll(), 3000); }
     }
     me ||= {};
     ME = me.user;
+    if (!ME && knownId) keepClear();
     try { if (ME) localStorage.setItem('qp_me', JSON.stringify(ME)); } catch {}
     if (!ME && me.mfaPending) location.hash = '#/mfa';
     render();

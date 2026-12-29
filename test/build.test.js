@@ -94,7 +94,7 @@ test('homepage has the why-different, security, plan comparison and credits sect
     const h = fs.readFileSync(f, 'utf8');
     for (const id of ['different', 'trust', 'faq', 'demo', 'pricing']) assert.match(h, new RegExp(`id="${id}"`), `${f}: #${id}`);
     assert.match(h, /<details class="matrix">/, f);
-    assert.match(h, /<div class="credits">/, f);
+    assert.match(h, /<div class="credits" hidden>/, f); // shown once a pack has a price (W-02)
     // Kept simple: the profile tabs, pairs and learn sections live in the app, not on the homepage.
     for (const id of ['who', 'pairs', 'learn']) assert.doesNotMatch(h, new RegExp(`id="${id}"`), `${f}: #${id}`);
   }

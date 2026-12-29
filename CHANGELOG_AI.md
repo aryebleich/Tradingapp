@@ -4,6 +4,19 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-29 · Claude · PRO-01: website fixes W-01 to W-07
+
+- W-01: the sign-in and sign-up pages stand alone with the logo and a way home, also for a browser that is still signed in or remembers an earlier visit. Signing out clears the email from the page. The beta notice shows once: the message, or the tag after it is closed.
+- W-02: a credit pack without a price is hidden; the block appears once one has a price in Admin → Prices.
+- W-03: a menu button on phones, on every public page; home page links scroll without a reload.
+- W-04: nothing waits for a scroll to appear.
+- W-05: an About page, and the contact email on Contact. Who runs it and the company name are typed in Admin → SEO.
+- W-06: each broker is live or coming soon, automatic or chosen in Admin → SEO.
+- W-07: a name and a plain description for every company (107 written), a search box on /stocks, and "Test a strategy" on each page. An end-of-day price chart is built and off: showing prices to the public needs a license.
+- Workspace: the toolbar fits a 320 px phone again (WS-03 was 7 px too wide there).
+- docs/PRO_SPEC.md tracks the owner's 150-feature list by ID.
+- Tests: test/website-fixes.test.js. Rollback: revert the commit.
+
 ## 2026-12-29 · Claude · The website's latest in the Android app: two-factor required and the intraday margin meter (Android 4.37)
 
 - The owner asked to check the latest website upgrades and add them to a new app version. Checked every website commit since 2026-12-26.

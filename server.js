@@ -1119,7 +1119,7 @@ api.put('/admin/streams', auth.requireUser, auth.requireAdmin, async (req, res) 
 // Open questions from the audit: the owner records each answer and its status (Admin → SEO).
 api.get('/admin/questions', async (req, res) => { const Q = await import('./src/admin/questions.js'); res.json(Q.questionList()); });
 api.put('/admin/questions/:id', async (req, res) => { const Q = await import('./src/admin/questions.js'); const q = await Q.saveQuestion(req.params.id, req.body || {}); q ? res.json(q) : res.status(404).json({ error: 'Unknown question' }); });
-api.use('/admin/seo', SEO.seoAdminRouter({ onChange: () => htmlCache.clear() }));
+api.use('/admin/seo', SEO.seoAdminRouter({ onChange: () => { htmlCache.clear(); import('./src/market/stockpage.js').then(m => m.clearCache()).catch(() => {}); } }));
 api.use('/admin/site', adminSiteRouter);
 api.get('/admin/issues', (req, res) => res.json({ issues: listIssues() }));
 api.delete('/admin/issues', async (req, res) => { await clearIssues(); res.json({ ok: true }); });
@@ -1896,11 +1896,12 @@ const htmlCache = new Map();
 // Public pages: the owner's SEO settings (titles, descriptions, canonical, structured data) applied.
 const page = base => async (req, res) => {
   const file = base;
-  if (!htmlCache.has(file) || process.env.NODE_ENV !== 'production') {
+  // Read again every 5 minutes: a change in Admin may have been saved by the other server process.
+  if (!(Date.now() - htmlCache.get(file)?.at < 3e5) || process.env.NODE_ENV !== 'production') {
     const raw = (await fs.readFile(path.join(pub, file), 'utf8')).replace('content="og-brightolio.png"', `content="${PUBLIC_URL}/og-brightolio.png"`);
-    htmlCache.set(file, SEO.transform(raw, base.replace(/\.html$/, ''), SEO.settings(), PUBLIC_URL));
+    htmlCache.set(file, { at: Date.now(), html: SEO.transform(raw, base.replace(/\.html$/, ''), SEO.settings(), PUBLIC_URL) });
   }
-  res.type('html').set('X-QP-Build', BUILD).send(htmlCache.get(file));
+  res.type('html').set('X-QP-Build', BUILD).send(htmlCache.get(file).html);
 };
 // The app page lists every module it imports (modulepreload), so the browser downloads them all at
 // once instead of one import level after another.
@@ -2006,9 +2007,9 @@ app.get('/app', async (req, res) => {
 if (process.env.NODE_ENV !== 'test') import('./src/core/client-perf.js').then(m => m.start()).catch(() => {});
 app.get(['/', '/index.html', '/pricing'], page('index.html'));
 app.get(['/yi', '/yi.html'], page('yi.html'));
-for (const p of ['terms', 'privacy', 'risk', 'contact', 'status', 'security', 'insurance', 'features']) app.get(['/' + p, `/${p}.html`], page(p + '.html'));
+for (const p of ['terms', 'privacy', 'risk', 'contact', 'status', 'security', 'insurance', 'features', 'about']) app.get(['/' + p, `/${p}.html`], page(p + '.html'));
 // Public ticker pages (SEO-02): /stocks and /stock/<TICKER> for a fixed list of tickers, from public filings only.
-{ const SP = await import('./src/market/stockpage.js'); const h = SP.stockPages({ base: () => PUBLIC_URL, off: () => !!SEO.settings().pages?.stocks?.noindex, custom: () => SEO.settings().pages?.stocks || {} });
+{ const SP = await import('./src/market/stockpage.js'); const h = SP.stockPages({ base: () => PUBLIC_URL, off: () => !!SEO.settings().pages?.stocks?.noindex, custom: () => SEO.settings().pages?.stocks || {}, chart: () => SEO.settings().stockChart === true });
   app.get('/stocks', h.index); app.get('/stock/:sym', (req, res, next) => h.stock(req, res, next).catch(next)); }
 // Shared cards (GROW-06): the public page and its picture.
 { const SC = await import('./src/billing/sharecards.js'); const h = SC.sharePages({ base: () => PUBLIC_URL });

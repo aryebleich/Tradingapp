@@ -405,7 +405,8 @@ YI.update({
  'Can I trade with real money on the free plan?': 'קען איך טרעידן מיט עכטע געלט אויפן בחינם פלאן?',
  'Yes. Connect your own brokerage account and place your own orders on any plan, including Starter. Automatic strategies, bots and webhooks on real accounts are part of the paid plans.': 'יא. פארבינדט אייער אייגענע בראוקער קאנטע און שטעלט אריין אייערע אייגענע ארדערס אויף יעדן פלאן, אויך סטארטער. אויטאמאטישע סטראטעגיעס, באטס און וועבהוקס אויף עכטע קאנטעס זענען א טייל פון די באצאלטע פלענער.',
  'Live trading on your own brokerage (your own orders)': 'לייוו טרעידינג אויף אייער אייגענע בראוקערעדזש (אייערע אייגענע ארדערס)',
- 'Automated trading on Alpaca, Schwab, tastytrade, Tradier &amp; TradeStation': 'אויטאמאטישע טרעידינג אויף Alpaca, Schwab, tastytrade, Tradier און TradeStation',
+ 'Automated trading on your connected brokerage': 'אויטאמאטישע טרעידינג אויף אייער פארבונדענעם בראוקער',
+ 'About': 'וועגן אונז',
 })
 
 # Why different, security, plan comparison, Learn the basics, new FAQ

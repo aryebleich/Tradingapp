@@ -207,6 +207,16 @@ async function seoPage(view) {
     <label class="chk2"><input type="checkbox" name="faq" ${s.faq ? 'checked' : ''}> Show the homepage questions as an FAQ in search (structured data)</label>
     <button>Save</button><div class="err"></div></form>
 
+  <form class="card" id="seoAbout"><h2>About, contact and brokers</h2>
+    <p class="mu" style="margin-top:0">Shown on the About and Contact pages, and beside the broker names on the home page. Empty boxes are left out.</p>
+    <label>Who runs Brightolio<textarea name="who" rows="3" maxlength="400" placeholder="For example: founded and run by (name), in (place).">${H.esc(s.about?.who || '')}</textarea></label>
+    <div class="grid2"><label>Company name<input name="company" maxlength="120" value="${H.esc(s.about?.company || '')}" placeholder="The LLC, once it is formed"></label>
+      <label>Contact email<input name="email" type="email" maxlength="120" value="${H.esc(s.about?.email || '')}" dir="ltr"></label></div>
+    <div class="grid2">${Object.entries(d.brokerNames).map(([k, n]) => `<label>${H.esc(n)}<select name="br_${k}">${[['auto', `Automatic (now: ${d.brokersLive[k] ? 'live' : 'coming soon'})`], ['live', 'Live'], ['soon', 'Coming soon']].map(([v, t]) => `<option value="${v}" ${(s.brokers?.[k] || 'auto') === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`).join('')}</div>
+    <p class="mu small-print">Automatic says live when members can link it today. It doesn't mean a real account has been tested.</p>
+    <label class="chk2"><input type="checkbox" name="stockChart" ${s.stockChart ? 'checked' : ''}> Show an end-of-day price chart on the public company pages. Turn this on only with a data license that allows showing prices to the public.</label>
+    <button>Save</button><div class="err"></div></form>
+
   <div class="card" id="seoPages"><h2>Pages: titles and descriptions</h2>
     <p class="mu" style="margin-top:0">Leave a box empty to keep the page's own text (shown in grey). Titles: 30–60 characters with the main words first; descriptions: 70–160 characters that say what the visitor gets. Each page should be different.</p>
     ${d.pages.map(pageRow).join('')}
@@ -236,6 +246,12 @@ async function seoPage(view) {
   H.act(H.$('button', site), async () => {
     const v = H.form(site);
     await H.api('/admin/seo', { method: 'PUT', body: { search: !!v.search, aiSearch: !!v.aiSearch, llmsOn: !!v.llmsOn, llms: v.llms, google: v.google, bing: v.bing, yandex: v.yandex, twitter: v.twitter, orgName: v.orgName, sameAs: v.sameAs, faq: !!v.faq } });
+    H.render.soon(500); return 'Saved';
+  });
+  const ab = H.$('#seoAbout', view);
+  H.act(H.$('button', ab), async () => {
+    const v = H.form(ab);
+    await H.api('/admin/seo', { method: 'PUT', body: { about: { who: v.who, company: v.company, email: v.email }, brokers: Object.fromEntries(Object.keys(d.brokerNames).map(k => [k, v['br_' + k]])), stockChart: !!v.stockChart } });
     H.render.soon(500); return 'Saved';
   });
   // Live counters and the search-result preview.

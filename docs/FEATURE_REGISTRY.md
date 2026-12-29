@@ -12,7 +12,7 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 385 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 386 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
@@ -31,11 +31,11 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 385 features.
 | 13. Brightolio Academy | 2 | 9 | 2 |
 | 14. Professional trade journal | 10 | 2 | 1 |
 | 15. Advanced alerts and monitoring | 14 | 1 | 1 |
-| 16. Brightolio Enterprise | 15 | 14 | 5 |
+| 16. Brightolio Enterprise | 16 | 14 | 5 |
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 26 | 8 | 1 |
-| **All** | **238** | **107** | **40** |
+| **All** | **239** | **107** | **40** |
 
 ### The 20 biggest gaps
 
@@ -469,6 +469,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | E-31 | Plan turns on when the member returns from Stripe (PAY-01) | done | src/billing/confirm.js, src/billing/bankpay.js (PAY-03: a first payment from a bank turns the plan on only when it clears), test/bank-payments.test.js, src/billing/checkout.js and src/messaging/paytexts.js (PAY-04: UPGRADE by text and payment picture texts, switches off), /pay, /api/billing/texts, /api/admin/paytexts, test/paytexts.test.js, /api/billing/confirm, public/pages/billing.js, users.checkout_session, test/stripesetup.test.js | The owner's live Stripe steps (OWN-07) | Enterprise | Free | — | 4/2 |
 | E-32 | Android releases upload themselves to Play internal testing (PLAY-01) | done | .github/workflows/android.yml, android/play/README.md; signs in to Google without a stored key | The owner's Play service account (OWN-15) | Enterprise | Free | — | 4/2 |
 | E-33 | Creator program (GROW-08): rules, draft check, approved creators' links, a record of posts | partial | src/billing/creators.js, public/creators.js, public/pages/creators-admin.js, /api/creators, /api/admin/creators, #/creators, #/admin-money, tables creators and creator_posts; test/creators.test.js | needs-legal-review, off by default (L-CRE1) | Enterprise | Free | legal | 4/2 |
+| E-34 | Website fixes (PRO-01): stand-alone sign-in pages, phone menu, About page, broker labels, company descriptions and search | done | src/admin/seo.js, src/market/stockpage.js, src/market/company-summaries.js, public/site.js, scripts/pages.py; test/website-fixes.test.js | Check the summaries against issuer pages; price chart needs OWN-06 | Enterprise | Free | — | 4/2 |
 | DATA-01 | Licensed data: non-professional attestation and monthly usage count | done | src/market/datalicense.js (the exchanges' five questions and a typed-name signature, professional answers refused, a per-member monthly count per licensed feed written once a minute; GET /api/datalicense/me, POST /attest rate-limited, GET /admin admin only with a CSV), the check in every member data route (src/routes/alpaca.js dataLimit), public/data-attest.js (the questions dialog after a 428, the report card on #/admin-data), tables data_attestations and data_usage, the gate dataLicensing (L-DATA1, off), test/datalicense.test.js | — | Intelligence | Free | legal | 4/2 |
 
 ## 17. Brightolio Developer Cloud

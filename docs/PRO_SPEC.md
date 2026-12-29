@@ -25,13 +25,13 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 
 | ID | Feature | Status | Notes |
 | --- | --- | --- | --- |
-| W-01 | Clean sign-up and sign-in pages | to check | |
-| W-02 | Credit pack prices | to check | |
-| W-03 | Phone menu and smooth scrolling | to check | |
-| W-04 | Show content right away | to check | |
-| W-05 | About page and contact details | to check | |
-| W-06 | Honest broker labels | to check | |
-| W-07 | Better company pages | to check | |
+| W-01 | Clean sign-up and sign-in pages | done | PRO-01 |
+| W-02 | Credit pack prices | done | Hidden until priced in Admin |
+| W-03 | Phone menu and smooth scrolling | done | PRO-01 |
+| W-04 | Show content right away | done | PRO-01 |
+| W-05 | About page and contact details | done | Owner types who runs it in Admin → SEO |
+| W-06 | Honest broker labels | done | PRO-01 |
+| W-07 | Better company pages | done | Price chart built, off: needs a data license |
 
 ## Charts and technical analysis
 

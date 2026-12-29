@@ -83,6 +83,7 @@ async function runDemo(e) {
     const step = Math.max(1, Math.floor(b.eq.length / 200));
     r = { symbol, source: 'synthetic', m: b.m, projection: projectAnnual(b.eq), curve: b.eq.filter((_, i) => i % step === 0), bh: b.bh.filter((_, i) => i % step === 0) };
   }
+  if ($('#demoOut')) $('#demoOut').hidden = false;
   draw($('#demoChart'), r.curve, 10000, r.bh);
   const m = r.m, p = r.projection || {};
   $('#demoStats').innerHTML = [
@@ -93,7 +94,7 @@ async function runDemo(e) {
   $('#demoSrc').textContent = r.source === 'synthetic' ? L('Simulated prices (live data unavailable). Grey line: buy & hold.') : L('{s} daily data since 2015. Grey line: buy & hold. Hypothetical results.').replace('{s}', r.symbol);
   btn.disabled = false;
 }
-if ($('#demoForm')) { $('#demoForm').addEventListener('submit', runDemo); runDemo(); }
+if ($('#demoForm')) { $('#demoForm').addEventListener('submit', runDemo); if (!('wait' in $('#demoForm').dataset)) runDemo(); } // a company page waits for the button
 
 const cf = $('#contactForm');
 if (cf) cf.addEventListener('submit', async e => {
@@ -117,7 +118,7 @@ if (document.querySelector('.plan .price[data-plan], .cpacks [data-pack]')) fetc
     el.firstChild.textContent = yearlyOn() ? el.dataset.y : el.dataset.m;
     if (!m && !y) el.title = 'Price not set yet';
   });
-  document.querySelectorAll('.cpacks [data-pack]').forEach(li => { const p = d?.packs?.find(x => x.id === li.dataset.pack)?.price; li.querySelector('em').textContent = p ? priceText(p) : '—'; });
+  document.querySelectorAll('.cpacks [data-pack]').forEach(li => { const p = d?.packs?.find(x => x.id === li.dataset.pack)?.price; li.hidden = !p; if (p) { li.querySelector('em').textContent = priceText(p); li.closest('.credits').hidden = false; } });
 }).catch(() => {});
 
 // Pricing: monthly / yearly switch.
@@ -201,19 +202,29 @@ if (start) start.addEventListener('submit', e => {
   location.href = standalone ? 'contact.html' : `${API || '.'}/app${ref ? '?ref=' + ref : ''}#/register?email=${encodeURIComponent(email)}`;
 });
 
-// Sections and cards slide in as they scroll into view (skipped when the device asks for less motion).
-if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  const items = document.querySelectorAll('h2.sec, p.sub, .feature, .plan, .libcard, .ipanel, .split > div, .faq details, .stats > *');
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
-  items.forEach(el => {
-    if (el.closest('.hero')) return;
-    const sibs = [...el.parentElement.children].filter(x => x.matches('.feature, .plan, .libcard, details'));
-    el.style.setProperty('--d', `${Math.max(0, Math.min(sibs.indexOf(el), 6)) * 0.07}s`);
-    el.classList.add('reveal'); io.observe(el);
-  });
-  const showAll = () => document.querySelectorAll('.reveal:not(.in)').forEach(el => { const r = el.getBoundingClientRect(); if (r.top < innerHeight * 1.5) el.classList.add('in'); });
-  addEventListener('scroll', () => { clearTimeout(showAll.t); showAll.t = setTimeout(showAll, 1500); }, { passive: true });
-  setTimeout(showAll, 1500);
+// Phones: the section links open as a full-height menu under the header (W-03).
+const top = document.querySelector('header.top'), mnav = top?.querySelector('.mnav');
+if (mnav) {
+  const menu = top.querySelector('.links');
+  const setNav = open => { top.classList.toggle('open', open); mnav.setAttribute('aria-expanded', String(open)); mnav.setAttribute('aria-label', open ? 'Close menu' : 'Menu'); document.documentElement.classList.toggle('navopen', open); if (open) { menu.style.setProperty('--navtop', `${Math.round(top.getBoundingClientRect().bottom)}px`); menu.querySelector('a')?.focus(); } };
+  mnav.addEventListener('click', () => setNav(!top.classList.contains('open')));
+  menu.addEventListener('click', e => { if (e.target.closest('a')) setNav(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && top.classList.contains('open')) { setNav(false); mnav.focus(); } });
+  matchMedia('(min-width: 861px)').addEventListener('change', e => { if (e.matches) setNav(false); });
+}
+
+// /stocks: the list narrows as you type; Enter opens the first match.
+const find = $('#stockFind');
+if (find) {
+  const items = [...document.querySelectorAll('ul.tickers li')].map(li => ({ li, t: li.querySelector('b').textContent.toLowerCase(), s: li.textContent.toLowerCase() }));
+  const run = () => {
+    const q = $('#sfq').value.trim().toLowerCase(); let n = 0;
+    for (const x of items) { const ok = !q || x.s.includes(q); x.li.hidden = !ok; if (ok) n++; }
+    document.querySelectorAll('ul.tickers').forEach(ul => { const none = !ul.querySelector('li:not([hidden])'); ul.hidden = none; for (let h = ul.previousElementSibling; h && h.tagName !== 'UL' && h.id !== 'stockFind'; h = h.previousElementSibling) h.hidden = none; });
+    $('#sfNone').hidden = n > 0;
+  };
+  $('#sfq').addEventListener('input', run); run();
+  find.addEventListener('submit', e => { e.preventDefault(); const q = $('#sfq').value.trim().toLowerCase(); if (!q) return; const hit = items.find(x => x.t === q) || items.find(x => !x.li.hidden); if (hit) location.href = hit.li.querySelector('a').href; });
 }
 
 // ---------- Hero: a live portfolio that streams upward (an illustration of a practice account) ----------

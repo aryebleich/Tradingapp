@@ -47,9 +47,10 @@ def layout(title, desc, body, lang='en', home='index.html', banner=''):
 <body>
 {f'<div class="topmsg" role="note">{banner}</div>' if banner else ''}<header class="top"><div class="wrap">
   <a class="logo" href="{home}"><img src="favicon.svg" alt=""><b>Bright<span>olio</span></b></a>
-  <nav class="links">{nav}</nav>
+  <nav class="links" id="siteMenu">{nav}<span class="mextra"><a data-srv="/stocks" href="features.html">{T('Company profiles')}</a><a href="about.html">{T('About')}</a><a href="contact.html">{T('Contact &amp; support')}</a></span></nav>
   <a class="btn ghost" data-app="#/login" href="app">{T('Sign in')}</a>
   <a class="btn" data-app="#/register" href="app">{T('Start free')}</a>
+  <button type="button" class="mnav" aria-label="Menu" aria-expanded="false" aria-controls="siteMenu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="m1" d="M4 7h16"/><path class="m2" d="M4 12h16"/><path class="m3" d="M4 17h16"/></svg></button>
 </div></header>
 <main>
 {body}
@@ -59,7 +60,7 @@ def layout(title, desc, body, lang='en', home='index.html', banner=''):
     <div><a class="logo" href="{home}"><img src="favicon.svg" alt=""><b>Bright<span>olio</span></b></a><p style="max-width:320px">{'Trade and invest on your own brokerage account, from your computer or your phone.' if lang == 'en' else T('Turn alerts and strategies into trades on your own brokerage account, from your browser, your phone, or a text message.')}</p>
       <p class="phoneline" data-phone hidden>{T('Text or call us:')} <a data-phone-link dir="ltr"></a></p></div>
     <div><b>{T('Product')}</b><a href="{home}#how">{T('How it works')}</a><a href="{home}#strategies">{T('Strategies')}</a><a href="{home}#reality">{T('Reality Check')}</a><a href="{home}#sp500">{T('S&amp;P 500')}</a><a href="{home}#pricing">{T('Pricing')}</a><a href="features.html">{T('All features')}</a><a data-srv="/stocks" href="features.html">{T('Company profiles')}</a><a data-app="#/register" href="app">{T('Create account')}</a></div>
-    <div><b>{T('Company')}</b><a href="contact.html">{T('Contact &amp; support')}</a><a href="terms.html">{T('Terms of Service')}</a><a href="privacy.html">{T('Privacy Policy')}</a><a href="risk.html">{T('Risk Disclosure')}</a></div>
+    <div><b>{T('Company')}</b><a href="about.html">{T('About')}</a><a href="contact.html">{T('Contact &amp; support')}</a><a href="terms.html">{T('Terms of Service')}</a><a href="privacy.html">{T('Privacy Policy')}</a><a href="risk.html">{T('Risk Disclosure')}</a></div>
     <div><b>{T('Trust')}</b><a href="status.html">{T('System status')}</a><a href="security.html">{T('Security')}</a><a href="insurance.html">{T('Insurance and protection')}</a></div>
   </div>
   <p class="disc">{T('Investing involves risk, including possible loss of principal. Backtests and projections are hypothetical, are built with the benefit of hindsight and do not guarantee future results. Brightolio is a software provider and is not a broker-dealer. Brokerage services are provided by the broker you choose, under your own account agreement. Nothing on this site is an offer, solicitation or recommendation to buy or sell any security.')}</p>
@@ -68,6 +69,11 @@ def layout(title, desc, body, lang='en', home='index.html', banner=''):
 </body>
 </html>
 '''
+
+# Which brokers can be linked today. The server fills these in from Admin → SEO (src/admin/seo.js publicFacts);
+# what is written here is what the static copy of the site shows.
+BROKERS_LINE = '<b>Alpaca</b> · <b>tastytrade</b> · <b>Tradier</b> · <b>Schwab</b> <em class="soon">Coming soon</em> · <b>TradeStation</b> <em class="soon">Coming soon</em>'
+BROKERS_TEXT = '<span data-brokers="text">Alpaca, tastytrade and Tradier. Charles Schwab and TradeStation are coming soon.</span>'
 
 ICON = {
  'chart': '<path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/>',
@@ -184,7 +190,7 @@ PLANS = [
  ('Starter', 'Learn and practice', '$0', None, '/forever', None, None,
   ['$100,000 paper account', 'Live trading on your own brokerage (your own orders)', '1 chart per layout, every indicator', 'Strategy library by hand + 1 automatic strategy on paper', 'Unlimited backtests', '1 alert webhook (paper)', '2 scanners, checked hourly', 'AI assistant: 30 messages a day', '100 credits every month'], 'Start free', False),
  ('Pro', 'Automate your real accounts', '—', '—', '/month', '/year', None,
-  ['Everything in Starter', 'Automated trading on Alpaca, Schwab, tastytrade, Tradier &amp; TradeStation', '2-chart layouts', '5 automatic strategies with Reality Check auto-throttle', '10 alert webhooks', 'Scanners every 5 minutes, portfolios &amp; signal mirroring', 'AI assistant: 300 messages a day', 'Optimizer, walk-forward testing &amp; code lab', 'Trading and alerts by text and phone, QuantConnect and bank-card linking', '1,000 credits every month'], 'Start 14-day free trial', True),
+  ['Everything in Starter', 'Automated trading on your connected brokerage', '2-chart layouts', '5 automatic strategies with Reality Check auto-throttle', '10 alert webhooks', 'Scanners every 5 minutes, portfolios &amp; signal mirroring', 'AI assistant: 300 messages a day', 'Optimizer, walk-forward testing &amp; code lab', 'Trading and alerts by text and phone, QuantConnect and bank-card linking', '1,000 credits every month'], 'Start 14-day free trial', True),
  ('Elite', 'For active traders', '—', '—', '/month', '/year', None,
   ['Everything in Pro', '4-chart layouts and pop-out windows', '25 automatic strategies &amp; 25 webhooks', 'Option income bots &amp; multi-leg orders', 'Market-neutral pairs (long + short)', 'Tax-loss harvesting &amp; Schedule D', 'AI assistant: 1,000 messages a day', '3,000 credits every month'], 'Start 14-day free trial', False),
  ('Ultimate', 'For serious capital', '—', '—', '/month', '/year', None,
@@ -195,7 +201,7 @@ PLANS = [
 ONE_PLAN = True
 if ONE_PLAN:
     PLANS = [PLANS[0], ('Pro', 'Everything, in one plan', '—', None, '/month', None, None,
-      ['Everything in Starter', 'Automated trading on Alpaca, Schwab, tastytrade, Tradier &amp; TradeStation', '4-chart layouts and pop-out windows', '100 automatic strategies &amp; 100 webhooks', '50 scanners every 5 minutes and 25 AI agents', 'Portfolios &amp; signal mirroring, with Reality Check auto-throttle', 'Option income bots &amp; multi-leg orders', 'Market-neutral pairs (long + short)', 'Tax-loss harvesting &amp; Schedule D', 'AI assistant: 3,000 messages a day', 'Optimizer, walk-forward testing &amp; code lab', 'Trading and alerts by text and phone, QuantConnect and bank-card linking', '10,000 credits every month', 'Priority support'], 'Start 14-day free trial', True)]
+      ['Everything in Starter', 'Automated trading on your connected brokerage', '4-chart layouts and pop-out windows', '100 automatic strategies &amp; 100 webhooks', '50 scanners every 5 minutes and 25 AI agents', 'Portfolios &amp; signal mirroring, with Reality Check auto-throttle', 'Option income bots &amp; multi-leg orders', 'Market-neutral pairs (long + short)', 'Tax-loss harvesting &amp; Schedule D', 'AI assistant: 3,000 messages a day', 'Optimizer, walk-forward testing &amp; code lab', 'Trading and alerts by text and phone, QuantConnect and bank-card linking', '10,000 credits every month', 'Priority support'], 'Start 14-day free trial', True)]
 
 # Why it is different: (kind of tool, what it usually leaves out, what Brightolio adds)
 DIFFERENT = [
@@ -364,7 +370,7 @@ def index(lang='yi'):
     <figcaption>{T('Illustrative paper-trading account')}<span class="shot-note" data-shot="1" hidden> · {T('Leveraged ETFs are high risk and reset daily; never a safe holding.')}</span></figcaption></figure>
 </div>
 <div class="marquee" aria-hidden="true"><div class="track">{''.join(f'<span>{ic(i, 16)}{T(t)}</span>' for i, t, d in FEATURES if t != 'English &amp; Yiddish') * 2}</div></div>
-<div class="wrap"><div class="logos"><span>{T('Brokers:')} <b>Alpaca</b> · <b>Schwab</b> · <b>tastytrade</b> · <b>Tradier</b> · <b>TradeStation</b></span><span>{T('Payments by')} <b>Stripe</b> &amp; <b>Helcim</b></span></div></div>
+<div class="wrap"><div class="logos"><span>{T('Brokers:')} <span data-brokers="line">{BROKERS_LINE}</span></span><span>{T('Payments by')} <b>Stripe</b> &amp; <b>Helcim</b></span></div></div>
 </section>
 
 
@@ -568,10 +574,10 @@ def index(lang='yi'):
   <details class="matrix"><summary>{T('Compare all plans')}</summary>
     <div class="mxwrap"><table><thead><tr><th scope="col">{T('Feature')}</th>{heads}</tr></thead><tbody>{matrix}</tbody></table></div>
   </details>
-  <div class="credits">
+  <div class="credits" hidden>
     <div><span class="kicker">{T('Credits')}</span><h3>{T('Every plan comes with monthly credits.')}</h3>
       <p>{T('Credits pay for the extras that cost us to run: AI messages beyond your daily allowance, text alerts, phone calls, AI summaries of company filings, AI agent training and optimizer runs. Monthly credits refill on the 1st; packs you buy never expire.')}</p></div>
-    <ul class="cpacks" dir="ltr"><li data-pack="c500"><b>500</b><span>{T('credits')}</span><em>—</em></li><li class="hi" data-pack="c3000"><b>3,000</b><span>{T('credits')}</span><em>—</em></li><li data-pack="c12000"><b>12,000</b><span>{T('credits')}</span><em>—</em></li></ul>
+    <ul class="cpacks" dir="ltr"><li hidden data-pack="c500"><b>500</b><span>{T('credits')}</span><em>—</em></li><li hidden class="hi" data-pack="c3000"><b>3,000</b><span>{T('credits')}</span><em>—</em></li><li hidden data-pack="c12000"><b>12,000</b><span>{T('credits')}</span><em>—</em></li></ul>
   </div>
   <div class="honest" id="cancel">
     <p><b>{T('Brightolio is software, not a broker.')}</b> {T('Your money and your trades stay at your own brokerage (or in the practice account); Brightolio never holds your cash.')}</p>
@@ -606,4 +612,4 @@ def index(lang='yi'):
     title = T('Brightolio: trade and invest from one place')
     desc = T('A professional trading desk and a long-term investing plan on your own brokerage account: stocks, ETFs, options, futures, funds, bonds and savings, with automation and Reality Check. In English and Yiddish.')
     banner = T('<b>Trade today. Build wealth for decades.</b> One platform for both, on your own brokerage account.')
-    return layout(title, desc, body, lang, home, banner)
+    return layout(title, desc, body, lang, home, banner).replace(f'href="{home}#', 'href="#')

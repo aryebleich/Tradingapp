@@ -109,8 +109,29 @@ RISK = '''
 <h2>No advice</h2>
 <p>Nothing in the Service is investment, legal or tax advice. Tax estimates are approximate. Your broker's Form 1099-B is the official record. Consult qualified professionals.</p>
 '''
+# Who runs Brightolio, the company and the address come from Admin → SEO; the server fills them in, or leaves them out.
+ABOUT = '''
+<p class="lead">Brightolio is software for people who invest and trade on their own brokerage account, and for people who want to learn with practice money first.</p>
+<div data-about="who" hidden></div>
+<h2>What we make</h2>
+<p>One place to research companies and funds, test a strategy on past prices, place trades and set limits. It works in a browser and as an Android app. Everyone starts with a $100,000 paper account.</p>
+<h2>What we don't do</h2>
+<ul>
+<li>We are not a broker, a bank or an investment adviser. Your money and your shares stay at the broker you choose.</li>
+<li>We don't promise returns. Tests on past prices are hypothetical, and we show the losses next to the gains.</li>
+<li>We don't sell your personal information.</li>
+</ul>
+<h2>How we earn money</h2>
+<p>The free plan is free for as long as you want it. We charge a monthly price for Pro, shown on the <a href="index.html#pricing">pricing section</a>, and you can cancel it in the app.</p>
+<h2>Talk to us</h2>
+<p>Write to <a data-about="email" href="mailto:info@brightolio.com">info@brightolio.com</a> or use the <a href="contact.html">contact form</a>. We usually reply within one business day.</p>
+<p>More to read: <a href="security.html">security</a>, <a href="risk.html">risk disclosure</a> and <a href="terms.html">terms</a>.</p>
+'''
+
 CONTACT = '''
 <p>We usually reply within one business day.</p>
+<p>Email <a data-about="email" href="mailto:info@brightolio.com">info@brightolio.com</a>, or send the form below.</p>
+<div data-about="who" hidden></div>
 <form id="contactForm" style="max-width:560px">
   <label>Your name<input name="name" autocomplete="name"></label>
   <label>Email<input name="email" type="email" required autocomplete="email"></label>
@@ -208,7 +229,7 @@ DETAILS = {
                  'A kill switch and a one-tap account lock.',
                  'An inbox that keeps every alert and receipt, even with notifications off.'],
                 'Guardrails reduce mistakes; they cannot remove market risk.'),
- 'brokers': (['Connect Alpaca, Schwab, tastytrade, Tradier or TradeStation, or open a commission-free account.',
+ 'brokers': (['Connect the broker you already use, or open a commission-free account.',
               'Brightolio sends the orders; your cash and shares stay at your broker.',
               'Live trading stays off until you turn it on; the paper account is always there.'],
              'Brightolio is software: it sends your orders to your broker and gives no personal investment advice. Your broker holds and protects your account.'),
@@ -243,6 +264,7 @@ files = {
  'privacy.html': doc('Privacy Policy', 'What Brightolio collects, why, and your choices.', PRIVACY),
  'risk.html': doc('Risk Disclosure', 'Important information about trading risk, backtests and automation.', RISK),
  'contact.html': doc('Contact & support', 'Get in touch with Brightolio support.', CONTACT),
+ 'about.html': doc('About Brightolio', 'What Brightolio is, how it earns money, and how to reach us.', ABOUT, dated=False),
  'status.html': doc('System status', 'Live status of the Brightolio website, trading connection, bots and messages.', STATUS, dated=False),
  'security.html': doc('Security', 'How Brightolio protects your account and data, and its audit status.', SECURITY),
  'features.html': doc('The platform', 'What Brightolio does: scanners, the order desk, options, the AI assistant, Reality Check, fund research, guardrails, your broker, leveraged ETF strategies and margin trading.', FEATURES, dated=False),

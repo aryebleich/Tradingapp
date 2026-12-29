@@ -1,7 +1,7 @@
 # The English homepage (HOME-03): short sections in plain words. The Yiddish page keeps its own text (home.index('yi')).
 # Keep it short: test/homepage.test.js counts the words and refuses the stock phrases people read as machine-written.
 import json, html, re
-from home import layout, ic, gbtn, ghbtn, pricing_parts, LANG, LIBRARY, RISK
+from home import layout, BROKERS_LINE, BROKERS_TEXT, ic, gbtn, ghbtn, pricing_parts, LANG, LIBRARY, RISK
 
 ANDROID = 'https://app.brightolio.com/download/android'
 
@@ -17,7 +17,7 @@ DO = [
 STEPS = [
  ('Sign up', 'Use Google, GitHub or your email. We don&rsquo;t ask for a card.'),
  ('Practice', 'You start with $100,000 of practice money at real market prices.'),
- ('Connect your broker', 'When you&rsquo;re ready, link Alpaca, Schwab, tastytrade, Tradier or TradeStation. Or stay on paper as long as you like.'),
+ ('Connect your broker', 'When you&rsquo;re ready, link the brokerage account you already have. Or stay on paper as long as you like.'),
 ]
 DIFFERENT = [
  ('eye', 'We don&rsquo;t promise returns', 'Most active strategies do worse than an index fund after costs. We show what a strategy lost as well as what it made.'),
@@ -32,7 +32,7 @@ TRUST = [
 FAQ = [
  ('Will I make money?', 'Nobody can promise that. Prices fall as well as rise, and most active strategies trail a plain index fund after costs. Start on paper and see how you do.'),
  ('Do I need a brokerage account?', 'Not to start. Every account comes with $100,000 of practice money. To trade real money, link a broker you already use or open an Alpaca account.'),
- ('Which brokers work?', 'Alpaca, Charles Schwab, tastytrade, Tradier and TradeStation.'),
+ ('Which brokers work?', BROKERS_TEXT),
  ('Is it free?', 'Starter is free for as long as you want it, and you can place your own live orders on it. Pro adds automatic trading on real accounts and higher limits.'),
  ('How does the trial work?', 'Pro is free for 14 days. Cancel before it ends and you pay nothing.'),
  ('Can I cancel any time?', 'Yes, in the app under <b>Manage billing</b>. You keep Pro until the end of the period you paid for.'),
@@ -71,7 +71,7 @@ def index_en():
     <div class="shot-tabs" role="tablist" aria-label="Screens" hidden><button type="button" role="tab" aria-selected="true" data-shot="0">Portfolio</button><button type="button" role="tab" aria-selected="false" data-shot="1">Scanner</button><button type="button" role="tab" aria-selected="false" data-shot="2">Orders</button></div>
     <figcaption>Illustrative paper-trading account<span class="shot-note" data-shot="1" hidden> · Leveraged ETFs are high risk and reset daily; never a safe holding.</span></figcaption></figure>
 </div>
-<div class="wrap"><div class="logos"><span>Works with <b>Alpaca</b> · <b>Schwab</b> · <b>tastytrade</b> · <b>Tradier</b> · <b>TradeStation</b></span></div></div>
+<div class="wrap"><div class="logos"><span>Works with <span data-brokers="line">{BROKERS_LINE}</span></span></div></div>
 </section>
 
 <section id="platform"><div class="wrap">
@@ -145,10 +145,10 @@ def index_en():
   <details class="matrix"><summary>Compare the plans</summary>
     <div class="mxwrap"><table><thead><tr><th scope="col">Feature</th>{heads}</tr></thead><tbody>{matrix}</tbody></table></div>
   </details>
-  <div class="credits">
+  <div class="credits" hidden>
     <div><h3>Need more credits?</h3>
       <p>Every plan includes credits each month for extras like AI messages past your daily limit, text alerts and phone calls. You can buy more, and those don&rsquo;t expire.</p></div>
-    <ul class="cpacks" dir="ltr"><li data-pack="c500"><b>500</b><span>credits</span><em>—</em></li><li class="hi" data-pack="c3000"><b>3,000</b><span>credits</span><em>—</em></li><li data-pack="c12000"><b>12,000</b><span>credits</span><em>—</em></li></ul>
+    <ul class="cpacks" dir="ltr"><li hidden data-pack="c500"><b>500</b><span>credits</span><em>—</em></li><li hidden class="hi" data-pack="c3000"><b>3,000</b><span>credits</span><em>—</em></li><li hidden data-pack="c12000"><b>12,000</b><span>credits</span><em>—</em></li></ul>
   </div>
   <div class="honest" id="cancel">
     <p><b>Brightolio is software, not a broker.</b> Your money and trades stay at your own brokerage.</p>
@@ -177,4 +177,4 @@ def index_en():
 <div class="stickycta"><a class="btn lg" data-app="#/register" href="app">Start free</a></div>
 '''
     return layout('Brightolio: trade and invest on your own brokerage account',
-                  'Trade stocks, ETFs, options and crypto on your own brokerage account, invest every month, and practice first with $100,000 of paper money.', body)
+                  'Trade stocks, ETFs, options and crypto on your own brokerage account, invest every month, and practice first with $100,000 of paper money.', body).replace('href="index.html#', 'href="#')
