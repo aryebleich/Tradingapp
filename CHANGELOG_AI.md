@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-29 · Claude · BOOKS-01: Business Books, only for the owner
+
+- **#/bizbooks** (My business → Business Books): sales, refunds, Stripe fees and payouts by month; an expense form with date, vendor, category, amount and receipt (photo or PDF); the owner's own money, kept apart from income; profit and loss by month; and two CSV files (a journal with QuickBooks Online's column names, and profit and loss).
+- **Stripe is only read.** Each movement of the Stripe balance is kept in `stripe_ledger`, and their sum is compared with the balance Stripe reports. A difference is shown on the page. Members' deposits are not counted as sales. Months follow the Stripe account's time zone.
+- **Access:** the server refuses signed-out visitors, members and other admins on every address. Receipts are private and never cached. CSV cells can't run as formulas. Saves carry a key, so a double press saves once.
+- **Fixed:** receipt photos could not be uploaded on Bank & receipts, because the security policy blocked the step that makes them smaller.
+- Tests: test/ownerbooks.test.js. Rollback: revert the commit (the table can stay).
+
 ## 2026-12-29 · Claude · LINK-01: Charts, Options, Trade and Positions lead to each other
 
 - **Next steps for the same symbol:** a thin row under the title of Charts, Trade, Options, Options lab and the analyzer: Chart, Trade, Option chain, Strategy builder, Analyze, Orders, Positions. It follows the chart when its symbol changes. Coins have no option links, and a section switched off in Admin has no link.

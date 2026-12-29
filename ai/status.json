@@ -41,6 +41,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-29 18:54",
         "task": "Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, \"Choose what this shows\" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native."
+      },
+      {
+        "id": "QBO-01",
+        "state": "active",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-29 20:23",
+        "task": "Owner request (2026-12-29): the owner's own QuickBooks by text and picture message on the existing Vonage number: receipt photo, free text reading on the server, a one-time code before each save, commands, a Pending receipts page. Done when the five test cases pass (good photo, blurry photo, duplicate, wrong sender, expired code) and real QuickBooks stays off until the owner turns it on"
       }
     ],
     "paused": [],
@@ -402,6 +411,15 @@
       }
     ],
     "done": [
+      {
+        "id": "BOOKS-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-29 20:23",
+        "task": "Owner request (2026-12-29): the owner-only Business Books page. Done when monthly Stripe sales, refunds, fees and payouts, expenses with receipts, owner contributions, profit and loss and the QuickBooks CSV work, totals match Stripe, and the server refuses everyone else"
+      },
       {
         "id": "LINK-01",
         "state": "done",
@@ -2999,6 +3017,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-29 20:23 UTC",
+      "assistant": "Claude",
+      "task": "BOOKS-01",
+      "state": "done",
+      "last_sha": "see git log (the BOOKS-01 commit on main).",
+      "changed": "src/business/ownerbooks.js (new, /api/biz/owner), public/pages/bizbooks.js (new, #/bizbooks), the stripe_ledger table, the My business menu, the Admin sections and the app's list of Admin pages. Receipt photos upload again on Bank & receipts: the site's security policy blocked the preview they were made smaller with.",
+      "checks": "npm test, clean-check, npm audit, and the page in a browser at 320, 390 and 1280 px, light and dark. Totals were compared with a Stripe stand-in, not with real sales.",
+      "blockers": "none. With a live Stripe key the page reads Stripe only while Stripe live is on in Admin, like every other call.",
+      "next_action": "QBO-01: read src/messaging/vonage.js, then build the receipt flow behind an Admin switch that starts off."
+    },
+    {
       "at": "2026-12-29 19:39 UTC",
       "assistant": "Claude",
       "task": "LINK-01",
@@ -3096,17 +3125,6 @@
       "checks": "Android unit tests (ReplayTest), 78 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
       "blockers": "none.",
       "next_action": "the website's account alerts and daily report (WATCH-01, public/watch-core.js and watchwords.js) as a native screen."
-    },
-    {
-      "at": "2026-12-29 17:35 UTC",
-      "assistant": "Claude",
-      "task": "NAV-02",
-      "state": "done",
-      "last_sha": "see git log (the NAV-02 commit on main).",
-      "changed": "the menu (public/app.js CORE and NAV, src/admin/sections.js): Charts and Options stand under Workspace.",
-      "checks": "npm test, clean-check, the menu on a phone and a desktop screen.",
-      "blockers": "none.",
-      "next_action": "PRO-11: compare C-03 to C-05 in docs/PRO_SPEC.md with public/chart.js and public/chart-core.js first."
     }
   ]
 }

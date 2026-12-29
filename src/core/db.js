@@ -1295,6 +1295,8 @@ const MIGRATIONS = [
   // them late or out of order); per-object state lets a late "subscription updated" be ignored after
   // the subscription was deleted; ledger.livemode keeps test-mode payments out of revenue reports
   // (NULL = written before this column existed, counted as live).
+  'CREATE TABLE IF NOT EXISTS stripe_ledger (id TEXT PRIMARY KEY, mode TEXT NOT NULL, created INTEGER NOT NULL, cat TEXT NOT NULL, currency TEXT NOT NULL, amount INTEGER NOT NULL, fee INTEGER NOT NULL, net INTEGER NOT NULL, source TEXT, deposit INTEGER NOT NULL DEFAULT 0)', // BOOKS-01
+  'CREATE INDEX IF NOT EXISTS ix_stripe_ledger_mode ON stripe_ledger (mode, created)',
   'CREATE TABLE IF NOT EXISTS stripe_events (id TEXT PRIMARY KEY, type TEXT NOT NULL, livemode INTEGER, created INTEGER, status TEXT NOT NULL, received_at INTEGER NOT NULL, done_at INTEGER)',
   'CREATE TABLE IF NOT EXISTS stripe_object_state (object_id TEXT PRIMARY KEY, last_created INTEGER NOT NULL, terminal INTEGER NOT NULL DEFAULT 0)',
   'ALTER TABLE ledger ADD COLUMN livemode INTEGER',

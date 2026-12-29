@@ -911,7 +911,7 @@ class AdminTest {
         assertEquals("Your first pet?", q?.question); assertEquals("Open Admin", q?.title)
         assertNull(AdminAsk.questionOf(ApiException("Forbidden", 403))); assertNull(AdminAsk.questionOf(ApiException("x", 400, JSONObject("""{"adminQuestion":{}}"""))))
         assertEquals(Screen.AdminUsers, Native.screenFor("/app#/admin-users")); assertEquals(Screen.Admin, Admin.screenOf("admin"))
-        assertEquals(36, Admin.GROUPS.sumOf { it.pages.size })
+        assertEquals(37, Admin.GROUPS.sumOf { it.pages.size })
     }
 }
 

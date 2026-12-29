@@ -754,3 +754,4 @@ Risk accepted: an order placed while the database is being copied could miss the
 - 2026-12-29 (PAY-05): embedded Checkout, not our own card form. Stripe keeps the card fields, 3D Secure, wallets, bank payments and promotion codes, and the webhook stays the one place that turns a plan on.
 - 2026-12-29 (PAY-06): when a switch cannot be paid, Stripe is told to leave the plan as it was (error_if_incomplete), so nobody ends up with an unpaid change.
 - 2026-12-29 (LINK-01): the shortcuts of Charts and Options show only while that section is open, and every other link is in the pages. The menu keeps its entries, names and order.
+- 2026-12-29 (BOOKS-01): Business Books uses the journal of Bookkeeping for expenses and contributions, and computes Stripe from its balance transactions instead of posting them. Income typed into Bookkeeping is shown beside the profit, not added, because it can be the same money. Disputes are taken off income.

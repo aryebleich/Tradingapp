@@ -880,6 +880,10 @@ dialog.search #sq { width: 100%; font-size: var(--t-in); padding: 12px 14px; }
 .sitem .mu { font-size: var(--t-sm); }
 /* Collapsible menu sections */
 #nav .navcore { padding-bottom: 8px; margin-bottom: 4px; border-bottom: 1px solid var(--line, rgba(127,127,127,.18)); }
+/* BOOKS-01 */
+.bb-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; } .bb-top h2 { margin: 0; }
+.bb-month { display: flex; align-items: center; gap: 6px; } .bb-month label { margin: 0; } .bb-month input { margin: 0; }
+.bb-check { margin: 12px 0 0; } .bb-top ~ .grid { margin-bottom: 16px; }
 /* LINK-01: the open section's own tools under its menu entry, and the next steps for a symbol under a page's title */
 #nav .navtools { margin: 0 6px 6px; padding-inline-start: 34px; }
 #nav .navtools a { display: flex; align-items: center; min-height: 32px; padding: 4px 10px; font-size: var(--t-sm); font-weight: 500; color: var(--mu); border-radius: var(--r-sm); }

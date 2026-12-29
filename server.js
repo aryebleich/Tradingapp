@@ -678,6 +678,7 @@ app.use('/api/altlive/k1', express.json({ limit: '6mb' })); // K-1 PDFs
 app.use('/api/watchlists', express.json({ limit: '1mb' })); // a list with its notes (A-08)
 app.use('/api/prefs/boards', express.json({ limit: '5mb' })); // the Workspace: any number of boards (WS-03)
 app.use('/api/biz/receipts', express.json({ limit: '4mb' })); // receipt photos
+app.use('/api/biz/owner/expenses', express.json({ limit: '4mb' })); // an expense with its receipt
 app.use('/api/biz/bank/import', express.json({ limit: '3mb' })); // bank CSV files
 app.use(express.json({ limit: '200kb' }));
 app.use(express.urlencoded({ extended: false, limit: '50kb' }));
@@ -1063,6 +1064,7 @@ api.use('/why', (req, res, next) => import('./src/trading/why.js').then(m => m.w
 api.use('/posstrategy', (req, res, next) => import('./src/trading/posstrategy.js').then(m => m.posStrategyRouter(req, res, next), next));
 // Optional features each user switches on in Settings (src/core/extras.js).
 api.use('/extras', (req, res, next) => import('./src/core/extras.js').then(m => m.extrasRouter(req, res, next), next));
+api.use('/biz/owner', (req, res, next) => import('./src/business/ownerbooks.js').then(m => m.ownerBooksRouter(req, res, next), next)); // BOOKS-01, owner only
 api.use('/biz', bizRouter);
 api.use('/scripts', scriptsRouter);
 api.use('/profiles', profilesRouter);
