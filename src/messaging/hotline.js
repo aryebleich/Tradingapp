@@ -230,7 +230,7 @@ export function registerHotline(app, { twilioOk, twiml }) {
   app.post('/twilio/voice/pin', step(async (req, res, o) => {
     const u = await caller(req); if (!u) return twiml(res, bye('Goodbye.'));
     const p = { ...req.query }, e = envOf(req, u), acct = acctOf(e);
-    const ok = rateLimit('ivrpin:' + u.id, 10, 3600e3) && verifySecret(String(req.body.Digits || ''), u.pin_hash);
+    const ok = rateLimit('ivrpin:' + u.id, 10, 3600e3) && await verifySecret(String(req.body.Digits || ''), u.pin_hash);
     if (!ok) {
       const tries = (+p.t || 0) + 1;
       await audit(u.id, 'hotline_pin_failed', { do: p.do, tries }, req.body.From);
@@ -334,11 +334,12 @@ export function registerHotline(app, { twilioOk, twiml }) {
     const phone = party(req), pin = String(req.body.Digits || ''), t = { v: req.query.v, x: req.query.x };
     if (!okToken(req, phone)) return twiml(res, bye('This call has expired. Please call us again. Goodbye.'));
     if (req.query.p !== hmac(`${phone}|pin|${pin}|${t.x}`)) return twiml(res, gather(`/twilio/voice/signup/pin${q(t)}`, 'The PINs did not match. Choose a 4-digit PIN.', { digits: 4, timeout: 15 }) + bye('Goodbye.'));
+    const pinHash = await hashSecret(pin); // before the check below: two calls at once must not both pass it
     if (await userByPhone(phone)) return twiml(res, bye('This number already has an account. Goodbye.'));
     // The account's sign-in is the phone number; the user can add an email later in the app.
     const id = await createUser({ email: `p${phone.replace(/\D/g, '')}.${randomToken(4).toLowerCase().replace(/[^a-z0-9]/g, '')}@phone.invalid`, from: 'call' });
     await run('UPDATE users SET phone = NULL WHERE phone = ? AND phone_verified = 0', phone);
-    await run('UPDATE users SET phone = ?, phone_verified = 1, pin_hash = ? WHERE id = ?', phone, hashSecret(pin), id);
+    await run('UPDATE users SET phone = ?, phone_verified = 1, pin_hash = ? WHERE id = ?', phone, pinHash, id);
     await audit(id, 'hotline_signup', { verified: /^outbound/.test(req.body.Direction || '') ? 'call-back' : 'caller-id' }, phone);
     twiml(res, gather(`/twilio/voice/signup/next${q(t)}`, 'Your free account is ready, with 100,000 dollars of paper money to practice with. Press 1 to go to the main menu. Press 2 if you would also like a text message with a link to the app. Press 0 to hang up.', { timeout: 10 }) + bye('Goodbye.'));
   }));

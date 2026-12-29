@@ -252,7 +252,7 @@ export const levTrioRouter = (() => {
   // A real account: the site's gate, the member's password, and the account must be one of theirs.
   r.post('/live', stepUpGuard, limit('live', 6, 60e3), wrap(async (req, res) => {
     if (!legalGate('liveStrategies')) throw bad('Real-money strategies are turned off for the site. The site owner turns them on in Admin.', 409);
-    if (!confirmsIdentity(req.user, req.body || {})) throw bad('Enter your password to trade real money.', 401);
+    if (!await confirmsIdentity(req.user, req.body || {})) throw bad('Enter your password to trade real money.', 401);
     const done = await paperDays(req.user.id);
     if (done < PAPER_DAYS) throw bad(`Run it on paper first: ${done} of ${PAPER_DAYS} finished paper days.`, 409);
     const account = String(req.body?.account || '');

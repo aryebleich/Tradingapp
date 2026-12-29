@@ -124,24 +124,6 @@
         "claimedBy": null,
         "updated": "2026-12-28 23:46",
         "task": "Item 42. Goals (home, education, retirement) tied to the S&P 500 plan, with the range of outcomes and no promised return. Done when a goal shows its monthly amount and range."
-      },
-      {
-        "id": "SEC-32",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": "2026-12-29 02:23",
-        "task": "Move from Node.js 22 to the current LTS line before 22 stops getting security fixes (April 2027): .node-version, Dockerfile, security/node-floor.json, engines, CI. Passkeys can then use quantum-safe ML-DSA keys where a device has them. Done when every test and the live site run on it and old passkeys still sign in."
-      },
-      {
-        "id": "SEC-33",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": "2026-12-29 02:23",
-        "task": "Raise the password hash cost (src/core/crypto.js: scrypt N=2^15, p=1) to OWASP's current minimum (p=3 at the same memory), off the main thread, and renew old hashes at the next sign-in. Done when old passwords still work and sign-in does not slow the leader process."
       }
     ],
     "blocked": [
@@ -382,6 +364,24 @@
         "claimedBy": "Claude",
         "updated": "2026-12-29 02:16",
         "task": "Owner request: Admin → Security chooses whether two-factor sign-in is optional (as today) or required for users, with who it applies to and how many days they get."
+      },
+      {
+        "id": "SEC-32",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-29 02:42",
+        "task": "Node.js 26 LTS on the server, in CI and in the dev container; 22 and 24 still allowed for local work. Quantum-safe passkeys where a device has them."
+      },
+      {
+        "id": "SEC-33",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-29 02:42",
+        "task": "Password hash at OWASP's minimum, off the main thread; old hashes renewed at sign-in; four timing holes around sign-in and phone codes closed."
       },
       {
         "id": "SEC-31",
@@ -2742,6 +2742,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-29 02:42 UTC",
+      "assistant": "Claude",
+      "task": "SEC-32, SEC-33",
+      "state": "done",
+      "last_sha": "see git log (the SEC-32 commit on main).",
+      "changed": ".node-version, Dockerfile, dev container; src/core/crypto.js and every caller of its password checks (now async), src/core/auth.js, server.js (phone code); test/password-hash.test.js; docs.",
+      "checks": "npm test on Node.js 26, clean-check; sign-in with old hashes, both kinds of passkey.",
+      "blockers": "none. Going back to a version before SEC-33 would stop renewed passwords from working: to undo, keep src/core/crypto.js and change only COST or the Node.js version.",
+      "next_action": "Codex reviews SEC-31 to SEC-33 (above all the awaited password checks)."
+    },
+    {
       "at": "2026-12-29 02:34 UTC",
       "assistant": "Claude",
       "task": "WS-03",
@@ -2839,17 +2850,6 @@
       "checks": "npm test, clean-check, the screen at 390, 768, 1280 and 1920 px, a wrong code and a right code.",
       "blockers": "none.",
       "next_action": "TREND-07: look back at a panel's rule over the last year, starting from runSpec in src/market/panels.js."
-    },
-    {
-      "at": "2026-12-28 19:05 UTC",
-      "assistant": "Codex",
-      "task": "MOBILE-28",
-      "state": "ready",
-      "last_sha": "98d6e364",
-      "changed": "see the commits",
-      "checks": "see the run",
-      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take MOBILE-28 from ai/task-mobile-28"
     }
   ]
 }

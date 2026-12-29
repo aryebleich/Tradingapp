@@ -243,7 +243,7 @@ export const aiTradingRouter = (() => {
     // Turning it on, or raising the limit, needs the password (or the email for accounts without one).
     const max = b.maxOrder === undefined ? cur.maxOrder : Math.round(+b.maxOrder);
     if (!(max >= 10 && max <= 1000000)) throw bad('Set a limit per order from $10 to $1,000,000');
-    if ((b.enabled && !cur.enabled) || max > cur.maxOrder) { if (!confirmsIdentity(req.user, b)) throw bad(req.user.password_set === 0 ? 'Type your email address to confirm' : 'Wrong password', 401); }
+    if ((b.enabled && !cur.enabled) || max > cur.maxOrder) { if (!await confirmsIdentity(req.user, b)) throw bad(req.user.password_set === 0 ? 'Type your email address to confirm' : 'Wrong password', 401); }
     const accounts = await liveAccounts(req.user.id), account = b.account === undefined ? cur.account : b.account || null;
     if (account && !accounts.some(a => a.id === account)) throw bad('That real-money account is not connected');
     const next = { enabled: b.enabled === undefined ? cur.enabled : !!b.enabled, maxOrder: max, account };

@@ -248,7 +248,7 @@ Choices and assumptions made without asking, with the reason. Trading-tools work
 
 | # | Decision | Reason |
 |---|---|---|
-| D-1 | Stack is Express 5, Node 22, libSQL, a vanilla-JS single-page app; users are retail traders and investors (equities, ETFs, options, crypto) on Alpaca accounts, with paper trading as the default. | Read from `package.json`, `server.js`, the menu and the brokerage code. |
+| D-1 | Stack is Express 5, Node 26 (22 until 2026-12-29), libSQL, a vanilla-JS single-page app; users are retail traders and investors (equities, ETFs, options, crypto) on Alpaca accounts, with paper trading as the default. | Read from `package.json`, `server.js`, the menu and the brokerage code. |
 | D-2 | "Staging" is the feature branch plus a separate staging service (DECISIONS D-6, release package). Nothing is merged to `main` (which deploys to production) and nothing is deployed. | There is no staging environment in the repository; `main` auto-deploys. |
 | D-3 | **No competitor comparison.** The gap table compares with the standard tool categories listed in the brief and names no competitor. | Rule 4: competitor claims must be verified against public sources and cited; public documentation could not be fetched from this environment, so the comparison is left out rather than guessed. |
 | D-4 | Built: position size, risk / reward with ATR stop, sector heatmap, two AI explainers. Not built: economic calendar (no release-dates data source; dates must not be invented), guardrails on the existing AI tools (they are existing features; changing them is outside "new tools" and needs review). | Highest-value gaps that need no new data source and touch no order, margin or account logic. |
@@ -735,3 +735,4 @@ Risk accepted: an order placed while the database is being copied could miss the
 - 2026-12-28 (TREND-07): a rule's past is always shown beside all days of the same stocks, never as a score or a "works" label.
 - 2026-12-29 (SEC-30): requiring two-factor applies first to users, not admins, so the switch can never lock the owner out; including admins stays a separate choice that needs an admin with a second factor.
 - 2026-12-29 (WS-03): Workspace boards have no limit a member meets; the server stops at 1,000 boards and 5 MB a save so one account can't fill the database. The map colors a short position by the price's move and says in its label what it meant for the member.
+- 2026-12-29 (SEC-32): Node.js 26 rather than 24, because 24 is already in maintenance and ends a year earlier (April 2028 against April 2029). 22 and 24 stay allowed for local work.

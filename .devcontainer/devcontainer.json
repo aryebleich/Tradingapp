@@ -1,6 +1,6 @@
 {
   "name": "Brightolio",
-  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:26",
   "postCreateCommand": "npm ci",
   "postAttachCommand": "npm run dev",
   "forwardPorts": [3000],

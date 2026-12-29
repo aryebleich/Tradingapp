@@ -19,8 +19,9 @@ test('engines, Docker and CI all follow the floor', () => {
   const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
   assert.equal(pkg.engines.node, enginesRange(floors()));
   assert.match(fs.readFileSync('.npmrc', 'utf8'), /^engine-strict=true$/m);
-  assert.equal(fs.readFileSync('.node-version', 'utf8').trim(), '22');
+  assert.equal(fs.readFileSync('.node-version', 'utf8').trim(), '26');
   const docker = fs.readFileSync('Dockerfile', 'utf8');
+  assert.match(docker, /^FROM node:26-slim$/m, 'the server runs the same line as CI');
   assert.match(docker, /ca-certificates/); assert.match(docker, /nodeStatus\(\)/);
   // Every file the image copies before `COPY . .` must exist (src/runtime-check.js moved to src/core/ and broke the build).
   for (const [, from] of docker.matchAll(/^COPY (\S+)(?: \S+)* \S+$/gm)) for (const f of from === 'package*.json' ? ['package.json'] : [from]) if (f !== '.') assert.ok(fs.existsSync(f), `Dockerfile copies ${f}, which does not exist`);

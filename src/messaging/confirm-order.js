@@ -35,7 +35,7 @@ export async function confirmByText(user, via, pin) {
   if (!w?.id || w.exp < now() || w.via !== via) return 'There is no order waiting. Send it again, for example BUY 5 AAPL WEBULL.';
   if (!rateLimit('textconfirm:' + user.id, 10, 3600e3)) { await setSetting(user.id, K, null); return 'Too many tries. That order was dropped. Place it in the app, or wait an hour.'; }
   if (!user.pin_hash) return 'Set a trading PIN first, in Settings > Phone.';
-  if (!pin || !verifySecret(pin, user.pin_hash)) return 'That needs your PIN: CONFIRM 1234 (with your own PIN). Nothing was sent.';
+  if (!pin || !await verifySecret(pin, user.pin_hash)) return 'That needs your PIN: CONFIRM 1234 (with your own PIN). Nothing was sent.';
   await setSetting(user.id, K, null);
   const r = (await sendPlan(user.id, w.id)).results[0];
   return r.ok ? `Sent: ${r.side.toUpperCase()} ${r.qty} ${r.symbol} at ${r.accountName}: ${r.status || 'accepted'}${r.price ? ` at ${usd(r.price)}` : ''}.` : `Not done: ${r.error}`;
