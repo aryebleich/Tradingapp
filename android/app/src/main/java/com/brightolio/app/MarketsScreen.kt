@@ -48,6 +48,7 @@ import androidx.compose.material.icons.outlined.Savings
 import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Speed
+import androidx.compose.material.icons.outlined.ViewQuilt
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.Receipt
@@ -98,6 +99,7 @@ private val TOOLS = listOf(
     Tool(Icons.Outlined.Receipt, "Taxes", "", Screen.Tax),
     Tool(Icons.Outlined.Checklist, "All 59 features", "", Screen.Features),
     Tool(Icons.Outlined.Radar, "Scanner", "", Screen.Scanner),
+    Tool(Icons.Outlined.ViewQuilt, "My panels", "", Screen.Panels),
     Tool(Icons.Outlined.Bolt, "AI signals", "", Screen.Signals),
     Tool(Icons.Outlined.NotificationsActive, "Alerts to trades", "/app#/signals"),
     Tool(Icons.Outlined.AutoGraph, "Strategies", "", Screen.Strategies),

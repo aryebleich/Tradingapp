@@ -1112,3 +1112,22 @@ class MarginRoomTest {
         assertNull(TwoStep.notice(JSONObject("{}")))
     }
 }
+
+class PanelsTest {
+    @Test fun readsPanelsAndLists() {
+        val p = Panels.panels(JSONObject("""{"panels":[{"id":"a","name":"N","text":"t","alert":true,"list":"Dow 30","rule":["RSI (14) at most 35"],"sort":"Lowest first by: RSI (14)","how":[{"name":"RSI (14)","calc":"x"}],"spec":{}}]}"""))
+        assertEquals(1, p.size); assertTrue(p[0].alert); assertEquals(listOf("RSI (14) at most 35"), p[0].rule); assertEquals("RSI (14)" to "x", p[0].how[0])
+        val r = Panels.result(JSONObject("""{"cols":["price","change","dollars","relVol","rsi"],"matches":30,"looked":60,"noData":2,"at":0,"rows":[{"symbol":"A","at":{"price":10,"change":-1.5,"dollars":2500,"relVol":2,"rsi":31.6}}],"source":"synthetic","risk":null}"""))
+        assertEquals("-1.50%", Panels.cell("change", r.rows[0].at["change"])); assertEquals("$2.5B", Panels.cell("dollars", 2500.0)); assertEquals("2.0×", Panels.cell("relVol", 2.0)); assertEquals("32", Panels.cell("rsi", 31.6))
+        assertNull(r.risk)
+        assertTrue(Panels.footer(r).startsWith("30 of 60 match, the first 1 shown; 2 without enough data. Prices from"))
+        assertTrue(Panels.footer(r).endsWith("(sample prices, not real, daily bars)."))
+    }
+    @Test fun readsTheLookBack() {
+        val l = Panels.look(JSONObject("""{"met":1200,"onDays":15,"days":251,"from":"2026-01-02","to":"2026-12-28","few":true,"source":"alpaca","ahead":[{"h":5,"rule":{"low":-4,"high":5.5,"mid":0.4,"avg":0.5,"up":54,"worst":-20,"best":30},"every":null}],"per":[{"symbol":"A","met":3,"of":250,"last":"2026-12-01"}],"limits":["x"]}"""))
+        assertEquals("Stocks on this list met the rule 1,200 times on 15 of 251 trading days, from Jan 2, 2026 to Dec 28, 2026.", Panels.lookSummary(l))
+        assertTrue(l.few); assertFalse(l.sample)
+        assertEquals("After the rule: 8 in 10 between -4.0% and +5.5%, the middle one +0.4%; rose 54% of the time", Panels.aheadLine("After the rule", l.ahead[0].rule))
+        assertEquals("All days: no results yet", Panels.aheadLine("All days", l.ahead[0].every))
+    }
+}

@@ -137,6 +137,7 @@ sealed interface Screen {
     data object AdminMoney : Screen
     data object Comms : Screen
     data object MarginRoom : Screen
+    data object Panels : Screen
     /** A page of the website inside the app, signed in (WebScreen.kt). */
     data class Web(val path: String) : Screen
 }
@@ -320,6 +321,7 @@ fun MainShell(app: AppState) {
                             Screen.AdminMoney -> AdminMoneyScreen()
                             Screen.Comms -> CommsScreen()
                             Screen.MarginRoom -> MarginRoomScreen()
+                            Screen.Panels -> PanelsScreen()
                             Screen.Accounts -> AccountsScreen()
                             is Screen.Research -> ResearchScreen(s.symbol)
                             is Screen.Analyze -> AnalyzeScreen(s.symbol)

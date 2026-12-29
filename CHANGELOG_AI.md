@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-29 · Claude · My panels in the Android app (Android 4.38)
+
+- Scheduled run. The website's panels from a sentence (TREND-05), their alerts (TREND-06) and the one-year look-back (TREND-07) are now native: PanelsScreen.kt on /api/scanners/panels.
+- Make a panel from a sentence or an example, check the rule (and the AI note when AI read it), Keep or Discard. Saved panels show their rule, the live list (refreshed every 90 seconds; a symbol opens its page), the alert switch, Move up or down and Remove (with a confirm). Look back a year shows how often the rule was met and the next 1, 5 and 20 trading days beside all days, each stock, and the limits, in the website's words. Leveraged lists carry their risk note. A panel never places or prepares an order.
+- Entry: Markets → My panels, and a button at the top of the Scanner. Rename stays on the website for now.
+- PanelsTest; shot 77.
+
 ## 2026-12-29 · Claude · PRO-09: watchlists, Workspace and sync (A-08 to A-10, U-07, U-08, P-06, MB-07, MB-09)
 
 - Watchlists: up to 1,000 lists in folders, up to 14 columns of the member's choice (price, change, volume, indicators, company figures, next earnings), sorting, six named color flags, notes. Rows and lists are dragged or moved with the arrow keys. Removing a symbol or deleting a list can be undone.

@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": "MOBILE-37",
       "state": "active",
-      "updated": "2026-12-29 13:42",
+      "updated": "2026-12-29 13:47",
       "lastSha": null,
-      "next": "Android session: MOBILE-37 (taken back from the Codex loop, which made no change). Next: the stock panels (TREND-05 to 07)",
+      "next": "Android session: MOBILE-37. 4.38: My panels (TREND-05 to 07); next the Workspace (WS-01)",
       "reset": null
     },
     {
@@ -39,7 +39,7 @@
         "priority": null,
         "suggested": "Claude",
         "claimedBy": "Claude",
-        "updated": "2026-12-29 13:42",
+        "updated": "2026-12-29 13:47",
         "task": "Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, \"Choose what this shows\" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native."
       }
     ],
@@ -2887,6 +2887,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-29 13:47 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-37",
+      "state": "active (My panels)",
+      "last_sha": "see git log (the Android 4.38 commit on main).",
+      "changed": "Android 4.38: PanelsScreen.kt (TREND-05, 06, 07: panels from a sentence, alerts, the one-year look-back); Markets → My panels and the Scanner.",
+      "checks": "Android unit tests (PanelsTest), 77 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
+      "blockers": "none.",
+      "next_action": "the website's Workspace (WS-01) in the app: read public/workspace*.js and bring its saved layouts and chart types to a native screen."
+    },
+    {
       "at": "2026-12-29 13:16 UTC",
       "assistant": "Claude",
       "task": "PRO-09",
@@ -2984,17 +2995,6 @@
       "checks": "npm test, clean-check, and timings in a browser with the processor slowed 4 times (PERFORMANCE.md). Not tried on a real low-end phone, or with a live price feed.",
       "blockers": "none.",
       "next_action": "PRO-03, starting with U-01 (one set of design tokens in public/theme.css, then the pages that still use their own sizes and colors)."
-    },
-    {
-      "at": "2026-12-29 03:14 UTC",
-      "assistant": "Claude",
-      "task": "PRO-01",
-      "state": "done",
-      "last_sha": "see git log (the PRO-01 commit on main).",
-      "changed": "public/app.js (sign-in pages stand alone), scripts/home.py, home_en.py, pages.py and the pages they write, public/site.js, public/site.css, src/admin/seo.js, src/market/stockpage.js, src/market/company-summaries.js (new), public/pages/admin-ops.js, .github/workflows/pages.yml (copies about.html).",
-      "checks": "npm test, clean-check and the phone flows passed; the local end-to-end run hit its time limit partway (its one real failure, Workspace 7 px too wide at 320 px, is fixed), so read the CI run. Pages checked at 360, 390 and 1280 px. The company summaries are not yet checked against each company's own pages, and each page says so.",
-      "blockers": "none. Owner, when ready (Admin → SEO → About, contact and brokers): who runs Brightolio, the company name, and the price chart switch, which needs a data license that covers public pages. Credit pack prices are in Admin → Prices.",
-      "next_action": "PRO-02, starting with P-02 (find and fix long tasks over 50 ms on the chart pages, public/ws-charts.js and public/pages/chart.js)."
     }
   ]
 }

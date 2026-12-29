@@ -295,6 +295,7 @@ class Shots {
     @Test fun comms() { Fake.comms = true; try { app(true) { it.open(Screen.Comms) }; rule.waitUntil(8000) { rule.onAllNodesWithText("New message").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("74-messages-and-calls") } finally { Fake.comms = false } }
     @Test fun marginRoom() { app(true) { it.open(Screen.MarginRoom) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Room left").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("75-margin-room") }
     @Test fun mfaSetup() { bare { MfaSetupScreen(JSONObject().put("hasPassword", true), {}, {}) }; rule.waitForIdle(); shot("76-two-factor-required") }
+    @Test fun panels() { app(true) { it.open(Screen.Panels) }; rule.waitUntil(8000) { rule.onAllNodesWithText("NVDA").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("77-panels") }
     @Test fun earn() { app(true) { it.open(Screen.Earn) }; rule.waitUntil(8000) { rule.onAllNodesWithText("How investing can earn money").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("65-how-to-earn") }
     @Test fun admin() { app(true) { it.open(Screen.Admin) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Monthly recurring").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("59-admin") }
     @Test fun adminUsers() { app(true) { it.open(Screen.AdminUsers) }; rule.waitUntil(8000) { rule.onAllNodesWithText("REAL PERSON").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("60-admin-users") }
@@ -353,6 +354,14 @@ object Fake {
             .put("earnings", JSONObject().put("available", true).put("next", JSONObject().put("date", "2027-01-29").put("when", "after the close").put("epsEstimate", 2.35).put("revenueEstimate", 1.24e11))
                 .put("score", JSONObject().put("summary", "Beat expectations in 4 of the last 4 quarters."))
                 .put("history", JSONArray().put(JSONObject().put("period", "Q4 2026").put("estimate", 1.6).put("eps", 1.64).put("surprisePct", 2.5)).put(JSONObject().put("period", "Q3 2026").put("estimate", 1.43).put("eps", 1.46).put("surprisePct", 2.1))))
+        path == "/scanners/panels" -> JSONObject().put("max", 12).put("maxAlerts", 3).put("panels", JSONArray().put(JSONObject().put("id", "p1").put("name", "Big movers on volume")
+            .put("text", "Stocks up over 3% on twice their usual volume").put("alert", true).put("list", "The most traded US stocks today")
+            .put("rule", JSONArray().put("Change today at least 3%").put("Volume against usual at least 2×")).put("sort", "Highest first by: Change today")
+            .put("how", JSONArray()).put("spec", JSONObject())))
+        path == "/scanners/panels/p1/list" -> JSONObject().put("result", JSONObject().put("cols", JSONArray().put("price").put("change").put("relVol"))
+            .put("matches", 2).put("looked", 60).put("noData", 0).put("at", 1766932200000L).put("source", "alpaca")
+            .put("rows", JSONArray().put(JSONObject().put("symbol", "NVDA").put("at", JSONObject().put("price", 141.2).put("change", 4.31).put("relVol", 2.4)))
+                .put(JSONObject().put("symbol", "PLTR").put("at", JSONObject().put("price", 78.05).put("change", 3.12).put("relVol", 2.1)))))
         path.startsWith("/invest/margin/room") -> JSONObject().put("account", "paper").put("live", false).put("estimated", true)
             .put("now", JSONObject().put("equity", 24800).put("required", 9120).put("room", 15680).put("usedPct", 37).put("loan", 6200).put("borrowed", true).put("fallPct", 41.2).put("level", "watch"))
             .put("low", JSONObject().put("room", 14210).put("at", 1766932200000L))
