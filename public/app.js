@@ -613,24 +613,22 @@ async function showUpgrade(feature) {
 // Pages of add-ons the user can switch off (Settings → Add-ons) leave the menu when off.
 const ADDON_PAGES = { brief: 'brief', taxpilot: 'taxPilot' };
 // The menu (U-02): Home and its few pages always show, then one group per job. A tool is in one group only.
-// Trade and Charts start open; the others open with their arrow. A group with a single page is a plain link.
+// Trading tools starts open; the others open with their arrow. A group with a single page is a plain link.
 const EVERYDAY = ['dashboard', 'trade', 'positions', 'orders', 'workspace']; // loaded first in the background
-const CORE = [['dashboard', 'Home'], ['start', 'Get started'], ['trade', 'Trade'], ['positions', 'Positions'], ['workspace', 'Workspace'], ['funding', 'Plans & billing']]; // always shown, never in a folded group (owner requests, NAV-01)
+const CORE = [['dashboard', 'Home'], ['start', 'Get started'], ['trade', 'Trade'], ['positions', 'Positions'], ['workspace', 'Workspace'], ['chart', 'Charts'], ['options', 'Options'], ['funding', 'Plans & billing']]; // always shown, never in a folded group (owner requests, NAV-01); every single page stands here, so only groups follow (NAV-02)
 // The owner's own business books (Admin only): payroll, invoices, bookkeeping and the rest.
 const BIZ_NAV = ['My business', [['business', 'Business dashboard'], ['invoices', 'Invoices & payments'], ['books', 'Bookkeeping'], ['bank', 'Bank & receipts'], ['inventory', 'Inventory'], ['payroll', 'Payroll'], ['bizreports', 'Financial reports']]];
 // The menu is organized by what members want to do (docs/archive/STRUCTURE_AUDIT.md). Pages that do one job
 // together are merged into one entry with tabs (HUBS below); every old address still works.
 const NAV = [
-  ['Trade', [['orders', 'Orders'], ['daytrader', 'Day trading hub'], ['active', 'Active trading desk'], ['short', 'Short selling'], ['tradetools', 'Planning tools'], ['text', 'Phone & text']]],
-  ['Charts', [['chart', 'Chart']]],
+  ['Trading tools', [['orders', 'Orders'], ['daytrader', 'Day trading hub'], ['active', 'Active trading desk'], ['short', 'Short selling'], ['tradetools', 'Planning tools'], ['text', 'Phone & text']]],
   ['Scan', [['scanner', 'Scanners'], ['markets', 'Market overview']]],
-  ['Options', [['options', 'Options']]],
   ['Research', [['analyze', 'Stock & fund analyzer'], ['research', 'Research & news'], ['ai', 'AI assistant'], ['calendar', 'Calendar & events']]],
   ['Automate', [['strategies', 'Strategies'], ['levtrio', 'Leveraged ETF trio'], ['bots', 'Bots'], ['signals', 'Alerts & signals'], ['schedule', 'Scheduled trades'], ['pairs', 'Pairs & stat arb'], ['marketplace', 'Marketplace'], ['developers', 'Developers']]],
   ['Invest', [['wealth', 'Investing toolkit'], ['portfolios', 'Portfolios'], ['invest', 'Futures, bonds & more'], ['values', 'Values investing'], ['spend', 'Invest as you spend'], ['retirement', 'Retirement & IRAs']]],
   ['Account', [['accounts', 'Accounts'], ['insights', 'Performance'], ['riskview', 'Risk'], ['tax', 'Taxes'], ['money', 'All my money'], ['referrals', 'Invite & earn'], ['learn', 'Learning center'], ['earn', 'How to earn'], ['security', 'Security & protection'], ['android', 'Android app'], ['inbox', 'Inbox'], ['settings', 'Settings']]],
 ];
-const navOpen = () => { try { return JSON.parse(localStorage.getItem('qp_nav_open2')) || ['Trade', 'Charts']; } catch { return ['Trade', 'Charts']; } };
+const navOpen = () => { try { return (JSON.parse(localStorage.getItem('qp_nav_open2')) || ['Trading tools']).map(g => (g === 'Trade' ? 'Trading tools' : g)); } catch { return ['Trading tools']; } }; // 'Trade' was this group's name before NAV-02
 // Merged pages: one menu entry, tabs across the pages that do the same job. The first tab is the
 // entry's own page (#/bots); the others live at #/<entry>/<tab> (#/bots/aibots), and their old
 // address (#/aibots) redirects there with its query string. Each tab is still its own page, so

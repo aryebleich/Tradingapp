@@ -403,6 +403,15 @@
     ],
     "done": [
       {
+        "id": "NAV-02",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-29 17:35",
+        "task": "Owner request (2026-12-29): Charts and Options in a better place in the menu, because they have no sub-sections. Done when the single pages stand together at the top and only groups follow, with a browser step, and it is live"
+      },
+      {
         "id": "MAIL-02",
         "state": "done",
         "priority": null,
@@ -2914,6 +2923,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-29 17:35 UTC",
+      "assistant": "Claude",
+      "task": "NAV-02",
+      "state": "done",
+      "last_sha": "see git log (the NAV-02 commit on main).",
+      "changed": "the menu (public/app.js CORE and NAV, src/admin/sections.js): Charts and Options stand under Workspace.",
+      "checks": "npm test, clean-check, the menu on a phone and a desktop screen.",
+      "blockers": "none.",
+      "next_action": "PRO-11: compare C-03 to C-05 in docs/PRO_SPEC.md with public/chart.js and public/chart-core.js first."
+    },
+    {
       "at": "2026-12-29 16:27 UTC",
       "assistant": "Claude",
       "task": "MAIL-02, NAV-01",
@@ -3011,17 +3031,6 @@
       "checks": "npm test, clean-check, the browser suite, every menu page at 360, 375, 390, 393, 414 and 740 px sideways, light and dark, and two new finger flows (the bar with the symbol; drawing, undo, turning the phone). All on simulated phones. Not tried: a real iPhone or Android phone, a real weak connection, live prices in market hours.",
       "blockers": "none. For the Android app: GET /api/alpaca/data/bars takes compact=1 (public/bars-pack.js has the format) and /api/alpaca/stream takes pace=slow; both are optional and the old answers are unchanged.",
       "next_action": "PRO-07, the scanner: compare its IDs in docs/PRO_SPEC.md with public/pages/scanner.js and src/market/ first."
-    },
-    {
-      "at": "2026-12-29 06:07 UTC",
-      "assistant": "Claude",
-      "task": "PRO-05",
-      "state": "done",
-      "last_sha": "see git log (the PRO-05 commit on main).",
-      "changed": "new public/order-core.js, orderkit.js, chart-orders.js, src/trading/ordercenter.js, protect.js, orderlog.js, src/market/halts.js; src/trading/paperorders.js (change in place, trailing stops, steps), risk.js, brokers.js, desk.js, src/routes/alpaca.js, server.js, and the trade, orders, positions, chart and risk pages.",
-      "checks": "npm test, clean-check, the browser suite, and the trade, orders, fills, chart and positions pages at 360, 390 and 1280 px, light and dark. Not tried: a real brokerage account (changes, partial fills, refusals), the exchanges' halt list with a real halt, a drag on a real phone.",
-      "blockers": "none. For the Android app: an order or a change whose limit is 10% or more through the market now answers 409 with needsConfirm: \"price\"; send it again with confirmPrice: true after asking the member. New reads: /api/orders/one, /orders/chart, /orders/fills; PATCH /api/paper/orders/:id changes an order.",
-      "next_action": "PRO-06, the mobile pass: compare its IDs in docs/PRO_SPEC.md with the pages at 360 px first."
     }
   ]
 }

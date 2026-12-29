@@ -11,21 +11,17 @@ import { rateLimit } from '../core/auth.js';
 const KEY = 'sections_off';
 // [group, [[entry, name, [[page, name], ...tabs]]]]. An entry without tabs is one page.
 export const SECTIONS = [
-  ['Home', [['dashboard', 'Home'], ['start', 'Get started'], ['trade', 'Trade'], ['positions', 'Positions'], ['workspace', 'Workspace', [['workspace', 'Workspace (several charts)'], ['watchlists', 'Watchlists']]], ['funding', 'Plans & billing'], ['extras', 'My tools']]],
-  ['Trade', [
+  ['Home', [['dashboard', 'Home'], ['start', 'Get started'], ['trade', 'Trade'], ['positions', 'Positions'], ['workspace', 'Workspace', [['workspace', 'Workspace (several charts)'], ['watchlists', 'Watchlists']]], ['chart', 'Charts', [['chart', 'Chart'], ['marketreplay', 'Market replay']]], ['options', 'Options', [['options', 'Options desk'], ['optionslab', 'Options lab']]], ['funding', 'Plans & billing'], ['extras', 'My tools']]],
+  ['Trading tools', [
     ['orders', 'Orders'],
     ['daytrader', 'Day trading hub'],
     ['active', 'Active trading desk'],
     ['short', 'Short selling'],
     ['tradetools', 'Planning tools'],
     ['text', 'Phone & text', [['text', 'Text commands'], ['hotline', 'Phone hotline']]]]],
-  ['Charts', [
-    ['chart', 'Chart', [['chart', 'Chart'], ['marketreplay', 'Market replay']]]]],
   ['Scan', [
     ['scanner', 'Scanners', [['scanner', 'Scanner'], ['leaders', 'New leaders'], ['valuescan', 'Growth at a price'], ['divscan', 'Dividends'], ['momentum', 'Momentum ranking']]],
     ['markets', 'Market overview']]],
-  ['Options', [
-    ['options', 'Options', [['options', 'Options desk'], ['optionslab', 'Options lab']]]]],
   ['Research', [
     ['analyze', 'Stock & fund analyzer', [['analyze', 'Stock & fund analyzer'], ['earnings', 'Earnings vs expectations'], ['compare', 'Compare stocks']]],
     ['research', 'Research & news', [['research', 'Plain-language research'], ['news', 'News & sentiment'], ['intel', 'Market intelligence'], ['regime', 'Market regime'], ['institutions', 'Institutional portfolios'], ['insiders', 'Insider trades'], ['congress', 'Congressional trades'], ['categories', 'Companies by category'], ['rates', 'Rates vs stocks']]],

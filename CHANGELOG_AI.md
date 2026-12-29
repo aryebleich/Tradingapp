@@ -4,6 +4,10 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-29 · Claude · NAV-02: Charts and Options in a better place in the menu
+
+- Charts and Options have no pages folded under them, yet stood between the folding groups. They now stand at the top, right after Workspace. Below the line come only groups: Trading tools (it was called Trade, like the page above it), Scan, Research, Automate, Invest, Account. Every page and address stays the same. Rollback: revert the commit.
+
 ## 2026-12-29 · Claude · MAIL-02 and NAV-01: Admin → Email, and a menu that always shows Trade, Positions and Workspace
 
 - Admin → Email (new page): write to one person, or to a group (all, paying, trial, free, joined lately, admins). A preview with the number of people comes first; if that number changed, nothing is sent and it asks to look again. Send yourself a test, start from a template, save your own.
