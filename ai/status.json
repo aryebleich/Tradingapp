@@ -41,15 +41,6 @@
         "claimedBy": "Claude",
         "updated": "2026-12-29 18:54",
         "task": "Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, \"Choose what this shows\" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native."
-      },
-      {
-        "id": "QBO-01",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-29 20:23",
-        "task": "Owner request (2026-12-29): the owner's own QuickBooks by text and picture message on the existing Vonage number: receipt photo, free text reading on the server, a one-time code before each save, commands, a Pending receipts page. Done when the five test cases pass (good photo, blurry photo, duplicate, wrong sender, expired code) and real QuickBooks stays off until the owner turns it on"
       }
     ],
     "paused": [],
@@ -411,6 +402,15 @@
       }
     ],
     "done": [
+      {
+        "id": "QBO-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-29 20:44",
+        "task": "Owner request (2026-12-29): the owner's own QuickBooks by text and picture message on the existing Vonage number: receipt photo, free text reading on the server, a one-time code before each save, commands, a Pending receipts page. Done when the five test cases pass (good photo, blurry photo, duplicate, wrong sender, expired code) and real QuickBooks stays off until the owner turns it on"
+      },
       {
         "id": "BOOKS-01",
         "state": "done",
@@ -3011,11 +3011,26 @@
       "task": "Copy Stripe's publishable key (dashboard.stripe.com/apikeys, it starts with pk_live_) into Admin → Keys → STRIPE_PUBLISHABLE_KEY. It is a public key. With it, members pay inside Brightolio (PAY-05); without it Stripe's page opens"
     },
     {
+      "id": "OWN-22",
+      "task": "QuickBooks by text (QBO-01): (1) in Admin → Keys save OWNER_PHONE, VONAGE_SIGNATURE_SECRET, BOOKS_QBO_CLIENT_ID and BOOKS_QBO_CLIENT_SECRET (the development keys of the Intuit app); (2) in the Vonage application turn on Enhanced Inbound Media Security; (3) open Business → Pending receipts, press Check the number, then Connect QuickBooks and pick a sandbox company; (4) text a receipt. Real QuickBooks stays off until you turn it on there"
+    },
+    {
       "id": "OWN-15",
       "task": "Automatic Play uploads work since 2026-12-24 (PLAY-02): the first release reached internal testing. Left, optional: delete the unused GitHub secret PLAY_SERVICE_ACCOUNT_JSON and its key in Google Cloud."
     }
   ],
   "handoffs": [
+    {
+      "at": "2026-12-29 20:44 UTC",
+      "assistant": "Claude",
+      "task": "QBO-01",
+      "state": "done",
+      "last_sha": "see git log (the QBO-01 commit on main).",
+      "changed": "src/business/textbooks.js (the flow, codes, commands and page routes), receiptread.js (Tesseract), ownerqbo.js (the owner's own QuickBooks), src/messaging/vonage.js (hands the owner's messages over; the webhook address did not change), public/pages/bizpending.js, the book_texts table, Dockerfile (tesseract-ocr), four new key names.",
+      "checks": "npm test with stand-ins for Vonage and QuickBooks (good photo, blurry photo, duplicate, wrong sender, expired code), real Tesseract on made-up receipts, clean-check, npm audit, and the page at 320, 390 and 1280 px. Not run: the real Vonage number and Intuit's own sandbox, because their keys are not saved yet.",
+      "blockers": "OWN-22 (the owner's keys).",
+      "next_action": "PRO-11: compare C-03 to C-05 in docs/PRO_SPEC.md with public/chart.js and public/chart-core.js, then build what is missing."
+    },
     {
       "at": "2026-12-29 20:23 UTC",
       "assistant": "Claude",
@@ -3114,17 +3129,6 @@
       "checks": "npm test, clean-check, npm audit, the browser and phone suites, the pages at 320, 390 and 1280 px and in dark mode, against stand-ins for Tradier and SnapTrade. Not tried with a real broker account.",
       "blockers": "none. Android session: GET /api/accounts?all=1 can carry isDefault: true; CatalogScreen.kt has the new name \"My brokers\". The app's own Brokers screen was not touched.",
       "next_action": "PRO-11: compare C-03 to C-05 in docs/PRO_SPEC.md with public/chart.js and public/chart-core.js first."
-    },
-    {
-      "at": "2026-12-29 17:47 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-37",
-      "state": "active (Market replay)",
-      "last_sha": "see git log (the Android 4.39 commit on main).",
-      "changed": "Android 4.39: ReplayScreen.kt (REPLAY-01 practice on a past day with pretend money); Markets → Market replay.",
-      "checks": "Android unit tests (ReplayTest), 78 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
-      "blockers": "none.",
-      "next_action": "the website's account alerts and daily report (WATCH-01, public/watch-core.js and watchwords.js) as a native screen."
     }
   ]
 }

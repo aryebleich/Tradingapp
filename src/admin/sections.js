@@ -56,7 +56,7 @@ export const SECTIONS = [
     ['android', 'Android app'],
     ['inbox', 'Inbox'],
     ['settings', 'Settings']]],
-  ['My business', [['business', 'Business dashboard'], ['bizbooks', 'Business Books'], ['invoices', 'Invoices & payments'], ['books', 'Bookkeeping'], ['bank', 'Bank & receipts'], ['inventory', 'Inventory'], ['payroll', 'Payroll'], ['bizreports', 'Financial reports']]],
+  ['My business', [['business', 'Business dashboard'], ['bizbooks', 'Business Books'], ['bizpending', 'Pending receipts'], ['invoices', 'Invoices & payments'], ['books', 'Bookkeeping'], ['bank', 'Bank & receipts'], ['inventory', 'Inventory'], ['payroll', 'Payroll'], ['bizreports', 'Financial reports']]],
 ];
 // Always on: nobody can be locked out, and the promise on the site holds (cancel in Plans & billing,
 // delete your data in Settings, lock the account in Security).

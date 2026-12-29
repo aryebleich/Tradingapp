@@ -105,25 +105,25 @@ const amountOf = v => { const n = E.r2(String(v ?? '').replace(/[$,\s]/g, '')); 
 const dateOf = v => { if (!realDate(v)) throw bad('Give the date.'); if (v > new Date(Date.now() + 864e5).toISOString().slice(0, 10) || v < '2000-01-01') throw bad('That date is not possible.'); return v; };
 const text = (v, n) => String(v ?? '').replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, n);
 const SIGNS = { 'image/jpeg': b => b[0] === 0xff && b[1] === 0xd8, 'image/png': b => b.subarray(1, 4).toString('latin1') === 'PNG', 'image/webp': b => b.subarray(8, 12).toString('latin1') === 'WEBP', 'application/pdf': b => b.subarray(0, 5).toString('latin1') === '%PDF-' };
-export function cleanReceipt(v) {
-  if (!v) return null; if (String(v).length > 3.6e6) throw bad('The receipt is too large (up to about 2.5 MB).');
+export function cleanReceipt(v, max = 3.6e6) {
+  if (!v) return null; if (String(v).length > max) throw bad('The receipt is too large (up to about 2.5 MB).');
   const m = /^data:([a-z/]+);base64,([A-Za-z0-9+/]+={0,2})$/.exec(String(v)); if (!m || !SIGNS[m[1]]?.(Buffer.from(m[2].slice(0, 64), 'base64'))) throw bad('The receipt must be a photo (JPEG, PNG, WebP) or a PDF.');
   return String(v);
 }
 const entriesOf = async userId => (await list(userId, 'entry'));
-const viewOf = (e, name) => ({ id: e.id, date: e.date, vendor: e.vendor || e.memo, category: e.lines.find(l => l.debit)?.account, categoryName: name(e.lines.find(l => l.debit)?.account), amount: e.total, from: e.paidFrom || 'bank', note: e.note || '', receipt: e.receipt || null });
+const viewOf = (e, name) => ({ id: e.id, date: e.date, vendor: e.vendor || e.memo, category: e.lines.find(l => l.debit)?.account, categoryName: name(e.lines.find(l => l.debit)?.account), amount: e.total, from: e.paidFrom || 'bank', note: e.note || '', receipt: e.receipt || null, inQuickBooks: e.qbo?.env === 'production' });
 
 /** One expense in the journal: its category up, and what paid for it down. Paid with the owner's own money, it is also a contribution. */
-export async function saveExpense(userId, b, id = null) {
+export async function saveExpense(userId, b, id = null, extra = null) { // extra: set by the server only (a text, textbooks.js)
   const accts = await accounts(userId), cat = accts.find(a => a.code === String(b.category) && a.type === 'expense'); if (!cat) throw bad('Pick a category.');
   const vendor = text(b.vendor, 80); if (!vendor) throw bad('Who was paid?');
-  const amount = amountOf(b.amount), date = dateOf(b.date), paidFrom = Object.hasOwn(FROM, b.from) ? b.from : 'bank', image = cleanReceipt(b.receipt), key = text(b.key, 60) || null;
+  const amount = amountOf(b.amount), date = dateOf(b.date), paidFrom = Object.hasOwn(FROM, b.from) ? b.from : 'bank', image = cleanReceipt(b.receipt, extra ? 12e6 : undefined), key = text(b.key, 60) || null;
   const before = id ? await get(userId, 'entry', id) : null; if (id && before?.source !== 'expense') throw bad('No such expense', 404);
   if (!id && key) { const same = (await entriesOf(userId)).find(e => e.source === 'expense' && e.key === key); if (same) return same; } // the button was pressed twice
   const e = E.checkEntry({ date, memo: vendor, source: 'expense', lines: [{ account: cat.code, debit: amount }, { account: FROM[paidFrom][1] || await contributionAccount(userId), credit: amount }] }, await accounts(userId));
   let receipt = before?.receipt || null;
   if (image) { const r = { vendor, date, total: amount, tax: 0, category: cat.code, read: false, image, bank: null }; receipt = (await put(userId, 'receipt', r, receipt)).id; }
-  return put(userId, 'entry', { ...e, vendor, paidFrom, note: text(b.note, 200), receipt, key: before?.key || key, at: before?.at || now() }, id);
+  return put(userId, 'entry', { ...e, vendor, paidFrom, note: text(b.note, 200), receipt, key: before?.key || key, at: before?.at || now(), ...(before?.via ? { via: before.via } : {}), ...(before?.qbo ? { qbo: before.qbo } : {}), ...extra }, id);
 }
 export async function saveContribution(userId, b) {
   const amount = amountOf(b.amount), date = dateOf(b.date), key = text(b.key, 60) || null;
@@ -174,7 +174,7 @@ export async function journalCsv(userId, from, to) {
   const d = await monthly(userId, from, to), accts = await accounts(userId), kind = Object.fromEntries(accts.map(a => [a.code, a])), today = dayIn(d.tz), rows = [JOURNAL_HEAD], names = new Set();
   const push = (no, date, account, dr, cr, about, name = '') => { names.add(account); rows.push([no, us(date), account, dr || '', cr || '', about, name]); };
   for (const m of d.months) for (const [a, dr, cr, t] of stripeLines(m.stripe, m.month)) push(`ST-${m.month}`, lastDay(m.month) < today ? lastDay(m.month) : today, a, dr, cr, t, 'Stripe');
-  const mine = (await entriesOf(userId)).filter(e => e.date >= from + '-01' && e.date <= lastDay(to) && (e.source === 'contribution' || e.lines.some(l => kind[l.account]?.type === 'expense'))).sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
+  const mine = (await entriesOf(userId)).filter(e => e.date >= from + '-01' && e.date <= lastDay(to) && e.qbo?.env !== 'production' && (e.source === 'contribution' || e.lines.some(l => kind[l.account]?.type === 'expense'))).sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
   for (const e of mine) for (const l of e.lines) push(`BF-${e.id}`, e.date, kind[l.account]?.name || l.account, l.debit, l.credit, [e.memo, e.note].filter(Boolean).join(' · '), e.vendor || '');
   return { csv: csv(rows), accounts: [...names] };
 }
@@ -192,6 +192,7 @@ const range = q => { const from = MONTH.test(q.from || '') ? q.from : null, to =
 export const ownerBooksRouter = (() => {
   const r = express.Router(); r.use(requireUser, requireAdmin, requireOwner);
   r.use((req, res, next) => { res.set('Cache-Control', 'private, no-store'); next(); });
+  r.use('/texts', (req, res, next) => import('./textbooks.js').then(m => m.textBooksRouter(req, res, next), next)); // QBO-01
   const U = req => req.user.id;
   r.get('/', async (req, res) => {
     const tz = await timezone(), today = dayIn(tz), month = MONTH.test(req.query.month || '') && req.query.month <= today.slice(0, 7) && req.query.month >= '2015-01' ? req.query.month : today.slice(0, 7);

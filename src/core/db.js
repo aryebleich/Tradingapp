@@ -1297,6 +1297,8 @@ const MIGRATIONS = [
   // (NULL = written before this column existed, counted as live).
   'CREATE TABLE IF NOT EXISTS stripe_ledger (id TEXT PRIMARY KEY, mode TEXT NOT NULL, created INTEGER NOT NULL, cat TEXT NOT NULL, currency TEXT NOT NULL, amount INTEGER NOT NULL, fee INTEGER NOT NULL, net INTEGER NOT NULL, source TEXT, deposit INTEGER NOT NULL DEFAULT 0)', // BOOKS-01
   'CREATE INDEX IF NOT EXISTS ix_stripe_ledger_mode ON stripe_ledger (mode, created)',
+  'CREATE TABLE IF NOT EXISTS book_texts (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, uuid TEXT NOT NULL UNIQUE, kind TEXT NOT NULL, status TEXT NOT NULL, media TEXT, image TEXT, hash TEXT, data TEXT, code_hash TEXT, code_exp INTEGER, entry_id INTEGER, tries INTEGER NOT NULL DEFAULT 0, reply_failed INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL, updated INTEGER NOT NULL)', // QBO-01
+  'CREATE INDEX IF NOT EXISTS ix_book_texts_user ON book_texts (user_id, status)',
   'CREATE TABLE IF NOT EXISTS stripe_events (id TEXT PRIMARY KEY, type TEXT NOT NULL, livemode INTEGER, created INTEGER, status TEXT NOT NULL, received_at INTEGER NOT NULL, done_at INTEGER)',
   'CREATE TABLE IF NOT EXISTS stripe_object_state (object_id TEXT PRIMARY KEY, last_created INTEGER NOT NULL, terminal INTEGER NOT NULL DEFAULT 0)',
   'ALTER TABLE ledger ADD COLUMN livemode INTEGER',

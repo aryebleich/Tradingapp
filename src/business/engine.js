@@ -194,7 +194,7 @@ export function nacha({ company, payments, effectiveDate, fileId = 'A', now = ne
 // ---------- bank ----------
 export const RULES = [
   [/\b(stripe|square|paypal)\b.*(payout|transfer)|\bdeposit\b|\bpayout\b/i, '4000'], [/\brent\b|\blease\b/i, '6200'],
-  [/electric|\bgas\b|water|con ?ed|pg&e|utility|comcast|verizon|at&t|t-mobile|internet/i, '6300'],
+  [/electric|\bgas\b|water|con ?ed|pg&e|utility|comcast|verizon|vonage|telnyx|at&t|t-mobile|internet/i, '6300'],
   [/google|microsoft|adobe|aws|amazon web|github|slack|zoom|notion|dropbox|openai|anthropic|figma|shopify|quickbooks|software|subscription/i, '6400'],
   [/facebook|meta ads|google ads|linkedin|advert|marketing/i, '6500'], [/staples|office depot|supplies|printer|ink/i, '6600'],
   [/airline|delta|united|american air|uber|lyft|hotel|airbnb|marriott|hilton|amtrak|travel/i, '6700'], [/restaurant|cafe|coffee|starbucks|doordash|grubhub|meal|pizza|bar\b/i, '6800'],

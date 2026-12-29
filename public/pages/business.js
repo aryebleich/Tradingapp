@@ -4,10 +4,10 @@ let H;
 export function registerBusiness(routes, helpers) {
   H = helpers;
   routes.currencies = view => { view.innerHTML = `<div class="pagehead"><div><h1>Currencies</h1><p class="mu" style="margin:4px 0 0">Convert between currencies at today's or a past date's reference rate, for buying shares on other markets or moving money abroad.</p></div></div>${fxCard()}`; wireFx(view); };
-  for (const [k, tab] of [['business', 'overview'], ['invoices', 'invoices'], ['books', 'books'], ['bank', 'bank'], ['inventory', 'inventory'], ['payroll', 'payroll'], ['bizreports', 'reports'], ['bizbooks', 'owner']]) routes[k] = (view, q) => business(view, q.get('tab') || tab);
+  for (const [k, tab] of [['business', 'overview'], ['invoices', 'invoices'], ['books', 'books'], ['bank', 'bank'], ['inventory', 'inventory'], ['payroll', 'payroll'], ['bizreports', 'reports'], ['bizbooks', 'owner'], ['bizpending', 'pending']]) routes[k] = (view, q) => business(view, q.get('tab') || tab);
 }
 
-const TABS = [['overview', 'Dashboard', 'business'], ['invoices', 'Invoices', 'invoices'], ['owner', 'Business Books', 'bizbooks'], ['books', 'Bookkeeping', 'books'], ['bank', 'Bank & receipts', 'bank'], ['inventory', 'Inventory', 'inventory'], ['payroll', 'Payroll', 'payroll'], ['reports', 'Reports', 'bizreports'], ['settings', 'Settings', 'business?tab=settings']];
+const TABS = [['overview', 'Dashboard', 'business'], ['invoices', 'Invoices', 'invoices'], ['owner', 'Business Books', 'bizbooks'], ['pending', 'Pending receipts', 'bizpending'], ['books', 'Bookkeeping', 'books'], ['bank', 'Bank & receipts', 'bank'], ['inventory', 'Inventory', 'inventory'], ['payroll', 'Payroll', 'payroll'], ['reports', 'Reports', 'bizreports'], ['settings', 'Settings', 'business?tab=settings']];
 const B = (p, o) => H.api('/biz' + p, o);
 const today = () => new Date().toISOString().slice(0, 10);
 const tile = (k, v, c = '', sub = '') => `<div class="stat"><span>${k}</span><b class="${c}">${v}</b>${sub ? `<small class="mu">${sub}</small>` : ''}</div>`;
@@ -23,6 +23,7 @@ async function business(view, tab) {
     <div class="chips viewtabs">${TABS.map(([k, t, href]) => `<a href="#/${href}"><button type="button" class="${k === tab ? 'on' : ''}">${t}</button></a>`).join('')}</div><div id="bizBody"><p class="mu">Loading…</p></div>`;
   const body = H.$('#bizBody', view);
   if (tab === 'owner') return (await import('./bizbooks.js')).bizBooks(H, body, shrink);
+  if (tab === 'pending') return (await import('./bizpending.js')).bizPending(H, body);
   await ({ overview, invoices, books, bank, inventory, payroll, reports, settings }[tab] || overview)(body, s);
 }
 

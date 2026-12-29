@@ -787,6 +787,9 @@ app.get('/oauth/google-drive/callback', auth.sessionMiddleware, auth.requireUser
   } catch (e) { res.redirect('/app#/admin-readme?drive=' + encodeURIComponent(e.message)); }
 });
 
+app.get('/api/qbo/callback', auth.sessionMiddleware, auth.requireUser, auth.requireAdmin, async (req, res, next) => { // the owner's own books (QBO-01)
+  try { const { requireOwner } = await import('./src/business/ownerbooks.js'); await requireOwner(req, res, async () => (await import('./src/business/textbooks.js')).qboCallback(req, res)); } catch (e) { next(e); }
+});
 app.get('/oauth/akoya/callback', auth.sessionMiddleware, akoyaCallback); // AKO-01
 // QuickBooks Online (Taxes → bookkeeping): connect, then come back to the tax page.
 app.get('/oauth/quickbooks/callback', auth.sessionMiddleware, auth.requireUser, async (req, res) => {
@@ -2088,6 +2091,7 @@ if (isMain) {
   stopStockCardWarmup = startStockCardWarmup(isActiveHost);
   if (!replica()) (await import('./src/admin/backup.js')).startBackups(); // the backup server's copy is replaced every 30 minutes
   startKeepWarm();
+  setInterval(() => { if (isActiveHost()) import('./src/business/textbooks.js').then(m => m.sweep()).catch(() => {}); }, 5 * 60e3).unref(); // receipts a restart left unread (QBO-01)
   stopKyc = startKycEvents();
   // Dividends (DIV-01): one sync a minute after start, and the optional live activity stream.
   setTimeout(() => { if (isActiveHost()) import('./src/wealth/divtrack.js').then(m => m.syncAll({ via: 'startup' })).catch(e => console.warn('[dividends] startup sync', e.message)); }, 60e3).unref();

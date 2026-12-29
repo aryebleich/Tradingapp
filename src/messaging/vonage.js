@@ -36,7 +36,10 @@ export function appToken(id, key, t = now()) {
   const b = o => Buffer.from(JSON.stringify(o)).toString('base64url'), s = Math.floor(t / 1000), head = `${b({ alg: 'RS256', typ: 'JWT' })}.${b({ application_id: id, iat: s, exp: s + 300, jti: crypto.randomUUID() })}`;
   return `${head}.${crypto.sign('RSA-SHA256', Buffer.from(head), key).toString('base64url')}`;
 }
-const keys = () => ({ app: secret('VONAGE_APPLICATION_ID').trim(), pem: secret('VONAGE_PRIVATE_KEY'), key: secret('VONAGE_API_KEY').trim(), pass: secret('VONAGE_API_SECRET').trim(), from: normalizePhone(secret('VONAGE_FROM_NUMBER')) });
+const keys = () => ({ app: secret('VONAGE_APPLICATION_ID').trim(), pem: secret('VONAGE_PRIVATE_KEY'), key: secret('VONAGE_API_KEY').trim(), pass: secret('VONAGE_API_SECRET').trim(), from: normalizePhone(secret('VONAGE_FROM_NUMBER') || secret('VONAGE_NUMBER')) });
+export const inboundUrl = () => publicUrl().replace(/\/$/, '') + '/api/vonage/inbound';
+/** The sign-in for a picture's address when the application is used (Enhanced Inbound Media Security needs it). */
+export const mediaAuth = () => { const k = keys(); return k.app && k.pem.trim() ? signIn(k) : null; };
 export const missing = () => {
   const k = keys(), pair = k.key && k.pass, app = k.app && k.pem.trim();
   return [...(pair || app ? [] : [!k.app && 'VONAGE_APPLICATION_ID', !k.pem.trim() && 'VONAGE_PRIVATE_KEY']), !E164.test(k.from) && 'VONAGE_FROM_NUMBER'].filter(Boolean);
@@ -110,7 +113,9 @@ async function noteStatus(id, status, reason = null, userId = null) {
 }
 const REPLIES = { stop: 'Brightolio: you will get no more texts from us. Reply START to turn them back on.', start: 'Brightolio: texts are back on. Msg & data rates may apply. Reply HELP for help, STOP to opt out.', help: () => `Brightolio account updates by text. Message frequency varies. Msg & data rates may apply. Help: ${publicUrl()}/contact. Reply STOP to opt out.` };
 async function inbound(b) {
-  const from = '+' + digits(String(b.from || '')); if (!E164.test(from) || from === keys().from || b.message_type !== 'text') return;
+  const from = '+' + digits(String(b.from || '')); if (!E164.test(from) || from === keys().from) return;
+  if (await (await import('../business/textbooks.js')).take(from, b)) return; // the owner's receipts and book commands (QBO-01)
+  if (b.message_type !== 'text') return;
   const word = (await import('../sms-voice/core.js')).keywordOf(b.text); const L = await import('./textline.js');
   if (!word || word === 'help') { if (autoReply() && !missing().length) { answer(L, from, b); return; } if (!word) return; } // replies off: anything else is not read
   if (word === 'help' && await L.optedOut(from)) return; // after STOP, silence until START
@@ -140,6 +145,11 @@ async function reply(L, from, b) {
   } };
   const r = await L.receiveLineSms({ from, to: keys().from, text: String(b.text || '').slice(0, 500) }, line);
   userId = r.userId || null; for (const f of r.after) await f();
+}
+/** One answer to the owner's phone about their books (QBO-01). False when it can't go out: switched off, STOP, or the daily limit. */
+export async function ownerText(words) {
+  const to = normalizePhone(secret('OWNER_PHONE')); if (!isOn() || missing().length || !E164.test(to) || (await (await import('./textline.js')).optedOut(to)) || !(await takeReply())) return false;
+  await text(to, simple(words), 1000); return true;
 }
 export function mountVonageHooks(app) { // before the JSON parser: the signature covers the exact bytes
   const raw = express.raw({ type: () => true, limit: '64kb' });

@@ -4,6 +4,16 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-29 · Claude · QBO-01: the owner's books by text and picture message
+
+- **Receipts:** the owner texts a photo to the existing Vonage number. It is saved encrypted at once, read on this server with Tesseract, and the answer shows vendor, amount, date and category with a one-time code. YES saves it in Business Books and in the connected QuickBooks, with the photo. EDIT changes it (and sends a new code); NO deletes the photo.
+- **Commands:** SPENT, PROFIT, EXPENSES (also with a month), LAST 5, UNDO, BOOKS. STOP, START and HELP work as before. Members' texting and Telnyx are unchanged.
+- **Safety:** only the owner's phone; Vonage's signature on every message; a new random code for each save, good once and for 10 minutes; five wrong codes close them all. Nothing a text says can pay, transfer or change a setting: the QuickBooks client can only read accounts and vendors, add a vendor, add or delete an expense and attach a photo.
+- **Never twice:** repeated webhooks are dropped, the same photo or receipt is held back, saves are keyed, and QuickBooks gets the same request number on a retry.
+- **#/bizpending** (Pending receipts): approve, change or drop what is waiting, send what QuickBooks missed, check what the number can do and what it is linked to (read only), connect QuickBooks, and see what happened.
+- **Real QuickBooks starts off.** It needs BOOKS_QBO_ENV=production and the switch on that page. Expenses already in the real QuickBooks are left out of the CSV.
+- Tests: test/textbooks.test.js. Rollback: revert the commit, or turn texts off on the page.
+
 ## 2026-12-29 · Claude · BOOKS-01: Business Books, only for the owner
 
 - **#/bizbooks** (My business → Business Books): sales, refunds, Stripe fees and payouts by month; an expense form with date, vendor, category, amount and receipt (photo or PDF); the owner's own money, kept apart from income; profit and loss by month; and two CSV files (a journal with QuickBooks Online's column names, and profit and loss).
