@@ -59,6 +59,7 @@ fun ActivityScreen(pad: PaddingValues) {
     val scope = rememberCoroutineScope()
     var tab by rememberSaveable { mutableStateOf(ActTab.Positions) }
     val acct = rememberLoaded("pos", app.account, app.version, everyMs = 30_000, cache = "account:${app.account}") { Repo.account(app.account) }
+    WatchHeld(acct, app.account) // POS-07: a closed position leaves the list at once
     val live = rememberLive(if (tab == ActTab.Positions) acct.data?.positions?.map { it.symbol }.orEmpty() else emptyList())
     val pos = rememberPositionsState()
     val orders = rememberLoaded(app.account, app.version, everyMs = 20_000, cache = "orders:${app.account}") { Repo.orders(app.account) }

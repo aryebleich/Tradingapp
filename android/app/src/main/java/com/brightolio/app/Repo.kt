@@ -143,3 +143,51 @@ fun <T> rememberLoaded(vararg keys: Any?, everyMs: Long = 0, cache: String? = nu
     }
     return l
 }
+
+/**
+ * POS-07 in the app: a closed position leaves the lists at once, however it was closed (the website, a bot, the
+ * broker). GET /api/positions/held answers which symbols each account still holds. Only rows that were on screen
+ * before the question are dropped (a position bought meanwhile stays), and an account that didn't answer never
+ * loses a row. After a drop the account is read again, so cash and totals follow.
+ */
+object Held {
+    fun norm(s: String) = s.replace("/", "").uppercase()
+    /** The symbols the account holds, or null when it didn't answer (or the answer is not one we know). */
+    fun parse(d: JSONObject, account: String): Set<String>? {
+        val a = d.optJSONObject("accounts")?.optJSONObject(account) ?: return null
+        if (a.optBoolean("error")) return null
+        val h = a.optJSONObject("held") ?: return null
+        return h.keys().asSequence().filter { (h.optDouble(it, 0.0)) != 0.0 }.map(::norm).toSet()
+    }
+    /** How long to wait before the next question: the server's every, at least 2 seconds. */
+    fun every(d: JSONObject): Long = d.optLong("every", 4000L).coerceIn(2000L, 60_000L)
+    fun gone(before: List<String>, held: Set<String>): Set<String> = before.map(::norm).filter { it !in held }.toSet()
+    /** The wait after a failed question: long when the server doesn't have it yet or asks us to slow down. */
+    fun backoff(status: Int?): Long = when (status) { 404 -> 120_000L; 429 -> 60_000L; else -> 15_000L }
+}
+
+@Composable
+fun WatchHeld(acct: Loaded<Account>, account: String) {
+    val owner = LocalLifecycleOwner.current
+    LaunchedEffect(acct, account, owner) {
+        owner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            var wait = 3000L
+            while (true) {
+                delay(wait)
+                val before = acct.data?.positions?.map { it.symbol }.orEmpty()
+                if (before.isEmpty()) { wait = 5000L; continue }
+                val d = try { Api.obj("/positions/held?accounts=" + URLEncoder.encode(account, "UTF-8")) }
+                    catch (e: CancellationException) { throw e }
+                    catch (e: ApiException) { wait = Held.backoff(e.status); continue }
+                    catch (e: Exception) { wait = Held.backoff(null); continue }
+                wait = Held.every(d)
+                val held = Held.parse(d, account) ?: continue
+                val gone = Held.gone(before, held)
+                if (gone.isNotEmpty()) {
+                    acct.data?.let { a -> acct.data = a.copy(positions = a.positions.filter { Held.norm(it.symbol) !in gone }) }
+                    acct.refresh()
+                }
+            }
+        }
+    }
+}
