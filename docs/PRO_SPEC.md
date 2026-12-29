@@ -1,0 +1,239 @@
+# Pro feature checklist
+
+The owner's request of 2026-12-29: bring every feature below up to a professional level, and fix the website first. The detailed text for each ID is in the owner's spec document; this file tracks progress by the same IDs.
+
+**Rules for every item:** improve what exists instead of adding a second copy; paper first; licensed data, brokers and real money stay behind Admin switches that start off; delayed or modeled data is labeled; works at 360 px and on desktop, by keyboard and in dark mode; hypothetical results say so; tests before a push.
+
+**Status words:** to check (not compared with the code yet), partly (exists, not up to the spec), done, waiting (needs a data license or the owner).
+
+**Build order:** the PRO rows in [AI_HANDOFF.md](../AI_HANDOFF.md), step by step.
+
+## Engineering standards
+
+| ID | Feature | Status | Notes |
+| --- | --- | --- | --- |
+| R-01 | Reliability | to check | |
+| R-02 | Performance | to check | |
+| R-03 | Security | to check | |
+| R-04 | Transparency | to check | |
+| R-05 | Testing | to check | |
+| R-06 | Graceful failure | to check | |
+| R-07 | Scalability | to check | |
+| R-08 | Accessibility | to check | |
+
+## Website fixes
+
+| ID | Feature | Status | Notes |
+| --- | --- | --- | --- |
+| W-01 | Clean sign-up and sign-in pages | to check | |
+| W-02 | Credit pack prices | to check | |
+| W-03 | Phone menu and smooth scrolling | to check | |
+| W-04 | Show content right away | to check | |
+| W-05 | About page and contact details | to check | |
+| W-06 | Honest broker labels | to check | |
+| W-07 | Better company pages | to check | |
+
+## Charts and technical analysis
+
+| ID | Feature | Status | Notes |
+| --- | --- | --- | --- |
+| C-01 | Real-time interactive charts | to check | |
+| C-02 | Advanced candlestick charts | to check | |
+| C-03 | Heikin-Ashi charts | to check | |
+| C-04 | Renko charts | to check | |
+| C-05 | Point-and-figure charts | to check | |
+| C-06 | Line, area and bar charts | to check | |
+| C-07 | Multiple chart layouts | to check | |
+| C-08 | Multi-timeframe analysis | to check | |
+| C-09 | Indicator library | to check | |
+| C-10 | Custom indicator creation | to check | |
+| C-11 | Moving averages | to check | |
+| C-12 | RSI | to check | |
+| C-13 | MACD | to check | |
+| C-14 | Bollinger Bands | to check | |
+| C-15 | Fibonacci retracement tools | to check | |
+| C-16 | Fibonacci extension tools | to check | |
+| C-17 | Support and resistance detection | to check | |
+| C-18 | Trendline drawing tools | to check | |
+| C-19 | Volume profile charts | to check | |
+| C-20 | Price pattern recognition | to check | |
+
+## Stock scanning and discovery
+
+| ID | Feature | Status | Notes |
+| --- | --- | --- | --- |
+| S-01 | Advanced stock screener | to check | |
+| S-02 | Real-time stock scanner | to check | |
+| S-03 | Custom scanning conditions | to check | |
+| S-04 | Unusual volume scanner | to check | |
+| S-05 | Unusual options activity scanner | to check | |
+| S-06 | Gap-up and gap-down scanner | to check | |
+| S-07 | Premarket stock scanner | to check | |
+| S-08 | After-hours stock scanner | to check | |
+| S-09 | Breakout stock scanner | to check | |
+| S-10 | Oversold and overbought scanner | to check | |
+| S-11 | High-volatility stock scanner | to check | |
+| S-12 | Penny stock scanner | to check | |
+| S-13 | Dividend stock scanner | to check | |
+| S-14 | Fundamental stock scanner | to check | |
+| S-15 | Technical indicator-based scanner | to check | |
+| S-16 | Options liquidity scanner | to check | |
+| S-17 | High-short-interest scanner | to check | |
+| S-18 | New 52-week highs and lows scanner | to check | |
+| S-19 | Custom saved scanning strategies | to check | |
+| S-20 | Automatic scan alerts | to check | |
+
+## Options trading
+
+| ID | Feature | Status | Notes |
+| --- | --- | --- | --- |
+| O-01 | Full options chain | to check | |
+| O-02 | Calls and puts analysis | to check | |
+| O-03 | Options Greeks | to check | |
+| O-04 | Implied volatility analysis | to check | |
+| O-05 | Historical volatility analysis | to check | |
+| O-06 | Options probability calculator | to check | |
+| O-07 | Options profit-and-loss calculator | to check | |
+| O-08 | Options strategy builder | to check | |
+| O-09 | Covered call | to check | |
+| O-10 | Cash-secured put | to check | |
+| O-11 | Iron condor | to check | |
+| O-12 | Iron butterfly | to check | |
+| O-13 | Bull call spreads | to check | |
+| O-14 | Bear put spreads | to check | |
+| O-15 | Calendar spreads | to check | |
+| O-16 | Diagonal spreads | to check | |
+| O-17 | Straddles and strangles | to check | |
+| O-18 | Options risk profile visualization | to check | |
+| O-19 | Options backtesting | to check | |
+| O-20 | Options rolling and adjustment tools | to check | |
+
+## Trading execution and order management
+
+| ID | Feature | Status | Notes |
+| --- | --- | --- | --- |
+| E-01 | Market orders | to check | |
+| E-02 | Limit orders | to check | |
+| E-03 | Stop orders | to check | |
+| E-04 | Stop-limit orders | to check | |
+| E-05 | Trailing stop orders | to check | |
+| E-06 | Bracket orders | to check | |
+| E-07 | OCO orders | to check | |
+| E-08 | Conditional orders | to check | |
+| E-09 | Multi-leg options orders | to check | |
+| E-10 | One-click trading | to check | |
+| E-11 | Price ladder | to check | |
+| E-12 | Price-walking limit orders | to check | |
+| E-13 | Pre-market trading | to check | |
+| E-14 | After-hours trading | to check | |
+| E-15 | Order modification and cancellation | to check | |
+| E-16 | Real-time order status | to check | |
+| E-17 | Trade execution history | to check | |
+| E-18 | Advanced order templates | to check | |
+| E-19 | Position entry and exit visualization | to check | |
+| E-20 | Automatic trade execution | to check | |
+
+## Market intelligence and research
+
+| ID | Feature | Status | Notes |
+| --- | --- | --- | --- |
+| M-01 | Real-time market news | to check | |
+| M-02 | Live financial news streaming | to check | |
+| M-03 | Economic calendar | to check | |
+| M-04 | Earnings calendar | to check | |
+| M-05 | Dividend calendar | to check | |
+| M-06 | Analyst upgrades and downgrades | to check | |
+| M-07 | Institutional block trade alerts | to check | |
+| M-08 | Market breadth indicators | to check | |
+| M-09 | Level II market data | to check | |
+| M-10 | Time and sales | to check | |
+
+## Automation, simulation and customization
+
+| ID | Feature | Status | Notes |
+| --- | --- | --- | --- |
+| A-01 | Brightolio scripting language | to check | |
+| A-02 | Custom trading indicators | to check | |
+| A-03 | Custom automated scanning algorithms | to check | |
+| A-04 | Strategy backtesting | to check | |
+| A-05 | Paper trading simulator | to check | |
+| A-06 | Virtual portfolio tracking | to check | |
+| A-07 | Historical strategy performance analysis | to check | |
+| A-08 | Customizable watchlists | to check | |
+| A-09 | Customizable trading workspace | to check | |
+| A-10 | Cross-device synchronization | to check | |
+
+## Performance and speed
+
+| ID | Feature | Status | Notes |
+| --- | --- | --- | --- |
+| P-01 | Instant startup | to check | |
+| P-02 | Freeze prevention | to check | |
+| P-03 | Real-time data streaming | to check | |
+| P-04 | Fast multi-chart loading | to check | |
+| P-05 | Low resource use | to check | |
+| P-06 | Instant workspace switching | to check | |
+| P-07 | Fast order submission | to check | |
+| P-08 | Instant execution feedback | to check | |
+| P-09 | Fast options chains | to check | |
+| P-10 | Indicator optimization | to check | |
+
+## Interface and experience
+
+| ID | Feature | Status | Notes |
+| --- | --- | --- | --- |
+| U-01 | Modern interface | to check | |
+| U-02 | Simplified navigation | to check | |
+| U-03 | Beginner mode | to check | |
+| U-04 | Universal search | to check | |
+| U-05 | One-click actions | to check | |
+| U-06 | Smart order entry | to check | |
+| U-07 | Flexible workspace | to check | |
+| U-08 | Window management | to check | |
+| U-09 | Readable interface | to check | |
+| U-10 | Unified experience | to check | |
+
+## Charting improvements
+
+| ID | Feature | Status | Notes |
+| --- | --- | --- | --- |
+| CH-01 | Instant chart configuration | to check | |
+| CH-02 | Reliable drawing tools | to check | |
+| CH-03 | Smart trendlines | to check | |
+| CH-04 | Complete chart customization | to check | |
+| CH-05 | Instant chart rendering | to check | |
+| CH-06 | Synchronized charts | to check | |
+| CH-07 | Easy indicator configuration | to check | |
+| CH-08 | No-code indicator builder | to check | |
+| CH-09 | Advanced time intervals | to check | |
+| CH-10 | Historical analysis and replay | to check | |
+
+## Trading execution improvements
+
+| ID | Feature | Status | Notes |
+| --- | --- | --- | --- |
+| X-01 | Custom hotkeys | to check | |
+| X-02 | Automatic position sizing | to check | |
+| X-03 | Visual options builder | to check | |
+| X-04 | Easy order modification | to check | |
+| X-05 | Advanced automation | to check | |
+| X-06 | Transparent order status | to check | |
+| X-07 | Volatility protection | to check | |
+| X-08 | Execution quality analytics | to check | |
+| X-09 | One-click position closing | to check | |
+| X-10 | Custom order templates | to check | |
+
+## Mobile app
+
+| ID | Feature | Status | Notes |
+| --- | --- | --- | --- |
+| MB-01 | Professional mobile charts | to check | |
+| MB-02 | Touch-friendly drawing | to check | |
+| MB-03 | Adaptive interface | to check | |
+| MB-04 | Advanced mobile options chain | to check | |
+| MB-05 | Consistent updates | to check | |
+| MB-06 | Fast mobile charts | to check | |
+| MB-07 | Mobile workspace customization | to check | |
+| MB-08 | Unified navigation | to check | |
+| MB-09 | Flexible mobile interface | to check | |
+| MB-10 | Cross-platform feature parity | to check | |
