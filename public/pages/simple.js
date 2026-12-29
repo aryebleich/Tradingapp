@@ -1,6 +1,7 @@
 // Trade, Positions and Orders for the practice account and the brokerages other than Alpaca
 // (Schwab, tastytrade, Tradier, TradeStation). The account is the one chosen in the side panel;
 // Alpaca accounts get the full screens in trading.js.
+import { chartLink } from '../symlinks.js';
 import * as OK from '../orderkit.js';
 import * as OD from './orderdesk.js';
 import * as FX from '../fx.js';
@@ -63,7 +64,7 @@ export async function positions(view, q, H) {
   };
   PB.mountHistory(H, H.$('#posHist', view), a.history || []);
   const mopts = { key: 'qp_pos_view', cash: +a.cash || 0, file: 'positions-' + account, bind: wire,
-    actions: p => a.viewOnly ? `<span class="pill viewonly">View only</span> ${PG.detailBtn(H, p.symbol)}` : `${PG.detailBtn(H, p.symbol)} ${OK.quickBtn(p.symbol, 'Trade')} <button class="small ghost" data-close="${H.esc(p.symbol)}" data-qty="${p.qtyAvailable}">Close</button> <button class="small ghost" data-later="${H.esc(p.symbol)}" data-qty="${p.qty}">Close later</button>` };
+    actions: p => a.viewOnly ? `<span class="pill viewonly">View only</span> ${PG.detailBtn(H, p.symbol)} ${chartLink(p.symbol)}` : `${PG.detailBtn(H, p.symbol)} ${chartLink(p.symbol)} ${OK.quickBtn(p.symbol, 'Trade')} <button class="small ghost" data-close="${H.esc(p.symbol)}" data-qty="${p.qtyAvailable}">Close</button> <button class="small ghost" data-later="${H.esc(p.symbol)}" data-qty="${p.qty}">Close later</button>` };
   // After a close: the Total box from the rows that are left and the account's new cash.
   const totals = async left => {
     const x = await H.api('/account?light=1&account=' + encodeURIComponent(account)).catch(() => null), box = H.$('.posbox', view); if (!x || !box) return;

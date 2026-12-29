@@ -74,7 +74,9 @@ export function startMock() {
       if (!p) return { __status: 404, message: 'position does not exist' };
       const qty = query.qty ? +query.qty : query.percentage ? +p.qty * query.percentage / 100 : +p.qty;
       p.qty = String(+p.qty - qty); if (+p.qty <= 0) b.positions = b.positions.filter(x => x !== p);
-      return { id: id('ord'), symbol: p.symbol, side: 'sell', qty: String(qty), status: 'accepted' };
+      // The order of a close can be looked up afterwards, like at Alpaca (the app follows it until it fills, POS-08).
+      const o = { id: id('ord'), symbol: p.symbol, side: 'sell', type: 'market', time_in_force: 'day', order_class: '', qty: String(qty), filled_qty: String(qty), filled_avg_price: p.current_price, submitted_at: new Date().toISOString(), status: 'filled' }; b.orders.unshift(o);
+      return { ...o, status: 'accepted' };
     }
     if (path === '/watchlists' && method === 'GET') return b.watchlists;
     if (path === '/watchlists' && method === 'POST') { const w = { id: id('wl'), name: body.name, assets: (body.symbols || []).map(symbol => ({ symbol })) }; b.watchlists.push(w); return w; }

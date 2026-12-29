@@ -264,6 +264,11 @@ console.log('Desktop (1360x900)');
   });
   await step('calendar & events', async () => { await p.goto(B + '/app#/calendar'); await p.waitForSelector('text=Early close'); await p.waitForSelector('text=dividend'); });
   await step('menu: trade, positions and workspace always shown', async () => { await p.goto(B + '/app#/dashboard'); for (const k of ['trade', 'positions', 'workspace', 'brokers', 'chart', 'options']) await p.waitForSelector(`#nav .navcore a[href="#/${k}"]`); if (await p.isVisible('#nav .navcore a[href="#/earn"]')) throw new Error('How to earn is at the top of the menu'); await p.waitForSelector('#nav .grpbody a[href="#/earn"]', { state: 'attached' }); }); // NAV-01
+  await step('a symbol goes from the chart to its trade, options and builder pages', async () => { // LINK-01
+    await p.goto(B + '/app#/chart?symbol=KO'); await p.waitForSelector('.symsteps a[href="#/trade?symbol=KO"]'); await p.waitForSelector('#nav .navtools a[aria-current]');
+    await p.click('.symsteps a:has-text("Strategy builder")'); await p.waitForFunction(() => document.querySelector('#und')?.value === 'KO');
+    await p.waitForSelector('.symsteps a:has-text("Option chain")'); await p.click('.symsteps a:has-text("Trade")'); await p.waitForSelector('.symsteps a[href="#/chart?symbol=KO"]');
+  });
   await step('email choices', async () => { await p.goto(B + '/app#/settings'); await p.waitForSelector('#mailChoices [data-mc=alerts]'); await p.click('#mailChoices [data-mc=alerts]'); await p.waitForSelector('#mailChoices .mcmsg.ok'); await p.click('#mailChoices [data-mc=alerts]'); await p.waitForSelector('#mailChoices .mcmsg.ok'); });
   await step('admin: every owner page is in the menu and opens', async () => {
     for (const [k, h] of [['admin', 'Funnel'], ['admin-users', 'Changing a plan here'], ['admin-money', 'Payment processors'], ['admin-support', 'Support inbox'], ['admin-setup', 'Alpaca Broker API']]) {

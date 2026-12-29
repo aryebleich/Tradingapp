@@ -12,11 +12,11 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 402 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 403 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
-| 1. Professional trading terminal | 48 | 7 | 0 |
+| 1. Professional trading terminal | 49 | 7 | 0 |
 | 2. Brightolio AI | 19 | 1 | 0 |
 | 3. Advanced market scanners | 18 | 6 | 0 |
 | 4. Automated trading ecosystem | 20 | 4 | 0 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 402 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 26 | 8 | 1 |
-| **All** | **255** | **107** | **40** |
+| **All** | **256** | **107** | **40** |
 
 ### The 20 biggest gaps
 
@@ -123,6 +123,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | T-52 | Linked brokers, part 2 (SNAP-02): stop and stop-limit orders, AI bots that prepare orders the member confirms, a notice when a waiting order ends (each behind its own switch, off); view-only accounts and positions marked everywhere, without trade buttons; the broker sign-in in a browser tab in the Android app | done | src/ai/ownbots.js, src/ext/snaptrade.js, src/ai/aibots.js, public/pages/simple.js, public/pages/allbrokers.js, /api/aibots, table snap_watch, test/snaptrade2.test.js | — | AutoTrade | Pro | member | 4/2 |
 | T-55 | Closed positions leave every positions list right away, however they were closed (POS-08) | done | src/trading/held.js (GET /api/positions/held), public/held-watch.js, watchPositions in public/app.js; Positions, All brokers, Home, Trade, All accounts, Every broker, Active desk, My options, Workspace; test/held.test.js; the app: Repo.kt WatchHeld | — | Terminal | Free | — | 4/2 |
 | T-54 | Brokers (BROK-01): a card for every broker with its state and what it supports, balances and last answer, the account that opens first, a broker picker on Trade, Positions and Orders, and all brokers in one list | done | src/ext/brokerhub.js, public/pages/brokers.js, public/pages/brokerbar.js (#/brokers), /api/broker-hub, table broker_health, test/brokerhub.test.js | — | Terminal | Free | — | 4/2 |
+| T-56 | Next steps for a symbol (LINK-01): links between chart, ticket, option chain, strategy builder, analyzer, orders and positions, the open section's tools under its menu entry, and Chart and Trade buttons in rows | done | public/symlinks.js, public/app.js, test/symlinks.test.js | — | Terminal | Free | — | 4/1 |
 | T-53 | Workspace: map of my positions, what I hold, gain and loss, account value, eight more charts, any number of boards (WS-03) | done | public/ws-panels.js, public/ws-core.js, public/ws-charts.js, public/pages/workspace.js; test/workspace.test.js | Saved Scanner panels, order lines, sharing a layout (WS-02) | Terminal | Pro | — | 4/2 |
 
 ## 2. Brightolio AI

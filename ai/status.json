@@ -46,15 +46,6 @@
     "paused": [],
     "ready": [
       {
-        "id": "LINK-01",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": "2026-12-29 18:33",
-        "task": "Owner request (2026-12-29, \"Integrate sections as needed\"): shortcuts inside Charts and Options, and links between chart, ticket, option chain, strategy builder, orders and positions, without a longer menu. Done when each of those pages leads to the next step for the same symbol, at 360 px too; with tests"
-      },
-      {
         "id": "MOBILE-28",
         "state": "ready",
         "priority": null,
@@ -411,6 +402,15 @@
       }
     ],
     "done": [
+      {
+        "id": "LINK-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-29 19:39",
+        "task": "Owner request (2026-12-29, \"Integrate sections as needed\"): shortcuts inside Charts and Options, and links between chart, ticket, option chain, strategy builder, orders and positions, without a longer menu. Done when each of those pages leads to the next step for the same symbol, at 360 px too; with tests"
+      },
       {
         "id": "PAY-05",
         "state": "done",
@@ -2999,6 +2999,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-29 19:39 UTC",
+      "assistant": "Claude",
+      "task": "LINK-01",
+      "state": "done",
+      "last_sha": "see git log (the LINK-01 commit on main).",
+      "changed": "public/symlinks.js (new: the row of next steps for a symbol, and the open section's tools under its menu entry), public/app.js, public/pages/optionslab.js (its tabs keep the symbol), trading.js, simple.js and scan.js (Chart and Trade buttons in the rows). No menu entry was added, moved or renamed.",
+      "checks": "npm test, clean-check, npm audit, the browser and phone suites, and the pages at 320, 360 and 1280 px.",
+      "blockers": "none.",
+      "next_action": "PRO-11: compare C-03 to C-05 in docs/PRO_SPEC.md with public/chart.js and public/chart-core.js, then build what is missing."
+    },
+    {
       "at": "2026-12-29 19:12 UTC",
       "assistant": "Claude",
       "task": "PAY-05, PAY-06",
@@ -3095,17 +3106,6 @@
       "changed": "the menu (public/app.js CORE and NAV, src/admin/sections.js): Charts and Options stand under Workspace.",
       "checks": "npm test, clean-check, the menu on a phone and a desktop screen.",
       "blockers": "none.",
-      "next_action": "PRO-11: compare C-03 to C-05 in docs/PRO_SPEC.md with public/chart.js and public/chart-core.js first."
-    },
-    {
-      "at": "2026-12-29 16:27 UTC",
-      "assistant": "Claude",
-      "task": "MAIL-02, NAV-01",
-      "state": "done",
-      "last_sha": "see git log (the MAIL-02 commit on main).",
-      "changed": "new src/messaging/email-write.js and public/pages/mailwrite.js (#/admin-email); group sending in email.js (runNews); comms.js says when an email can't be sent; the menu (public/app.js CORE and NAV, src/admin/sections.js), the phone bar (app.html, tabbar.js).",
-      "checks": "npm test, clean-check, npm audit, the browser suite, the phone suite, and the new page at 320, 360, 390 and 1280 px. Against a stand-in for Resend: no real email was sent.",
-      "blockers": "none. Android session: the website's phone bar now starts with Workspace in place of Watchlist (Watchlists is its second tab); the app's own bar was not touched. In android/ only the new Admin page's name was added to AdminScreen.kt, which a test asks for; it reaches phones with the next app build.",
       "next_action": "PRO-11: compare C-03 to C-05 in docs/PRO_SPEC.md with public/chart.js and public/chart-core.js first."
     }
   ]

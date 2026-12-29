@@ -880,6 +880,18 @@ dialog.search #sq { width: 100%; font-size: var(--t-in); padding: 12px 14px; }
 .sitem .mu { font-size: var(--t-sm); }
 /* Collapsible menu sections */
 #nav .navcore { padding-bottom: 8px; margin-bottom: 4px; border-bottom: 1px solid var(--line, rgba(127,127,127,.18)); }
+/* LINK-01: the open section's own tools under its menu entry, and the next steps for a symbol under a page's title */
+#nav .navtools { margin: 0 6px 6px; padding-inline-start: 34px; }
+#nav .navtools a { display: flex; align-items: center; min-height: 32px; padding: 4px 10px; font-size: var(--t-sm); font-weight: 500; color: var(--mu); border-radius: var(--r-sm); }
+#nav .navtools a:hover { color: var(--tx); }
+#nav .navtools a[aria-current] { color: var(--tx); font-weight: 700; }
+#view nav.symsteps { display: flex; flex-wrap: nowrap !important; align-items: center; gap: 4px; margin: 0 0 var(--s3); overflow-x: auto; scrollbar-width: none; }
+#view .symsteps[hidden] { display: none; }
+#view .symsteps::-webkit-scrollbar { display: none; }
+#view .symsteps b { flex: none; margin-inline-end: 6px; font-size: var(--t-sm); }
+#view .symsteps a { flex: none; display: inline-flex; align-items: center; min-height: 32px; padding: 0 10px; border-radius: var(--r-sm); font-size: var(--t-sm); font-weight: 600; color: var(--ac); text-decoration: none; }
+#view .symsteps a:hover { background: var(--bg2); }
+@media (max-width: 900px), (pointer: coarse) { #view .symsteps a, #nav .navtools a { min-height: 44px; } }
 #nav button.grp.sec { display: flex; gap: 7px; align-items: center; cursor: pointer; user-select: none; background: none !important; border: 0 !important; box-shadow: none !important; border-radius: var(--r-sm); width: calc(100% - 12px); margin: 2px 6px; padding: 7px 8px; min-height: 0; font: inherit; font-size: var(--t-sm); font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--tx); text-align: start; transform: none; }
 #nav button.grp.sec:hover { background: var(--hover, rgba(127,127,127,.1)) !important; }
 #nav button.grp.sec:focus-visible { outline: 2px solid var(--accent, #4f7cff); outline-offset: 1px; }

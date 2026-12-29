@@ -1,5 +1,6 @@
 import { fontPx } from '../display.js';
 import { unlockLabel } from '../paid-controls.js';
+import { chartLink } from '../symlinks.js';
 import { freshBadge } from '../fresh.js';
 import * as TM from '../treemap.js';
 import { openHelper, clearDetails } from '../alpaca-open.js';
@@ -799,7 +800,7 @@ function orderRow(o, sub) {
     <td>${H.esc((o.type || '').replace('_', ' '))}${o.order_class && o.order_class !== 'simple' && !sub ? ` <span class="pill">${H.esc(o.order_class)}</span>` : ''}</td>
     <td class="num">${o.qty ? fmt(+o.qty, +o.qty % 1 ? 4 : 0) : o.notional ? usd(+o.notional) : '-'}${+o.filled_qty ? ` <span class="mu">(${fmt(+o.filled_qty, +o.filled_qty % 1 ? 4 : 0)} filled${o.filled_avg_price ? ' @ ' + fmt(+o.filled_avg_price) : ''})</span>` : ''}</td>
     <td>${px || '-'}</td><td>${H.esc((o.time_in_force || '').toUpperCase())}</td><td>${OK.pill(o.status, +o.filled_qty, +o.qty)}</td>
-    <td><span class="okacts">${open ? `${o.order_class === 'mleg' ? '' : `<button class="small ghost" data-mod="${H.esc(o.id)}" data-type="${H.esc(o.type)}">Change</button> `}<button class="small ghost" data-cancel="${H.esc(o.id)}">Cancel</button>` : ''} <button class="small ghost" data-steps="${H.esc(o.id)}">Steps</button></span></td></tr>`;
+    <td><span class="okacts">${open ? `${o.order_class === 'mleg' ? '' : `<button class="small ghost" data-mod="${H.esc(o.id)}" data-type="${H.esc(o.type)}">Change</button> `}<button class="small ghost" data-cancel="${H.esc(o.id)}">Cancel</button>` : ''} <button class="small ghost" data-steps="${H.esc(o.id)}">Steps</button>${o.symbol && !sub ? ' ' + chartLink(o.symbol) : ''}</span></td></tr>`;
 }
 // A scheduled order (it runs later on the server) as a row of the same table, marked Scheduled.
 function scheduledRow(o) {
@@ -930,7 +931,7 @@ async function positions(view) {
   const mopts = { key: 'qp_pos_view_alp', cash: cash || 0, file: 'positions-' + acct, bind: wire, priceAttr: 'data-px',
     sub: p => `${p.side === 'short' ? ' · short' : ''}${p.kind && p.kind !== 'us_equity' ? ` · ${H.esc(p.kind === 'us_option' ? 'option' : p.kind)}` : ''}`,
     empty: 'No open positions. <a href="#/trade">Place a trade</a>',
-    actions: p => { const r = raw[p.symbol]; return `${M0.detailBtn(H, p.symbol)} ${r.assetClass === 'us_option' ? '' : OK.quickBtn(streamSym(r), 'Trade')} <button class="small ghost" data-close="${H.esc(p.symbol)}" data-qty="${r.qtyAvailable}">Close</button>${r.assetClass === 'us_option' ? '' : ` <button class="small ghost" data-later="${H.esc(p.symbol)}" data-qty="${r.side === 'short' ? -Math.abs(r.qtyAvailable) : r.qtyAvailable}">Close later</button>`}${r.assetClass === 'us_option' && r.side === 'long' ? ` <button class="small ghost" data-ex="${H.esc(p.symbol)}">Exercise</button>` : ''}`; } };
+    actions: p => { const r = raw[p.symbol]; return `${M0.detailBtn(H, p.symbol)} ${chartLink(streamSym(r))} ${r.assetClass === 'us_option' ? '' : OK.quickBtn(streamSym(r), 'Trade')} <button class="small ghost" data-close="${H.esc(p.symbol)}" data-qty="${r.qtyAvailable}">Close</button>${r.assetClass === 'us_option' ? '' : ` <button class="small ghost" data-later="${H.esc(p.symbol)}" data-qty="${r.side === 'short' ? -Math.abs(r.qtyAvailable) : r.qtyAvailable}">Close later</button>`}${r.assetClass === 'us_option' && r.side === 'long' ? ` <button class="small ghost" data-ex="${H.esc(p.symbol)}">Exercise</button>` : ''}`; } };
   // After a close: the Total box from the rows that are left and the account's new cash.
   const totals = async left => {
     const x = await A('/account' + (qs ? '?' + qs : '')).catch(() => null), box = H.$('.posbox', view); if (!x || !box) return;

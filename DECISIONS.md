@@ -753,3 +753,4 @@ Risk accepted: an order placed while the database is being copied could miss the
 - 2026-12-29 (EXEC-03): one-tap orders work on practice and test money only. Every real-money order keeps its review, so nothing is sent by a slip. A saved order keeps no price, because yesterday's price would be wrong today.
 - 2026-12-29 (PAY-05): embedded Checkout, not our own card form. Stripe keeps the card fields, 3D Secure, wallets, bank payments and promotion codes, and the webhook stays the one place that turns a plan on.
 - 2026-12-29 (PAY-06): when a switch cannot be paid, Stripe is told to leave the plan as it was (error_if_incomplete), so nobody ends up with an unpaid change.
+- 2026-12-29 (LINK-01): the shortcuts of Charts and Options show only while that section is open, and every other link is in the pages. The menu keeps its entries, names and order.

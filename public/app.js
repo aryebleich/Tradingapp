@@ -29,6 +29,7 @@ import * as SYNC from './sync.js'; // A-10
 import { wireQuickAdd } from './quickadd.js'; // A-08
 import * as HC from './home-cards.js'; // MB-07
 import * as TB from './tabbar.js'; // MB-08: the bar at the bottom of a phone
+import { addSteps, drawTools } from './symlinks.js'; // LINK-01: the next step for the same symbol
 import * as DP from './display.js'; // U-09: text size, spacing, contrast, motion
 import * as CMD from './pages/commands.js';
 import * as HELD from './held-watch.js';
@@ -1034,6 +1035,7 @@ async function render(opts) {
     }
     // Moving to another page only moves the highlight and opens its group: the menu is not rebuilt (PERF-03).
     for (const a of $$('#nav a[href^="#/"]:not(.upsell)')) a.classList.toggle('on', a.dataset.e === entry);
+    drawTools($('#nav'), entry, route, new URLSearchParams(q), { esc, off: hrefOff });
     const curBody = $('#nav a.on')?.closest('.grpbody');
     if (curBody?.hidden) { curBody.hidden = false; curBody.previousElementSibling?.setAttribute('aria-expanded', 'true'); }
     updateBadge(); refreshTopPnl();
@@ -1048,7 +1050,7 @@ async function render(opts) {
     // A section that is off: a short page instead. Admins can still open it by its address.
     if (ME && ME.role !== 'admin' && pageOff(page)) { view.innerHTML = OFF_PAGE; document.title = 'Brightolio'; if (swap) show(); return; }
     // Owner pages open only for admins (the server refuses their data to anyone else too).
-    try { await (routes[ownerOnly(page) ? 'dashboard' : page] || routes.dashboard)(view, new URLSearchParams(q)); if (render.seq === mine && view.isConnected) { if (page === 'trade') CMD.prefillTicket(view, new URLSearchParams(q)); addHubTabs(view, page); addRelated(view, page); addDayChip(view, page); addGear(view, page); TB.point(view, page); { const t = pageTitle(view, page); document.title = t ? `${t} · Brightolio` : 'Brightolio'; } if (render.tracked !== page) { render.tracked = page; api('/a/track', { body: { route: page } }).catch(() => {}); } } } finally { if (render.seq === mine) swrOn = false; }
+    try { await (routes[ownerOnly(page) ? 'dashboard' : page] || routes.dashboard)(view, new URLSearchParams(q)); if (render.seq === mine && view.isConnected) { if (page === 'trade') CMD.prefillTicket(view, new URLSearchParams(q)); addHubTabs(view, page); addSteps(view, page, new URLSearchParams(q), { esc, off: hrefOff }); addRelated(view, page); addDayChip(view, page); addGear(view, page); TB.point(view, page); { const t = pageTitle(view, page); document.title = t ? `${t} · Brightolio` : 'Brightolio'; } if (render.tracked !== page) { render.tracked = page; api('/a/track', { body: { route: page } }).catch(() => {}); } } } finally { if (render.seq === mine) swrOn = false; }
     if (!PREFETCH && !quiet && ME?.role === 'admin' && /^admin/.test(page)) import('./pages/admin-ask.js').then(m => m.questionCard(view, api, page === 'admin-security')).catch(() => {});
     if (!PREFETCH && ME) addGuide(view, ownerOnly(page) || !routes[page] ? 'dashboard' : page);
     if (swap) {

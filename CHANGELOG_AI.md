@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-29 · Claude · LINK-01: Charts, Options, Trade and Positions lead to each other
+
+- **Next steps for the same symbol:** a thin row under the title of Charts, Trade, Options, Options lab and the analyzer: Chart, Trade, Option chain, Strategy builder, Analyze, Orders, Positions. It follows the chart when its symbol changes. Coins have no option links, and a section switched off in Admin has no link.
+- **Shortcuts inside Charts and Options:** while one of them is open, its tools stand under its menu entry (option chain, analysis, my options, strategy builder, income scanner, income bots; chart, market replay, several charts, scanners). They keep the symbol and close when you leave.
+- **Rows:** positions and orders have a Chart button (an option opens the chart of its stock); scanner matches have a Trade button, which opens the quick ticket. The Options lab tabs keep the symbol.
+- Tests: test/symlinks.test.js and a browser step. The stand-in for Alpaca now knows the order of a closed position, which the app has followed since POS-08. Rollback: revert the commit.
+
 ## 2026-12-29 · Claude · PAY-05 and PAY-06: paying and managing billing inside Brightolio
 
 - **Paying stays on Brightolio.** The plan, credit packs, deposits through Stripe and the UPGRADE text link open Stripe's own form inside the page. Card and bank details go only to Stripe's frames. The bank's 3D Secure step, trials, receipts and bank payments work as before, because the webhook is the same. Without a public key (STRIPE_PUBLISHABLE_KEY, same mode as the secret key), or when a browser blocks the form, Stripe's page is still there.
