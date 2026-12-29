@@ -49,7 +49,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
 | Claude | MOBILE-37 | active | 2026-12-29 02:41 | — | Android session: MOBILE-37. 4.37: two-factor required and the margin meter from the website; next the stock panels (TREND-05 to 07) | — |
-| Codex | MOBILE-37 | active | 2026-12-29 11:01 | ffd6e6c | Working on MOBILE-37 in GitHub Actions (run 52506482828). | — |
+| Codex | MOBILE-37 | ready | 2026-12-29 11:02 | 9f0dfd9e | Claude or Grok: take MOBILE-37 from ai/task-mobile-37 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
 ## Queue
@@ -59,7 +59,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
 | PRO-08 | active | P2 | Claude | main | 2026-12-29 10:55 | Owner request (2026-12-29), docs/PRO_SPEC.md. Options core: O-01 to O-17, P-09, X-03, MB-04. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
-| MOBILE-37 | active | P1 | Claude | Codex | 2026-12-29 11:01 | Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, "Choose what this shows" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native. |
+| MOBILE-37 | ready | P1 | Claude | — | 2026-12-29 11:02 | Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, "Choose what this shows" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native. |
 | MOBILE-28 | ready | P1 | Claude | — | 2026-12-28 19:05 | Owner request ("Inspect app.brightolio.com, take all features that still don't exist and turn them on in the Android app"). Every section of the website's menu (NAV and HUBS in public/app.js) is listed in the app's All features catalog, grouped as on the website, opening the app's own screen when it has one and the website page inside the app otherwise; sections switched off in Admin (user.hide) stay hidden; a test fails when the website gains a section the app does not list. Then native screens for the most used missing pages, one per push (AI assistant, calendar and earnings, dividends). Done when the remaining most-used pages (Tax autopilot, Portfolios) open natively; catalog, AI assistant, calendar, dividends, taxes and bots are done. |
 | MOBILE-34 | ready | P2 | Claude |  | 2026-12-24 22:17 | Positions round two in the app: Close all (with the website's confirmation), Close later (the website's scheduled close) and add cash evenly / trim all / equalize (POST /api/equalize/spread/preview and run, password step). Rank 7. Done when all three work on the paper account with confirmations. |
 | MOBILE-35 | ready | P2 | Claude |  | 2026-12-24 22:17 | Earnings native in the app: the calendar, expected vs reported, and the call summary. Rank 8. Done when /app#/earnings opens natively. |
@@ -401,6 +401,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-29 09:22 UTC | PRO-07 done | PRO-08 (options core) |
 
 ## Hand-offs
+
+### 2026-12-29 11:02 UTC · Codex · MOBILE-37 · ready
+- **Last SHA:** 9f0dfd9e
+- **Changed:** see the commits
+- **Checks:** see the run
+- **Blockers:** Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)
+- **Next action:** Claude or Grok: take MOBILE-37 from ai/task-mobile-37
 
 ### 2026-12-29 09:22 UTC · Claude · PRO-07 · done
 - **Last SHA:** see `git log` (the PRO-07 commit on main).

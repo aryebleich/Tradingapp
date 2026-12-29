@@ -15,10 +15,10 @@
     {
       "name": "Codex",
       "task": "MOBILE-37",
-      "state": "active",
-      "updated": "2026-12-29 11:01",
-      "lastSha": "ffd6e6c",
-      "next": "Working on MOBILE-37 in GitHub Actions (run 52506482828).",
+      "state": "ready",
+      "updated": "2026-12-29 11:02",
+      "lastSha": "9f0dfd9e",
+      "next": "Claude or Grok: take MOBILE-37 from ai/task-mobile-37",
       "reset": null
     },
     {
@@ -41,19 +41,19 @@
         "claimedBy": "main",
         "updated": "2026-12-29 10:55",
         "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Options core: O-01 to O-17, P-09, X-03, MB-04. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
-      },
-      {
-        "id": "MOBILE-37",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Codex",
-        "updated": "2026-12-29 11:01",
-        "task": "Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, \"Choose what this shows\" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native."
       }
     ],
     "paused": [],
     "ready": [
+      {
+        "id": "MOBILE-37",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-29 11:02",
+        "task": "Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, \"Choose what this shows\" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native."
+      },
       {
         "id": "MOBILE-28",
         "state": "ready",
@@ -2887,6 +2887,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-29 11:02 UTC",
+      "assistant": "Codex",
+      "task": "MOBILE-37",
+      "state": "ready",
+      "last_sha": "9f0dfd9e",
+      "changed": "see the commits",
+      "checks": "see the run",
+      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
+      "next_action": "Claude or Grok: take MOBILE-37 from ai/task-mobile-37"
+    },
+    {
       "at": "2026-12-29 09:22 UTC",
       "assistant": "Claude",
       "task": "PRO-07",
@@ -2984,17 +2995,6 @@
       "checks": "npm test on Node.js 26, clean-check; sign-in with old hashes, both kinds of passkey.",
       "blockers": "none. Going back to a version before SEC-33 would stop renewed passwords from working: to undo, keep src/core/crypto.js and change only COST or the Node.js version.",
       "next_action": "Codex reviews SEC-31 to SEC-33 (above all the awaited password checks)."
-    },
-    {
-      "at": "2026-12-29 02:34 UTC",
-      "assistant": "Claude",
-      "task": "WS-03",
-      "state": "done",
-      "last_sha": "see git log (the WS-03 commit on main).",
-      "changed": "public/ws-panels.js (new), public/ws-core.js, public/ws-charts.js, public/pages/workspace.js, public/theme.css, server.js (a larger request for /api/prefs/boards only).",
-      "checks": "npm test, clean-check, the page at 390, 1280 and 1440 px in light and dark, 43 boards, and the WS-01 drag, resize, undo and keyboard checks again. Today's moves were filled in by the test; not seen with live prices yet.",
-      "blockers": "none.",
-      "next_action": "WS-02, starting with the saved Scanner panels as a Workspace panel (public/pages/workspace.js, GET /api/scanners/panels/:id/list)."
     }
   ]
 }
