@@ -127,6 +127,7 @@ body > footer:not(.site) { display: none; }
 html.lv2 body:is(.signedin, .signedout) > footer { display: block; max-width: var(--w-page); margin: 0 auto; padding: var(--s4) var(--s6) var(--s5);
   font-size: var(--t-xs); line-height: 1.55; color: var(--mu); border-top: 1px solid var(--bd); }
 html.lv2 body.popout > footer { display: none !important; }
+body.ws-pop footer { display: none !important; }
 /* signed in, the page area is a full screen tall, so the footer starts below the first screen and never shifts while a page loads */
 html.lv2 body.signedin #view { min-height: 100vh; min-height: 100dvh; }
 
@@ -433,11 +434,6 @@ html.lv2 .inds .chk { flex: 0 0 auto; white-space: nowrap; align-items: center; 
   table.stack.ordtable td:nth-child(8) { grid-area: 5 / 1 / auto / -1; justify-content: flex-start; color: var(--mu); font-size: var(--t-xs); }
   table.stack.ordtable td:nth-child(2) { flex-wrap: nowrap; }
   /* a watchlist row: symbol and price on top, trend and change under them, then the actions */
-  table.stack.wltable tr:not(.head) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; }
-  table.stack.wltable td::before { content: none; }
-  table.stack.wltable td:nth-child(1) { font-size: var(--t-in); } table.stack.wltable td:nth-child(2) { font-size: var(--t-in); font-weight: 700; justify-content: flex-end; }
-  table.stack.wltable td:nth-child(3) { grid-area: 2 / 2; justify-content: flex-end; } table.stack.wltable td:nth-child(4) { grid-area: 2 / 1; justify-content: flex-start; }
-  table.stack.wltable td:nth-child(5), table.stack.wltable td:nth-child(6) { grid-column: 1 / -1; justify-content: flex-start; }
 }
 @media (max-width: 640px) { html.lv2 .chartgrid .pill { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 130px; display: inline-block; } }
 /* the second half of the name was dark blue on the dark header */
@@ -470,3 +466,49 @@ html.lv2 #view .dash-title { margin-bottom: var(--s3); }
 }
 @media (pointer: coarse) and (max-width: 400px) { html.lv2 #view .dash-ranges { gap: 0; } }
 @media (pointer: coarse) and (max-width: 371px) { html.lv2 #view .dash-ranges { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; } } /* seven of 44 px don't fit in one row */
+html.lv2 .card code { overflow-wrap: anywhere; } /* long web addresses in the setup notes, 320 px */
+@media (max-width: 345px) { html.lv2 #tabs a { letter-spacing: -.065em; } } /* "Workspace" whole at 320 px */
+
+/* BROK-01: Brokers, and the broker picker on Trade, Positions and Orders. */
+.bk-logo { flex: none; width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; font-weight: 750; font-size: var(--t-sm); background: color-mix(in srgb, var(--bk, var(--mu)) 16%, var(--card)); color: color-mix(in srgb, var(--bk, var(--mu)) 60%, var(--tx)); }
+.bk-logo[data-bk="alpaca"] { --bk: #d9a900; } .bk-logo[data-bk="schwab"] { --bk: #0a84c6; } .bk-logo[data-bk="tradier"] { --bk: #2563eb; } .bk-logo[data-bk="tastytrade"] { --bk: #c2410c; } .bk-logo[data-bk="tradestation"] { --bk: #0f766e; } .bk-logo[data-bk="paper"] { --bk: #7c3aed; }
+.bk-top, .bk-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; } .bk-head { align-items: center; } .bk-top h2 { margin: 0; } .bk-top .abbig { margin: 4px 0 0; }
+.bk-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; } .bk-h { margin: 22px 0 10px; }
+.bk-list { list-style: none; margin: 12px 0; padding: 0; }
+.bk-acct { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 6px 14px; align-items: center; padding: 14px 0; border-top: 1px solid var(--bd); }
+.bk-acct.vo { border-inline-start: 3px dashed var(--bd); padding-inline-start: 10px; }
+.bk-who b, .bk-sync, .bk-val span { display: block; } .bk-who { overflow-wrap: anywhere; } .bk-sync, .bk-val span { font-size: var(--t-sm); } .bk-val { text-align: end; font-variant-numeric: tabular-nums; } .bk-val b { font-size: var(--t-lg); }
+.bk-do { display: flex; gap: 6px; }
+.bk-def { display: grid; gap: 6px; max-width: 420px; }
+.bk-name { display: flex; align-items: center; gap: 10px; min-width: 0; } html.lv2 #view .bk-name h3 { margin: 0; color: var(--tx); } .bk-card .libhead { align-items: center; margin-bottom: 10px; }
+.bk-can { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; margin: 0 0 14px; font-size: var(--t-sm); } .bk-can div { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-top: 1px solid var(--bd); } .bk-can .wide { grid-column: 1 / -1; } .bk-can dt { color: var(--mu); } .bk-can dd { margin: 0; text-align: end; } .bk-yes { color: var(--ok, var(--gr)); }
+.bk-card .bk-form summary { cursor: pointer; font-weight: 650; padding: 8px 0; } .bk-card > .bk-row, .bk-card > details { margin-top: 6px; }
+html.lv2 #view .bk-bar { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px; margin: 10px 0 14px; padding-bottom: 2px; scrollbar-width: none; align-items: center; } .bk-bar > * { flex: none; white-space: nowrap; } .bk-more { padding: 8px; }
+.bk-gh { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; } .bk-gh > div:nth-child(2) { flex: 1; min-width: 0; overflow-wrap: anywhere; } .bk-gh h2 { margin: 0; } .bk-gh .num { display: grid; gap: 6px; justify-items: end; }
+/* BROK-02: add a broker, choose a broker, a broker's steps. */
+.bk-back { margin: 0 0 8px; } .ab-wait { min-height: 520px; } .ab-q { display: block; margin: 12px 0; max-width: 460px; }
+html.lv2 #view .ab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); gap: 10px; }
+html.lv2 #view .ab-tile, html.lv2 #view .ab-resume { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--bd); border-radius: 14px; color: var(--tx); text-decoration: none; min-width: 0; } .ab-tile[hidden], html.lv2 #view .ab-tile[hidden] { display: none; }
+html.lv2 #view .ab-tile:hover, html.lv2 #view .ab-resume:hover { border-color: var(--ac); } .ab-tile span:last-child, .ab-resume span:last-child { min-width: 0; } .ab-tile b, .ab-tile small, .ab-resume small { display: block; } .ab-tile small, .ab-resume small { color: var(--mu); font-size: var(--t-sm); }
+html.lv2 #view .ab-resume { border-color: var(--ac); margin-top: 12px; }
+.ab-ask fieldset { border: 0; padding: 0; margin: 0 0 18px; min-width: 0; } .ab-ask fieldset:last-child { margin: 0; } .ab-ask legend { font-weight: 700; padding: 0 0 8px; } .ab-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+html.lv2 #view .ab-opts label { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 14px; min-height: 44px; border: 1px solid var(--bd); border-radius: 12px; color: var(--tx); cursor: pointer; } html.lv2 #view .ab-opts label:has(:checked) { border-color: var(--ac); font-weight: 650; } html.lv2 #view .ab-opts input { flex: none; width: 18px; height: 18px; margin: 0; }
+.ab-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; } html.lv2 #view .ab-row h3 { margin: 0; text-transform: none; letter-spacing: 0; color: var(--tx); } .ab-row p { margin: 6px 0 0; } .ab-but { font-weight: 650; }
+.ab-why { list-style: none; display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 6px 0 0; padding: 0; } .ab-why li::before { content: "✓ "; color: var(--ok, var(--gr)); font-weight: 700; }
+html.lv2 #view .ab-head { display: flex; justify-content: flex-start; align-items: center; gap: 14px; } .ab-pills { margin: 6px 0 0; } .ab-have { margin: 12px 0; }
+.ab-facts { margin: 0; } .ab-facts div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--bd); } .ab-facts dt { color: var(--mu); flex: none; } .ab-facts dd { margin: 0; text-align: end; } .ab-notes, .ab-need { padding-inline-start: 20px; } .ab-notes li, .ab-need li { margin: 6px 0; }
+.ab-steps { list-style: none; counter-reset: ab; margin: 0 0 14px; padding: 0; } .ab-steps li { counter-increment: ab; border-bottom: 1px solid var(--bd); } html.lv2 #view .ab-steps label { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 12px; align-items: start; margin: 0; padding: 12px 0; color: var(--tx); font-weight: 400; font-size: 1rem; line-height: 1.45; cursor: pointer; } html.lv2 #view .ab-steps input { width: 20px; height: 20px; margin: 1px 0 0; } .ab-steps span::before { content: counter(ab) ". "; font-weight: 700; } .ab-steps input:checked + span { color: var(--mu); }
+.ab-more summary { cursor: pointer; font-weight: 650; list-style: none; display: flex; justify-content: space-between; gap: 12px; } .ab-more summary::-webkit-details-marker { display: none; } .ab-more summary::after { content: "+"; font-weight: 700; } .ab-more[open] summary::after { content: "−"; }
+html.lv2 #view .ab-set h3 { margin: 18px 0 8px; color: var(--tx); text-transform: none; letter-spacing: 0; } .ab-set[hidden] { display: none; } html.lv2 #view .ab-head { flex-wrap: nowrap; flex-direction: row; } .ab-head > div { flex: 1 1 auto; min-width: 0; }
+@media (max-width: 560px) { .ab-row { grid-template-columns: auto minmax(0, 1fr); } .ab-row > a { grid-column: 1 / -1; } .ab-row > a button { width: 100%; } html.lv2 #view .ab-grid { grid-template-columns: 1fr 1fr; gap: 8px; } html.lv2 #view .ab-tile { flex-direction: column; align-items: flex-start; } }
+@media (max-width: 720px) { .bk-acct { grid-template-columns: auto minmax(0, 1fr) auto; } .bk-do { grid-column: 1 / -1; } .bk-do button { flex: 1; } }
+@media (max-width: 420px) { .bk-can { grid-template-columns: 1fr; } .bk-acct { gap: 8px 10px; } }
+
+/* EXEC-01: saved orders, order settings, the quick ticket. */
+html.lv2 .okpre { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 10px 0 4px; } .okpre button { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.oklook .okmute { margin: 4px 0 0; font-size: var(--t-sm); color: var(--mu); }
+.okdlg fieldset { border: 1px solid var(--bd); border-radius: 12px; padding: 6px 14px 10px; margin: 0 0 12px; min-width: 0; } .okset { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 0 14px; }
+.okpresets { list-style: none; margin: 0; padding: 0; } .okpresets li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--bd); } .okpresets li:first-child { border-top: 0; } .okpresets small { display: block; }
+dialog.qsheet { width: min(560px, calc(100vw - 16px)); max-height: calc(100dvh - 16px); overflow: auto; padding: 12px; } .qsheet .qs-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 0 4px 8px; } .qsheet .card { margin: 0; box-shadow: none; }
+html.lv2 .okpre [data-use] { border-color: color-mix(in srgb, var(--ac) 45%, var(--bd)); }
+.qsheet #qGuide, .qsheet #qCard, .qsheet .tkstrip { display: none; } /* the quick ticket stays short; the Trade page has these */

@@ -391,7 +391,8 @@ async function sendOrder(userId, account, symbol, side, q, n, source, order) {
       if (side === 'sell' && !order.allowShort && (held <= 0 || qty > held)) throw Object.assign(new Error(held > 0 ? `You can sell up to ${held} ${symbol} in this account.` : `You do not own any ${symbol} in this account; selling would open a short position.`), { status: 409 });
       if (kind === 'sell_short' && !b.shorts) throw new Error(`${b.name} does not support short selling here`);
       if (kind === 'sell_short' && !(await marginOn(userId, account))) throw needMargin();
-      const r = await b.place(c, { symbol, side: kind, qty, ...(lim ? { type: 'limit', limit_price: lim.price, tif: lim.tif } : { type: 'market' }) }, save);
+      const r = await b.place(c, { symbol, side: kind, qty, ...(lim ? { type: 'limit', limit_price: lim.price, tif: lim.tif } : { type: 'market' }) }, save)
+        .catch(e => { if (!String(e.message).includes(b.name)) e.message = `${b.name}: ${e.message}`; throw e; }); // BROK-01: which broker said no
       await intent(r.id, account);
       return { id: r.id, status: r.status, symbol, side, qty, broker: account, live: !!c.live, ...(lim ? { type: 'limit', limitPrice: lim.price } : {}) };
     });
@@ -501,7 +502,7 @@ export async function listOrders(userId, account) {
   if (isAlpaca(account)) {
     const t = await requireTradingFor(userId, account);
     syncAlpacaFills(userId, account).catch(e => console.warn('alpaca sync', e.message));
-    return (await t.orders({ status: 'all', limit: 50, nested: false })).map(o => ({ id: o.id, symbol: o.symbol, side: o.side, qty: +o.qty || null, notional: +o.notional || null, status: o.status, price: +o.filled_avg_price || null, at: o.submitted_at }));
+    return (await t.orders({ status: 'all', limit: 50, nested: false })).map(o => ({ id: o.id, symbol: o.symbol, side: o.side, ...(o.order_class === 'mleg' ? { spread: (o.legs || []).length || true } : {}), qty: +o.qty || null, notional: +o.notional || null, status: o.status, price: +o.filled_avg_price || null, at: o.submitted_at }));
   }
   const rows = await all("SELECT * FROM paper_orders WHERE user_id = ? AND status IN ('open', 'filling', 'held') ORDER BY id DESC", userId), held = rows.filter(o => o.status === 'held');
   // A bracket's exits show inside their waiting entry, and as orders of their own once it fills.

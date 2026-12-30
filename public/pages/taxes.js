@@ -19,7 +19,7 @@ async function qboCard(view, year, q) {
   const sentNote = k => (s.sent[`${state.account}:${k}`] ? ` <span class="pill">sent ${new Date(s.sent[`${state.account}:${k}`].at).toLocaleDateString()}</span>` : '');
   if (!s.connected) {
     el.innerHTML = `<h2>QuickBooks</h2><p class="mu" style="margin-top:0">Send your monthly books and your tax year to QuickBooks Online as journal entries: gains and losses, dividends, interest and broker fees, balanced against your brokerage account.</p>
-      ${s.ready ? '<button id="qboGo">Connect QuickBooks</button>' : '<p class="mu">QuickBooks is not set up on this server yet.</p>'}<div class="err"></div>`;
+      ${s.ready ? '<button id="qboGo">Connect QuickBooks</button>' : '<p class="mu">Not available yet.</p>'}<div class="err"></div>`;
     { const bk = $('#books', view); if (bk) bk.after(el); else view.append(el); }
     if ($('#qboGo', el)) act($('#qboGo', el), async () => { location.href = (await api('/quickbooks/connect')).url; return ''; });
     return;

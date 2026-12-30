@@ -42,7 +42,9 @@ async function http(url, { method = 'GET', headers = {}, body, form, json } = {}
   return { data: d, headers: r.headers };
 }
 const arr = x => (x == null || x === 'null' ? [] : Array.isArray(x) ? x : [x]);
-const pos = (symbol, qty, avg, price) => ({ symbol, qty, avgPrice: avg, price, value: qty * price, pnl: (price - avg) * qty });
+// An option contract is for 100 shares, so its value and profit are 100 times the price per share.
+export const isOcc = s => /^[A-Z.]{1,6}\s*\d{6}[CP][\d.]+$/.test(String(s || ''));
+const pos = (symbol, qty, avg, price, mult = isOcc(symbol) ? 100 : 1) => ({ symbol, qty, avgPrice: avg, price, value: qty * price * mult, pnl: (price - avg) * qty * mult, ...(mult > 1 ? { kind: 'option' } : {}) });
 
 // ---------- Tradier ----------
 const tradierBase = c => env('TRADIER_BASE_URL') || (c.sandbox ? 'https://sandbox.tradier.com/v1' : 'https://api.tradier.com/v1');
@@ -65,7 +67,8 @@ const tradier = {
     const raw = arr(p.data?.positions?.position);
     const quotes = raw.length ? arr((await http(`${tradierBase(c)}/markets/quotes?symbols=${raw.map(x => encodeURIComponent(x.symbol)).join(',')}`, { headers: this.hdr(c) })).data?.quotes?.quote) : [];
     const last = Object.fromEntries(quotes.map(q => [q.symbol, +q.last]));
-    const positions = raw.map(x => { const avg = x.cost_basis / x.quantity; return pos(x.symbol, +x.quantity, avg, last[x.symbol] || avg); });
+    const positions = raw.map(x => { const avg = x.cost_basis / x.quantity / (isOcc(x.symbol) ? 100 : 1); // cost_basis is the whole amount paid
+      return pos(x.symbol, +x.quantity, avg, last[x.symbol] || avg); });
     return { equity: +bal.total_equity || 0, cash: +bal.total_cash || 0, buyingPower: +(bal.margin?.stock_buying_power ?? bal.cash?.cash_available ?? bal.total_cash) || 0, positions };
   },
   async orders(c) {
@@ -152,7 +155,7 @@ const schwab = {
   async summary(c, save) {
     const d = (await http(`${schwabBase()}/accounts/${c.account}?fields=positions`, { headers: { Authorization: `Bearer ${await this.token(c, save)}` } })).data;
     const a = d.securitiesAccount || {}, b = a.currentBalances || {};
-    const positions = arr(a.positions).map(x => { const q = (+x.longQuantity || 0) - (+x.shortQuantity || 0); return pos(x.instrument?.symbol, q, +x.averagePrice, q ? +x.marketValue / q : +x.averagePrice); });
+    const positions = arr(a.positions).map(x => { const q = (+x.longQuantity || 0) - (+x.shortQuantity || 0); const m = isOcc(x.instrument?.symbol) ? 100 : 1; return pos(x.instrument?.symbol, q, +x.averagePrice, q ? +x.marketValue / q / m : +x.averagePrice); });
     return { equity: +b.liquidationValue || 0, cash: +(b.cashBalance ?? b.cashAvailableForTrading) || 0, buyingPower: +(b.buyingPower ?? b.cashAvailableForTrading) || 0, positions };
   },
   async orders(c, save) {

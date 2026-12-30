@@ -1,6 +1,19 @@
 // A small in-memory imitation of Alpaca's Broker, Trading, Market Data and OAuth APIs so the
 // integration can be tested without network access. Every request is recorded for assertions.
+import { greeks } from '../public/options-core.js';
 import http from 'node:http';
+
+/** The made-up chain of OPTX at a price of 110. */
+let OPTX = null;
+function optx() {
+  if (OPTX) return OPTX; const out = [], now = Date.now(), dates = new Set();
+  for (let i = 1; i <= 400; i++) { const d = new Date(now + i * 864e5); if (d.getUTCDay() === 5 && (i < 45 || (d.getUTCDate() >= 15 && d.getUTCDate() <= 21))) dates.add(d.toISOString().slice(0, 10)); }
+  for (const e of dates) for (let k = 80; k <= 140; k += 2.5) for (const type of ['call', 'put']) {
+    const T = (Date.parse(e + 'T20:00:00Z') - now) / 864e5 / 365, iv = 0.28 + 0.04 / (1 + T * 6) + (110 - k) / 400, g = greeks(110, k, T, iv, type), p = Math.max(0.02, g.price), w = Math.max(0.01, p * 0.015);
+    out.push({ symbol: `OPTX${e.slice(2).replace(/-/g, '')}${type[0].toUpperCase()}${String(Math.round(k * 1000)).padStart(8, '0')}`, expiration: e, strike: k, oi: Math.round(4000 * Math.exp(-(((k - (type === 'call' ? 115 : 105)) / 12) ** 2))) + (k % 10 ? 0 : 900), snap: { latestQuote: { bp: +(p - w).toFixed(2), ap: +(p + w).toFixed(2) }, latestTrade: { p: +p.toFixed(2) }, impliedVolatility: +iv.toFixed(4), greeks: { delta: g.delta, gamma: g.gamma, theta: g.theta, vega: g.vega, rho: g.rho }, dailyBar: { v: Math.round(900 * Math.exp(-(((k - 110) / 10) ** 2))) } } });
+  }
+  return (OPTX = out);
+}
 
 export function startMock() {
   const log = [];
@@ -61,7 +74,9 @@ export function startMock() {
       if (!p) return { __status: 404, message: 'position does not exist' };
       const qty = query.qty ? +query.qty : query.percentage ? +p.qty * query.percentage / 100 : +p.qty;
       p.qty = String(+p.qty - qty); if (+p.qty <= 0) b.positions = b.positions.filter(x => x !== p);
-      return { id: id('ord'), symbol: p.symbol, side: 'sell', qty: String(qty), status: 'accepted' };
+      // The order of a close can be looked up afterwards, like at Alpaca (the app follows it until it fills, POS-08).
+      const o = { id: id('ord'), symbol: p.symbol, side: 'sell', type: 'market', time_in_force: 'day', order_class: '', qty: String(qty), filled_qty: String(qty), filled_avg_price: p.current_price, submitted_at: new Date().toISOString(), status: 'filled' }; b.orders.unshift(o);
+      return { ...o, status: 'accepted' };
     }
     if (path === '/watchlists' && method === 'GET') return b.watchlists;
     if (path === '/watchlists' && method === 'POST') { const w = { id: id('wl'), name: body.name, assets: (body.symbols || []).map(symbol => ({ symbol })) }; b.watchlists.push(w); return w; }
@@ -104,6 +119,10 @@ export function startMock() {
     if (path === '/v1beta1/screener/stocks/most-actives') return { most_actives: [{ symbol: 'NVDA', volume: 5e7, trade_count: 4e5 }], last_updated: new Date().toISOString() };
     if (/\/v1beta1\/screener\/(stocks|crypto)\/movers/.test(path)) return { gainers: [{ symbol: 'XYZ', percent_change: 25, change: 2, price: 10 }], losers: [{ symbol: 'ABC', percent_change: -20, change: -3, price: 12 }], market_type: 'stocks' };
     if (path === '/v1beta1/news') return { news: [{ id: 1, headline: 'Apple beats estimates', summary: 'Strong quarter', source: 'benzinga', url: 'https://example.com/n1', symbols: ['AAPL'], created_at: new Date().toISOString() }] };
+    // PRO-08: OPTX has a whole chain (weekly and monthly dates from today, strikes 80 to 140), priced by the same model.
+    if (path === '/v2/options/contracts') { const l = query.underlying_symbols === 'OPTX' ? optx() : []; return { option_contracts: l.map(c => ({ symbol: c.symbol, expiration_date: c.expiration, open_interest: String(c.oi), open_interest_date: '2026-11-20' })), next_page_token: null }; }
+    if (path === '/v1beta1/options/snapshots') { const want = new Set(String(query.symbols || '').split(',')); return { snapshots: Object.fromEntries(optx().filter(c => want.has(c.symbol)).map(c => [c.symbol, c.snap])) }; }
+    if (path === '/v1beta1/options/snapshots/OPTX') { const q = query; return { snapshots: Object.fromEntries(optx().filter(c => (!q.expiration_date || c.expiration === q.expiration_date) && !(c.expiration > q.expiration_date_lte) && !(c.strike < +q.strike_price_gte) && !(c.strike > +q.strike_price_lte)).map(c => [c.symbol, c.snap])) }; }
     if (path.startsWith('/v1beta1/options/snapshots/')) return { snapshots: {
       AAPL261120C00150000: { latestQuote: { bp: 5.1, ap: 5.3 }, latestTrade: { p: 5.2 }, impliedVolatility: 0.31, greeks: { delta: 0.55, gamma: 0.03, theta: -0.05, vega: 0.12, rho: 0.04 } },
       AAPL261120P00150000: { latestQuote: { bp: 4.0, ap: 4.2 }, impliedVolatility: 0.33, greeks: { delta: -0.45, gamma: 0.03, theta: -0.04, vega: 0.12, rho: -0.03 } },
@@ -189,6 +208,7 @@ export function startMock() {
       if (path.startsWith('/v2/') && !path.startsWith('/v2/stocks')) {
         const k = auth.startsWith('Bearer ') ? 'oauth:' + auth.slice(7) : key ? 'keys:' + key : null;
         if (!k || (auth.startsWith('Bearer ') && auth !== 'Bearer oauth-token-123')) return send({ __status: 401, message: 'unauthorized' });
+        if (path === '/v2/options/contracts') return send(data(path, query)); // PRO-08
         return send(trading(k, path.slice(3), req.method, body, query, isLive));
       }
       if (!key && !auth.startsWith('Basic ')) return send({ __status: 401, message: 'no data auth' });

@@ -4,6 +4,9 @@ import assert from 'node:assert/strict';
 import { serve } from './client.js';
 import * as W from '../public/ws-core.js';
 import * as M from '../public/ws-panels.js';
+import { applyEdits, cleanWindows, content } from '../public/ws-windows.js';
+import { cleanCharts } from '../public/chart-core.js';
+import { parseCommand } from '../public/pages/commands.js';
 
 let srv, c; before(async () => { srv = await serve(); c = srv.client(); await c('/auth/register', { email: 'ws@example.com', password: 'Str0ngPassword', agree: true }); }); after(() => srv?.close());
 const at = l => Object.fromEntries(l.map(p => [p.id, [p.x, p.y, p.w, p.h]])), clear = l => l.every(a => !l.some(b => W.hit(a, b)) && a.x >= 0 && a.x + a.w <= W.COLS);
@@ -75,4 +78,18 @@ test('chart math: trend line, periods, weekdays, moving averages, rolling correl
   const w = W.weekdays([day(0, 100), day(1, 110), day(4, 99), day(14, 200)]); assert.deepEqual(w.map(x => [x.name, +x.v.toFixed(2), x.n]), [['Tue', 10, 1], ['Fri', -10, 1]], 'a long gap is left out');
   assert.deepEqual(W.ema([1, 2, 3], 2).map(x => x == null ? null : +x.toFixed(3)), [null, 1.667, 2.556]); assert.deepEqual(W.rolling([2, 4, 6], 2), [null, 3, 5]);
   const a = Array.from({ length: 40 }, (_, i) => 100 + Math.sin(i) * 5), r = W.rollCorr(a, a.map(x => 1 / x), 30); assert.equal(r[29], null); assert.ok(r[39] < -0.99);
+});
+
+test('PRO-09: a folded panel keeps its height for later; the scanner and ladder panels are kept', () => {
+  const f = W.cleanPanel({ id: 'a', t: 'chart', w: 6, h: 9, f: true, u: 9 }); assert.deepEqual([f.f, f.h, f.u], [true, W.FOLD_H, 9]); const [x, y] = W.settle([f, W.cleanPanel({ id: 'b', t: 'news', w: 6, h: 5, y: 9 })]); assert.deepEqual([x.h, y.y], [W.FOLD_H, W.FOLD_H], 'the next panel moves up');
+  assert.equal(W.cleanPanel({ t: 'scan', q: '<b>' }).q, 'unusual'); assert.equal(W.cleanPanel({ t: 'scan', q: 'gap' }).q, 'gap'); assert.equal(W.cleanPanel({ t: 'ladder', s: 'aapl' }).s, 'AAPL'); assert.ok(M.PICTURES.scan && M.PICTURES.ladder);
+});
+test('U-08: another window changes what a panel shows, never its place or its kind', () => {
+  const b = W.fromTemplate('everyday'), [c0, w] = b.panels, clean = z => W.cleanPanel(z); assert.deepEqual(applyEdits(b, [{ ...c0, s: 'msft', x: 4, w: 3, f: true }, { ...w, t: 'chart' }, { id: 'nope', t: 'chart' }, null], clean), [c0]); assert.deepEqual([c0.s, c0.x, c0.w, c0.f, w.t], ['MSFT', 0, 9, undefined, 'watch']);
+  assert.equal(applyEdits(b, [{ ...c0 }], clean).length, 0, 'no change, nothing to draw'); assert.equal(content({ ...c0, y: 7 }), content(c0));
+  assert.deepEqual(cleanWindows([{ p: 'a1', b: 'b1', x: -1500, y: '20', w: 5 }, { p: '<x>', b: 'b' }, null]), [{ p: 'a1', b: 'b1', x: -1500, y: 20, w: 260, h: 460, open: false }]);
+});
+test('A-10, A-08: the chart settings used last travel with the account; "watch NVDA" is a command', () => {
+  assert.equal(cleanCharts({}).last, undefined); const l = cleanCharts({ last: { at: 5, look: { type: 'line' }, studies: [{ id: 'rsi' }, { id: 'nope' }] } }).last; assert.deepEqual([l.at, l.look.type, l.studies.length], [5, 'line', 1]);
+  assert.deepEqual(parseCommand('watch nvda').map(x => [x.kind, x.symbol]), [['watch', 'NVDA']]);
 });

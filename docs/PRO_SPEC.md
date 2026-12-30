@@ -39,24 +39,24 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 | --- | --- | --- | --- |
 | C-01 | Real-time interactive charts | done | Real-time prices need the data switch; otherwise delayed, with a label. A trading halt is not in the price source, so the chart only says that no trades came in |
 | C-02 | Advanced candlestick charts | done |  |
-| C-03 | Heikin-Ashi charts | to check | |
-| C-04 | Renko charts | to check | |
-| C-05 | Point-and-figure charts | to check | |
+| C-03 | Heikin-Ashi charts | done |  |
+| C-04 | Renko charts | done | An ATR size can move older bricks a little as prices come in; the settings say so |
+| C-05 | Point-and-figure charts | done | Buy and Sell labels are off by default |
 | C-06 | Line, area and bar charts | done |  |
 | C-07 | Multiple chart layouts | done | 8 charts on the paid plan, 1 on Starter |
 | C-08 | Multi-timeframe analysis | partly | 1 minute to 1 month and any own minutes or hours. Seconds wait for the data switch |
-| C-09 | Indicator library | to check | |
-| C-10 | Custom indicator creation | to check | |
+| C-09 | Indicator library | done | 129 indicators; the way to 400+ is member-made ones (C-10) |
+| C-10 | Custom indicator creation | done | Links can be stopped; copies others saved stay theirs |
 | C-11 | Moving averages | done | Alerts on bars of 5 minutes or longer |
 | C-12 | RSI | done |  |
 | C-13 | MACD | done |  |
 | C-14 | Bollinger Bands | done | %B and band width are in the indicator list |
-| C-15 | Fibonacci retracement tools | to check | |
-| C-16 | Fibonacci extension tools | to check | |
-| C-17 | Support and resistance detection | to check | |
+| C-15 | Fibonacci retracement tools | done | Points go to highs and lows by themselves |
+| C-16 | Fibonacci extension tools | done |  |
+| C-17 | Support and resistance detection | done | The score says how a level held before, not that it will |
 | C-18 | Trendline drawing tools | done |  |
-| C-19 | Volume profile charts | to check | |
-| C-20 | Price pattern recognition | to check | |
+| C-19 | Volume profile charts | done | Worked out from the chart's own bars, not from single trades |
+| C-20 | Price pattern recognition | done | "Fits the shape" is not a chance of success; the chart says so |
 
 ## Stock scanning and discovery
 
@@ -87,23 +87,23 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 
 | ID | Feature | Status | Notes |
 | --- | --- | --- | --- |
-| O-01 | Full options chain | to check | |
-| O-02 | Calls and puts analysis | to check | |
-| O-03 | Options Greeks | to check | |
-| O-04 | Implied volatility analysis | to check | |
-| O-05 | Historical volatility analysis | to check | |
-| O-06 | Options probability calculator | to check | |
-| O-07 | Options profit-and-loss calculator | to check | |
-| O-08 | Options strategy builder | to check | |
-| O-09 | Covered call | to check | |
-| O-10 | Cash-secured put | to check | |
-| O-11 | Iron condor | to check | |
-| O-12 | Iron butterfly | to check | |
-| O-13 | Bull call spreads | to check | |
-| O-14 | Bear put spreads | to check | |
-| O-15 | Calendar spreads | to check | |
-| O-16 | Diagonal spreads | to check | |
-| O-17 | Straddles and strangles | to check | |
+| O-01 | Full options chain | done | Prices are labeled delayed until the data switch (OWN-06) |
+| O-02 | Calls and puts analysis | done | Open interest is counted once a day by the exchanges |
+| O-03 | Options Greeks | done |  |
+| O-04 | Implied volatility analysis | done | Rank and percentile show after 20 recorded trading days per symbol |
+| O-05 | Historical volatility analysis | done |  |
+| O-06 | Options probability calculator | done |  |
+| O-07 | Options profit-and-loss calculator | done |  |
+| O-08 | Options strategy builder | done |  |
+| O-09 | Covered call | done |  |
+| O-10 | Cash-secured put | done |  |
+| O-11 | Iron condor | done |  |
+| O-12 | Iron butterfly | done |  |
+| O-13 | Bull call spreads | done |  |
+| O-14 | Bear put spreads | done |  |
+| O-15 | Calendar spreads | done |  |
+| O-16 | Diagonal spreads | done |  |
+| O-17 | Straddles and strangles | done |  |
 | O-18 | Options risk profile visualization | to check | |
 | O-19 | Options backtesting | to check | |
 | O-20 | Options rolling and adjustment tools | to check | |
@@ -137,11 +137,11 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 
 | ID | Feature | Status | Notes |
 | --- | --- | --- | --- |
-| M-01 | Real-time market news | to check | |
-| M-02 | Live financial news streaming | to check | |
-| M-03 | Economic calendar | to check | |
-| M-04 | Earnings calendar | to check | |
-| M-05 | Dividend calendar | to check | |
+| M-01 | Real-time market news | done | Summaries of filings come from their official category; headlines keep the source summary |
+| M-02 | Live financial news streaming | done | Filings and official releases arrive within about two minutes; the instant headline stream waits behind the switch Licensed news and forecasts |
+| M-03 | Economic calendar | done | Forecasts need a licensed source (same switch); the column is empty until then |
+| M-04 | Earnings calendar | done | Announced dates and estimates need the Finnhub key; without it dates are estimates from past SEC reports and say so |
+| M-05 | Dividend calendar | done |  |
 | M-06 | Analyst upgrades and downgrades | to check | |
 | M-07 | Institutional block trade alerts | to check | |
 | M-08 | Market breadth indicators | to check | |
@@ -159,9 +159,9 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 | A-05 | Paper trading simulator | to check | |
 | A-06 | Virtual portfolio tracking | to check | |
 | A-07 | Historical strategy performance analysis | to check | |
-| A-08 | Customizable watchlists | to check | |
-| A-09 | Customizable trading workspace | to check | |
-| A-10 | Cross-device synchronization | to check | |
+| A-08 | Customizable watchlists | done | The next-earnings column needs the Finnhub key |
+| A-09 | Customizable trading workspace | done |  |
+| A-10 | Cross-device synchronization | done | The Android app shares watchlists and alerts through the same account; its own screens are the Android rows |
 
 ## Performance and speed
 
@@ -172,10 +172,10 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 | P-03 | Real-time data streaming | done | One stream per tab (Server-Sent Events); positions beyond 30 update with the page |
 | P-04 | Fast multi-chart loading | done |  |
 | P-05 | Low resource use | done | Tried with a slowed processor; a real low-end phone is still to do |
-| P-06 | Instant workspace switching | to check | |
+| P-06 | Instant workspace switching | done |  |
 | P-07 | Fast order submission | done |  |
 | P-08 | Instant execution feedback | done |  |
-| P-09 | Fast options chains | to check | |
+| P-09 | Fast options chains | done | Rows on screen are refreshed every 5 seconds from one shared answer, not a live stream |
 | P-10 | Indicator optimization | done | Kept results; slowest 11 ms on 5,000 bars |
 
 ## Interface and experience
@@ -188,8 +188,8 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 | U-04 | Universal search | done | Recent items are kept per device |
 | U-05 | One-click actions | to check | |
 | U-06 | Smart order entry | done | Options tickets show their own check; Smart route picks the account first, so no buying power is shown |
-| U-07 | Flexible workspace | to check | |
-| U-08 | Window management | to check | |
+| U-07 | Flexible workspace | done |  |
+| U-08 | Window management | done | Browsers open several windows only after a press, so closed ones come back with a Reopen button |
 | U-09 | Readable interface | done | Settings → Display and language |
 | U-10 | Unified experience | to check | |
 
@@ -204,9 +204,9 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 | CH-05 | Instant chart rendering | done |  |
 | CH-06 | Synchronized charts | done | Charts of the same symbol share their drawings |
 | CH-07 | Easy indicator configuration | done |  |
-| CH-08 | No-code indicator builder | to check | |
-| CH-09 | Advanced time intervals | to check | |
-| CH-10 | Historical analysis and replay | to check | |
+| CH-08 | No-code indicator builder | done | Up to 4 lines and 6 conditions; more in a script |
+| CH-09 | Advanced time intervals | done | Range bars from loaded bars; second and tick bars wait for a feed of every trade (OWN-06) and say so |
+| CH-10 | Historical analysis and replay | done | As far back as the data source goes; the chart names the first date |
 
 ## Trading execution improvements
 
@@ -214,7 +214,7 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 | --- | --- | --- | --- |
 | X-01 | Custom hotkeys | to check | |
 | X-02 | Automatic position sizing | done |  |
-| X-03 | Visual options builder | to check | |
+| X-03 | Visual options builder | done |  |
 | X-04 | Easy order modification | done |  |
 | X-05 | Advanced automation | to check | |
 | X-06 | Transparent order status | done |  |
@@ -230,10 +230,10 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 | MB-01 | Professional mobile charts | done | An iPhone has no page full screen: there the chart fills the window when turned |
 | MB-02 | Touch-friendly drawing | done | Not tried on a real phone yet |
 | MB-03 | Adaptive interface | done | The mobile suite fails on a target under 44 px |
-| MB-04 | Advanced mobile options chain | to check | |
+| MB-04 | Advanced mobile options chain | done | Checked at 320 and 360 px in the browser, not on a real phone yet |
 | MB-05 | Consistent updates | to check | |
 | MB-06 | Fast mobile charts | done | Weak connection tried in tests only |
-| MB-07 | Mobile workspace customization | to check | |
-| MB-08 | Unified navigation | done | Menu stays as a sixth tab; the earlier bar is a choice in Settings |
-| MB-09 | Flexible mobile interface | to check | |
+| MB-07 | Mobile workspace customization | done |  |
+| MB-08 | Unified navigation | done | Menu stays as a sixth tab; since NAV-01 Workspace stands in Watchlist's place; the earlier bar is a choice in Settings |
+| MB-09 | Flexible mobile interface | done | Checked at 360 px in the browser, not on a real phone yet |
 | MB-10 | Cross-platform feature parity | to check | |

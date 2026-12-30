@@ -68,20 +68,22 @@ export const countTo = safe(function countTo(el, text, ms = 450) {
 
 // ---------- toasts ----------
 const ICON = { fill: '✓', reject: '!', alert: '🔔', info: 'i' };
-export const toast = safe(function toast({ kind = 'info', title, body = '', href = '', ms = 4000 } = {}) {
+export const toast = safe(function toast({ kind = 'info', title, body = '', href = '', ms = 4000, act = null } = {}) {
   if (typeof document === 'undefined' || !title) return null;
   let box = document.getElementById('fxToasts');
   if (!box) { box = Object.assign(document.createElement('div'), { id: 'fxToasts', className: 'fx-toasts' }); box.setAttribute('role', 'status'); box.setAttribute('aria-live', 'polite'); document.body.append(box); }
   while (box.children.length >= 4) box.firstElementChild.remove();
   const t = document.createElement('div');
   t.className = `fx-toast ${kind}`;
-  t.innerHTML = `<span class="fx-ti" aria-hidden="true">${ICON[kind] || 'i'}</span><div class="fx-tb"><b>${esc(title)}</b>${body ? `<span>${esc(body)}</span>` : ''}${href ? `<a href="${esc(href)}">View</a>` : ''}</div><button type="button" class="fx-tx" aria-label="Close">×</button>`;
+  t.innerHTML = `<span class="fx-ti" aria-hidden="true">${ICON[kind] || 'i'}</span><div class="fx-tb"><b>${esc(title)}</b>${body ? `<span>${esc(body)}</span>` : ''}${href ? `<a href="${esc(href)}">View</a>` : ''}${act ? `<button type="button" class="fx-act">${esc(act[0])}</button>` : ''}</div><button type="button" class="fx-tx" aria-label="Close">×</button>`;
   box.append(t);
   requestAnimationFrame(() => t.classList.add('in'));
   let timer;
   const close = () => { clearTimeout(timer); t.classList.remove('in'); setTimeout(() => t.remove(), 250); };
   const arm = () => { clearTimeout(timer); timer = setTimeout(close, ms); };
   t.querySelector('.fx-tx').onclick = close;
+  // One step from the message itself, for example Undo.
+  if (act) t.querySelector('.fx-act').onclick = async e => { e.target.disabled = true; try { await act[1](); close(); } catch (x) { e.target.disabled = false; t.querySelector('.fx-tb b').textContent = x.message; arm(); } };
   t.addEventListener('mouseenter', () => clearTimeout(timer)); t.addEventListener('mouseleave', arm); // reading it keeps it open
   arm();
   return t;

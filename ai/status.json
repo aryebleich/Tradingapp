@@ -7,18 +7,18 @@
       "name": "Claude",
       "task": "MOBILE-37",
       "state": "active",
-      "updated": "2026-12-29 02:41",
+      "updated": "2026-12-29 21:47",
       "lastSha": null,
-      "next": "Android session: MOBILE-37. 4.37: two-factor required and the margin meter from the website; next the stock panels (TREND-05 to 07)",
+      "next": "Android session (native app only): MOBILE-37. 4.42: Chart types (WS-01 on the phone); next the website's newest pages (LINK-01, PAY-05/06)",
       "reset": null
     },
     {
       "name": "Codex",
       "task": "MOBILE-37",
       "state": "active",
-      "updated": "2026-12-29 11:01",
-      "lastSha": "ffd6e6c",
-      "next": "Working on MOBILE-37 in GitHub Actions (run 52506482828).",
+      "updated": "2026-12-30 07:56",
+      "lastSha": "cd65a12",
+      "next": "Working on MOBILE-37 in GitHub Actions (run 52707139634).",
       "reset": null
     },
     {
@@ -34,21 +34,12 @@
   "queue": {
     "active": [
       {
-        "id": "PRO-08",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "main",
-        "updated": "2026-12-29 10:55",
-        "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Options core: O-01 to O-17, P-09, X-03, MB-04. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
-      },
-      {
         "id": "MOBILE-37",
         "state": "active",
         "priority": null,
         "suggested": "Claude",
         "claimedBy": "Codex",
-        "updated": "2026-12-29 11:01",
+        "updated": "2026-12-30 07:56",
         "task": "Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, \"Choose what this shows\" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native."
       }
     ],
@@ -60,7 +51,7 @@
         "priority": null,
         "suggested": "Claude",
         "claimedBy": null,
-        "updated": "2026-12-28 19:05",
+        "updated": "2026-12-30 00:41",
         "task": "Owner request (\"Inspect app.brightolio.com, take all features that still don't exist and turn them on in the Android app\"). Every section of the website's menu (NAV and HUBS in public/app.js) is listed in the app's All features catalog, grouped as on the website, opening the app's own screen when it has one and the website page inside the app otherwise; sections switched off in Admin (user.hide) stay hidden; a test fails when the website gains a section the app does not list. Then native screens for the most used missing pages, one per push (AI assistant, calendar and earnings, dividends). Done when the remaining most-used pages (Tax autopilot, Portfolios) open natively; catalog, AI assistant, calendar, dividends, taxes and bots are done."
       },
       {
@@ -98,33 +89,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Price-alert notifications in the Android app open the alert's stock (the notification's link goes through the app's link reader from MOBILE-24), and the Updates screen gets the website's mute choices (GET/PUT /api/inbox/prefs). Done when a tapped alert opens its stock and a muted kind stops showing."
-      },
-      {
-        "id": "PRO-09",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": "2026-12-29 02:53",
-        "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Watchlists, workspace and sync: A-08 to A-10, U-07, U-08, P-06, MB-07, MB-09. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
-      },
-      {
-        "id": "PRO-10",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": "2026-12-29 02:53",
-        "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Research calendars and news: M-01 to M-05, free or delayed sources first. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
-      },
-      {
-        "id": "PRO-11",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": "2026-12-29 02:53",
-        "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Advanced charts: C-03 to C-05, C-09, C-10, C-15 to C-17, C-19, C-20, CH-08 to CH-10. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
       },
       {
         "id": "PRO-12",
@@ -429,6 +393,222 @@
       }
     ],
     "done": [
+      {
+        "id": "BOOKS-05",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-30 02:06",
+        "task": "Owner request (2026-12-30): their full brokerage bookkeeping list, compared line by line with what is live, and the gaps built: documents on transactions, approval, settlement and confirmation checks, account comparison, missing cost, holding-period view, corporate action help, sharing and record keeping. Done when every line is live, or named with what it waits for."
+      },
+      {
+        "id": "BOOKS-02",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-30 01:45",
+        "task": "Owner request (2026-12-30). Brightolio's own bookkeeping, part 1 (core), on Business Books: bank link through Plaid (off until its key and switch are on) and CSV import, business or personal per transaction with payee rules, matching with entered expenses, duplicates, statement check, recurring expenses, tax-year summary, Excel and CSV, receipts, log, accountant access with roles. QuickBooks stays export only. Done when all of it works at 390 and 1280 px with tests."
+      },
+      {
+        "id": "BOOKS-03",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-30 01:45",
+        "task": "Owner request (2026-12-30), part 2 (brokerage accounting), after BOOKS-02: broker accounts with cash and securities, deposits, withdrawals, transfers, fees and statements; trades with commissions, options, shorts, margin interest and currencies; corporate actions; tax lots (FIFO, LIFO, chosen shares), wash sales, 1099 checks, estimated tax; gain, dividend, fee, holdings, balance sheet, cash flow and household reports. Compare with src/wealth/tax.js, books.js and exports.js first. Done when each item works with tests or waits for a named provider."
+      },
+      {
+        "id": "QBO-02",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-30 02:00",
+        "task": "Owner request (2026-12-30): their Alpaca account into their own QuickBooks once a day (realized gains, dividends, interest, fees, today's value), practice mode first, off by default, plus the QuickBooks webhook and one sign-in address for both kinds of connection. Done when it runs against a stand-in for QuickBooks with tests, never adds twice, and the page works at 390 and 1280 px."
+      },
+      {
+        "id": "BOOKS-04",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-30 01:45",
+        "task": "Owner request (2026-12-30), part 3 (analytics), after BOOKS-03: allocation, benchmarks, time- and money-weighted returns, volatility, beta, Sharpe, drawdown, correlation, exposure, concentration alerts, rebalancing, goals, what-if, dashboards, budgets and KPIs over all books accounts. Reuse the pages that exist; paid data stays behind an Admin switch, off. Done when each item works with tests or waits for a named provider."
+      },
+      {
+        "id": "PRO-11",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-30 00:05",
+        "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Advanced charts: C-03 to C-05, C-09, C-10, C-15 to C-17, C-19, C-20, CH-08 to CH-10. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
+      },
+      {
+        "id": "BROK-02",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-29 22:42",
+        "task": "Owner request (2026-12-29): a better flow to add a broker, on top of Brokers, and a path to choose one with exact steps to open an account (Fidelity and others) and link it. Done when a member can search or be guided to a broker, sees what to prepare, how to open it, how to link it and how to end the access, with sources and the date checked; at 360 px, with tests"
+      },
+      {
+        "id": "QBO-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-29 20:44",
+        "task": "Owner request (2026-12-29): the owner's own QuickBooks by text and picture message on the existing Vonage number: receipt photo, free text reading on the server, a one-time code before each save, commands, a Pending receipts page. Done when the five test cases pass (good photo, blurry photo, duplicate, wrong sender, expired code) and real QuickBooks stays off until the owner turns it on"
+      },
+      {
+        "id": "BOOKS-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-29 20:23",
+        "task": "Owner request (2026-12-29): the owner-only Business Books page. Done when monthly Stripe sales, refunds, fees and payouts, expenses with receipts, owner contributions, profit and loss and the QuickBooks CSV work, totals match Stripe, and the server refuses everyone else"
+      },
+      {
+        "id": "LINK-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-29 19:39",
+        "task": "Owner request (2026-12-29, \"Integrate sections as needed\"): shortcuts inside Charts and Options, and links between chart, ticket, option chain, strategy builder, orders and positions, without a longer menu. Done when each of those pages leads to the next step for the same symbol, at 360 px too; with tests"
+      },
+      {
+        "id": "PAY-05",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-29 19:12",
+        "task": "Owner request (2026-12-29): members pay on Brightolio, not on a page of Stripe's. Plan, credit packs and bank payments open Stripe's own payment form inside the page. Done when no member payment leaves the site, card numbers only reach Stripe's fields, 3D Secure and receipts work, it stays behind the live-payments switch, and it is live with tests"
+      },
+      {
+        "id": "PAY-06",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-29 19:12",
+        "task": "Owner request (2026-12-29, \"1\"): members manage their own billing in the app: change the card, switch plan, see and download invoices, cancel or resume. Done when each works under Plans & billing with a clear confirmation, Stripe's own portal is only a fallback, and it is live with tests"
+      },
+      {
+        "id": "EXEC-03",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-29 18:33",
+        "task": "Owner request (2026-12-29): the tick on the limit order notice is optional, and sending orders is quicker and more professional. Done when no price notice needs a tick, a notice can be hidden and shown again, one-tap orders exist for practice money and are off at first, orders can be saved, and a quick ticket opens from lists; with tests"
+      },
+      {
+        "id": "POS-08",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-29 19:25",
+        "task": "Owner request (2026-12-29): closed positions leave the positions list right away, no matter how they are closed. Done when every list on the site drops a closed position within seconds, also after a stop, a bot or the broker's own app."
+      },
+      {
+        "id": "POS-07",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-29 18:33",
+        "task": "Owner request (2026-12-29): a better name for \"Combined\" in Positions settings, and a more professional panel. Done when the option is called Single list and the panel has grouped sections, a sort order, profit and loss as dollars or percent, a first list, and a reset; with tests"
+      },
+      {
+        "id": "BROK-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-29 17:49",
+        "task": "Owner request (2026-12-29): brokers as an own section, always shown, more professional, and tied into Positions, Orders, Trade and Net Worth. Done when each broker has a card with its state, what it supports, balance and sync time; a default account can be picked; Positions and Orders filter by broker; and it is live with tests"
+      },
+      {
+        "id": "NAV-03",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-29 17:49",
+        "task": "Owner request (2026-12-29): the All my money section is now called Net Worth. Done when the menu, page, links, search and the Android list say so, and it is live"
+      },
+      {
+        "id": "NAV-02",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-29 17:35",
+        "task": "Owner request (2026-12-29): Charts and Options in a better place in the menu, because they have no sub-sections. Done when the single pages stand together at the top and only groups follow, with a browser step, and it is live"
+      },
+      {
+        "id": "MAIL-02",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-29 16:27",
+        "task": "Owner request (2026-12-29): manage email and send it from Admin. Admin → Email: write to one person or a group with a preview and the number of people, templates, sent emails with their state, one member's email. Done when group news goes only to members who asked, nothing goes out without a preview, and it is live with tests"
+      },
+      {
+        "id": "NAV-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-29 16:27",
+        "task": "Owner request (2026-12-29): Trade, Positions and Workspace always shown in the menu and the bar on phones; How to earn moved into the Account group. Done when both hold on phone and desktop, with a browser step, and it is live"
+      },
+      {
+        "id": "MAIL-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-29 16:00",
+        "task": "Owner request (2026-12-29): get every benefit of the Resend email service. Branded emails, member choices with one-click unsubscribe, delivery reports and bounced addresses in Admin, sign-in and security notices, receipts, order emails, portfolio summary, and news to members who ask (new kinds behind Admin switches, off). Done when each works on a mock Resend, with tests, and is live"
+      },
+      {
+        "id": "PRO-10",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-29 14:00",
+        "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Research calendars and news: M-01 to M-05, free or delayed sources first. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
+      },
+      {
+        "id": "PRO-09",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-29 13:16",
+        "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Watchlists, workspace and sync: A-08 to A-10, U-07, U-08, P-06, MB-07, MB-09. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
+      },
+      {
+        "id": "PRO-08",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-29 11:17",
+        "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Options core: O-01 to O-17, P-09, X-03, MB-04. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
+      },
       {
         "id": "PRO-07",
         "state": "done",
@@ -2881,120 +3061,132 @@
       "task": "Test debit card (CARD-01): (1) in Stripe, switch to test mode and turn on Issuing; (2) save the test keys as STRIPE_ISSUING_TEST_KEY and STRIPE_ISSUING_PUBLISHABLE_KEY in Admin → Keys; (3) add the test webhook shown in Admin → Brokerage accounts, make it the real-time authorization address in Issuing settings (decline when no answer comes), and save its secret as STRIPE_ISSUING_WEBHOOK_SECRET; (4) add test money to the Issuing balance and try a purchase on the card page. For real cards later: ask Stripe sales for the consumer prepaid program (private preview, with a bank partner's approval), then the legal review in L-CARD1."
     },
     {
+      "id": "OWN-21",
+      "task": "Copy Stripe's publishable key (dashboard.stripe.com/apikeys, it starts with pk_live_) into Admin → Keys → STRIPE_PUBLISHABLE_KEY. It is a public key. With it, members pay inside Brightolio (PAY-05); without it Stripe's page opens"
+    },
+    {
+      "id": "OWN-22",
+      "task": "QuickBooks by text (QBO-01): (1) in Admin → Keys save OWNER_PHONE, VONAGE_SIGNATURE_SECRET, BOOKS_QBO_CLIENT_ID and BOOKS_QBO_CLIENT_SECRET (the development keys of the Intuit app); (2) in the Vonage application turn on Enhanced Inbound Media Security; (3) open Business → Pending receipts, press Check the number, then Connect QuickBooks and pick a sandbox company; (4) text a receipt. Real QuickBooks stays off until you turn it on there"
+    },
+    {
       "id": "OWN-15",
       "task": "Automatic Play uploads work since 2026-12-24 (PLAY-02): the first release reached internal testing. Left, optional: delete the unused GitHub secret PLAY_SERVICE_ACCOUNT_JSON and its key in Google Cloud."
     }
   ],
   "handoffs": [
     {
-      "at": "2026-12-29 09:22 UTC",
+      "at": "2026-12-30 02:06 UTC",
       "assistant": "Claude",
-      "task": "PRO-07",
+      "task": "BOOKS-05",
       "state": "done",
-      "last_sha": "see git log (the PRO-07 commit on main).",
-      "changed": "new public/scan-core.js (figures, conditions, ready-made scans; shared by page and server), src/market/scanstate.js (a year of bars per stock as a small state), marketscan.js (nightly build, today's prices on top, scans, breadth, options), savedscans.js (save, folders, share, schedule, alerts), public/pages/scan.js (the page); build.js, scanner.js, db.js, jobs.js; test/marketscan.test.js.",
-      "checks": "npm test, clean-check, npm audit, the mobile suite on the scanner page, 320 to 1280 px, light and dark, and a made-up market of 5,500 stocks (20 MB of memory, a few milliseconds a scan). Not tried: real live prices through a full market day, and a real alert by phone, email or text.",
-      "blockers": "none. The first whole-market list is built a few minutes after the deploy; sectors and filing dates fill in over the first nights, implied volatility rank after 60 trading days.",
-      "next_action": "PRO-08, options core: compare O-01 to O-17, P-09, X-03 and MB-04 in docs/PRO_SPEC.md with public/pages/optionsdesk.js and optionslab.js first."
+      "last_sha": "see git log (the BOOKS-05 commit on main).",
+      "changed": "Investments → Checks & files (src/business/invest-records.js, public/pages/bizchecks.js), own fields and documents on transactions, a 12-month look ahead on Budget.",
+      "checks": "npm test, clean-check, the page at 320, 390 and 1280 px and dark. Not tried: a real broker's 1099-B file.",
+      "choices_made": "no public link to the books; approval covers investment entries.",
+      "blockers": "reading PDF statements, short interest and prices of foreign securities need a data provider (OWN-06). Open futures contracts are kept as results only.",
+      "next_action": "WS-02: start with the member's open orders and average entry price as lines on the Workspace charts (public/ws-charts.js), showing only, nothing sent from a chart."
     },
     {
-      "at": "2026-12-29 08:15 UTC",
+      "at": "2026-12-30 02:00 UTC",
       "assistant": "Claude",
-      "task": "PRO-06",
+      "task": "QBO-02",
       "state": "done",
-      "last_sha": "see git log (the PRO-06 commit on main).",
-      "changed": "new public/tabbar.js (the phone's bottom bar), net.js (weak connection), bars-pack.js (smaller price history); public/chart.js, chart-shapes.js, chart-data.js, live-prices.js, display.js, app.js, app.html, layout.css, theme.css; src/alpaca/stream.js, src/routes/alpaca.js; test/mobile-pro.test.js and test/e2e/mobile.mjs, which now fails when a button or field inside a page is under 44 px on a touch screen.",
-      "checks": "npm test, clean-check, the browser suite, every menu page at 360, 375, 390, 393, 414 and 740 px sideways, light and dark, and two new finger flows (the bar with the symbol; drawing, undo, turning the phone). All on simulated phones. Not tried: a real iPhone or Android phone, a real weak connection, live prices in market hours.",
-      "blockers": "none. For the Android app: GET /api/alpaca/data/bars takes compact=1 (public/bars-pack.js has the format) and /api/alpaca/stream takes pace=slow; both are optional and the old answers are unchanged.",
-      "next_action": "PRO-07, the scanner: compare its IDs in docs/PRO_SPEC.md with public/pages/scanner.js and src/market/ first."
+      "last_sha": "see git log (the QBO-02 commit on main).",
+      "changed": "src/business/qbosync.js, Investments → QuickBooks, the webhook, and one QuickBooks sign-in address for the owner and for members.",
+      "checks": "npm test with stand-ins for Alpaca and Intuit, clean-check, the page at 320, 390 and 1280 px and dark. Not tried: Intuit's own test company.",
+      "choices_made": "starts off; practice mode first; a change above $1,000 waits for a yes; realized gains and dividends accounts must exist by name in real books, the others may be added.",
+      "blockers": "the owner connects QuickBooks once and enters the webhook address in the Intuit app.",
+      "next_action": "BOOKS-05: list the owner's lines that have no page yet, and start with documents on investment transactions."
     },
     {
-      "at": "2026-12-29 06:07 UTC",
+      "at": "2026-12-30 01:45 UTC",
       "assistant": "Claude",
-      "task": "PRO-05",
+      "task": "BOOKS-02, BOOKS-03, BOOKS-04",
       "state": "done",
-      "last_sha": "see git log (the PRO-05 commit on main).",
-      "changed": "new public/order-core.js, orderkit.js, chart-orders.js, src/trading/ordercenter.js, protect.js, orderlog.js, src/market/halts.js; src/trading/paperorders.js (change in place, trailing stops, steps), risk.js, brokers.js, desk.js, src/routes/alpaca.js, server.js, and the trade, orders, positions, chart and risk pages.",
-      "checks": "npm test, clean-check, the browser suite, and the trade, orders, fills, chart and positions pages at 360, 390 and 1280 px, light and dark. Not tried: a real brokerage account (changes, partial fills, refusals), the exchanges' halt list with a real halt, a drag on a real phone.",
-      "blockers": "none. For the Android app: an order or a change whose limit is 10% or more through the market now answers 409 with needsConfirm: \"price\"; send it again with confirmPrice: true after asking the member. New reads: /api/orders/one, /orders/chart, /orders/fills; PATCH /api/paper/orders/:id changes an order.",
-      "next_action": "PRO-06, the mobile pass: compare its IDs in docs/PRO_SPEC.md with the pages at 360 px first."
+      "last_sha": "see git log (the BOOKS commits on main).",
+      "changed": "Brightolio's own bookkeeping, under My business. Transactions & tax year (#/bizbank): bank rows, business or personal, rules, matching, duplicates, recurring bills, statement check, tax year, budget, accountant and bookkeeper access. Investments (#/bizinvest): accounts at any broker, tax lots, wash sales, corporate actions, 1099 check, estimated tax, reports, analysis, targets and goals. QuickBooks stays export only.",
+      "checks": "npm test, clean-check, every new page at 320, 390 and 1280 px and dark. Not tried: a real bank through Plaid, a real broker's file and a real linked account.",
+      "choices_made": "a new brokerage account is personal until the owner says otherwise; splits, mergers, spin-offs and assignments in a file are listed for a person; limits warn on the page only.",
+      "blockers": "the bank link needs the owner's Plaid keys and its switch. Reading PDF statements, international prices and more news need a paid provider (OWN-06).",
+      "next_action": "WS-02: start with the member's open orders and average entry price as lines on the Workspace charts (public/ws-charts.js), showing only, nothing sent from a chart."
     },
     {
-      "at": "2026-12-29 04:52 UTC",
-      "assistant": "Claude",
-      "task": "PRO-04",
-      "state": "done",
-      "last_sha": "see git log (the PRO-04 commit on main).",
-      "changed": "public/chart.js (rebuilt), chart-core.js, chart-data.js, chart-shapes.js, chart-store.js, chart-panels.js and src/market/ind-alerts.js (new), public/chartsync.js, indicators.js, src/market/chartdrawings.js, price-alerts.js, src/alpaca/data.js, src/core/scheduler.js, src/core/settings.js, the plan texts (8 charts per layout).",
-      "checks": "npm test, clean-check, the browser suite, and the Chart page at 360, 390 and 1280 px, light and dark, with touch, keyboard and sample prices. Not tried: a real phone, real prices through a trading session, a real trading halt.",
-      "blockers": "none. Left for later: bars shorter than a minute (C-08, need the data switch), a default template per account or per workspace (CH-01).",
-      "next_action": "PRO-05, order basics on paper, starting with its IDs in docs/PRO_SPEC.md compared with src/trading/paperorders.js and public/pages/orderdesk.js."
+      "at": "2026-12-30 00:41 UTC",
+      "assistant": "Codex",
+      "task": "MOBILE-28",
+      "state": "ready",
+      "last_sha": "33515e1e",
+      "changed": "see the commits",
+      "checks": "see the run",
+      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
+      "next_action": "Claude or Grok: take MOBILE-28 from ai/task-mobile-28"
     },
     {
-      "at": "2026-12-29 04:11 UTC",
+      "at": "2026-12-30 00:05 UTC",
       "assistant": "Claude",
-      "task": "PRO-03",
+      "task": "PRO-11",
       "state": "done",
-      "last_sha": "see git log (the PRO-03 commit on main).",
-      "changed": "public/display.js (new), src/trading/ordererrors.js (new), src/core/design-tokens.js, public/theme.css, styles.css, layout.css, public/app.js, public/pages/search.js, public/riskpreview.js, src/trading/riskpreview.js, src/admin/sections.js, src/alpaca/http.js and the tickets (home, Trade, Workspace, hotkeys).",
-      "checks": "npm test, clean-check, 18 pages at 360, 390 and 1280 px with normal and large text, dark and high contrast: no sideways scrolling. Not tried: a real brokerage's refusal of an order (the wording is tested with sample answers).",
-      "blockers": "none. U-01 stays partly done: some pages still have colors of their own, to replace as each page is worked on.",
-      "next_action": "PRO-04, the chart core, starting with its IDs in docs/PRO_SPEC.md compared with public/chart.js."
+      "last_sha": "see git log (the PRO-11 commits on main).",
+      "changed": "C-03, C-04, C-05, C-09, C-10, C-15, C-16, C-17, C-19, C-20, CH-08, CH-09 and CH-10 are done in docs/PRO_SPEC.md. New on the chart: Heikin-Ashi, Renko, range bars and point and figure; Fibonacci tools; scored support and resistance; chart patterns; volume by price; an indicator library; a no-code indicator builder with share links; compare; any date.",
+      "checks": "npm test, clean-check, the chart at 320, 390 and 1280 px and dark. Not tried: live market prices, and a real 20-year load from Alpaca.",
+      "choices_made": "a shared indicator is a copy as it was when shared; at most four own indicators and four comparisons; Buy and Sell labels of point and figure are off by default.",
+      "blockers": "second and tick bars need a feed of every trade (OWN-06).",
+      "next_action": "WS-02: start with the member's open orders and average entry price as lines on the Workspace charts (public/ws-charts.js), showing only, nothing sent from a chart."
     },
     {
-      "at": "2026-12-29 03:45 UTC",
+      "at": "2026-12-29 22:42 UTC",
       "assistant": "Claude",
-      "task": "PRO-02",
+      "task": "BROK-02",
       "state": "done",
-      "last_sha": "see git log (the PRO-02 commit on main).",
-      "changed": "public/live-prices.js (new), public/pages/trading.js, public/fx.js, public/indicators.js, public/chart.js, public/ws-charts.js, public/app.js, public/sw.js, public/freeze-guard.js, src/core/client-perf.js, public/pages/admin-ops.js, public/error-report.js.",
-      "checks": "npm test, clean-check, and timings in a browser with the processor slowed 4 times (PERFORMANCE.md). Not tried on a real low-end phone, or with a live price feed.",
-      "blockers": "none.",
-      "next_action": "PRO-03, starting with U-01 (one set of design tokens in public/theme.css, then the pages that still use their own sizes and colors)."
+      "last_sha": "see git log (the BROK-02 commit on main).",
+      "changed": "Brokers starts with \"Add a broker\" (search and two lists), \"Help me choose\" (three questions, public/pages/broker-fit.js) and a page for each of 14 brokers: what to prepare, opening, linking, ending the access (public/pages/addbroker.js, src/ext/brokerguide.js). \"Tell me when I can link it\" (table broker_waits, job brokerwaits). The connect forms moved from the cards into those pages.",
+      "checks": "npm test, clean-check, npm audit, the pages at 320, 390 and 1280 px and dark. Not tried: a real sign-in at any broker.",
+      "blockers": "linking Fidelity, Robinhood, Vanguard, Webull and E*TRADE needs OWN-19.",
+      "next_action": "PRO-11: compare C-03 to C-05 in docs/PRO_SPEC.md with public/chart.js and public/chart-core.js, then build what is missing."
     },
     {
-      "at": "2026-12-29 03:14 UTC",
-      "assistant": "Claude",
-      "task": "PRO-01",
-      "state": "done",
-      "last_sha": "see git log (the PRO-01 commit on main).",
-      "changed": "public/app.js (sign-in pages stand alone), scripts/home.py, home_en.py, pages.py and the pages they write, public/site.js, public/site.css, src/admin/seo.js, src/market/stockpage.js, src/market/company-summaries.js (new), public/pages/admin-ops.js, .github/workflows/pages.yml (copies about.html).",
-      "checks": "npm test, clean-check and the phone flows passed; the local end-to-end run hit its time limit partway (its one real failure, Workspace 7 px too wide at 320 px, is fixed), so read the CI run. Pages checked at 360, 390 and 1280 px. The company summaries are not yet checked against each company's own pages, and each page says so.",
-      "blockers": "none. Owner, when ready (Admin → SEO → About, contact and brokers): who runs Brightolio, the company name, and the price chart switch, which needs a data license that covers public pages. Credit pack prices are in Admin → Prices.",
-      "next_action": "PRO-02, starting with P-02 (find and fix long tasks over 50 ms on the chart pages, public/ws-charts.js and public/pages/chart.js)."
-    },
-    {
-      "at": "2026-12-29 02:41 UTC",
+      "at": "2026-12-29 21:47 UTC",
       "assistant": "Claude",
       "task": "MOBILE-37",
-      "state": "active (the website's latest)",
-      "last_sha": "see git log (the Android 4.37 commit on main).",
-      "changed": "Android 4.37: TwoStep.kt (SEC-30 required two-factor: grace notice, set-up screen, 403 mfaSetupRequired), MarginRoomScreen.kt (MARGIN-02), Markets → Intraday margin room.",
-      "checks": "Android unit tests (MarginRoomTest), 76 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
+      "state": "active (Chart types)",
+      "last_sha": "see git log (the Android 4.42 commit on main).",
+      "changed": "Android 4.42: ChartTypesScreen.kt (eleven of the Workspace's chart types, the ws-core.js math), Markets → Chart types.",
+      "checks": "Android unit tests (ChartKindsTest), 81 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
       "blockers": "none.",
-      "next_action": "the stock panels in the app: panels from a sentence, alerts when a stock enters one, and the one-year look-back (TREND-05, 06, 07 on the website's Scanner)."
+      "next_action": "read LINK-01 (Charts, Options, Trade and Positions lead to each other) and PAY-05/06 (billing inside Brightolio) on main and bring what the app lacks; then the remaining chart types (compare, ratio, volume profile)."
     },
     {
-      "at": "2026-12-29 02:42 UTC",
+      "at": "2026-12-29 20:44 UTC",
       "assistant": "Claude",
-      "task": "SEC-32, SEC-33",
+      "task": "QBO-01",
       "state": "done",
-      "last_sha": "see git log (the SEC-32 commit on main).",
-      "changed": ".node-version, Dockerfile, dev container; src/core/crypto.js and every caller of its password checks (now async), src/core/auth.js, server.js (phone code); test/password-hash.test.js; docs.",
-      "checks": "npm test on Node.js 26, clean-check; sign-in with old hashes, both kinds of passkey.",
-      "blockers": "none. Going back to a version before SEC-33 would stop renewed passwords from working: to undo, keep src/core/crypto.js and change only COST or the Node.js version.",
-      "next_action": "Codex reviews SEC-31 to SEC-33 (above all the awaited password checks)."
+      "last_sha": "see git log (the QBO-01 commit on main).",
+      "changed": "src/business/textbooks.js (the flow, codes, commands and page routes), receiptread.js (Tesseract), ownerqbo.js (the owner's own QuickBooks), src/messaging/vonage.js (hands the owner's messages over; the webhook address did not change), public/pages/bizpending.js, the book_texts table, Dockerfile (tesseract-ocr), four new key names.",
+      "checks": "npm test with stand-ins for Vonage and QuickBooks (good photo, blurry photo, duplicate, wrong sender, expired code), real Tesseract on made-up receipts, clean-check, npm audit, and the page at 320, 390 and 1280 px. Not run: the real Vonage number and Intuit's own sandbox, because their keys are not saved yet.",
+      "blockers": "OWN-22 (the owner's keys).",
+      "next_action": "PRO-11: compare C-03 to C-05 in docs/PRO_SPEC.md with public/chart.js and public/chart-core.js, then build what is missing."
     },
     {
-      "at": "2026-12-29 02:34 UTC",
+      "at": "2026-12-29 20:23 UTC",
       "assistant": "Claude",
-      "task": "WS-03",
+      "task": "BOOKS-01",
       "state": "done",
-      "last_sha": "see git log (the WS-03 commit on main).",
-      "changed": "public/ws-panels.js (new), public/ws-core.js, public/ws-charts.js, public/pages/workspace.js, public/theme.css, server.js (a larger request for /api/prefs/boards only).",
-      "checks": "npm test, clean-check, the page at 390, 1280 and 1440 px in light and dark, 43 boards, and the WS-01 drag, resize, undo and keyboard checks again. Today's moves were filled in by the test; not seen with live prices yet.",
+      "last_sha": "see git log (the BOOKS-01 commit on main).",
+      "changed": "src/business/ownerbooks.js (new, /api/biz/owner), public/pages/bizbooks.js (new, #/bizbooks), the stripe_ledger table, the My business menu, the Admin sections and the app's list of Admin pages. Receipt photos upload again on Bank & receipts: the site's security policy blocked the preview they were made smaller with.",
+      "checks": "npm test, clean-check, npm audit, and the page in a browser at 320, 390 and 1280 px, light and dark. Totals were compared with a Stripe stand-in, not with real sales.",
+      "blockers": "none. With a live Stripe key the page reads Stripe only while Stripe live is on in Admin, like every other call.",
+      "next_action": "QBO-01: read src/messaging/vonage.js, then build the receipt flow behind an Admin switch that starts off."
+    },
+    {
+      "at": "2026-12-29 19:39 UTC",
+      "assistant": "Claude",
+      "task": "LINK-01",
+      "state": "done",
+      "last_sha": "see git log (the LINK-01 commit on main).",
+      "changed": "public/symlinks.js (new: the row of next steps for a symbol, and the open section's tools under its menu entry), public/app.js, public/pages/optionslab.js (its tabs keep the symbol), trading.js, simple.js and scan.js (Chart and Trade buttons in the rows). No menu entry was added, moved or renamed.",
+      "checks": "npm test, clean-check, npm audit, the browser and phone suites, and the pages at 320, 360 and 1280 px.",
       "blockers": "none.",
-      "next_action": "WS-02, starting with the saved Scanner panels as a Workspace panel (public/pages/workspace.js, GET /api/scanners/panels/:id/list)."
+      "next_action": "PRO-11: compare C-03 to C-05 in docs/PRO_SPEC.md with public/chart.js and public/chart-core.js, then build what is missing."
     }
   ]
 }

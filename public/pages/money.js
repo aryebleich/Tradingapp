@@ -1,4 +1,4 @@
-// All my money: net worth across banks, cards, loans, crypto wallets, brokerage accounts, private
+// Net Worth: net worth across banks, cards, loans, crypto wallets, brokerage accounts, private
 // investments, and cash flow (money in and out by month, and where it went).
 import { firmsCard, wireFirms } from './firms.js';
 let H;
@@ -12,7 +12,7 @@ async function page(view, q) {
   const parts = Object.entries(d.parts).filter(([, v]) => v);
   const maxAbs = Math.max(1, ...parts.map(([, v]) => Math.abs(v)));
   const cf = d.cashflow, maxM = Math.max(1, ...cf.months.flatMap(m => [m.moneyIn, m.moneyOut]));
-  view.innerHTML = `<div class="pagehead"><div><h1>All my money</h1><p class="mu" style="margin:4px 0 0">Banks, cards, loans, crypto, your brokerage accounts, private investments and property: one net worth, and where your money comes from and goes. Read-only: nothing here can move money.</p></div></div>
+  view.innerHTML = `<div class="pagehead"><div><h1>Net Worth</h1><p class="mu" style="margin:4px 0 0">Banks, cards, loans, crypto, your brokerage accounts, private investments and property: one net worth, and where your money comes from and goes. Read-only: nothing here can move money.</p></div></div>
   <div class="card"><div class="stats">${stat('What you own', H.money(d.assets))}${stat('What you owe', H.money(-d.debts))}${stat('Net worth', H.money(d.netWorth), H.cls(d.netWorth))}</div>
     <div class="nwbars">${parts.map(([k, v]) => `<div class="nwrow"><a ${LINKS[k] ? `href="${LINKS[k]}"` : ''}>${H.esc(LABELS[k] || k)}</a><div class="bar"><i class="${v < 0 ? 'owe' : ''}" style="width:${Math.abs(v) / maxAbs * 100}%"></i></div><b dir="ltr">${H.money(v)}</b></div>`).join('') || '<p class="mu">Link a bank or add a wallet to see everything in one place.</p>'}</div></div>
   <div class="grid">
@@ -26,6 +26,7 @@ async function page(view, q) {
       <form id="wf" class="row" style="margin-top:10px;flex-wrap:wrap"><label>Network<select name="chain"><option value="btc">Bitcoin</option><option value="eth">Ethereum</option></select></label><label style="flex:2">Public address<input name="address" required dir="ltr" autocomplete="off"></label><label>Name<input name="label" placeholder="Cold wallet"></label><button style="align-self:flex-end">Add</button></form><div class="err"></div>
       <p class="mu small-print">Only the public address: no keys or seed words, ever. The balance is read from the blockchain.</p></div>
   </div>
+  ${d.brokerage.length ? `<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Brokerage accounts</h2><a href="#/brokers">Brokers</a></div><ul class="ablist">${d.brokerage.map(a => `<li><div><b>${H.esc(a.name)}</b>${a.error ? `<span class="err">${H.esc(a.error)} It is not in the total now.</span>` : a.left ? `<span class="mu">${a.left === 'twice' ? 'Already counted in another account' : `In ${H.esc(a.left)}, so not in the total`}</span>` : ''}</div><b class="num">${a.value == null || (a.left && a.left !== 'twice') ? '-' : H.money(a.value)}</b></li>`).join('')}</ul><p class="mu small-print">Real accounts only. Practice and test money never count here.</p></div>` : ''}
   ${d.firms ? firmsCard(d.firms, H) : ''}
   <div class="card"><h2>Cash flow</h2>${cf.months.length ? `<div class="cfchart">${cf.months.map(m => `<div class="cfm"><div class="cfbars"><i class="in" style="height:${m.moneyIn / maxM * 100}%" title="In ${H.money(m.moneyIn)}"></i><i class="out" style="height:${m.moneyOut / maxM * 100}%" title="Out ${H.money(m.moneyOut)}"></i></div><span>${new Date(m.month + '-15').toLocaleString(undefined, { month: 'short' })}</span><b class="${H.cls(m.net)}" dir="ltr">${H.money(m.net)}</b></div>`).join('')}</div>
     <div class="cflegend"><span><i class="in"></i>Money in</span><span><i class="out"></i>Money out</span></div>

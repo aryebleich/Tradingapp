@@ -4,10 +4,15 @@ let H;
 export function registerBusiness(routes, helpers) {
   H = helpers;
   routes.currencies = view => { view.innerHTML = `<div class="pagehead"><div><h1>Currencies</h1><p class="mu" style="margin:4px 0 0">Convert between currencies at today's or a past date's reference rate, for buying shares on other markets or moving money abroad.</p></div></div>${fxCard()}`; wireFx(view); };
-  for (const [k, tab] of [['business', 'overview'], ['invoices', 'invoices'], ['books', 'books'], ['bank', 'bank'], ['inventory', 'inventory'], ['payroll', 'payroll'], ['bizreports', 'reports']]) routes[k] = (view, q) => business(view, q.get('tab') || tab);
+  for (const [k, tab] of [['business', 'overview'], ['invoices', 'invoices'], ['books', 'books'], ['bank', 'bank'], ['inventory', 'inventory'], ['payroll', 'payroll'], ['bizreports', 'reports'], ['bizbooks', 'owner'], ['bizpending', 'pending']]) routes[k] = (view, q) => business(view, q.get('tab') || tab);
+  for (const [k, tab] of [['bizbank', 'feed'], ['bizinvest', 'invest']]) routes[k] = async view => { // BOOKS-02, BOOKS-03: also for a person the owner gave access, who isn't an admin
+    if (H.me()?.role === 'admin') return business(view, tab);
+    view.innerHTML = `<div class="chips viewtabs"><a href="#/bizbank"><button type="button" class="${tab === 'feed' ? 'on' : ''}">Transactions & tax year</button></a><a href="#/bizinvest"><button type="button" class="${tab === 'invest' ? 'on' : ''}">Investments</button></a></div><div id="bizBody"></div>`; const body = H.$('#bizBody', view);
+    return tab === 'feed' ? (await import('./bizbank.js')).bizBank(H, body, shrink) : (await import('./bizinvest.js')).bizInvest(H, body);
+  };
 }
 
-const TABS = [['overview', 'Dashboard', 'business'], ['invoices', 'Invoices', 'invoices'], ['books', 'Bookkeeping', 'books'], ['bank', 'Bank & receipts', 'bank'], ['inventory', 'Inventory', 'inventory'], ['payroll', 'Payroll', 'payroll'], ['reports', 'Reports', 'bizreports'], ['settings', 'Settings', 'business?tab=settings']];
+const TABS = [['overview', 'Dashboard', 'business'], ['invoices', 'Invoices', 'invoices'], ['owner', 'Business Books', 'bizbooks'], ['feed', 'Transactions & tax year', 'bizbank'], ['invest', 'Investments', 'bizinvest'], ['pending', 'Pending receipts', 'bizpending'], ['books', 'Bookkeeping', 'books'], ['bank', 'Bank & receipts', 'bank'], ['inventory', 'Inventory', 'inventory'], ['payroll', 'Payroll', 'payroll'], ['reports', 'Reports', 'bizreports'], ['settings', 'Settings', 'business?tab=settings']];
 const B = (p, o) => H.api('/biz' + p, o);
 const today = () => new Date().toISOString().slice(0, 10);
 const tile = (k, v, c = '', sub = '') => `<div class="stat"><span>${k}</span><b class="${c}">${v}</b>${sub ? `<small class="mu">${sub}</small>` : ''}</div>`;
@@ -22,6 +27,10 @@ async function business(view, tab) {
   view.innerHTML = `<div class="pagehead"><div><h1>Business</h1><p class="mu" style="margin:4px 0 0">${H.esc(s.name || 'Your business')} · ${H.esc(CUR)} · invoices, books, payroll and reports in one place.</p></div></div>
     <div class="chips viewtabs">${TABS.map(([k, t, href]) => `<a href="#/${href}"><button type="button" class="${k === tab ? 'on' : ''}">${t}</button></a>`).join('')}</div><div id="bizBody"><p class="mu">Loading…</p></div>`;
   const body = H.$('#bizBody', view);
+  if (tab === 'owner') return (await import('./bizbooks.js')).bizBooks(H, body, shrink);
+  if (tab === 'feed') return (await import('./bizbank.js')).bizBank(H, body, shrink);
+  if (tab === 'invest') return (await import('./bizinvest.js')).bizInvest(H, body);
+  if (tab === 'pending') return (await import('./bizpending.js')).bizPending(H, body);
   await ({ overview, invoices, books, bank, inventory, payroll, reports, settings }[tab] || overview)(body, s);
 }
 
@@ -141,13 +150,14 @@ async function bank(el) {
   H.$$('[data-post]', el).forEach(b => (b.onclick = async () => { const sel = H.$(`[data-cat="${b.dataset.post}"]`, el); try { await B(`/bank/${b.dataset.post}/post`, { body: { account: sel?.value } }); H.render(); } catch (e) { err.textContent = e.message; } }));
   if (H.$('#postAll', el)) H.$('#postAll', el).onclick = async () => { try { const r = await B('/bank/post-suggested', { body: {} }); err.innerHTML = `<span class="ok">${r.posted} posted</span>`; H.render.soon(800); } catch (e) { err.textContent = e.message; } };
 }
-// Photos are made smaller (about 1600 px) before upload.
+// Photos are made smaller (about 1600 px) before upload. Read as a data: address, because the site's security policy
+// (img-src 'self' data:) does not show blob: pictures.
 function shrink(file) {
   return new Promise((ok, no) => {
-    const img = new Image(), url = URL.createObjectURL(file);
-    img.onload = () => { const k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', 0.82)); };
-    img.onerror = () => no(new Error('That photo could not be read'));
-    img.src = url;
+    const img = new Image(), r = new FileReader(), fail = () => no(new Error('That photo could not be read'));
+    img.onload = () => { const k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); ok(c.toDataURL('image/jpeg', 0.82)); };
+    img.onerror = r.onerror = fail; r.onload = () => { img.src = r.result; };
+    r.readAsDataURL(file);
   });
 }
 

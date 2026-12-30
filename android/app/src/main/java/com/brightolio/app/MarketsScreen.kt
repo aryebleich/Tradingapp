@@ -48,6 +48,9 @@ import androidx.compose.material.icons.outlined.Savings
 import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Speed
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.CandlestickChart
+import androidx.compose.material.icons.outlined.ViewQuilt
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.Receipt
@@ -98,11 +101,14 @@ private val TOOLS = listOf(
     Tool(Icons.Outlined.Receipt, "Taxes", "", Screen.Tax),
     Tool(Icons.Outlined.Checklist, "All 59 features", "", Screen.Features),
     Tool(Icons.Outlined.Radar, "Scanner", "", Screen.Scanner),
+    Tool(Icons.Outlined.ViewQuilt, "My panels", "", Screen.Panels),
     Tool(Icons.Outlined.Bolt, "AI signals", "", Screen.Signals),
     Tool(Icons.Outlined.NotificationsActive, "Alerts to trades", "/app#/signals"),
     Tool(Icons.Outlined.AutoGraph, "Strategies", "", Screen.Strategies),
     Tool(Icons.Outlined.QueryStats, "Performance", "", Screen.Performance),
     Tool(Icons.Outlined.Science, "Backtest", "", Screen.Backtest),
+    Tool(Icons.Outlined.History, "Market replay", "", Screen.Replay),
+    Tool(Icons.Outlined.CandlestickChart, "Chart types", "", Screen.ChartTypes()),
     Tool(Icons.Outlined.Category, "Sectors", "", Screen.Sectors),
     Tool(Icons.Outlined.Insights, "Options", "/app#/options"),
     Tool(Icons.Outlined.PersonSearch, "Insiders", "", Screen.Insiders),
@@ -115,6 +121,7 @@ private val TOOLS = listOf(
     Tool(Icons.Outlined.AccountBalanceWallet, "Margin center", "", Screen.Margin),
     Tool(Icons.Outlined.Speed, "Active desk", "", Screen.Desk),
     Tool(Icons.Outlined.EventBusy, "Pause days", "", Screen.Pause),
+    Tool(Icons.Outlined.NotificationsActive, "Account alerts", "", Screen.AccountWatch),
     Tool(Icons.Outlined.Timer, "Day trading hub", "", Screen.DayTrading),
     Tool(Icons.Outlined.QuestionAnswer, "Why it traded", "", Screen.Why),
     Tool(Icons.AutoMirrored.Outlined.EventNote, "Weekly review", "", Screen.Coach),

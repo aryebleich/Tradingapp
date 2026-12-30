@@ -6,6 +6,7 @@ import * as SEO from './src/admin/seo.js';
 import { agentsRouter } from './src/ai/agents.js';
 import { overviewRouter } from './src/market/overview.js';
 import { watchlistsRouter } from './src/market/watchlists.js';
+import { syncRouter, syncNotices } from './src/core/sync.js';
 import { portfolioRiskRouter } from './src/wealth/portfoliorisk.js';
 import { adminUsersRouter } from './src/admin/adminusers.js';
 import { retirementRouter, isIra, ACCOUNT_TYPES } from './src/wealth/retirement.js';
@@ -63,6 +64,8 @@ import { fleetRouter, channelHook } from './src/trading/fleet.js';
 import { marketRouter } from './src/market/market.js';
 import { optionsRouter } from './src/trading/options.js';
 import { sentimentRouter } from './src/market/sentiment.js';
+import { newsFeedRouter } from './src/market/newsfeed.js';
+import * as MAIL from './src/messaging/email.js';
 import { valuesRouter } from './src/wealth/values.js';
 import { altsRouter } from './src/wealth/alts.js';
 import { moneyRouter } from './src/wealth/money.js';
@@ -70,6 +73,7 @@ import { trustPublicRouter, trustAdminRouter } from './src/admin/trust.js';
 import { luachRouter } from './src/wealth/luach.js';
 import { deskRouter } from './src/trading/desk.js';
 import { orderCenter } from './src/trading/ordercenter.js';
+import { heldRouter } from './src/trading/held.js';
 import { fundamentalsRouter } from './src/market/fundamentals.js';
 import { instrumentsRouter } from './src/trading/instruments.js';
 import { taxRatesRouter } from './src/wealth/taxrates.js';
@@ -80,10 +84,14 @@ import { bracketsRouter } from './src/trading/brackets.js';
 import { stagingRouter } from './src/trading/staging.js';
 import { paperOrdersRouter, place as placePaperOrder, cancelAll as cancelPaperOrders, TYPES as PAPER_TYPES } from './src/trading/paperorders.js';
 import { startCheckout } from './src/billing/checkout.js';
+import { answer as payAnswer, onPageReady, showsForm, withStripe } from './src/billing/onpage.js'; // PAY-05
+import { manageRouter, applyCard } from './src/billing/manage.js'; // PAY-06
 import * as PT from './src/messaging/paytexts.js'; // PAY-04
 import * as BP from './src/billing/bankpay.js'; // PAY-03
 import { creatorsRouter, creatorsAdmin, decide as decideCreator } from './src/billing/creators.js';
 import { brokerToolsRouter } from './src/ext/brokertools.js';
+import { brokerHubRouter } from './src/ext/brokerhub.js';
+import { brokerGuideRouter } from './src/ext/brokerguide.js';
 import { toolsAdmin, setTool } from './src/admin/brokertools.js';
 import { planRouter } from './src/trading/orderplan.js';
 import { journalRouter } from './src/wealth/autojournal.js';
@@ -471,6 +479,7 @@ app.use((req, res, next) => {
   // Pyodide (the code lab's Python) loads only from its own jsdelivr folder; Plaid Link from cdn.plaid.com.
   res.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://secure.helcim.app https://cdn.jsdelivr.net/pyodide/ https://cdn.plaid.com; frame-src 'self' https://secure.helcim.app https://cdn.plaid.com; connect-src 'self' https://cdn.jsdelivr.net/pyodide/; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com https://accept.authorize.net https://test.authorize.net"
     .replace(/(script-src|frame-src|connect-src) 'self'/g, (m, k) => (cardReady() ? `${m} ${k === 'connect-src' ? 'https://api.stripe.com' : 'https://js.stripe.com'}` : m))); // CARD-01: Stripe shows the test card's number
+  if (showsForm(req.path) && onPageReady()) res.setHeader('Content-Security-Policy', withStripe(res.getHeader('Content-Security-Policy'))); // PAY-05: Stripe's payment form
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(self), geolocation=()'); // microphone: the web dialer (src/sms-voice), same origin only
   if (process.env.NODE_ENV === 'production') res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   next();
@@ -511,7 +520,10 @@ app.post('/api/webhooks/openai', express.raw({ type: '*/*', limit: '1mb' }), asy
   setImmediate(() => W.processEvent(ev).catch(() => {}));
 });
 app.post('/webhooks/telegram', express.raw({ type: '*/*', limit: '100kb' }), telegramHook); // BTOOL-01
+app.post('/api/qbo/webhook', express.raw({ type: '*/*', limit: '500kb' }), (req, res, next) => import('./src/business/qbosync.js').then(m => m.webhook(req, res)).catch(next)); // QBO-02
 app.post('/webhooks/snaptrade', express.raw({ type: '*/*', limit: '200kb' }), snapWebhook); // SNAP-01
+app.post('/webhooks/resend', express.raw({ type: '*/*', limit: '200kb' }), (req, res, next) => MAIL.resendWebhook(req, res).catch(next)); // MAIL-01
+app.use('/email/off', MAIL.unsubRouter); // the unsubscribe link in emails
 app.post('/webhooks/stripe-issuing', express.raw({ type: '*/*', limit: '500kb' }), cardWebhook); // CARD-01, test events only
 app.post('/webhooks/stripe', express.raw({ type: 'application/json' }), async (req, res) => {
   const raw = req.body.toString('utf8');
@@ -577,6 +589,8 @@ app.post('/webhooks/stripe', express.raw({ type: 'application/json' }), async (r
       await BP.failFirst(+o.client_reference_id, o.subscription, stripeDeps);
     } else if (ev.type === 'checkout.session.async_payment_failed' && o.metadata?.kind === 'credits') {
       await BP.failCredits(o, stripeDeps);
+    } else if (ev.type === 'checkout.session.completed' && o.mode === 'setup') {
+      await applyCard(o); // PAY-06: a new card or bank account; it changes no plan
     } else if (paidNow && o.metadata?.kind === 'credits') {
       // A credit pack: added once per checkout session, only when the payment went through (a bank payment: days later).
       if (o.payment_status === 'paid') await CR.grant(+o.client_reference_id, +o.metadata.credits, 'purchase', `${(+o.metadata.credits).toLocaleString('en-US')} credits pack`, `stripe:${o.id}`);
@@ -614,6 +628,7 @@ app.post('/webhooks/stripe', express.raw({ type: 'application/json' }), async (r
     await SE.tagLivemode(ev);   // test-mode payments stay out of revenue reports
     await SE.commitOrder(ev);   // remember how far this subscription / customer's invoices have got
     await SE.finishEvent(ev);
+    MAIL.payReceipt(ev).catch(() => {}); // MAIL-01
     PT.payNotice(ev); // PAY-04: picture texts, after everything is saved
   } catch (e) {
     await SE.failEvent(ev).catch(() => {}); // Stripe will deliver it again
@@ -662,8 +677,11 @@ app.use(['/api/alpaca/broker/accounts', '/api/alpaca/broker/documents'], express
 app.use('/api/admin/site/readme', express.json({ limit: '700kb' })); // the private README editor
 app.use('/api/admin/site/phone/clips', express.json({ limit: '2200kb' })); // Yiddish voice recordings
 app.use('/api/altlive/k1', express.json({ limit: '6mb' })); // K-1 PDFs
+app.use('/api/watchlists', express.json({ limit: '1mb' })); // a list with its notes (A-08)
 app.use('/api/prefs/boards', express.json({ limit: '5mb' })); // the Workspace: any number of boards (WS-03)
 app.use('/api/biz/receipts', express.json({ limit: '4mb' })); // receipt photos
+app.use('/api/biz/owner/expenses', express.json({ limit: '4mb' })); // an expense with its receipt
+app.use(['/api/books/import', '/api/books/rows', '/api/books/invest/import', '/api/books/invest/records'], express.json({ limit: '4mb' })); // a bank's CSV file, a receipt (BOOKS-02)
 app.use('/api/biz/bank/import', express.json({ limit: '3mb' })); // bank CSV files
 app.use(express.json({ limit: '200kb' }));
 app.use(express.urlencoded({ extended: false, limit: '50kb' }));
@@ -772,16 +790,23 @@ app.get('/oauth/google-drive/callback', auth.sessionMiddleware, auth.requireUser
   } catch (e) { res.redirect('/app#/admin-readme?drive=' + encodeURIComponent(e.message)); }
 });
 
+app.get('/api/qbo/callback', auth.sessionMiddleware, auth.requireUser, async (req, res, next) => { // the owner's own books (QBO-01); a member's own QuickBooks has a state without dots
+  if (!String(req.query.state || '').includes('.')) return memberQuickBooks(req, res);
+  auth.requireAdmin(req, res, async () => {
+    try { const { requireOwner } = await import('./src/business/ownerbooks.js'); await requireOwner(req, res, async () => (await import('./src/business/textbooks.js')).qboCallback(req, res)); } catch (e) { next(e); }
+  });
+});
 app.get('/oauth/akoya/callback', auth.sessionMiddleware, akoyaCallback); // AKO-01
 // QuickBooks Online (Taxes → bookkeeping): connect, then come back to the tax page.
-app.get('/oauth/quickbooks/callback', auth.sessionMiddleware, auth.requireUser, async (req, res) => {
+app.get('/oauth/quickbooks/callback', auth.sessionMiddleware, auth.requireUser, (req, res) => memberQuickBooks(req, res));
+async function memberQuickBooks(req, res) {
   try {
     if (req.query.error) throw new Error(String(req.query.error) === 'access_denied' ? 'QuickBooks access was not allowed' : String(req.query.error));
     await qboFinish(req.user.id, { code: String(req.query.code || ''), state: String(req.query.state || ''), realmId: String(req.query.realmId || '') });
     await audit(req.user.id, 'quickbooks_connected', null, req.ip);
     res.redirect('/app#/tax?qbo=connected');
   } catch (e) { res.redirect('/app#/tax?qbo=' + encodeURIComponent(e.message)); }
-});
+}
 
 // A deposit's money has arrived: mark it (and the owner's service fee on it) received.
 async function depositReceived(ledgerId, ref) {
@@ -858,6 +883,7 @@ api.use((req, res, next) => import('./src/core/mfa-policy.js').then(P => P.mfaGa
 api.use((req, res, next) => import('./src/core/email-confirm.js').then(E => E.emailGate(req, res, next), next)); // EMAIL-01: after sign-up, nothing changes until the emailed code is entered
 // A session flagged by the behavior check confirms itself before trading or moving money.
 api.use(['/orders', '/alpaca/orders', '/alpaca/positions', '/alpaca/broker/transfers', '/fleet/inbox', '/ai/live-order', '/positions/close-all', '/positions/close-symbol', '/staging/send'], stepUpGuard);
+api.use(syncNotices); // A-10: a member's other open screens hear about a change that was saved
 api.use('/auth/google-app', googleAppRouter);
 api.use('/auth', auth.router);
 api.use('/alpaca', alpacaRouter);
@@ -871,10 +897,10 @@ api.use('/pairs', pairsRouter);
 api.use('/statarb', statArbRouter);
 api.use('/statement', statementRouter);
 api.use('/events', eventsRouter);
-api.use('/credits', CR.creditsRouter({ checkout: async (user, pack) => {
+api.use('/credits', CR.creditsRouter({ checkout: async (user, pack, { onPage } = {}) => {
   if (!N.stripeEnabled()) throw Object.assign(new Error('Payments are not set up yet (STRIPE_SECRET_KEY)'), { status: 503 });
-  const s = await N.checkoutCredits({ pack, email: user.email, userId: user.id, baseUrl: PUBLIC_URL });
-  return { url: s.url };
+  const s = await N.checkoutCredits({ pack, email: user.email, userId: user.id, baseUrl: PUBLIC_URL, onPage });
+  return payAnswer(s);
 } }));
 api.use('/sp500', sp500Router);
 api.use('/brokerages', extRouter);
@@ -891,6 +917,7 @@ api.use('/fleet', fleetRouter);
 api.use('/market', marketRouter);
 api.use('/options', optionsRouter);
 api.use('/news', sentimentRouter);
+api.use('/newsfeed', newsFeedRouter);
 api.use('/values', valuesRouter);
 api.use('/alts', altsRouter);
 api.use('/money', moneyRouter);
@@ -898,6 +925,8 @@ api.use('/akoya', akoyaRouter); // AKO-01
 api.use('/snaptrade', snapRouter); // SNAP-01
 api.use('/debit-card', cardRouter); // CARD-01
 api.use('/broker-tools', brokerToolsRouter); // BTOOL-01
+api.use('/broker-hub', brokerHubRouter); // BROK-01
+api.use('/broker-guide', brokerGuideRouter); // BROK-02
 api.use('/creators', creatorsRouter); // GROW-08
 api.use('/order-plans', planRouter);
 api.use('/auto-journal', journalRouter);
@@ -966,6 +995,8 @@ api.get('/admin/broker-perks', async (req, res) => res.json((await import('./src
 api.put('/admin/broker-perks/:id', async (req, res) => res.json(await (await import('./src/ext/perks.js')).setPerk(req.user, req.params.id, req.body, req.ip)));
 api.get('/admin/debit-card', async (req, res) => res.json(await cardAdmin())); // CARD-01
 api.post('/admin/debit-card/test', async (req, res) => res.json(await cardAdmin({ test: true })));
+api.use('/admin/email', MAIL.mailAdminRouter, (await import('./src/messaging/email-write.js')).mailWriteRouter); // MAIL-01, MAIL-02
+api.use('/email-choices', MAIL.mailPrefsRouter);
 api.get('/admin/email-confirm', async (req, res) => res.json(await (await import('./src/core/email-confirm.js')).confirmAdmin())); // EMAIL-01
 api.put('/admin/email-confirm', async (req, res) => res.json(await (await import('./src/core/email-confirm.js')).setConfirm(req.body?.on, req.user)));
 api.get('/admin/snaptrade', async (req, res) => res.json(await snapAdmin())); // SNAP-01
@@ -1044,6 +1075,8 @@ api.use('/why', (req, res, next) => import('./src/trading/why.js').then(m => m.w
 api.use('/posstrategy', (req, res, next) => import('./src/trading/posstrategy.js').then(m => m.posStrategyRouter(req, res, next), next));
 // Optional features each user switches on in Settings (src/core/extras.js).
 api.use('/extras', (req, res, next) => import('./src/core/extras.js').then(m => m.extrasRouter(req, res, next), next));
+api.use('/biz/owner', (req, res, next) => import('./src/business/ownerbooks.js').then(m => m.ownerBooksRouter(req, res, next), next)); // BOOKS-01, owner only
+api.use('/books', (req, res, next) => import('./src/business/bankbooks.js').then(m => m.bankBooksRouter(req, res, next), next)); // BOOKS-02, the owner and the people they named
 api.use('/biz', bizRouter);
 api.use('/scripts', scriptsRouter);
 api.use('/profiles', profilesRouter);
@@ -1090,6 +1123,7 @@ api.use('/aisignals', aiSignalsRouter);
 api.use('/intel', intelRouter);
 api.use('/chartai', chartCopilotRouter);
 api.use('/chart/drawings', chartDrawingsRouter);
+api.use('/sync', syncRouter); // A-10
 api.get('/aiplans', (req, res) => res.json(aiPlanTable()));
 api.use('/aifunds', aiFundsRouter);
 api.use('/admin/aiteam', aiTeamRouter);
@@ -1264,6 +1298,8 @@ api.get('/account', U, wrap(async (req, res) => {
   res.json({ ...s, priceInfo: priceInfo(a, true, (s?.positions || []).map(p => p.symbol)), history: req.query.light ? [] : await portfolioHistory(req.user.id, a).catch(() => []) });
 }));
 // One order with its steps, the chart's orders, every fill, cancel by symbol, close one symbol (src/trading/ordercenter.js).
+// What each account still holds: the positions lists ask it every few seconds while on screen (POS-08).
+api.use('/positions', heldRouter);
 api.use(orderCenter({ accountOf: acct, manualAccount: async (id, a) => !!(await (await import('./src/ext/routes.js')).accountsFor(id, { manual: true })).find(x => x.id === a)?.manual }));
 api.get('/orders', U, wrap(async (req, res) => res.json(await listOrders(req.user.id, acct(req)))));
 api.post('/orders', U, wrap(async (req, res) => {
@@ -1634,8 +1670,9 @@ api.get('/portfolio/fundamentals', U, wrap(async (req, res) => {
 }));
 
 // --- billing, funding, fees ---
-api.post('/billing/checkout', U, wrap(async (req, res) => res.json({ url: await startCheckout(req.user, { plan: req.body.plan, interval: req.body.interval, ip: req.ip }) }))); // src/billing/checkout.js
+api.post('/billing/checkout', U, wrap(async (req, res) => res.json(await startCheckout(req.user, { plan: req.body.plan, interval: req.body.interval, ip: req.ip, onPage: req.body.onPage === true })))); // src/billing/checkout.js
 api.use('/billing/texts', PT.payTextsRouter); // PAY-04
+api.use('/billing/manage', manageRouter()); // PAY-06
 // PAY-01: back from Stripe. Asks Stripe about this member's own checkout, so the plan is on even when the webhook is late.
 api.post('/billing/confirm', U, wrap(async (req, res) => res.json(await (await import('./src/billing/confirm.js')).confirmCheckout(req.user.id))));
 // Self-service: change card, switch or cancel plan, download invoices (Stripe Billing Portal).
@@ -1697,8 +1734,8 @@ api.post('/funding/deposit', U, wrap(async (req, res) => {
     await run('INSERT INTO payment_sessions (ledger_id, provider, secret, total, created_at) VALUES (?,?,?,?,?)', ledgerId, 'helcim', h.secretToken, amount + fee, now());
     return res.json({ helcim: { checkoutToken: h.checkoutToken }, ledgerId, fee });
   }
-  const s = await PAY.stripeDeposit({ method, amount, fee, email: req.user.email, userId: req.user.id, ledgerId, baseUrl: PUBLIC_URL });
-  res.json({ url: s.url, fee });
+  const s = await PAY.stripeDeposit({ method, amount, fee, email: req.user.email, userId: req.user.id, ledgerId, baseUrl: PUBLIC_URL, onPage: req.body.onPage === true });
+  res.json({ ...payAnswer(s), fee });
 }));
 // Authorize.net's payment page takes the token by form POST; this page carries it there.
 api.get('/funding/authorizenet/:id', U, wrap(async (req, res) => {
@@ -1776,7 +1813,7 @@ api.get('/admin/summary', U, auth.requireAdmin, async (req, res) => res.json({
   depositFee: { ...PAY.feeTerms(), collected: (await one("SELECT COALESCE(SUM(amount), 0) n FROM ledger WHERE kind = 'deposit_fee' AND status = 'collected' AND COALESCE(livemode, 1) = 1")).n },
 }));
 api.get('/admin/messages', U, auth.requireAdmin, async (req, res) => res.json(await all('SELECT * FROM messages ORDER BY id DESC LIMIT 100')));
-api.post('/admin/messages/:id', U, auth.requireAdmin, async (req, res) => { await run("UPDATE messages SET status = 'closed' WHERE id = ?", +req.params.id); res.json({ ok: true }); });
+api.post('/admin/messages/:id', U, auth.requireAdmin, async (req, res) => { await run('UPDATE messages SET status = ? WHERE id = ?', req.body?.open === true ? 'open' : 'closed', +req.params.id); res.json({ ok: true }); }); // { open: true } puts it back
 api.post('/admin/assess-fees', U, auth.requireAdmin, wrap(async (req, res) => res.json(await assessAllFees())));
 // Which services are set up in the environment (names only, never the values).
 api.get('/admin/setup', U, auth.requireAdmin, async (req, res) => {
@@ -2063,6 +2100,7 @@ if (isMain) {
   stopStockCardWarmup = startStockCardWarmup(isActiveHost);
   if (!replica()) (await import('./src/admin/backup.js')).startBackups(); // the backup server's copy is replaced every 30 minutes
   startKeepWarm();
+  setInterval(() => { if (isActiveHost()) import('./src/business/textbooks.js').then(m => m.sweep()).catch(() => {}); }, 5 * 60e3).unref(); // receipts a restart left unread (QBO-01)
   stopKyc = startKycEvents();
   // Dividends (DIV-01): one sync a minute after start, and the optional live activity stream.
   setTimeout(() => { if (isActiveHost()) import('./src/wealth/divtrack.js').then(m => m.syncAll({ via: 'startup' })).catch(e => console.warn('[dividends] startup sync', e.message)); }, 60e3).unref();

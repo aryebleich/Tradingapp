@@ -53,6 +53,9 @@ export const JOBS = [
   // Business: recurring invoices go out, once a day.
   ['aifunds', 30, async t => (await import('../ai/aifunds.js')).runAiFunds(t), 'tradingDay'],
   ['business', 1440, async t => (await import('../business/routes.js')).runBusiness(t)],
+  ['booksactions', 1440, async () => (await import('../business/invest-records.js')).tellActions(), 'tradingDay'], // BOOKS-05: a split or merger the books don't have
+  ['qbosync', 30, async t => (await import('../business/qbosync.js')).runQboSync(t)], // QBO-02: once a day after 5 PM New York, when the owner turned it on
+  ['bankbooks', 1440, async () => (await import('../business/bankbooks.js')).runBankBooks()], // BOOKS-02: bank rows and recurring bills
   // Equalize accounts at the market open (9:30 to 10:00 New York), for users who turned it on.
   ['equalize', 5, async t => (await import('../trading/equalize.js')).runEqualize(t), 'session'],
   // Optional features: family allowances on their schedule, and the monthly statement on the 1st.
@@ -69,6 +72,7 @@ export const JOBS = [
   }],
   // SNAP-01: broken links, sign-ins nobody finished, and links that end with Pro.
   ['snaporders', 10, async () => (await import('../ext/snaptrade.js')).watchOrders()], // SNAP-02
+  ['brokerwaits', 60, async () => (await import('../ext/brokerguide.js')).tellWaiting((await import('../messaging/notify-user.js')).notifyUser)], // BROK-02
   ['snaptrade', 30, async t => (await import('../ext/snaptrade.js')).snapUpkeep(t)],
   // Guardian: stop-loss / take-profit on whole accounts, every 5 minutes.
   ['guard', 5, async () => {
@@ -146,6 +150,14 @@ export const JOBS = [
   ['books', 1440, t => monthlyBooksEmail(t)],
   // News and volume-spike alerts on watched symbols (src/market/event-alerts.js), every 10 minutes.
   ['eventalerts', 10, async t => (process.env.FREE_DATA === 'off' ? 0 : (await import('../market/event-alerts.js')).runEventAlerts(t))],
+  // The news feed (PRO-10): new company filings every 2 minutes, agency releases every 10 (src/market/newsfeed.js).
+  ['newsfeed', 2, async t => (process.env.FREE_DATA === 'off' ? 0 : (await import('../market/newsfeed.js')).ingest(t))],
+  // The reminder the day before earnings and ex-dividend days, opt-in (src/market/mydates.js).
+  ['eventremind', 60, async t => (process.env.FREE_DATA === 'off' ? 0 : (await import('../market/mydates.js')).runReminders(t)), 'tradingDay'],
+  // Email (MAIL-01, src/messaging/email.js): portfolio summaries after the close, news to members who asked for it, and the daily tidy-up.
+  ['emaildigest', 15, async t => (await import('../messaging/email.js')).runDigests(t), 'tradingDay'],
+  ['emailnews', 2, async t => (await import('../messaging/email.js')).runNews(t)],
+  ['emailtidy', 1440, async t => (await import('../messaging/email.js')).tidy(t)],
   // Insider Form 4 filings from SEC EDGAR's latest-filings feed (src/market/insiders.js), every 30 minutes.
   ['insiders', 30, async () => (process.env.FREE_DATA === 'off' ? 0 : (await import('../market/insiders.js')).ingest())],
   // Congressional trades (I-03): the House Clerk's PTR index and PDFs plus the Senate eFD PTRs (I-03S), every 6 hours (src/market/congress.js).

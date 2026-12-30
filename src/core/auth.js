@@ -54,6 +54,7 @@ export async function createSession(res, req, userId, mfaPending) {
     sha256(token), userId, mfaPending ? 1 : 0, req.ip, (req.headers['user-agent'] || '').slice(0, 200), now(), now() + ttl);
   setCookie(res, token, ttl);
   res.locals.sessionToken = token; // the Android app keeps the session token itself
+  if (!mfaPending) import('../messaging/email.js').then(M => M.signedIn(userId, { ip: req.ip, ua: req.headers['user-agent'] })).catch(() => {}); // MAIL-01
   return sha256(token);
 }
 
@@ -458,7 +459,7 @@ router.post('/forgot', async (req, res) => {
     const token = randomToken();
     await run('UPDATE users SET reset_hash = ?, reset_expires = ?, reset_to = ? WHERE id = ?', sha256(token), now() + 3600e3, u.email, u.id);
     await sendEmail(u.email, 'Reset your Brightolio password',
-      `Someone asked to reset your password.\n\nChoose a new one (link valid for 1 hour):\n${appUrl(req)}/app#/reset?token=${token}\n\nIf this was not you, ignore this message.`)
+      `Someone asked to reset your password.\n\nThe link works for one hour.\n\nChoose a new password: ${appUrl(req)}/app#/reset?token=${token}\n\nIf this was not you, ignore this message.`, { kind: 'code', userId: u.id })
       .catch(e => { console.warn('reset email', e.message); noteEmailError(e.message); });
     await audit(u.id, 'password_reset_requested', null, req.ip);
   }
@@ -535,6 +536,7 @@ export async function deleteUserData(userId) {
   await tx(async ({ run }) => {
     for (const q of childSql) await run(q, userId);
     for (const t of order) await run(`DELETE FROM ${t} WHERE user_id = ?`, userId);
+    await run('DELETE FROM email_blocked WHERE email = (SELECT email FROM users WHERE id = ?)', userId); // MAIL-01
     await run('DELETE FROM users WHERE id = ?', userId);
   });
   const tables = owned;

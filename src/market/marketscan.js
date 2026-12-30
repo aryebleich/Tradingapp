@@ -246,7 +246,8 @@ async function symbolsOf(spec, userId) {
   return (await import('./scanner.js')).UNIVERSES[spec.list].symbols;
 }
 /** Rows of a short list. What the nightly build doesn't hold (crypto, a new listing, a server without the build) is worked out from its bars. */
-async function listRows(symbols, m, userId, t, deps) {
+/** The figures of a short list, whether or not its symbols are in the whole-market build. */
+export async function listRows(symbols, m, userId, t, deps) {
   const out = [], miss = []; for (const s of symbols) { const r = m?.by.get(s); if (r) out.push(r); else miss.push(s); } if (!miss.length) return { rows: out, source: null };
   const b = await barsOf(miss, '1Day', userId, deps), n = nyTime(t), s = sessionOf(n.day), open = !!s && n.minutes >= s.open && n.minutes < s.close, { sectorOf } = await import('../wealth/portfoliorisk.js'); let source = null;
   for (const sym of miss) {

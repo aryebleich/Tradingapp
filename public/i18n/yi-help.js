@@ -134,7 +134,7 @@ export const strings = {
   'Pick two stocks that usually move together.': 'קלייבט צוויי סטאקס וואס באוועגן זיך געווענליך צוזאמען.', 'Backtest the pair before running it.': 'באקטעסט די פאר איידער איר לויפט זי.', 'Start on the practice account.': 'הייבט אן אויף דער פראקטיק קאנטע.',
   // good to know
   'Nothing here uses real money until you connect a brokerage and choose it.': 'גארנישט דא ניצט עכטע געלט ביז איר פארבינדט א בראוקער און קלייבט אים.',
-  'Watchlists are kept in your Alpaca account, so they need an Alpaca connection.': 'וואטש-ליסטעס ווערן געהאלטן אין אייער Alpaca קאנטע, דערפאר דארפן זיי אן Alpaca פארבינדונג.',
+  'Your watchlists are kept in your Brightolio account and are the same on all your devices.': 'אייערע וואטש-ליסטעס ווערן געהאלטן אין אייער Brightolio קאנטע און זענען די זעלבע אויף אלע אייערע דעווייסעס.',
   'A big move in one day is common. It says little about the months ahead.': 'א גרויסע באוועגונג אין איין טאג איז געווענליך. עס זאגט ווייניג וועגן די קומענדיגע חדשים.',
   'Day trading is risky and often loses money.': 'דעי טרעידינג איז ריזיקאליש און פארלירט אפט געלט.',
   'A plan only helps if you follow it when the price moves.': 'א פלאן העלפט נאר אויב איר פאלגט אים ווען דער פרייז באוועגט זיך.',

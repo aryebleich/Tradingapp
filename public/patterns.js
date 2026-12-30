@@ -12,6 +12,13 @@ const upper = b => b.h - Math.max(b.o, b.c), lower = b => Math.min(b.o, b.c) - b
 // Direction of the 5 bars before i, measured on closes.
 const trend = (bars, i) => (i < 5 ? 0 : Math.sign(bars[i - 1].c - bars[i - 5].c));
 
+/** How many candles each pattern is made of (1 when it isn't here). */
+export const CANDLES = { bull_engulfing: 2, bear_engulfing: 2, piercing: 2, dark_cloud: 2, bull_harami: 2, bear_harami: 2, morning_star: 3, evening_star: 3, three_soldiers: 3, three_crows: 3 };
+/** How strongly a candle pattern shows, 0 to 100: the size of its candles and its volume against the usual ones. Not the chance that it works. */
+export function strength(bars, p) {
+  const n = CANDLES[p.name] || 1, s = bars.slice(Math.max(0, p.i - 20), p.i - n + 1), avg = f => (s.length ? s.reduce((a, b) => a + f(b), 0) / s.length : 0), own = bars.slice(p.i - n + 1, p.i + 1), top = f => Math.max(...own.map(f)), part = (v, a) => (a > 0 ? Math.min(1, v / a / 2) : 0.5);
+  return Math.round(40 + 25 * part(top(range), avg(range)) + 20 * (p.name === 'doji' ? 1 - body(own[0]) / range(own[0]) * 10 : part(top(body), avg(body))) + 15 * part(top(b => b.v || 0), avg(b => b.v || 0)));
+}
 export function detect(bars, from = 0) {
   const out = [], avgBody = [];
   for (let i = 0; i < bars.length; i++) { const s = bars.slice(Math.max(0, i - 10), i).map(body); avgBody.push(s.length ? s.reduce((a, b) => a + b, 0) / s.length : body(bars[i])); }

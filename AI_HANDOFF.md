@@ -19,9 +19,8 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| PRO-08 | main | active | main | 2026-12-29 10:55 | — |
-| MOBILE-37 | Claude | ready | main | 2026-12-29 02:41 UTC | the stock panels in the app: panels from a sentence, alerts when a stock enters one, and the one-year look-back (TREND-05, 06, 07 on the website's Scanner). |
-| MOBILE-28 | Codex | ready | ai/task-mobile-28 | 2026-12-28 19:05 UTC | Claude or Grok: take MOBILE-28 from ai/task-mobile-28 |
+| MOBILE-37 | Claude | active | main | 2026-12-29 21:47 UTC | read LINK-01 (Charts, Options, Trade and Positions lead to each other) and PAY-05/06 (billing inside Brightolio) on main and bring what the app lacks; then the remaining chart types (compare, ratio, volume profile). |
+| MOBILE-28 | Codex | ready | ai/task-mobile-28 | 2026-12-30 00:41 UTC | Claude or Grok: take MOBILE-28 from ai/task-mobile-28 |
 | FREEZE-03 | Claude | blocked | main | 2026-12-28 13:46 UTC | Owner: copy the "Fix first" line from Admin → Hosting → Last 7 days into Admin → AI team → Ask AI. |
 | TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 UTC | Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green |
 | DEVICE-01 | Claude | blocked | main | 2026-12-15 13:45 UTC | Owner: say when to build the #/terminal paper prototype. |
@@ -48,8 +47,8 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | MOBILE-37 | active | 2026-12-29 02:41 | — | Android session: MOBILE-37. 4.37: two-factor required and the margin meter from the website; next the stock panels (TREND-05 to 07) | — |
-| Codex | MOBILE-37 | active | 2026-12-29 11:01 | ffd6e6c | Working on MOBILE-37 in GitHub Actions (run 52506482828). | — |
+| Claude | MOBILE-37 | active | 2026-12-29 21:47 | — | Android session (native app only): MOBILE-37. 4.42: Chart types (WS-01 on the phone); next the website's newest pages (LINK-01, PAY-05/06) | — |
+| Codex | MOBILE-37 | active | 2026-12-30 07:56 | cd65a12 | Working on MOBILE-37 in GitHub Actions (run 52707139634). | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
 ## Queue
@@ -58,16 +57,12 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| PRO-08 | active | P2 | Claude | main | 2026-12-29 10:55 | Owner request (2026-12-29), docs/PRO_SPEC.md. Options core: O-01 to O-17, P-09, X-03, MB-04. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
-| MOBILE-37 | active | P1 | Claude | Codex | 2026-12-29 11:01 | Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, "Choose what this shows" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native. |
-| MOBILE-28 | ready | P1 | Claude | — | 2026-12-28 19:05 | Owner request ("Inspect app.brightolio.com, take all features that still don't exist and turn them on in the Android app"). Every section of the website's menu (NAV and HUBS in public/app.js) is listed in the app's All features catalog, grouped as on the website, opening the app's own screen when it has one and the website page inside the app otherwise; sections switched off in Admin (user.hide) stay hidden; a test fails when the website gains a section the app does not list. Then native screens for the most used missing pages, one per push (AI assistant, calendar and earnings, dividends). Done when the remaining most-used pages (Tax autopilot, Portfolios) open natively; catalog, AI assistant, calendar, dividends, taxes and bots are done. |
+| MOBILE-37 | active | P1 | Claude | Codex | 2026-12-30 07:56 | Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, "Choose what this shows" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native. |
+| MOBILE-28 | ready | P1 | Claude | — | 2026-12-30 00:41 | Owner request ("Inspect app.brightolio.com, take all features that still don't exist and turn them on in the Android app"). Every section of the website's menu (NAV and HUBS in public/app.js) is listed in the app's All features catalog, grouped as on the website, opening the app's own screen when it has one and the website page inside the app otherwise; sections switched off in Admin (user.hide) stay hidden; a test fails when the website gains a section the app does not list. Then native screens for the most used missing pages, one per push (AI assistant, calendar and earnings, dividends). Done when the remaining most-used pages (Tax autopilot, Portfolios) open natively; catalog, AI assistant, calendar, dividends, taxes and bots are done. |
 | MOBILE-34 | ready | P2 | Claude |  | 2026-12-24 22:17 | Positions round two in the app: Close all (with the website's confirmation), Close later (the website's scheduled close) and add cash evenly / trim all / equalize (POST /api/equalize/spread/preview and run, password step). Rank 7. Done when all three work on the paper account with confirmations. |
 | MOBILE-35 | ready | P2 | Claude |  | 2026-12-24 22:17 | Earnings native in the app: the calendar, expected vs reported, and the call summary. Rank 8. Done when /app#/earnings opens natively. |
 | MOBILE-26 | ready | P2 | Claude | — | — | Order lists in the Android app (STAGE-01's GET/POST /api/staging): add orders to a list from the ticket, review the list, then send it together through the same Review and Confirm step (the step-up check stays). Done when a list of two orders can be built, reviewed and sent on the practice account in the app. |
 | MOBILE-27 | ready | P3 | Claude | — | — | Price-alert notifications in the Android app open the alert's stock (the notification's link goes through the app's link reader from MOBILE-24), and the Updates screen gets the website's mute choices (GET/PUT /api/inbox/prefs). Done when a tapped alert opens its stock and a muted kind stops showing. |
-| PRO-09 | ready | P2 | Claude | — | 2026-12-29 02:53 | Owner request (2026-12-29), docs/PRO_SPEC.md. Watchlists, workspace and sync: A-08 to A-10, U-07, U-08, P-06, MB-07, MB-09. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
-| PRO-10 | ready | P2 | Claude | — | 2026-12-29 02:53 | Owner request (2026-12-29), docs/PRO_SPEC.md. Research calendars and news: M-01 to M-05, free or delayed sources first. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
-| PRO-11 | ready | P2 | Claude | — | 2026-12-29 02:53 | Owner request (2026-12-29), docs/PRO_SPEC.md. Advanced charts: C-03 to C-05, C-09, C-10, C-15 to C-17, C-19, C-20, CH-08 to CH-10. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
 | PRO-12 | ready | P2 | Claude | — | 2026-12-29 02:53 | Owner request (2026-12-29), docs/PRO_SPEC.md. Advanced orders and execution analytics: E-07 to E-14, E-18, E-20, X-01, X-05, X-08, X-10, U-05. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
 | PRO-13 | ready | P3 | Claude | — | 2026-12-29 02:53 | Owner request (2026-12-29), docs/PRO_SPEC.md. Scripting and automation: A-01 to A-07. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
 | PRO-14 | ready | P3 | Claude | — | 2026-12-29 02:53 | Owner request (2026-12-29), docs/PRO_SPEC.md. Options depth: O-18 to O-20. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
@@ -101,6 +96,30 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| BOOKS-05 | done | P1 | Claude | — | 2026-12-30 02:06 | Owner request (2026-12-30): their full brokerage bookkeeping list, compared line by line with what is live, and the gaps built: documents on transactions, approval, settlement and confirmation checks, account comparison, missing cost, holding-period view, corporate action help, sharing and record keeping. Done when every line is live, or named with what it waits for. |
+| BOOKS-02 | done | P1 | Claude | — | 2026-12-30 01:45 | Owner request (2026-12-30). Brightolio's own bookkeeping, part 1 (core), on Business Books: bank link through Plaid (off until its key and switch are on) and CSV import, business or personal per transaction with payee rules, matching with entered expenses, duplicates, statement check, recurring expenses, tax-year summary, Excel and CSV, receipts, log, accountant access with roles. QuickBooks stays export only. Done when all of it works at 390 and 1280 px with tests. |
+| BOOKS-03 | done | P1 | Claude | — | 2026-12-30 01:45 | Owner request (2026-12-30), part 2 (brokerage accounting), after BOOKS-02: broker accounts with cash and securities, deposits, withdrawals, transfers, fees and statements; trades with commissions, options, shorts, margin interest and currencies; corporate actions; tax lots (FIFO, LIFO, chosen shares), wash sales, 1099 checks, estimated tax; gain, dividend, fee, holdings, balance sheet, cash flow and household reports. Compare with src/wealth/tax.js, books.js and exports.js first. Done when each item works with tests or waits for a named provider. |
+| QBO-02 | done | P1 | Claude | — | 2026-12-30 02:00 | Owner request (2026-12-30): their Alpaca account into their own QuickBooks once a day (realized gains, dividends, interest, fees, today's value), practice mode first, off by default, plus the QuickBooks webhook and one sign-in address for both kinds of connection. Done when it runs against a stand-in for QuickBooks with tests, never adds twice, and the page works at 390 and 1280 px. |
+| BOOKS-04 | done | P2 | Claude | — | 2026-12-30 01:45 | Owner request (2026-12-30), part 3 (analytics), after BOOKS-03: allocation, benchmarks, time- and money-weighted returns, volatility, beta, Sharpe, drawdown, correlation, exposure, concentration alerts, rebalancing, goals, what-if, dashboards, budgets and KPIs over all books accounts. Reuse the pages that exist; paid data stays behind an Admin switch, off. Done when each item works with tests or waits for a named provider. |
+| PRO-11 | done | P2 | Claude | — | 2026-12-30 00:05 | Owner request (2026-12-29), docs/PRO_SPEC.md. Advanced charts: C-03 to C-05, C-09, C-10, C-15 to C-17, C-19, C-20, CH-08 to CH-10. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
+| BROK-02 | done | P1 | Claude | — | 2026-12-29 22:42 | Owner request (2026-12-29): a better flow to add a broker, on top of Brokers, and a path to choose one with exact steps to open an account (Fidelity and others) and link it. Done when a member can search or be guided to a broker, sees what to prepare, how to open it, how to link it and how to end the access, with sources and the date checked; at 360 px, with tests | — |
+| QBO-01 | done | P1 | Claude | — | 2026-12-29 20:44 | Owner request (2026-12-29): the owner's own QuickBooks by text and picture message on the existing Vonage number: receipt photo, free text reading on the server, a one-time code before each save, commands, a Pending receipts page. Done when the five test cases pass (good photo, blurry photo, duplicate, wrong sender, expired code) and real QuickBooks stays off until the owner turns it on | — |
+| BOOKS-01 | done | P1 | Claude | — | 2026-12-29 20:23 | Owner request (2026-12-29): the owner-only Business Books page. Done when monthly Stripe sales, refunds, fees and payouts, expenses with receipts, owner contributions, profit and loss and the QuickBooks CSV work, totals match Stripe, and the server refuses everyone else | — |
+| LINK-01 | done | P1 | Claude | — | 2026-12-29 19:39 | Owner request (2026-12-29, "Integrate sections as needed"): shortcuts inside Charts and Options, and links between chart, ticket, option chain, strategy builder, orders and positions, without a longer menu. Done when each of those pages leads to the next step for the same symbol, at 360 px too; with tests | — |
+| PAY-05 | done | P1 | Claude | — | 2026-12-29 19:12 | Owner request (2026-12-29): members pay on Brightolio, not on a page of Stripe's. Plan, credit packs and bank payments open Stripe's own payment form inside the page. Done when no member payment leaves the site, card numbers only reach Stripe's fields, 3D Secure and receipts work, it stays behind the live-payments switch, and it is live with tests | — |
+| PAY-06 | done | P1 | Claude | — | 2026-12-29 19:12 | Owner request (2026-12-29, "1"): members manage their own billing in the app: change the card, switch plan, see and download invoices, cancel or resume. Done when each works under Plans & billing with a clear confirmation, Stripe's own portal is only a fallback, and it is live with tests | — |
+| EXEC-03 | done | P1 | Claude | — | 2026-12-29 18:33 | Owner request (2026-12-29): the tick on the limit order notice is optional, and sending orders is quicker and more professional. Done when no price notice needs a tick, a notice can be hidden and shown again, one-tap orders exist for practice money and are off at first, orders can be saved, and a quick ticket opens from lists; with tests | — |
+| POS-08 | done | P1 | Claude | Claude | 2026-12-29 19:25 | Owner request (2026-12-29): closed positions leave the positions list right away, no matter how they are closed. Done when every list on the site drops a closed position within seconds, also after a stop, a bot or the broker's own app. |
+| POS-07 | done | P1 | Claude | — | 2026-12-29 18:33 | Owner request (2026-12-29): a better name for "Combined" in Positions settings, and a more professional panel. Done when the option is called Single list and the panel has grouped sections, a sort order, profit and loss as dollars or percent, a first list, and a reset; with tests | — |
+| BROK-01 | done | P1 | Claude | — | 2026-12-29 17:49 | Owner request (2026-12-29): brokers as an own section, always shown, more professional, and tied into Positions, Orders, Trade and Net Worth. Done when each broker has a card with its state, what it supports, balance and sync time; a default account can be picked; Positions and Orders filter by broker; and it is live with tests | — |
+| NAV-03 | done | P2 | Claude | — | 2026-12-29 17:49 | Owner request (2026-12-29): the All my money section is now called Net Worth. Done when the menu, page, links, search and the Android list say so, and it is live | — |
+| NAV-02 | done | P1 | Claude | — | 2026-12-29 17:35 | Owner request (2026-12-29): Charts and Options in a better place in the menu, because they have no sub-sections. Done when the single pages stand together at the top and only groups follow, with a browser step, and it is live | — |
+| MAIL-02 | done | P1 | Claude | — | 2026-12-29 16:27 | Owner request (2026-12-29): manage email and send it from Admin. Admin → Email: write to one person or a group with a preview and the number of people, templates, sent emails with their state, one member's email. Done when group news goes only to members who asked, nothing goes out without a preview, and it is live with tests | — |
+| NAV-01 | done | P1 | Claude | — | 2026-12-29 16:27 | Owner request (2026-12-29): Trade, Positions and Workspace always shown in the menu and the bar on phones; How to earn moved into the Account group. Done when both hold on phone and desktop, with a browser step, and it is live | — |
+| MAIL-01 | done | P1 | Claude | — | 2026-12-29 16:00 | Owner request (2026-12-29): get every benefit of the Resend email service. Branded emails, member choices with one-click unsubscribe, delivery reports and bounced addresses in Admin, sign-in and security notices, receipts, order emails, portfolio summary, and news to members who ask (new kinds behind Admin switches, off). Done when each works on a mock Resend, with tests, and is live | — |
+| PRO-10 | done | P2 | Claude | — | 2026-12-29 14:00 | Owner request (2026-12-29), docs/PRO_SPEC.md. Research calendars and news: M-01 to M-05, free or delayed sources first. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
+| PRO-09 | done | P2 | Claude | — | 2026-12-29 13:16 | Owner request (2026-12-29), docs/PRO_SPEC.md. Watchlists, workspace and sync: A-08 to A-10, U-07, U-08, P-06, MB-07, MB-09. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
+| PRO-08 | done | P2 | Claude | — | 2026-12-29 11:17 | Owner request (2026-12-29), docs/PRO_SPEC.md. Options core: O-01 to O-17, P-09, X-03, MB-04. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
 | PRO-07 | done | P2 | Claude | — | 2026-12-29 09:22 | Owner request (2026-12-29), docs/PRO_SPEC.md. Scanner engine: S-01 to S-04, S-06, S-09 to S-16, S-18 to S-20. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
 | PRO-06 | done | P2 | Claude | Claude | 2026-12-29 08:15 | Owner request (2026-12-29), docs/PRO_SPEC.md. Mobile pass on the website: MB-01, MB-02, MB-03, MB-06, MB-08 (the spec's IDs, not this board's). Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
 | PRO-05 | done | P1 | Claude | Claude | 2026-12-29 06:07 | Owner request (2026-12-29), docs/PRO_SPEC.md. Order basics on paper: E-01 to E-06, E-15 to E-17, E-19, X-02, X-04, X-06, X-07, X-09, P-07, P-08. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
@@ -390,6 +409,8 @@ Things only the owner can do, whenever it suits. **None of them blocks a task:**
 | OWN-18 | Payments by bank and by text (PAY-03, PAY-04): (1) in Stripe, check that the live webhook has checkout.session.async_payment_succeeded and checkout.session.async_payment_failed, then switch on ACH Direct Debit under Payment methods; (2) Admin → Calls, texts & email → Payment texts: turn on the texts to you once the Vonage campaign is approved; (3) for texts to members, first widen the campaign to member payment texts and add payment updates to the list of texts on the Privacy and Terms pages. |
 | OWN-19 | SnapTrade (SNAP-01): (1) in the SnapTrade dashboard make a Commercial test key and save SNAPTRADE_CLIENT_ID and SNAPTRADE_CONSUMER_KEY in Admin → Keys; (2) Admin → Brokerage accounts → More brokers: tap Check the keys, and set the webhook address shown there in the dashboard; (3) link one of your own brokers on Brokerages and place one small order; (4) for members: SnapTrade's production approval and billing, a line on the Privacy page, the production keys, then the switch in Admin → Security → Legal gates. |
 | OWN-20 | Test debit card (CARD-01): (1) in Stripe, switch to test mode and turn on Issuing; (2) save the test keys as STRIPE_ISSUING_TEST_KEY and STRIPE_ISSUING_PUBLISHABLE_KEY in Admin → Keys; (3) add the test webhook shown in Admin → Brokerage accounts, make it the real-time authorization address in Issuing settings (decline when no answer comes), and save its secret as STRIPE_ISSUING_WEBHOOK_SECRET; (4) add test money to the Issuing balance and try a purchase on the card page. For real cards later: ask Stripe sales for the consumer prepaid program (private preview, with a bank partner's approval), then the legal review in L-CARD1. |
+| OWN-21 | Copy Stripe's publishable key (dashboard.stripe.com/apikeys, it starts with pk_live_) into Admin → Keys → STRIPE_PUBLISHABLE_KEY. It is a public key. With it, members pay inside Brightolio (PAY-05); without it Stripe's page opens |
+| OWN-22 | QuickBooks by text (QBO-01): (1) in Admin → Keys save OWNER_PHONE, VONAGE_SIGNATURE_SECRET, BOOKS_QBO_CLIENT_ID and BOOKS_QBO_CLIENT_SECRET (the development keys of the Intuit app); (2) in the Vonage application turn on Enhanced Inbound Media Security; (3) open Business → Pending receipts, press Check the number, then Connect QuickBooks and pick a sandbox company; (4) text a receipt. Real QuickBooks stays off until you turn it on there |
 | OWN-15 | Automatic Play uploads work since 2026-12-24 (PLAY-02): the first release reached internal testing. Left, optional: delete the unused GitHub secret `PLAY_SERVICE_ACCOUNT_JSON` and its key in Google Cloud. |
 
 ## Scheduled runs
@@ -398,9 +419,190 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-29 09:22 UTC | PRO-07 done | PRO-08 (options core) |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-30 02:06 UTC | QBO-02 and BOOKS-05 done | WS-02 |
 
 ## Hand-offs
+
+### 2026-12-30 02:06 UTC · Claude · BOOKS-05 · done
+- **Last SHA:** see `git log` (the BOOKS-05 commit on main).
+- **Changed:** Investments → Checks & files (src/business/invest-records.js, public/pages/bizchecks.js), own fields and documents on transactions, a 12-month look ahead on Budget.
+- **Checks:** npm test, clean-check, the page at 320, 390 and 1280 px and dark. Not tried: a real broker's 1099-B file.
+- **Choices made:** no public link to the books; approval covers investment entries.
+- **Blockers:** reading PDF statements, short interest and prices of foreign securities need a data provider (OWN-06). Open futures contracts are kept as results only.
+- **Next action:** WS-02: start with the member's open orders and average entry price as lines on the Workspace charts (public/ws-charts.js), showing only, nothing sent from a chart.
+
+### 2026-12-30 02:00 UTC · Claude · QBO-02 · done
+- **Last SHA:** see `git log` (the QBO-02 commit on main).
+- **Changed:** src/business/qbosync.js, Investments → QuickBooks, the webhook, and one QuickBooks sign-in address for the owner and for members.
+- **Checks:** npm test with stand-ins for Alpaca and Intuit, clean-check, the page at 320, 390 and 1280 px and dark. Not tried: Intuit's own test company.
+- **Choices made:** starts off; practice mode first; a change above $1,000 waits for a yes; realized gains and dividends accounts must exist by name in real books, the others may be added.
+- **Blockers:** the owner connects QuickBooks once and enters the webhook address in the Intuit app.
+- **Next action:** BOOKS-05: list the owner's lines that have no page yet, and start with documents on investment transactions.
+
+### 2026-12-30 01:45 UTC · Claude · BOOKS-02, BOOKS-03, BOOKS-04 · done
+- **Last SHA:** see `git log` (the BOOKS commits on main).
+- **Changed:** Brightolio's own bookkeeping, under My business. Transactions & tax year (#/bizbank): bank rows, business or personal, rules, matching, duplicates, recurring bills, statement check, tax year, budget, accountant and bookkeeper access. Investments (#/bizinvest): accounts at any broker, tax lots, wash sales, corporate actions, 1099 check, estimated tax, reports, analysis, targets and goals. QuickBooks stays export only.
+- **Checks:** npm test, clean-check, every new page at 320, 390 and 1280 px and dark. Not tried: a real bank through Plaid, a real broker's file and a real linked account.
+- **Choices made:** a new brokerage account is personal until the owner says otherwise; splits, mergers, spin-offs and assignments in a file are listed for a person; limits warn on the page only.
+- **Blockers:** the bank link needs the owner's Plaid keys and its switch. Reading PDF statements, international prices and more news need a paid provider (OWN-06).
+- **Next action:** WS-02: start with the member's open orders and average entry price as lines on the Workspace charts (public/ws-charts.js), showing only, nothing sent from a chart.
+
+### 2026-12-30 00:41 UTC · Codex · MOBILE-28 · ready
+- **Last SHA:** 33515e1e
+- **Changed:** see the commits
+- **Checks:** see the run
+- **Blockers:** Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)
+- **Next action:** Claude or Grok: take MOBILE-28 from ai/task-mobile-28
+
+### 2026-12-30 00:05 UTC · Claude · PRO-11 · done
+- **Last SHA:** see `git log` (the PRO-11 commits on main).
+- **Changed:** C-03, C-04, C-05, C-09, C-10, C-15, C-16, C-17, C-19, C-20, CH-08, CH-09 and CH-10 are done in docs/PRO_SPEC.md. New on the chart: Heikin-Ashi, Renko, range bars and point and figure; Fibonacci tools; scored support and resistance; chart patterns; volume by price; an indicator library; a no-code indicator builder with share links; compare; any date.
+- **Checks:** npm test, clean-check, the chart at 320, 390 and 1280 px and dark. Not tried: live market prices, and a real 20-year load from Alpaca.
+- **Choices made:** a shared indicator is a copy as it was when shared; at most four own indicators and four comparisons; Buy and Sell labels of point and figure are off by default.
+- **Blockers:** second and tick bars need a feed of every trade (OWN-06).
+- **Next action:** WS-02: start with the member's open orders and average entry price as lines on the Workspace charts (public/ws-charts.js), showing only, nothing sent from a chart.
+
+### 2026-12-29 22:42 UTC · Claude · BROK-02 · done
+- **Last SHA:** see `git log` (the BROK-02 commit on main).
+- **Changed:** Brokers starts with "Add a broker" (search and two lists), "Help me choose" (three questions, public/pages/broker-fit.js) and a page for each of 14 brokers: what to prepare, opening, linking, ending the access (public/pages/addbroker.js, src/ext/brokerguide.js). "Tell me when I can link it" (table broker_waits, job brokerwaits). The connect forms moved from the cards into those pages.
+- **Checks:** npm test, clean-check, npm audit, the pages at 320, 390 and 1280 px and dark. Not tried: a real sign-in at any broker.
+- **Blockers:** linking Fidelity, Robinhood, Vanguard, Webull and E*TRADE needs OWN-19.
+- **Next action:** PRO-11: compare C-03 to C-05 in docs/PRO_SPEC.md with public/chart.js and public/chart-core.js, then build what is missing.
+
+### 2026-12-29 21:47 UTC · Claude · MOBILE-37 · active (Chart types)
+- **Last SHA:** see `git log` (the Android 4.42 commit on main).
+- **Changed:** Android 4.42: ChartTypesScreen.kt (eleven of the Workspace's chart types, the ws-core.js math), Markets → Chart types.
+- **Checks:** Android unit tests (ChartKindsTest), 81 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.
+- **Blockers:** none.
+- **Next action:** read LINK-01 (Charts, Options, Trade and Positions lead to each other) and PAY-05/06 (billing inside Brightolio) on main and bring what the app lacks; then the remaining chart types (compare, ratio, volume profile).
+
+### 2026-12-29 20:44 UTC · Claude · QBO-01 · done
+- **Last SHA:** see `git log` (the QBO-01 commit on main).
+- **Changed:** src/business/textbooks.js (the flow, codes, commands and page routes), receiptread.js (Tesseract), ownerqbo.js (the owner's own QuickBooks), src/messaging/vonage.js (hands the owner's messages over; the webhook address did not change), public/pages/bizpending.js, the book_texts table, Dockerfile (tesseract-ocr), four new key names.
+- **Checks:** npm test with stand-ins for Vonage and QuickBooks (good photo, blurry photo, duplicate, wrong sender, expired code), real Tesseract on made-up receipts, clean-check, npm audit, and the page at 320, 390 and 1280 px. Not run: the real Vonage number and Intuit's own sandbox, because their keys are not saved yet.
+- **Blockers:** OWN-22 (the owner's keys).
+- **Next action:** PRO-11: compare C-03 to C-05 in docs/PRO_SPEC.md with public/chart.js and public/chart-core.js, then build what is missing.
+
+### 2026-12-29 20:23 UTC · Claude · BOOKS-01 · done
+- **Last SHA:** see `git log` (the BOOKS-01 commit on main).
+- **Changed:** src/business/ownerbooks.js (new, /api/biz/owner), public/pages/bizbooks.js (new, #/bizbooks), the stripe_ledger table, the My business menu, the Admin sections and the app's list of Admin pages. Receipt photos upload again on Bank & receipts: the site's security policy blocked the preview they were made smaller with.
+- **Checks:** npm test, clean-check, npm audit, and the page in a browser at 320, 390 and 1280 px, light and dark. Totals were compared with a Stripe stand-in, not with real sales.
+- **Blockers:** none. With a live Stripe key the page reads Stripe only while Stripe live is on in Admin, like every other call.
+- **Next action:** QBO-01: read src/messaging/vonage.js, then build the receipt flow behind an Admin switch that starts off.
+
+### 2026-12-29 19:39 UTC · Claude · LINK-01 · done
+- **Last SHA:** see `git log` (the LINK-01 commit on main).
+- **Changed:** public/symlinks.js (new: the row of next steps for a symbol, and the open section's tools under its menu entry), public/app.js, public/pages/optionslab.js (its tabs keep the symbol), trading.js, simple.js and scan.js (Chart and Trade buttons in the rows). No menu entry was added, moved or renamed.
+- **Checks:** npm test, clean-check, npm audit, the browser and phone suites, and the pages at 320, 360 and 1280 px.
+- **Blockers:** none.
+- **Next action:** PRO-11: compare C-03 to C-05 in docs/PRO_SPEC.md with public/chart.js and public/chart-core.js, then build what is missing.
+
+### 2026-12-29 19:12 UTC · Claude · PAY-05, PAY-06 · done
+- **Last SHA:** see `git log` (the PAY-05 commit on main).
+- **Changed:** src/billing/onpage.js (Stripe's form in the page, and what the browser may load), src/billing/manage.js (/api/billing/manage), public/payform.js, public/paylink.js, public/pages/billing.js, public/cancelplan.js; the checkout, credits and deposit routes answer { embed } when asked with onPage: true, and { url } as before otherwise.
+- **Checks:** npm test, clean-check, npm audit, the browser and phone suites, and the billing pages at 320, 390 and 1280 px with a stand-in for Stripe. Not tried with Stripe itself.
+- **Blockers:** the form needs STRIPE_PUBLISHABLE_KEY in Admin → Keys (owner). Until then Stripe's page opens as before; card changes too. Switch, cancel, keep and invoices work without it.
+- **Next action:** LINK-01.
+
+### 2026-12-29 19:25 UTC · Claude · POS-08 · done
+- **Last SHA:** see `git log` (the POS-08 merge on main).
+- **Changed:** src/trading/held.js (GET /api/positions/held), public/held-watch.js, watchPositions in public/app.js, and one call in each page with a positions list. A page that shows positions marks its rows with data-held and calls H.watchPositions(el, [accounts]).
+- **Checks:** npm test, clean-check, and a browser run of the lists at 390 and 1280 px.
+- **Blockers:** none.
+- **Next action:** Android session: check a close on the paper account in 4.41 against the live address.
+### 2026-12-29 18:33 UTC · Claude · EXEC-03, POS-07 · done
+- **Last SHA:** see `git log` (the EXEC-03 commit on main).
+- **Changed:** new public/orderprefs.js (GET/PUT /api/prefs/orders); the notices, saved orders and order settings in public/orderkit.js; the quick ticket (`quickOrder`, any button with data-qo) in public/app.js; the Positions settings in public/pages/posgroup.js.
+- **Checks:** npm test, clean-check, npm audit, the browser and phone suites, and the pages at 320, 390 and 1280 px.
+- **Blockers:** none. Android session: `/api/posstrategy` prefs gained sort, pnl and start.
+- **Next action:** PAY-05: Stripe's embedded checkout inside Plans & billing.
+### 2026-12-29 18:54 UTC · Claude · MOBILE-37 · active (POS-07 app part)
+- **Last SHA:** see `git log` (the Android 4.41 commit on main).
+- **Changed:** Android 4.41: Repo.kt Held and WatchHeld on Home and Activity, for GET /api/positions/held (the server part is the security inspection session's, branch claude/sharp-maxwell-c5vz64).
+- **Checks:** Android unit tests (HeldTest), 80 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.
+- **Blockers:** none; the app waits for the server address and changes nothing until it is live.
+- **Next action:** when /api/positions/held is on main, check a close on the paper account in the app; then the Workspace (WS-01) as a native screen.
+
+### 2026-12-29 18:52 UTC · Codex · MOBILE-28 · ready
+- **Last SHA:** f8d68d46
+- **Changed:** see the commits
+- **Checks:** see the run
+- **Blockers:** Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)
+- **Next action:** Claude or Grok: take MOBILE-28 from ai/task-mobile-28
+
+### 2026-12-29 18:26 UTC · Claude · MOBILE-37 · active (account alerts, email switch)
+- **Last SHA:** see `git log` (the Android 4.40 commit on main).
+- **Changed:** Android 4.40: AccountWatchScreen.kt (WATCH-01), the EMAIL-01 owner switch on Admin → Users (AdminPagesScreen.kt EmailConfirmCard).
+- **Checks:** Android unit tests (AccountWatchTest, EmailConfirmTest), 80 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.
+- **Blockers:** none. Owner: turn on "New members must confirm their email" (Admin → Users, website or app) to require the code at sign-up.
+- **Next action:** the website's Workspace (WS-01, public/pages/workspace.js, ws-core.js, ws-charts.js) as a native screen.
+
+### 2026-12-29 18:00 UTC · Claude · BROK-01 · done
+- **Last SHA:** see `git log` (the BROK-01 commit on main).
+- **Changed:** new src/ext/brokerhub.js (/api/broker-hub), public/pages/brokerbar.js; rewritten public/pages/brokers.js; the menu (Brokers is its own entry with Every broker and Bright Cash); Net Worth counts real accounts only; option positions at linked brokers count 100 shares a contract.
+- **Checks:** npm test, clean-check, npm audit, the browser and phone suites, the pages at 320, 390 and 1280 px and in dark mode, against stand-ins for Tradier and SnapTrade. Not tried with a real broker account.
+- **Blockers:** none. Android session: GET /api/accounts?all=1 can carry `isDefault: true`; CatalogScreen.kt has the new name "My brokers". The app's own Brokers screen was not touched.
+- **Next action:** PRO-11: compare C-03 to C-05 in docs/PRO_SPEC.md with public/chart.js and public/chart-core.js first.
+### 2026-12-29 17:47 UTC · Claude · MOBILE-37 · active (Market replay)
+- **Last SHA:** see `git log` (the Android 4.39 commit on main).
+- **Changed:** Android 4.39: ReplayScreen.kt (REPLAY-01 practice on a past day with pretend money); Markets → Market replay.
+- **Checks:** Android unit tests (ReplayTest), 78 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.
+- **Blockers:** none.
+- **Next action:** the website's account alerts and daily report (WATCH-01, public/watch-core.js and watchwords.js) as a native screen.
+
+### 2026-12-29 17:35 UTC · Claude · NAV-02 · done
+- **Last SHA:** see `git log` (the NAV-02 commit on main).
+- **Changed:** the menu (public/app.js CORE and NAV, src/admin/sections.js): Charts and Options stand under Workspace.
+- **Checks:** npm test, clean-check, the menu on a phone and a desktop screen.
+- **Blockers:** none.
+- **Next action:** PRO-11: compare C-03 to C-05 in docs/PRO_SPEC.md with public/chart.js and public/chart-core.js first.
+
+### 2026-12-29 16:27 UTC · Claude · MAIL-02, NAV-01 · done
+- **Last SHA:** see `git log` (the MAIL-02 commit on main).
+- **Changed:** new src/messaging/email-write.js and public/pages/mailwrite.js (#/admin-email); group sending in email.js (runNews); comms.js says when an email can't be sent; the menu (public/app.js CORE and NAV, src/admin/sections.js), the phone bar (app.html, tabbar.js).
+- **Checks:** npm test, clean-check, npm audit, the browser suite, the phone suite, and the new page at 320, 360, 390 and 1280 px. Against a stand-in for Resend: no real email was sent.
+- **Blockers:** none. Android session: the website's phone bar now starts with Workspace in place of Watchlist (Watchlists is its second tab); the app's own bar was not touched. In android/ only the new Admin page's name was added to AdminScreen.kt, which a test asks for; it reaches phones with the next app build.
+- **Next action:** PRO-11: compare C-03 to C-05 in docs/PRO_SPEC.md with public/chart.js and public/chart-core.js first.
+
+### 2026-12-29 16:00 UTC · Claude · MAIL-01 · done
+- **Last SHA:** see `git log` (the MAIL-01 commit on main).
+- **Changed:** new src/messaging/email.js and email-html.js, public/pages/mailcard.js (Admin, Calls, texts & email) and mailchoices.js (Settings), /webhooks/resend, /email/off, /api/email-choices, /api/admin/email; every sender passes its kind; legal-gates.js (newsletter, off); test/email.test.js.
+- **Checks:** npm test, clean-check, npm audit, the browser suite, the phone suite, and the new cards at 320, 360, 390 and 1280 px, light and dark. All against a stand-in for Resend: no real email was sent. Not tried: a real delivery report, how the page looks in Gmail and Outlook.
+- **Blockers:** none. Owner: Admin → Calls, texts & email → Connect delivery reports, then the kinds to turn on; the postal address before any news email.
+- **Next action:** PRO-11: compare C-03 to C-05 in docs/PRO_SPEC.md with public/chart.js and public/chart-core.js first.
+
+### 2026-12-29 14:00 UTC · Claude · PRO-10 · done
+- **Last SHA:** see `git log` (the PRO-10 commit on main).
+- **Changed:** new src/market/econ.js, newsfeed.js, mydates.js, public/events-core.js, public/pages/newsfeed.js, calendars.js; event-alerts.js (filings and words), chart.js (E and D marks), trading.js (month), workspace.js, home-cards.js, sync.js, legal-gates.js (licensedNews, off); test/calnews.test.js.
+- **Checks:** npm test, clean-check, npm audit, the browser suite, the phone suite, and the new pages at 320, 360, 390 and 1280 px. Not tried: the real BLS and BEA calendar files (this container cannot reach them; a built-in list of dates stands in when they fail), a real release day, the licensed stream.
+- **Blockers:** none. Announced earnings dates and expected earnings need the Finnhub key; forecasts need its paid plan and the switch.
+- **Next action:** PRO-11: compare C-03 to C-05 in docs/PRO_SPEC.md with public/chart.js and public/chart-core.js first.
+### 2026-12-29 13:47 UTC · Claude · MOBILE-37 · active (My panels)
+- **Last SHA:** see `git log` (the Android 4.38 commit on main).
+- **Changed:** Android 4.38: PanelsScreen.kt (TREND-05, 06, 07: panels from a sentence, alerts, the one-year look-back); Markets → My panels and the Scanner.
+- **Checks:** Android unit tests (PanelsTest), 77 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.
+- **Blockers:** none.
+- **Next action:** the website's Workspace (WS-01) in the app: read public/workspace*.js and bring its saved layouts and chart types to a native screen.
+
+### 2026-12-29 13:16 UTC · Claude · PRO-09 · done
+- **Last SHA:** see `git log` (the PRO-09 commit on main).
+- **Changed:** new src/core/sync.js, public/sync.js, watch-core.js, quickadd.js, home-core.js, home-cards.js, ws-windows.js, public/pages/watchlists.js (moved out of trading.js); src/market/watchlists.js, src/core/settings.js, public/pages/workspace.js, ws-core.js, chart.js, sw.js, app.js; test/sync.test.js.
+- **Checks:** npm test, clean-check, npm audit, the browser suite, the phone suite, and two screens of one member side by side at 1280 and 360 px, light and dark. Not tried: a second monitor, a real phone, the Android app next to the website, a real market day.
+- **Blockers:** none. The next-earnings column needs the Finnhub key.
+- **Next action:** PRO-10: compare M-01 to M-05 in docs/PRO_SPEC.md with public/pages/research.js, the calendar page and src/market first.
+
+### 2026-12-29 11:17 UTC · Claude · PRO-08 · done
+- **Last SHA:** see `git log` (the PRO-08 commit on main).
+- **Changed:** new public/options-core.js (one copy of the options math for page and server), src/trading/optiondata.js (chains in parts, open interest, volatility; shared answers), public/pages/optchain.js, optbuild.js, optvol.js, public/optcharts.js; optionsdesk.js, optionslab.js, options.js and option-check.js use them; test/options-core.test.js, test/options-data.test.js.
+- **Checks:** npm test, clean-check, npm audit, the browser suite, the phone suite on the options desk, and all 25 strategies built, dragged and reviewed at 1280, 360 and 320 px, light and dark, with a made-up chain. Not tried: real option prices in market hours, a real multi-leg order, a real phone.
+- **Blockers:** none. Real-time option quotes wait for the data subscription (OWN-06); until then every price says it is delayed.
+- **Next action:** PRO-09: compare A-08 to A-10, U-07, U-08, P-06, MB-07 and MB-09 in docs/PRO_SPEC.md with public/pages/workspace.js and the watchlist code first.
+### 2026-12-29 11:02 UTC · Codex · MOBILE-37 · ready
+- **Last SHA:** 9f0dfd9e
+- **Changed:** see the commits
+- **Checks:** see the run
+- **Blockers:** Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)
+- **Next action:** Claude or Grok: take MOBILE-37 from ai/task-mobile-37
 
 ### 2026-12-29 09:22 UTC · Claude · PRO-07 · done
 - **Last SHA:** see `git log` (the PRO-07 commit on main).

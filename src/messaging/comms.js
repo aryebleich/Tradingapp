@@ -117,6 +117,10 @@ export function registerCalls(app, { twilioOk, twiml }) {
 }
 
 // ---------- admin ----------
+/** An email the owner writes: says so when it isn't sent, for example because the address bounced (MAIL-02). */
+export async function mailTo(to, subject, body, o = { kind: 'reply' }) {
+  const r = await N.sendEmail(to, subject, body, o); if (r?.skipped) throw bad({ bounced: 'Not sent: emails to this address came back. Admin → Email → Addresses not written to can try it again.', complained: 'Not sent: this person marked an email as spam.', choice: 'Not sent: this member turned these emails off.', quota: 'Not sent: today\'s free emails are used up.' }[r.why] || 'Not sent: this address can\'t get email.', 409); return r;
+}
 export const commsAdminRouter = (() => {
   const r = express.Router();
   r.use(requireUser, requireAdmin);
@@ -145,7 +149,7 @@ export const commsAdminRouter = (() => {
     const m = await item(req.params.id), body = String(req.body?.body || '').trim(), via = ['sms', 'email'].includes(req.body?.via) ? req.body.via : /@/.test(m.party) ? 'email' : 'sms';
     if (!body) throw bad('Write the reply');
     if (via === 'sms') { if (!/^\+\d{10,15}$/.test(m.party)) throw bad('This contact has no phone number'); await N.sendSms(m.party, body.slice(0, 1500)); }
-    else { if (!/@/.test(m.party)) throw bad('This contact has no email address'); await N.sendEmail(m.party, `Re: ${m.subject || 'your message to Brightolio'}`, body); }
+    else { if (!/@/.test(m.party)) throw bad('This contact has no email address'); await mailTo(m.party, `Re: ${m.subject || 'your message to Brightolio'}`, body); }
     await record({ channel: via, direction: 'out', party: m.party, subject: via === 'email' ? `Re: ${m.subject || ''}` : null, body });
     if (m.form) await run("UPDATE messages SET status = 'done' WHERE id = ?", m.form); else await run("UPDATE comms SET status = 'done' WHERE id = ?", m.id);
     await audit(req.user.id, 'comms_reply', { via, to: m.party.replace(/.(?=.{4})/g, '•') }, req.ip);
@@ -155,7 +159,7 @@ export const commsAdminRouter = (() => {
   r.post('/send', async (req, res) => {
     const to = String(req.body?.to || '').trim(), body = String(req.body?.body || '').trim();
     if (!to || !body) throw bad('Who to, and what to say?');
-    if (/@/.test(to)) { await N.sendEmail(to, String(req.body.subject || 'A message from Brightolio'), body); await record({ channel: 'email', direction: 'out', party: to.toLowerCase(), subject: req.body.subject, body }); }
+    if (/@/.test(to)) { await mailTo(to, String(req.body.subject || 'A message from Brightolio'), body); await record({ channel: 'email', direction: 'out', party: to.toLowerCase(), subject: req.body.subject, body }); }
     else { const p = normalizePhone(to); if (!/^\+\d{10,15}$/.test(p)) throw bad('Enter a phone with country code or an email'); await N.sendSms(p, body.slice(0, 1500)); await record({ channel: 'sms', direction: 'out', party: p, body }); }
     res.json({ ok: true });
   });

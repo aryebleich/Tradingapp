@@ -157,7 +157,7 @@ object Catalog {
             P("diversify", "Diversification"),
             P("tax", "Taxes"),
             P("taxpilot", "Tax autopilot"),
-            P("money", "All my money"),
+            P("money", "Net Worth"),
             P("private", "Private markets"),
             P("currencies", "Currencies"),
             P("retirement", "Retirement & IRAs"),
@@ -165,7 +165,7 @@ object Catalog {
         G("Account & help", listOf(
             P("accounts", "All accounts"),
             P("account", "Alpaca account"),
-            P("brokers", "Other brokerages"),
+            P("brokers", "My brokers"),
             P("allbrokers", "Every broker"),
             P("brightcash", "Bright Cash"),
             P("debitcard", "Test card"),

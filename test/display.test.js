@@ -49,7 +49,7 @@ test('U-02: every tool is in one menu group only', () => {
   const grab = name => { const i = app.indexOf(`const ${name} = `), j = app.indexOf('=', i) + 1; let d = 0, k = j; for (; k < app.length; k++) { if ('[{'.includes(app[k])) d++; else if (']}'.includes(app[k]) && !--d) break; } return Function(`return (${app.slice(j, k + 1)})`)(); };
   const NAV = grab('NAV'), CORE = grab('CORE'), HUBS = grab('HUBS'), all = [...CORE, ...NAV.flatMap(g => g[1])].flatMap(([k]) => (HUBS[k] ? HUBS[k][1].map(t => t[0]) : [k]));
   assert.equal(new Set(all).size, all.length);
-  assert.deepEqual(NAV.map(g => g[0]), ['Trade', 'Charts', 'Scan', 'Options', 'Research', 'Automate', 'Invest', 'Account']);
+  assert.deepEqual(NAV.map(g => g[0]), ['Trading tools', 'Scan', 'Research', 'Automate', 'Invest', 'Account']);
   for (const k of ['trade', 'positions', 'orders', 'retirement', 'watchlists', 'settings']) assert.ok(all.includes(k), k);
   // MB-08: Home (only when a member picks the earlier bar), Watchlist, Charts, Trade, Positions, Orders and Menu.
   assert.equal(read('public/app.html').match(/<nav id="tabs"[\s\S]*?<\/nav>/)[0].match(/<a /g).length, 7);

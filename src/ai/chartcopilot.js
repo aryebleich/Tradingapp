@@ -7,10 +7,10 @@
 import express from 'express';
 import { requireUser } from '../core/auth.js';
 import { aiLimits, useQuota } from './aiplans.js';
-import { analyze, parsePrompt } from '../../public/chartai.js';
+import { analyze, parsePrompt, CHART_PATTERNS } from '../../public/chartai.js';
 
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });
-const NAMES = { hs: 'head and shoulders', ihs: 'inverse head and shoulders', dtop: 'double top', dbottom: 'double bottom', asc: 'ascending triangle', desc: 'descending triangle', sym: 'symmetrical triangle' };
+const NAMES = Object.fromEntries(Object.entries(CHART_PATTERNS).map(([k, v]) => [k, v.toLowerCase()]));
 
 async function barsFor(symbol, userId) {
   const D = await import('../alpaca/data.js');

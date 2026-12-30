@@ -82,7 +82,7 @@ function lift(f, ...xs) {
 const series = (v, n) => (isS(v) ? v : new Array(n).fill(v ?? null));
 
 export function run(source, bars, { inputs = {} } = {}) {
-  const n = bars.length, env = Object.create(null), out = { title: 'Script', overlay: true, plots: [], hlines: [], entries: [], closes: [], alerts: [], inputs: [] };
+  const n = bars.length, env = Object.create(null), out = { title: 'Script', overlay: true, plots: [], hlines: [], entries: [], closes: [], alerts: [], inputs: [], shapes: [] };
   const col = k => bars.map(b => b[k]);
   Object.assign(env, { open: col('o'), high: col('h'), low: col('l'), close: col('c'), volume: col('v'), hl2: bars.map(b => (b.h + b.l) / 2), hlc3: bars.map(b => (b.h + b.l + b.c) / 3), ohlc4: bars.map(b => (b.o + b.h + b.l + b.c) / 4), bar_index: bars.map((_, i) => i), time: bars.map(b => b.t), 'strategy.long': 'long', 'strategy.short': 'short' });
   const num = (v, name) => { if (isS(v)) throw err(`${name} must be a number, not a series`); return +v; };
@@ -97,6 +97,7 @@ export function run(source, bars, { inputs = {} } = {}) {
     hline: (a, nm) => { out.hlines.push({ price: num(a[0], 'hline'), title: String(a[1] ?? nm.title ?? '') }); return null; },
     'strategy.entry': (a, nm) => { out.strategy = true; out.entries.push({ id: String(a[0] ?? 'Long'), dir: (a[1] ?? nm.direction) === 'short' ? 'short' : 'long', when: S(nm.when ?? a[2] ?? 1) }); return null; },
     'strategy.close': (a, nm) => { out.closes.push({ id: String(a[0] ?? 'Long'), when: S(nm.when ?? a[1] ?? 1) }); return null; },
+    plotshape: (a, nm) => { out.shapes.push({ title: String(a[1] ?? nm.title ?? 'Signal'), when: S(a[0]), color: nm.color || null }); return null; }, // C-10: marks under the bars where it is true
     alertcondition: (a, nm) => { out.alerts.push({ title: String(a[1] ?? nm.title ?? 'Alert'), when: S(a[0]) }); return null; },
     'ta.sma': a => T.sma(S(a[0]), num(a[1], 'length')), 'ta.ema': a => T.ema(S(a[0]), num(a[1], 'length')), 'ta.wma': a => T.wma(S(a[0]), num(a[1], 'length')), 'ta.rma': a => T.rma(S(a[0]), num(a[1], 'length')),
     'ta.rsi': a => T.rsi(S(a[0]), num(a[1], 'length')), 'ta.stdev': a => T.stdev(S(a[0]), num(a[1], 'length')), 'ta.highest': a => (a.length > 1 ? T.highest(S(a[0]), num(a[1], 'length')) : T.highest(env.high, num(a[0], 'length'))),

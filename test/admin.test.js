@@ -55,6 +55,15 @@ test('ADMIN_EMAIL: several addresses, any case, also for accounts made before it
   assert.match((await owner('/admin/users/' + bid, { role: 'user' })).body.error, /admin list/);
 });
 
+test('Support inbox: a message marked Done stays readable and can be opened again', async () => {
+  const boss = client(), guest = client(); await boss('/auth/login', { email: 'boss@example.com', password: 'Str0ngPassword' }); await guest('/auth/login', { email: 'guest@example.com', password: 'Str0ngPassword' });
+  assert.equal((await client()('/public/contact', { name: 'Ann', email: 'ann@example.com', subject: 'Help', body: 'The whole text' })).status, 200);
+  const find = async () => (await boss('/admin/messages')).body.find(m => m.email === 'ann@example.com'), id = (await find()).id;
+  assert.equal((await boss('/admin/messages/' + id, {})).status, 200); let m = await find(); assert.equal(m.status, 'closed'); assert.equal(m.body, 'The whole text');
+  assert.equal((await guest('/admin/messages/' + id, { open: true })).status, 403); assert.equal((await find()).status, 'closed');
+  await boss('/admin/messages/' + id, { open: true }); assert.equal((await find()).status, 'open');
+});
+
 test('Gmail admin matches with dots and +tags (Google sign-in); owner can view the app as each plan', async () => {
   const { isAdminEmail } = await import('../src/core/auth.js');
   const prev = process.env.ADMIN_EMAIL;

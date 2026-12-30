@@ -2,6 +2,7 @@
 import crypto from 'node:crypto';
 import { stripePost, stripeGet, idemKey, idemWindow } from '../billing/stripe-client.js';
 export { idemKey } from '../billing/stripe-client.js';
+import { shape, onPageReady } from '../billing/onpage.js'; // PAY-05
 
 const env = k => process.env[k];
 export const twilioEnabled = () => !!(env('TWILIO_ACCOUNT_SID') && env('TWILIO_AUTH_TOKEN') && env('TWILIO_FROM'));
@@ -53,22 +54,22 @@ export const xml = s => String(s).replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': 
 const stripe = (path, params, idempotencyKey) => stripePost(path, params, { idempotencyKey });
 
 // A one-time credit pack payment; the webhook adds the credits (metadata.kind = 'credits').
-export const checkoutCredits = ({ pack, email, userId, baseUrl }) => stripe('/checkout/sessions', {
+export const checkoutCredits = ({ pack, email, userId, baseUrl, onPage }) => stripe('/checkout/sessions', shape({
   mode: 'payment', customer_email: email, client_reference_id: String(userId),
   'metadata[kind]': 'credits', 'metadata[credits]': String(pack.credits), 'metadata[pack]': pack.id,
   'line_items[0][price_data][currency]': String(pack.currency || 'USD').toLowerCase(), 'line_items[0][price_data][product_data][name]': `${pack.credits.toLocaleString('en-US')} Brightolio credits`,
   'line_items[0][price_data][unit_amount]': String(Math.round(pack.price * 100)), 'line_items[0][quantity]': '1',
   success_url: `${baseUrl}/app#/funding?credits=1`, cancel_url: `${baseUrl}/app#/funding`,
-}, idemKey('credits', userId, pack.id, pack.credits, pack.price, idemWindow()));
+}, onPage), idemKey('credits', !!onPage && onPageReady(), userId, pack.id, pack.credits, pack.price, idemWindow()));
 
 // interval: 'month' or 'year' (STRIPE_PRICE_PRO / STRIPE_PRICE_PRO_YEARLY ...). trialDays > 0 adds a free trial.
-export function checkoutSubscription({ plan, interval = 'month', trialDays = 0, email, customer, userId, baseUrl }) {
+export function checkoutSubscription({ plan, interval = 'month', trialDays = 0, email, customer, userId, baseUrl, onPage }) {
   const key = `STRIPE_PRICE_${plan.toUpperCase()}${interval === 'year' ? '_YEARLY' : ''}`;
   const price = env(key);
   if (!price) throw Object.assign(new Error('Paid plans are almost ready: the site owner needs to finish the Stripe setup (Admin → Money & fees → Stripe).'), { status: 503 });
     // Which payment methods appear (card, Link, bank...) is set in the Stripe dashboard (Settings →
   // Payment methods); Stripe no longer accepts payment_method_types on Checkout Sessions.
-  return stripe('/checkout/sessions', {
+  return stripe('/checkout/sessions', shape({
     mode: 'subscription', ...(customer ? { customer } : { customer_email: email }), client_reference_id: String(userId),
     'metadata[plan]': plan, 'metadata[kind]': 'subscription', 'metadata[interval]': interval,
     'subscription_data[metadata][plan]': plan, 'subscription_data[metadata][user_id]': String(userId),
@@ -76,7 +77,7 @@ export function checkoutSubscription({ plan, interval = 'month', trialDays = 0, 
     allow_promotion_codes: 'true',
     'line_items[0][price]': price, 'line_items[0][quantity]': '1',
     success_url: `${baseUrl}/app#/funding?plan=1`, cancel_url: `${baseUrl}/app#/funding`,
-  }, idemKey('subscription', userId, plan, interval, trialDays, price, customer || email, idemWindow()));
+  }, onPage), idemKey('subscription', !!onPage && onPageReady(), userId, plan, interval, trialDays, price, customer || email, idemWindow()));
 }
 
 // Stripe-hosted page where customers update cards, switch plans, download invoices or cancel.
@@ -120,15 +121,10 @@ export function verifyStripe(raw, header, secret = env('STRIPE_WEBHOOK_SECRET'))
 // Transactional email through Resend (free tier: 3,000/month). Without a key the message is
 // logged, which is enough for local development.
 export const emailEnabled = () => !!env('RESEND_API_KEY');
-export async function sendEmail(to, subject, text) {
+// o (src/messaging/email.js): { kind, userId, code, button, table }. The kind decides the member's choice that applies and the footer.
+export async function sendEmail(to, subject, text, o = {}) {
   // Accounts opened by phone have a placeholder address until the user adds a real one.
   if (/\.invalid$/i.test(String(to))) return { skipped: true };
-  if (!emailEnabled()) { console.log(process.env.NODE_ENV === 'production' ? `[email disabled] not sent: ${subject}` : `[email disabled] to ${to}: ${subject}\n${text}`); return { simulated: true }; }
-  const r = await fetch(`${(env('RESEND_API_URL') || 'https://api.resend.com').replace(/\/$/, '')}/emails`, {
-    method: 'POST',
-    headers: { Authorization: 'Bearer ' + env('RESEND_API_KEY'), 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: env('EMAIL_FROM') || 'Brightolio <onboarding@resend.dev>', to: [to], subject, text }),
-  });
-  if (!r.ok) throw new Error('Email ' + r.status + ' ' + (await r.text()).slice(0, 200));
-  return r.json();
+  if (!emailEnabled()) { console.log(process.env.NODE_ENV === 'production' ? `[email disabled] not sent: ${o.kind || 'account'}` : `[email disabled] to ${to}: ${subject}\n${text}`); return { simulated: true }; }
+  return (await import('./email.js')).send(to, subject, text, o);
 }

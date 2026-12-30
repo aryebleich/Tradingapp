@@ -1,17 +1,19 @@
 import { fontPx } from '../display.js';
 import { unlockLabel } from '../paid-controls.js';
+import { chartLink } from '../symlinks.js';
 import { freshBadge } from '../fresh.js';
 import * as TM from '../treemap.js';
 import { openHelper, clearDetails } from '../alpaca-open.js';
 import { contactAlpacaButton, ALP_MARK, connectPanel, wireConnect, connectBanner } from '../alpaca-ui.js';
 // Alpaca trading pages: brokerage account & KYC, portfolio, trade ticket, orders, positions,
-// markets & news, option chains, watchlists, calendar & corporate actions.
+// markets & news, option chains, calendar & corporate actions.
 import { canvasNote } from '../i18n.js';
 import * as OD from './orderdesk.js';
 import { riskSlot, liveChecks } from '../riskpreview.js';
 import { stageButton, stageSlot, wireStage } from './staging.js';
 import { templateRow, outcomeLine } from './brackets.js';
 import * as OK from '../orderkit.js';
+import { canTap } from '../orderprefs.js';
 import { trailStop } from '../order-core.js';
 import * as FX from '../fx.js';
 import * as LD from './ladder.js';
@@ -27,7 +29,7 @@ export function registerTrading(routes, helpers) {
   H = helpers;
   // The options desk (pages/optionsdesk.js) takes the Options page; this chain with its multi-leg
   // order builder stays as the spread builder.
-  Object.assign(routes, { account, 'open-account': openAccount, portfolio, trade, orders, positions, markets, options, optionschain: options, watchlists, calendar });
+  Object.assign(routes, { account, 'open-account': openAccount, portfolio, trade, orders, positions, markets, options, optionschain: options, calendar });
 }
 
 // ---------- shared helpers ----------
@@ -39,7 +41,6 @@ const isCrypto = s => s.includes('/');
 const isOption = s => /^[A-Z]{1,6}\d{6}[CP]\d{8}$/.test(s);
 const safeUrl = u => (/^https?:\/\//i.test(u || '') ? u : '#');
 const ago = t => { const m = Math.round((Date.now() - new Date(t)) / 60000); return m < 60 ? `${m}m ago` : m < 1440 ? `${Math.round(m / 60)}h ago` : new Date(t).toLocaleDateString(); };
-const SK = '<span class="fx-sk"></span>'; // a shimmering placeholder while a number loads
 const OPEN_STATUSES = ['new', 'accepted', 'pending_new', 'partially_filled', 'held', 'accepted_for_bidding', 'pending_replace', 'calculated'];
 
 // Live quotes over the tab's one shared stream (public/live-prices.js); let go when the page changes.
@@ -74,9 +75,9 @@ async function needConnection(view, title) {
 }
 
 // Modal confirm with HTML body; resolves true/false.
-// look: what order-core.js found worth a second look; its serious lines ask for a tick first.
+// look: what order-core.js found worth a second look. It informs; nothing has to be ticked (EXEC-01).
 function confirmBox(title, html, okText = 'Confirm', danger = false, look = []) {
-  if (look.length) return OK.ask({ title, html: html + OK.lookHtml(look, { ticks: true }), ok: okText, danger }).then(Boolean);
+  if (look.length) return OK.ask({ title, html: html + OK.lookHtml(look, { offer: true }), ok: okText, danger, onOpen: OK.reviewKeys }).then(f => { if (f) OK.keepMute(H.api, f.mute); return !!f; });
   return new Promise(resolve => {
     const d = document.createElement('dialog');
     d.innerHTML = `<h2>${H.esc(title)}</h2><div>${html}</div><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="ghost" value="no">Cancel</button><button class="${danger ? 'danger' : ''}${/^place/i.test(okText) ? ' fx-beam fx-big fx-on' : ''}" value="yes">${H.esc(okText)}</button></div>`;
@@ -663,7 +664,7 @@ function renderTicket(box, symbol, kind, acct, lastPx, q, onPlaced) {
     const dollars = kind !== 'option' && t === 'market' && st.cls === 'simple';
     if (!dollars) st.mode = 'qty';
     box.innerHTML = `<h2>${st.side === 'buy' ? 'Buy' : 'Sell'} ${H.esc(symbol)}</h2>
-      <div class="seg" id="sideSeg"><button type="button" class="buy ${st.side === 'buy' ? 'on' : ''}" data-s="buy">Buy</button><button type="button" class="sell ${st.side === 'sell' ? 'on' : ''}" data-s="sell">Sell</button></div>
+      <div class="seg" id="sideSeg"><button type="button" class="buy ${st.side === 'buy' ? 'on' : ''}" data-s="buy">Buy</button><button type="button" class="sell ${st.side === 'sell' ? 'on' : ''}" data-s="sell">Sell</button></div>${kind === 'stock' ? OK.presetSlot() : ''}
       <form id="tk">
         <div id="tkDesk"></div>${kind === 'stock' ? sessionHtml(t) : ''}${kind === 'stock' ? '<p class="tkovn" id="tkOvn" aria-live="polite"></p>' : ''}
         <label>Order type<select name="type">${typesFor.map(([v, n]) => `<option value="${v}" ${v === t ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
@@ -698,6 +699,10 @@ function renderTicket(box, symbol, kind, acct, lastPx, q, onPlaced) {
     if (H.$('#tkCard', box)) H.preBuyCard?.(H.$('#tkCard', box), symbol);
     H.$$('#sideSeg button', box).forEach(b => (b.onclick = () => { st.side = b.dataset.s; draw(); }));
     H.$$('[data-m]', box).forEach(b => (b.onclick = () => { st.mode = b.dataset.m; draw(); }));
+    OK.wirePresets(H.$('.okpre', box), H.api, () => ({ side: st.side, type: st.type, qty: f.qty?.value, notional: f.notional?.value, trail: f.trail_percent?.value, tif: f.time_in_force.value }), p => {
+      st.side = p.side; st.type = p.type; st.cls = 'simple'; st.mode = p.qty ? 'qty' : 'notional'; draw(); const n = H.$('#tk', box);
+      if (n.qty) n.qty.value = p.qty || ''; if (n.notional) n.notional.value = p.notional || ''; if (p.trail) n.trail_percent.value = p.trail; if (p.tif && [...n.time_in_force.options].some(o => o.value === p.tif)) n.time_in_force.value = p.tif; n.oninput();
+    });
     f.type.onchange = () => { st.type = f.type.value; draw(); };
     if (f.order_class) f.order_class.onchange = () => { st.cls = f.order_class.value; draw(); };
     // One tap on a saved template (BRKT-01) turns the ticket into a bracket and fills it.
@@ -767,8 +772,8 @@ function renderTicket(box, symbol, kind, acct, lastPx, q, onPlaced) {
       const live = H.$('.pill.warn', document.getElementById('top')) ? '<p class="warn"><b>This is a LIVE order with real money.</b></p>' : '';
       const desc = `${o.side.toUpperCase()} ${o.notional ? usd(+o.notional) + ' of' : o.qty} ${H.esc(symbol)} · ${o.type.replace('_', ' ')}${o.limit_price ? ' @ ' + o.limit_price : ''}${o.stop_price ? ' stop ' + o.stop_price : ''}${o.trail_percent ? ' trail ' + o.trail_percent + '%' : o.trail_price ? ' trail $' + o.trail_price : ''} · ${o.time_in_force.toUpperCase()}`;
       const extra = o.order_class !== 'simple' ? `<p>${o.order_class.toUpperCase()}${o.take_profit_price ? ' · take-profit ' + o.take_profit_price : ''}${o.stop_loss_price ? ' · stop-loss ' + o.stop_loss_price : ''}</p>` : '';
-      const seen = lookNow();
-      if (!(await confirmBox('Review order', `${live}<p><b>${desc}</b></p>${extra}<p class="mu">Estimated: ${H.esc(H.$('#est', box).textContent)}</p>${kind === 'stock' ? OD.reviewCosts(st.desk, st.side) : ''}${kind === 'option' || o.order_class === 'oco' ? '' : riskSlot(H.api, { account, symbol, side: st.side, qty: +o.qty || undefined, notional: +o.notional || undefined, price: +o.limit_price || +o.stop_price || undefined, stop: +o.stop_loss_price || undefined, target: +o.take_profit_price || undefined })}`, 'Place order', st.side === 'sell', seen))) return;
+      const seen = lookNow(), tap = canTap(await OK.loadMine(H.api), (await H.accounts(false, true)).find(x => x.id === account), seen); // EXEC-01: one tap, on practice money only
+      if (!tap && !(await confirmBox('Review order', `${live}<p><b>${desc}</b></p>${extra}<p class="mu">Estimated: ${H.esc(H.$('#est', box).textContent)}</p>${kind === 'stock' ? OD.reviewCosts(st.desk, st.side) : ''}${kind === 'option' || o.order_class === 'oco' ? '' : riskSlot(H.api, { account, symbol, side: st.side, qty: +o.qty || undefined, notional: +o.notional || undefined, price: +o.limit_price || +o.stop_price || undefined, stop: +o.stop_loss_price || undefined, target: +o.take_profit_price || undefined })}`, 'Place order', st.side === 'sell', seen))) return;
       Object.assign(o, OK.ticked(seen));
       const r = await A('/orders', { body: o });
       onPlaced();
@@ -795,7 +800,7 @@ function orderRow(o, sub) {
     <td>${H.esc((o.type || '').replace('_', ' '))}${o.order_class && o.order_class !== 'simple' && !sub ? ` <span class="pill">${H.esc(o.order_class)}</span>` : ''}</td>
     <td class="num">${o.qty ? fmt(+o.qty, +o.qty % 1 ? 4 : 0) : o.notional ? usd(+o.notional) : '-'}${+o.filled_qty ? ` <span class="mu">(${fmt(+o.filled_qty, +o.filled_qty % 1 ? 4 : 0)} filled${o.filled_avg_price ? ' @ ' + fmt(+o.filled_avg_price) : ''})</span>` : ''}</td>
     <td>${px || '-'}</td><td>${H.esc((o.time_in_force || '').toUpperCase())}</td><td>${OK.pill(o.status, +o.filled_qty, +o.qty)}</td>
-    <td><span class="okacts">${open ? `${o.order_class === 'mleg' ? '' : `<button class="small ghost" data-mod="${H.esc(o.id)}" data-type="${H.esc(o.type)}">Change</button> `}<button class="small ghost" data-cancel="${H.esc(o.id)}">Cancel</button>` : ''} <button class="small ghost" data-steps="${H.esc(o.id)}">Steps</button></span></td></tr>`;
+    <td><span class="okacts">${open ? `${o.order_class === 'mleg' ? '' : `<button class="small ghost" data-mod="${H.esc(o.id)}" data-type="${H.esc(o.type)}">Change</button> `}<button class="small ghost" data-cancel="${H.esc(o.id)}">Cancel</button>` : ''} <button class="small ghost" data-steps="${H.esc(o.id)}">Steps</button>${o.symbol && !sub ? ' ' + chartLink(o.symbol) : ''}</span></td></tr>`;
 }
 // A scheduled order (it runs later on the server) as a row of the same table, marked Scheduled.
 function scheduledRow(o) {
@@ -905,7 +910,11 @@ async function positions(view) {
         <label>Quantity or percent (for partial)<input name="amount" type="number" step="any" min="0"></label>`, 'Close position');
       if (!f) return;
       const q2 = [f.mode === 'qty' ? 'qty=' + f.amount : f.mode === 'percentage' ? 'percentage=' + f.amount : '', qs].filter(Boolean).join('&');
-      try { await A('/positions/' + encodeURIComponent(b.dataset.close) + (q2 ? '?' + q2 : ''), { method: 'DELETE' }); } catch (e) { return alert(e.message); }
+      try {
+        const o = await A('/positions/' + encodeURIComponent(b.dataset.close) + (q2 ? '?' + q2 : ''), { method: 'DELETE' });
+        FX.toast({ kind: 'info', title: 'Close order sent', body: `${b.dataset.close} leaves this list as soon as the order fills.`, href: '#/orders' });
+        H.followOrder?.(o, acct);
+      } catch (e) { return alert(e.message); }
       H.render.soon(1200);
     }));
     H.$$('[data-later]', view).forEach(b => (b.onclick = async () => {
@@ -922,9 +931,14 @@ async function positions(view) {
   const mopts = { key: 'qp_pos_view_alp', cash: cash || 0, file: 'positions-' + acct, bind: wire, priceAttr: 'data-px',
     sub: p => `${p.side === 'short' ? ' · short' : ''}${p.kind && p.kind !== 'us_equity' ? ` · ${H.esc(p.kind === 'us_option' ? 'option' : p.kind)}` : ''}`,
     empty: 'No open positions. <a href="#/trade">Place a trade</a>',
-    actions: p => { const r = raw[p.symbol]; return `${M0.detailBtn(H, p.symbol)} <button class="small ghost" data-close="${H.esc(p.symbol)}" data-qty="${r.qtyAvailable}">Close</button>${r.assetClass === 'us_option' ? '' : ` <button class="small ghost" data-later="${H.esc(p.symbol)}" data-qty="${r.side === 'short' ? -Math.abs(r.qtyAvailable) : r.qtyAvailable}">Close later</button>`}${r.assetClass === 'us_option' && r.side === 'long' ? ` <button class="small ghost" data-ex="${H.esc(p.symbol)}">Exercise</button>` : ''}`; } };
+    actions: p => { const r = raw[p.symbol]; return `${M0.detailBtn(H, p.symbol)} ${chartLink(streamSym(r))} ${r.assetClass === 'us_option' ? '' : OK.quickBtn(streamSym(r), 'Trade')} <button class="small ghost" data-close="${H.esc(p.symbol)}" data-qty="${r.qtyAvailable}">Close</button>${r.assetClass === 'us_option' ? '' : ` <button class="small ghost" data-later="${H.esc(p.symbol)}" data-qty="${r.side === 'short' ? -Math.abs(r.qtyAvailable) : r.qtyAvailable}">Close later</button>`}${r.assetClass === 'us_option' && r.side === 'long' ? ` <button class="small ghost" data-ex="${H.esc(p.symbol)}">Exercise</button>` : ''}`; } };
+  // After a close: the Total box from the rows that are left and the account's new cash.
+  const totals = async left => {
+    const x = await A('/account' + (qs ? '?' + qs : '')).catch(() => null), box = H.$('.posbox', view); if (!x || !box) return;
+    box.outerHTML = PB.totalBox(H, PB.summarize(left, { cash: x.cash == null ? null : +x.cash, equity: x.equity == null ? null : +x.equity }), { bp: x.buyingPower ?? null });
+  };
   // Positions grouped by strategy (POS-03): the gear switches the view; Details moves a position.
-  M0.mountWithStrategies(H, view, { rows, mopts, mount: PB.mountPositions, grp: await grpP, account: acct, acctName, live: !!alp.find(a => a.id === acct)?.live });
+  M0.mountWithStrategies(H, view, { rows, mopts, mount: PB.mountPositions, grp: await grpP, account: acct, acctName, live: !!alp.find(a => a.id === acct)?.live, totals });
   if (H.$('#closeAll', view)) H.$('#closeAll', view).onclick = async () => {
     if (!(await confirmBox('Close ALL positions?', '<p>Market orders will be sent to close every position, and open orders will be cancelled.</p>', 'Close everything', true))) return;
     await A('/positions' + (qs ? '?' + qs : ''), { method: 'DELETE' }); H.render.soon(1500);
@@ -1181,61 +1195,14 @@ async function options(view, q) {
 }
 
 // =====================================================================
-// Watchlists: create, rename, delete; add/remove symbols; live prices
-// =====================================================================
-// Lists kept on Brightolio work with every account (src/market/watchlists.js); with an Alpaca account connected, the
-// lists saved there show beside them.
-async function watchlists(view, q) {
-  const [own, alp] = await Promise.all([H.api('/watchlists'), A('/status').then(s => (s.active ? A('/watchlists') : [])).catch(() => [])]);
-  const lists = [...own, ...(alp || [])], id = lists.some(w => w.id === q.get('id')) ? q.get('id') : lists[0].id;
-  const mine = own.some(w => w.id === id), base = (mine ? '/watchlists/' : '/alpaca/watchlists/') + encodeURIComponent(id), fixed = id === 'main';
-  view.innerHTML = `<div class="row" style="justify-content:space-between"><h1>Watchlists</h1><form id="nw" class="row"><input name="name" placeholder="New watchlist name" aria-label="New watchlist name" maxlength="64" required style="max-width:220px"><button class="small">Create</button></form></div>
-    <div class="err" id="nwErr"></div>
-    <div class="chips" style="margin-bottom:12px">${lists.map(w => `<button type="button" data-id="${H.esc(w.id)}" class="${w.id === id ? 'on' : ''}" aria-pressed="${w.id === id}">${H.esc(w.name)}${w.own ? '' : ' · Alpaca'}</button>`).join('')}</div>
-    <div id="wl"></div>`;
-  H.$('#nw', view).onsubmit = async e => { e.preventDefault(); try { const w = await H.api('/watchlists', { body: H.form(e.target) }); location.hash = '#/watchlists?id=' + w.id; } catch (err) { H.$('#nwErr', view).textContent = err.message; } };
-  H.$$('.chips [data-id]', view).forEach(b => (b.onclick = () => (location.hash = '#/watchlists?id=' + encodeURIComponent(b.dataset.id))));
-  const w = mine ? own.find(x => x.id === id) : await H.api(base);
-  const syms = (w.assets || []).map(a => a.symbol);
-  const box = H.$('#wl', view);
-  box.innerHTML = `<div class="card"><div class="row" style="justify-content:space-between"><h2>${H.esc(w.name)}</h2>${fixed ? '<span class="mu small-print">Also on Market overview</span>' : '<div class="row"><button class="small ghost" id="ren">Rename</button><button class="small danger" id="del">Delete</button></div>'}</div>
-    <form id="add" class="row"><input name="symbol" placeholder="Add symbol (AAPL, BTC/USD)" aria-label="Add a symbol" autocomplete="off" required style="max-width:240px"><button class="small">Add</button></form><div class="err" id="wlErr"></div>
-    ${syms.length ? `<div class="tablewrap"><table class="wltable"><tr><th>Symbol</th><th class="num">Last</th><th class="num">Today</th><th>30 days</th><th>Price source</th><th></th></tr>
-    ${syms.map(s => `<tr data-s="${H.esc(s)}"><td><a href="#/trade?symbol=${encodeURIComponent(s)}"><b data-no-tr>${H.esc(s)}</b></a></td><td class="num" data-px>${SK}</td><td class="num" data-chg>${SK}</td><td class="fx-sparkcell" data-spark><span class="fx-sk wide"></span></td><td data-src>${SK}</td>
-      <td><a class="btnlink" href="#/chart?symbol=${encodeURIComponent(s)}">Chart</a> <a class="btnlink" href="#/trade?symbol=${encodeURIComponent(s)}">Trade</a> <button type="button" class="small ghost" data-rm="${H.esc(s)}" aria-label="Remove ${H.esc(s)}">Remove</button></td></tr>`).join('')}</table></div>`
-      : '<div class="empty"><b>This list is empty.</b> <span class="mu">Add a symbol above, or find one with a</span> <a href="#/scanner">scanner →</a></div>'}</div>`;
-  const row = sym => H.$(`tr[data-s="${CSS.escape(sym)}"]`, box), prev = {};
-  const change = (r, pct) => { const c = H.$('[data-chg]', r); c.textContent = pct == null ? '-' : H.pct(pct, 2); c.className = 'num ' + H.cls(pct); };
-  // Every price carries its source and how fresh it is; without one the row says so instead of showing a number.
-  const put = d => d.forEach(p => { const r = row(p.symbol); if (!r) return; prev[p.symbol] = p.prevClose;
-    H.$('[data-px]', r).textContent = p.price == null ? '-' : fmt(p.price); change(r, p.price == null ? null : p.changePct);
-    H.$('[data-src]', r).innerHTML = p.error || p.price == null ? `<span class="mu small-print">${H.esc(p.error || 'No price yet')}</span>` : freshBadge(p.freshness, p.source || '');
-    if (p.closes) H.$('[data-spark]', r).innerHTML = FX.sparkline(p.closes, { label: `${p.symbol}, last 30 days` }) || '<span class="mu">-</span>'; });
-  const prices = async () => {
-    if (mine) return put(await H.api(base + '/prices'));
-    put(await H.api('/market/overview/quotes?symbols=' + encodeURIComponent(syms.slice(0, 30).join(','))));
-    const b = await A(`/data/bars?symbols=${encodeURIComponent(syms.join(','))}&timeframe=1Day&start=${new Date(Date.now() - 45 * 864e5).toISOString().slice(0, 10)}`).catch(() => ({}));
-    for (const s of syms) { const c = H.$('[data-spark]', row(s)); if (c) c.innerHTML = FX.sparkline((b[s] || []).slice(-30).map(x => x.c), { label: `${s}, last 30 days` }) || '<span class="mu">-</span>'; }
-  };
-  if (syms.length) {
-    prices().catch(e => { H.$('#wlErr', box).textContent = e.message; }).finally(() => { for (const c of box.querySelectorAll('td .fx-sk')) c.replaceWith('-'); });
-    const wlLive = live(syms.slice(0, LP.MAX), u => { const r = row(u.symbol); if (!r || u.price == null) return; const el = H.$('[data-px]', r), old = +el.textContent.replace(/,/g, ''); el.textContent = fmt(u.price); flash(el, u.price, old); if (prev[u.symbol]) change(r, (u.price / prev[u.symbol] - 1) * 100); });
-    liveRows(syms.map(row).filter(Boolean), r => r.dataset.s, wlLive);
-  }
-  H.$('#add', box).onsubmit = async e => { e.preventDefault(); try { await H.api(base + '/assets', { body: H.form(e.target) }); H.render(); } catch (err) { H.$('#wlErr', box).textContent = err.message; } };
-  H.$$('[data-rm]', box).forEach(b => H.act(b, async () => { await H.api(`${base}/assets/${encodeURIComponent(b.dataset.rm)}`, { method: 'DELETE' }); H.render(); return ''; }));
-  if (fixed) return;
-  H.$('#ren', box).onclick = async () => { const f = await formBox('Rename watchlist', `<label>Name<input name="name" value="${H.esc(w.name)}" required></label>`); if (f) { await H.api(base, { body: f, method: 'PUT' }); H.render(); } };
-  H.$('#del', box).onclick = async () => { if (await confirmBox('Delete watchlist?', `<p>Delete <b>${H.esc(w.name)}</b>?</p>`, 'Delete', true)) { await H.api(base, { method: 'DELETE' }); location.hash = '#/watchlists'; } };
-}
-
-// =====================================================================
 // Calendar & events: clock, trading days, corporate actions
 // =====================================================================
 async function calendar(view, q) {
+  const K = await import('./calendars.js'); if (q.get('tab')) return K.draw(H, view, q.get('tab')); // PRO-10: economic, earnings and dividend calendars
   const ym = /^\d{4}-\d{2}$/.test(q.get('m') || '') ? q.get('m') : new Date().toISOString().slice(0, 7);
   const sym = (q.get('symbol') || '').toUpperCase();
-  const mon = await H.api('/events/month?ym=' + ym).catch(e => ({ error: e.message, ipos: [], earnings: [], actions: [] }));
+  const ECON = { fomc: 'Fed', jobs: 'Jobs', cpi: 'CPI', pce: 'PCE', gdp: 'GDP', ppi: 'PPI', retail: 'Retail', jolts: 'JOLTS', ecb: 'ECB', boe: 'BoE', boj: 'BoJ' };
+  const [mon, econ] = await Promise.all([H.api('/events/month?ym=' + ym).catch(e => ({ error: e.message, ipos: [], earnings: [], actions: [] })), H.api(`/events/economic?from=${ym}-01&days=${new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5, 7), 0)).getUTCDate()}`).catch(() => null)]);
   const conn = await A('/status').then(s => !!(s.active && !(s.active.type === 'broker' && s.broker.account?.status !== 'ACTIVE'))).catch(() => false);
   const [clock, days, ann] = conn ? await Promise.all([A('/clock').catch(() => null), A('/calendar').catch(() => []), A('/announcements' + (sym ? '?symbol=' + encodeURIComponent(sym) : '')).catch(e => ({ error: e.message }))]) : [null, [], null];
   const shift = k => { const d = new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5, 7) - 1 + k, 1)); return d.toISOString().slice(0, 7); };
@@ -1246,6 +1213,7 @@ async function calendar(view, q) {
   (mon.earnings || []).forEach(e => add(e.date, { k: held.has(e.symbol) ? 'earn held' : 'earn', t: e.symbol, d: `${e.symbol} earnings${e.when ? ' ' + e.when : ''}${e.epsEstimate != null ? ` · EPS est. $${(+e.epsEstimate).toFixed(2)}` : ''}`, link: e.symbol }));
   (mon.ipos || []).forEach(i => add(i.date, { k: 'ipo', t: i.symbol || i.name, d: `IPO: ${i.name}${i.symbol ? ` (${i.symbol})` : ''}${i.exchange ? ' on ' + i.exchange : ''}${i.price ? ' · $' + i.price : ''}${i.status ? ' · ' + i.status : ''}`, link: i.symbol }));
   (mon.actions || []).forEach(a => add(a.date, { k: a.type === 'dividend' || /div/i.test(a.type) ? 'div' : 'split', t: a.symbol, d: `${a.symbol} ${a.type}${a.detail ? ' ' + a.detail : ''} (ex-date)`, link: a.symbol }));
+  (econ?.events || []).filter(e => e.imp > 1).forEach(e => add(e.day, { k: 'econ', t: ECON[e.id] || e.name, d: `${e.name}${e.ref ? ` (${e.ref})` : ''}${e.timed ? ', ' + new Date(e.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) + ' New York time' : ''}`, more: '#/calendar?tab=economic' }));
   const open = mon.tradingDays ? new Map(mon.tradingDays.map(d => [d.date, d])) : null;
   const first = new Date(ym + '-01T12:00:00Z'), lead = first.getUTCDay(), last = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
   const today = new Date().toLocaleDateString('en-CA');
@@ -1260,11 +1228,11 @@ async function calendar(view, q) {
   }
   const title = new Date(ym + '-15T12:00:00Z').toLocaleDateString([], { month: 'long', year: 'numeric', timeZone: 'UTC' });
   const early = d => d.close && d.close < '16:00';
-  view.innerHTML = `<div class="pagehead"><div><h1>📅 Calendar & events</h1><p class="mu" style="margin:4px 0 0">Earnings, IPOs, dividends, splits and market holidays for the month.</p></div></div>
+  view.innerHTML = `<div class="pagehead"><div><h1>📅 Calendar & events</h1><p class="mu" style="margin:4px 0 0">Earnings, IPOs, dividends, splits, big economic reports and market holidays for the month.</p></div></div>${K.tabBar('')}
   <div class="card">
     <div class="row cal-head"><a href="#/calendar?m=${shift(-1)}"><button type="button" class="ghost small" aria-label="Previous month">‹</button></a><h2 style="margin:0;min-width:180px;text-align:center">${H.esc(title)}</h2><a href="#/calendar?m=${shift(1)}"><button type="button" class="ghost small" aria-label="Next month">›</button></a>
       ${ym !== today.slice(0, 7) ? `<a href="#/calendar"><button type="button" class="ghost small">Today</button></a>` : ''}</div>
-    <div class="cal-legend"><span><i class="ev earn held"></i>Earnings (you own it)</span><span><i class="ev earn"></i>Earnings</span><span><i class="ev ipo"></i>IPO</span><span><i class="ev div"></i>Dividend</span><span><i class="ev split"></i>Split or other action</span></div>
+    <div class="cal-legend"><span><i class="ev earn held"></i>Earnings (you own it)</span><span><i class="ev earn"></i>Earnings</span><span><i class="ev ipo"></i>IPO</span><span><i class="ev div"></i>Dividend</span><span><i class="ev split"></i>Split or other action</span><span><i class="ev econ"></i>Economic report</span></div>
     ${mon.enabled === false ? `<p class="banner">${H.me()?.role === 'admin' ? 'Earnings dates and IPOs appear once FINNHUB_API_KEY is in Admin → Keys.' : 'Earnings dates and IPOs are not available right now.'}</p>` : mon.error ? `<p class="err">${H.esc(mon.error)}</p>` : ''}
     <div class="cal" dir="ltr">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => `<div class="cal-w">${d}</div>`).join('')}${cells.join('')}</div>
     <div id="calDay"></div>
@@ -1284,7 +1252,7 @@ async function calendar(view, q) {
   const showDay = ds => {
     const ev = byDay[ds] || [];
     H.$$('.cal-d', view).forEach(c => c.classList.toggle('sel', c.dataset.day === ds));
-    H.$('#calDay', view).innerHTML = `<h3 style="margin:16px 0 6px">${new Date(ds + 'T12:00:00Z').toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' })}</h3>${ev.length ? `<ul class="cal-list">${ev.map(e => `<li><i class="ev ${e.k}"></i><span data-no-tr>${H.esc(e.d)}</span>${e.link ? ` <a href="#/trade?symbol=${encodeURIComponent(e.link)}">Trade</a>` : ''}</li>`).join('')}</ul>` : '<p class="mu">Nothing scheduled.</p>'}`;
+    H.$('#calDay', view).innerHTML = `<h3 style="margin:16px 0 6px">${new Date(ds + 'T12:00:00Z').toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' })}</h3>${ev.length ? `<ul class="cal-list">${ev.map(e => `<li><i class="ev ${e.k}"></i><span data-no-tr>${H.esc(e.d)}</span>${e.link ? ` <a href="#/trade?symbol=${encodeURIComponent(e.link)}">Trade</a>` : ''}${e.more ? ` <a href="${e.more}">Details</a>` : ''}</li>`).join('')}</ul>` : '<p class="mu">Nothing scheduled.</p>'}`;
   };
   H.$$('.cal-d[data-day]', view).forEach(c => (c.onclick = () => showDay(c.dataset.day)));
   const firstEv = Object.keys(byDay).filter(d => d >= today).sort()[0];

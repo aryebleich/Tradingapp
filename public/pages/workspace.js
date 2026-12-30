@@ -5,11 +5,17 @@ import { draw as drawChart, rowsOf, zoomable, px, picture } from '../ws-charts.j
 import * as M from '../ws-panels.js';
 const { PICTURES } = M;
 import { INDICATORS, GROUPS, byId } from '../indicators.js';
+import { PRESETS, presetSpec, colName, show as showFig } from '../scan-core.js';
+import { ladderCard, wireLadder } from './ladder.js';
+import { freshBadge } from '../fresh.js';
+import { toast } from '../fx.js';
+import { onSync, savedAt, savedText, sayReplaced, sayChanged } from '../sync.js'; // A-10
+import { windows, applyEdits, content } from '../ws-windows.js'; // U-08
 let H;
 export function registerWorkspace(routes, helpers) { H = helpers; routes.workspace = workspace; }
-const ROW = 40, GAP = 12, LINKS = ['No link', 'Blue', 'Orange', 'Green', 'Purple'], REFRESH = 60e3, LIVE = new Set(['chart', 'watch', 'heat', 'movers', 'positions', 'orders', 'posmap', 'alloc', 'posbars', 'equity']), CANVAS = new Set(['chart', 'equity']);
+const ROW = 40, GAP = 12, LINKS = ['No link', 'Blue', 'Orange', 'Green', 'Purple'], REFRESH = 60e3, LIVE = new Set(['chart', 'watch', 'heat', 'movers', 'positions', 'orders', 'posmap', 'alloc', 'posbars', 'equity', 'scan']), CANVAS = new Set(['chart', 'equity']);
 const ic = d => `<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const ICON = { grip: '<svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="7" cy="5" r="1.5"/><circle cx="13" cy="5" r="1.5"/><circle cx="7" cy="10" r="1.5"/><circle cx="13" cy="10" r="1.5"/><circle cx="7" cy="15" r="1.5"/><circle cx="13" cy="15" r="1.5"/></svg>', set: ic('<path d="M3 6h8M15 6h2M3 14h2M9 14h8"/><circle cx="13" cy="6" r="2"/><circle cx="7" cy="14" r="2"/>'), big: ic('<path d="M12 3h5v5M17 3l-6 6M8 17H3v-5M3 17l6-6"/>'), del: ic('<path d="M5 5l10 10M15 5L5 15"/>'), add: ic('<path d="M10 4v12M4 10h12"/>'), undo: ic('<path d="M7 5 3 9l4 4M3 9h9a5 5 0 0 1 0 10" transform="translate(0 -2)"/>'), lock: ic('<rect x="4" y="9" width="12" height="8" rx="2"/><path d="M7 9V6a3 3 0 0 1 6 0v3"/>'), full: ic('<path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/>'), all: ic('<rect x="3" y="3" width="6" height="6" rx="1"/><rect x="11" y="3" width="6" height="6" rx="1"/><rect x="3" y="11" width="6" height="6" rx="1"/><rect x="11" y="11" width="6" height="6" rx="1"/>') };
+const ICON = { fold: ic('<path d="m5 12 5-5 5 5"/>'), out: ic('<path d="M11 4h5v5M16 4l-7 7M14 12v4H4V6h4"/>'), grip: '<svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="7" cy="5" r="1.5"/><circle cx="13" cy="5" r="1.5"/><circle cx="7" cy="10" r="1.5"/><circle cx="13" cy="10" r="1.5"/><circle cx="7" cy="15" r="1.5"/><circle cx="13" cy="15" r="1.5"/></svg>', set: ic('<path d="M3 6h8M15 6h2M3 14h2M9 14h8"/><circle cx="13" cy="6" r="2"/><circle cx="7" cy="14" r="2"/>'), big: ic('<path d="M12 3h5v5M17 3l-6 6M8 17H3v-5M3 17l6-6"/>'), del: ic('<path d="M5 5l10 10M15 5L5 15"/>'), add: ic('<path d="M10 4v12M4 10h12"/>'), undo: ic('<path d="M7 5 3 9l4 4M3 9h9a5 5 0 0 1 0 10" transform="translate(0 -2)"/>'), lock: ic('<rect x="4" y="9" width="12" height="8" rx="2"/><path d="M7 9V6a3 3 0 0 1 6 0v3"/>'), full: ic('<path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/>'), all: ic('<rect x="3" y="3" width="6" height="6" rx="1"/><rect x="11" y="3" width="6" height="6" rx="1"/><rect x="3" y="11" width="6" height="6" rx="1"/><rect x="11" y="11" width="6" height="6" rx="1"/>') };
 const thumb = l => { const h = Math.max(1, W.bottom(l)); return `<svg class="ws-th" viewBox="0 0 120 64" preserveAspectRatio="none" aria-hidden="true">${l.map(p => `<rect x="${p.x * 10 + 1}" y="${(p.y / h * 64 + 1).toFixed(1)}" width="${p.w * 10 - 2}" height="${Math.max(2, p.h / h * 64 - 2).toFixed(1)}" rx="2"/>`).join('')}</svg>`; };
 const narrow = () => matchMedia('(max-width: 899px)').matches;
 
@@ -31,31 +37,60 @@ function bars(sym, tf, long) {
   if (kept.size > 80) kept.clear(); const p = load(sym, tf, long); kept.set(k, { at: Date.now(), p }); p.catch(() => kept.delete(k)); return p;
 }
 
-async function workspace(view) {
-  const esc = H.esc, $ = s => H.$(s, view), indOk = id => !!byId(id), [saved, old, lists, accts] = await Promise.all([H.api('/prefs/boards'), H.api('/prefs/workspace').catch(() => ({})), H.api('/watchlists').catch(() => []), H.accounts()]);
+const ROOMS = 4; // P-06: the last boards stay built, so switching only swaps panels
+let scanMeta = null;
+async function workspace(view, q) {
+  const esc = H.esc, $ = s => H.$(s, view), indOk = id => !!byId(id), [saved, old, lists, accts] = await Promise.all([H.api('/prefs/boards'), H.api('/prefs/workspace').catch(() => ({})), H.api('/watchlists').catch(() => []), H.accounts().catch(() => [])]);
   let st = W.cleanBoards(saved.value, indOk);
   if (!saved.value) { const o = W.fromOld(old.value); st.boards = [W.fromTemplate('everyday'), ...(o ? [o] : [])]; st.on = (o || st.boards[0]).id; }
   if (!st.boards.length) { st.boards = [W.fromTemplate('everyday')]; st.on = st.boards[0].id; }
-  const board = () => st.boards.find(b => b.id === st.on) || st.boards[0], panel = id => board().panels.find(p => p.id === id), els = new Map(), charts = new Map();
+  // U-08: a window that shows one panel of a board, linked to the board's own window.
+  const pop = q?.get('pop') || null; if (pop) { const b = st.boards.find(x => x.id === q.get('board')); if (b) st.on = b.id; document.body.classList.add('popout', 'ws-pop'); H.onLeave(() => document.body.classList.remove('popout', 'ws-pop')); }
+  const board = () => st.boards.find(b => b.id === st.on) || st.boards[0], panel = id => board().panels.find(p => p.id === id), rooms = new Map(); // board id -> its panels and charts, kept while another board is open
+  let els = new Map(), charts = new Map();
   let undo = [], timer = 0, big = null, drag = null, gone = false;
   view.innerHTML = `<div class="pagehead"><h1>Workspace</h1></div>
-    <div class="ws-bar"><div class="ws-strip" id="wsTabs" role="group" aria-label="Boards"></div><button type="button" class="ws-b" id="wsNew" aria-label="New board" title="New board">${ICON.add}</button><button type="button" class="ws-b" id="wsAll" title="All boards">${ICON.all}<span id="wsN"></span></button><span class="mu small-print" id="wsSaved" role="status"></span><div class="ws-act"><button type="button" class="ws-b" id="wsUndo" aria-label="Undo" disabled title="Undo">${ICON.undo}<span>Undo</span></button><button type="button" class="ws-b" id="wsLock">${ICON.lock}<span></span></button><button type="button" class="ws-b" id="wsFull" aria-label="Full screen">${ICON.full}<span>Full screen</span></button><button type="button" id="wsAdd" aria-expanded="false" aria-controls="wsPal">${ICON.add}<span>Add panel</span></button></div></div>
+    <div class="ws-bar"><div class="ws-strip" id="wsTabs" role="group" aria-label="Boards"></div><button type="button" class="ws-b" id="wsNew" aria-label="New board" title="New board">${ICON.add}</button><button type="button" class="ws-b" id="wsAll" title="All boards">${ICON.all}<span id="wsN"></span></button><span class="mu small-print" id="wsSaved" role="status"></span><div class="ws-act"><button type="button" class="ws-b" id="wsUndo" aria-label="Undo" disabled title="Undo">${ICON.undo}<span>Undo</span></button><button type="button" class="ws-b" id="wsWin" hidden></button><button type="button" class="ws-b" id="wsLock">${ICON.lock}<span></span></button><button type="button" class="ws-b" id="wsFull" aria-label="Full screen">${ICON.full}<span>Full screen</span></button><button type="button" id="wsAdd" aria-expanded="false" aria-controls="wsPal">${ICON.add}<span>Add panel</span></button></div></div>
     <section class="card ws-pal" id="wsPal" hidden aria-label="Add a panel"></section><div class="ws-board" id="ws"></div><p class="mu small-print" id="wsHelp"></p><div class="sr-only" aria-live="polite" id="wsSay"></div>`;
   const ws = $('#ws'), say = t => { $('#wsSay').textContent = t; };
 
   // ---------- keeping ----------
-  const send = () => { clearTimeout(timer); timer = 0; $('#wsSaved').textContent = 'Saving'; H.api('/prefs/boards', { method: 'PUT', body: { value: st } }).then(() => { $('#wsSaved').textContent = 'Saved'; }).catch(e => { $('#wsSaved').textContent = `Not saved: ${e.message}`; }); };
-  const save = () => { clearTimeout(timer); timer = setTimeout(send, 600); };
+  // Saved a moment after a change, one request at a time. Without a connection the change waits here and goes out when it is back.
+  let dirty = false, busy = false, later = null; const tell = t => { const e = $('#wsSaved'); if (e) e.textContent = t; };
+  const send = async () => {
+    clearTimeout(timer); timer = 0; if (pop) return; dirty = true; if (busy) return; busy = true; tell('Saving');
+    try { while (dirty) { dirty = false; const r = await H.api('/prefs/boards', { method: 'PUT', body: { value: st } }); if (!gone) sayReplaced(r.replaced, 'your boards', async () => { mark(); renew((await H.api('/prefs/boards')).value); }); } tell('Saved'); } catch (e) { dirty = true; tell(`Not saved: ${e.message}`); }
+    busy = false;
+  };
+  const save = () => { WIN.changed(); clearTimeout(timer); timer = setTimeout(send, 600); };
   /** Before a change: what Undo goes back to. */
   const mark = () => { undo.push(JSON.stringify(st)); if (undo.length > 30) undo.shift(); $('#wsUndo').disabled = false; };
-  const setPanels = l => { board().panels = l; };
+  /** The panel objects stay the ones the charts and notes hold. */
+  const setPanels = l => { const was = board().panels; board().panels = l.map(z => { const o = was.find(k => k.id === z.id); return o ? Object.assign(o, z) : z; }); };
+  /** Boards from another screen. This one stays on its own board, and what did not change keeps its panels and charts. */
+  function renew(v) {
+    const n = W.cleanBoards(v, indOk), cur = board(); if (!n.boards.length) return false;
+    if (pop) { const b = n.boards.find(x => x.id === cur.id), z = b?.panels.find(x => x.id === pop), o = panel(pop); if (b) n.on = b.id; st = n; if (z && o && content(z) === content(o)) b.panels[b.panels.indexOf(z)] = o; else build(); WIN.learn(); return true; }
+    n.boards = n.boards.map(b => { const o = st.boards.find(x => x.id === b.id); return o && JSON.stringify(o) === JSON.stringify(b) ? o : b; }); if (n.boards.some(b => b.id === cur.id)) n.on = cur.id; st = n;
+    for (const [id, r] of [...rooms]) if (!st.boards.includes(r.board)) { drop(r); rooms.delete(id); }
+    if (st.boards.includes(cur)) { place(); bar(); return false; } build(true); WIN.changed(); return true;
+  }
+
+  // ---------- windows ----------
+  const WIN = windows({
+    pop, panels: () => board().panels, boardId: () => board().id, exists: (b, p) => !!st.boards.find(x => x.id === b)?.panels.some(x => x.id === p),
+    onEdit(id, l) { const b = st.boards.find(x => x.id === id); if (!b || gone) return; const old = JSON.stringify(st), hit = applyEdits(b, l, z => W.cleanPanel(z, indOk)); if (!hit.length) return; if (!pop) { undo.push(old); if (undo.length > 30) undo.shift(); } if (b === board()) hit.forEach(remake); else if (rooms.has(id)) { drop(rooms.get(id)); rooms.delete(id); } if (pop) { if (hit.some(p => p.id === pop)) document.title = `${title(panel(pop))} | Brightolio`; } else { bar(); clearTimeout(timer); timer = setTimeout(send, 600); } },
+    onState(ids) { if (gone) return; for (const p of board().panels) if (ids.includes(p.id)) remake(p); },
+    // No board is open to keep this window's change: it is put on the saved boards from here.
+    async alone(id, l) { try { const n = W.cleanBoards((await H.api('/prefs/boards')).value, indOk); if (applyEdits(n.boards.find(x => x.id === id), l, z => W.cleanPanel(z, indOk)).length) await H.api('/prefs/boards', { method: 'PUT', body: { value: n } }); } catch (e) { toast({ kind: 'reject', title: 'Not saved', body: e.message }); } },
+  });
 
   // ---------- placing ----------
   const cell = () => (ws.clientWidth + GAP) / W.COLS;
   function place(list = board().panels, live = null) {
-    if (big && !list.some(p => p.id === big)) big = null; ws.classList.toggle('one', narrow()); ws.classList.toggle('locked', st.lock); ws.classList.toggle('hasbig', !!big);
-    if (narrow()) { let i = 0; for (const p of W.phoneOrder(list)) { const e = els.get(p.id); if (!e) continue; e.style.cssText = `order:${i++};height:${Math.max(p.t === 'risk' ? 160 : 260, p.h * ROW - GAP)}px`; } ws.style.height = ''; }
-    else { const c = cell(); for (const p of list) { const e = els.get(p.id); if (e && p.id !== live) e.style.cssText = `left:${p.x * c}px;top:${p.y * ROW}px;width:${p.w * c - GAP}px;height:${p.h * ROW - GAP}px`; } ws.style.height = Math.max(240, W.bottom(list) * ROW) + 'px'; }
+    if (big && !list.some(p => p.id === big)) big = null; ws.classList.toggle('one', narrow()); ws.classList.toggle('locked', st.lock); ws.classList.toggle('hasbig', !!big); if (pop) return;
+    if (narrow()) { let i = 0; for (const p of W.phoneOrder(list)) { const e = els.get(p.id); if (!e) continue; e.style.cssText = `order:${i++};height:${p.f ? 48 : Math.max(p.t === 'risk' ? 160 : 260, p.h * ROW - GAP)}px`; } ws.style.height = ''; }
+    else { const c = cell(); for (const p of list) { const e = els.get(p.id); if (e && p.id !== live) e.style.cssText = `left:${p.x * c}px;top:${p.y * ROW}px;width:${p.w * c - GAP}px;height:${p.f ? 44 : p.h * ROW - GAP}px`; } ws.style.height = Math.max(240, W.bottom(list) * ROW) + 'px'; }
     for (const [id, e] of els) { const on = id === big; if (on === e.classList.contains('big')) continue; e.classList.toggle('big', on); if (!e.showPopover) continue; if (on) { e.popover = 'manual'; e.showPopover(); } else e.removeAttribute('popover'); } // on top of everything, wherever the board sits
   }
   const redraw = () => charts.forEach(c => c.draw());
@@ -63,24 +98,36 @@ async function workspace(view) {
   // ---------- one panel ----------
   const opts = (o, on) => Object.entries(o).map(([k, t]) => `<option value="${esc(k)}" ${k === on ? 'selected' : ''}>${esc(t)}</option>`).join('');
   const kindOpts = on => W.KIND_GROUPS.map(g => `<optgroup label="${esc(g)}">${opts(Object.fromEntries(Object.entries(W.KINDS).filter(([, k]) => k.group === g).map(([k, v]) => [k, v.name])), on)}</optgroup>`).join('');
-  const title = p => (p.t === 'chart' ? `${W.KINDS[p.k].name}, ${p.s}` : W.TYPES[p.t].name + (p.s ? `, ${p.s}` : ''));
+  const scanOf = p => PRESETS[p.q] || PRESETS.unusual, linkable = p => W.TYPES[p.t].sym || W.TYPES[p.t].list || p.t === 'scan';
+  const title = p => (p.t === 'scan' ? `Scanner, ${scanOf(p).name}` : p.t === 'chart' ? `${W.KINDS[p.k].name}, ${p.s}` : W.TYPES[p.t].name + (p.s ? `, ${p.s}` : ''));
   function head(p) {
     const T = W.TYPES[p.t];
-    return `<div class="wp-h"><button type="button" class="wp-grip" data-grip aria-label="Move ${esc(title(p))}. Arrow keys move it, Shift and arrow keys resize it.">${ICON.grip}</button>${T.sym ? `<input class="wsym" value="${esc(p.s)}" aria-label="Symbol" maxlength="16" autocomplete="off" spellcheck="false" data-no-tr>` : T.list ? '' : `<b class="wp-t">${esc(T.name)}</b>`}
+    return `<div class="wp-h"><button type="button" class="wp-grip" data-grip aria-label="Move ${esc(title(p))}. Arrow keys move it, Shift and arrow keys resize it.">${ICON.grip}</button>${T.sym ? `<input class="wsym" value="${esc(p.s)}" aria-label="Symbol" maxlength="16" autocomplete="off" spellcheck="false" data-no-tr>` : T.list ? '' : p.t === 'scan' ? `<select class="wp-q" aria-label="Scan">${opts(Object.fromEntries(Object.entries(PRESETS).map(([k, x]) => [k, x.name])), p.q)}</select>` : `<b class="wp-t">${esc(T.name)}</b>`}
       ${p.t === 'chart' ? `<select class="wp-k" aria-label="Chart type">${kindOpts(p.k)}</select>${W.KINDS[p.k].day ? '' : `<select class="wp-tf" aria-label="Timeframe">${opts(Object.fromEntries(Object.entries(W.TFS).map(([k, v]) => [k, v[0]])), p.tf)}</select>`}` : T.sym ? `<b class="wp-t wide">${esc(T.name)}</b>` : ''}
       ${T.list ? `<select class="wp-l" aria-label="${esc(T.name)}: list">${opts(Object.fromEntries(lists.map(l => [l.id, l.name])), p.l)}</select>` : ''}
       ${p.t === 'posbars' ? `<select class="wp-m" aria-label="Gain and loss">${opts({ open: 'Since bought', day: 'Today' }, p.m)}</select>` : ''}
-      <span class="wp-b">${T.sym || T.list ? `<button type="button" class="wp-link g${p.g}" data-link title="Linked panels change symbol together" aria-label="Link color: ${LINKS[p.g]}"></button>` : ''}<button type="button" data-set aria-label="Settings of ${esc(title(p))}" aria-expanded="false">${ICON.set}</button><button type="button" data-big aria-label="Make it big or small again">${ICON.big}</button><button type="button" data-del aria-label="Remove ${esc(title(p))}">${ICON.del}</button></span></div>`;
+      <span class="wp-b">${linkable(p) ? `<button type="button" class="wp-link g${p.g}" data-link title="Linked panels change symbol together" aria-label="Link color: ${LINKS[p.g]}"></button>` : ''}<button type="button" data-set aria-label="Settings of ${esc(title(p))}" aria-expanded="false">${ICON.set}</button><button type="button" data-fold aria-expanded="${!p.f}" aria-label="${p.f ? 'Open' : 'Fold'} ${esc(title(p))}">${ICON.fold}</button>${WIN.can ? `<button type="button" data-out aria-label="Open ${esc(title(p))} in its own window" title="In its own window">${ICON.out}</button>` : ''}<button type="button" data-big aria-label="Make it big or small again">${ICON.big}</button><button type="button" data-del aria-label="Remove ${esc(title(p))}">${ICON.del}</button></span></div>`;
   }
   const shell = p => `${head(p)}<div class="wp-set" hidden></div><div class="wp-body"></div>${['e', 's', 'se', 'w', 'sw'].map(d => `<i class="wp-r r-${d}" data-r="${d}" aria-hidden="true"></i>`).join('')}`;
   function make(p) {
-    const e = document.createElement('section'); e.className = 'card wpanel'; e.dataset.id = p.id; e.setAttribute('aria-label', title(p)); e.innerHTML = shell(p); els.set(p.id, e); ws.append(e); return e;
+    const e = document.createElement('section'); e.className = 'card wpanel'; e.dataset.id = p.id; e.setAttribute('aria-label', title(p)); e.classList.toggle('fold', !!p.f); e.innerHTML = shell(p); els.set(p.id, e); ws.append(e); return e;
   }
-  const remake = p => { const e = els.get(p.id); charts.get(p.id)?.stop(); charts.delete(p.id); e.setAttribute('aria-label', title(p)); e.innerHTML = shell(p); fill(p); };
-  function build() {
+  const remake = p => { const e = els.get(p.id); if (!e) return; charts.get(p.id)?.stop(); charts.delete(p.id); e.classList.toggle('fold', !!p.f); e.setAttribute('aria-label', title(p)); e.innerHTML = shell(p); fill(p); };
+  const drop = r => { r.charts.forEach(c => c.stop()); r.els.forEach(e => e.remove()); };
+  /** Draws the open board new. keepRooms: the other boards kept in memory are still right. */
+  function build(keepRooms) {
+    if (!keepRooms) { rooms.forEach(drop); rooms.clear(); } rooms.delete(board().id);
     charts.forEach(c => c.stop()); charts.clear(); els.clear(); ws.innerHTML = ''; big = null;
+    if (pop) { const p = panel(pop); if (!p) { ws.innerHTML = '<p class="ws-empty mu">This panel is no longer on the board. You can close this window.</p>'; return; } delete p.f; make(p); fill(p); document.title = `${title(p)} | Brightolio`; return; }
     if (!board().panels.length) ws.innerHTML = '<p class="ws-empty mu">This board is empty. Press "Add panel".</p>';
     for (const p of board().panels) make(p); place(); for (const p of board().panels) fill(p); bar();
+  }
+  /** P-06: another board. The panels and charts of the one before stay in memory; only the panels are swapped, then the prices are read again. */
+  function swap(id) {
+    const cur = board(); if (els.size) { for (const [k, c] of charts) if (c.live) { c.stop(); charts.delete(k); const b = els.get(k)?.querySelector('.wp-body'); if (b) delete b.dataset.done; } els.forEach(e => e.remove()); rooms.set(cur.id, { board: cur, els, charts }); }
+    big = null; st.on = id; const r = rooms.get(id); rooms.delete(id); while (rooms.size >= ROOMS) { const [k, x] = rooms.entries().next().value; drop(x); rooms.delete(k); }
+    if (!r || r.board !== board()) { els = new Map(); charts = new Map(); build(true); WIN.learn(); return; }
+    els = r.els; charts = r.charts; ws.innerHTML = ''; ws.append(...els.values()); place(); redraw(); bar(); WIN.learn(); for (const p of board().panels) if (p.t !== 'notes' && p.t !== 'ticket') fill(p, true);
   }
   /** The open board's tab stays in view, also when the row gets narrower. */
   function seeTab() { const strip = $('#wsTabs'), on = H.$('.on', strip); if (on && (on.offsetLeft < strip.scrollLeft || on.offsetLeft + on.offsetWidth > strip.scrollLeft + strip.clientWidth)) strip.scrollLeft = on.offsetLeft - strip.clientWidth / 2 + on.offsetWidth / 2; }
@@ -103,12 +150,18 @@ async function workspace(view) {
 
   // ---------- what panels show ----------
   async function fill(p, again) {
-    const b = bodyOf(p); if (!b) return; if (!again && !CANVAS.has(p.t) && p.t !== 'notes') b.innerHTML = '<p class="mu">Loading</p>';
-    try { await SHOW[p.t](p, b, again); } catch (e) { if (alive(p, b) && !(again && b.children.length)) b.innerHTML = `<p class="mu">${esc(e.message)}</p>`; }
+    const b = bodyOf(p); if (!b || p.f) return;
+    if (WIN.out(p.id)) { charts.get(p.id)?.stop(); charts.delete(p.id); delete b.dataset.done; if (!b.querySelector('[data-back]')) b.innerHTML = '<div class="wp-away"><p>This panel is open in its own window.</p><button type="button" class="small" data-back>Bring it back</button></div>'; return; }
+    again = again && b.dataset.done === '1'; if (!again && !CANVAS.has(p.t) && p.t !== 'notes') b.innerHTML = '<p class="mu">Loading</p>';
+    try { await SHOW[p.t](p, b, again); if (alive(p, b)) b.dataset.done = '1'; } catch (e) { if (alive(p, b) && !(again && b.children.length)) b.innerHTML = `<p class="mu">${esc(e.message)}</p>`; }
   }
-  const quotes = async p => (await H.api(`/watchlists/${encodeURIComponent(lists.some(l => l.id === p.l) ? p.l : 'main')}/prices`)).map(x => ({ s: x.symbol, v: x.price, c: x.price == null ? null : x.changePct }));
+  // R-04: a list says where its prices come from and how fresh they are.
+  let from = ''; const quotes = async p => {
+    const path = `/watchlists/${encodeURIComponent(lists.some(l => l.id === p.l) ? p.l : 'main')}/prices`, l = await H.api(path), old = savedAt(path), one = l.find(y => y.price != null); from = old ? `<p class="wp-from mu">Prices saved ${esc(savedText(old))}</p>` : one ? `<p class="wp-from">${freshBadge(one.freshness, one.source || '')}</p>` : '';
+    return l.map(x => ({ s: x.symbol, v: x.price, c: x.price == null ? null : x.changePct }));
+  };
   // the account, asked for once however many panels show it
-  let acct = null; const mine = () => H.state.account || 'paper', account = () => { const id = mine(); if (acct && acct.id === id && Date.now() - acct.at < 20e3) return acct.p; const p = H.api('/account?account=' + encodeURIComponent(id)); acct = { id, at: Date.now(), p }; p.catch(() => { acct = null; }); return p; };
+  let acct = null; const mine = () => H.state.account || 'paper', account = () => { const id = mine(); if (acct && acct.id === id && Date.now() - acct.at < 20e3) return acct.p; const p = H.api('/account?account=' + encodeURIComponent(id)); const own = acct = { id, at: Date.now(), p }; p.then(v => { own.got = v?.positions || []; }, () => { acct = null; }); return p; };
   const where = a => `<p class="wp-from mu">${esc(accts.find(x => x.id === mine())?.label || accts.find(x => x.id === mine())?.name || (mine() === 'paper' ? 'Paper account' : 'Your account'))}${/sample/i.test(a.priceInfo?.label || '') ? '. Sample prices, not real.' : ''}</p>`;
   const none = '<p class="mu">No positions in this account. They show here after you buy something.</p>';
   /** A panel that is drawn again when its size changes. */
@@ -126,14 +179,26 @@ async function workspace(view) {
       const a = await account(); if (!alive(p, b)) return; const r = M.gainRows((a.positions || []).map(M.holding), p.m);
       b.innerHTML = !r.length ? none : (r.some(x => x.v != null) ? M.barsHtml(r) : `<p class="mu">${p.m === 'day' ? 'Today\'s moves are' : 'Gains are'} not available right now.</p>`) + where(a);
     },
-    async movers(p, b) { const r = M.moveRows(await quotes(p)); if (!alive(p, b)) return; b.innerHTML = r.length ? M.barsHtml(r) : '<p class="mu">No price changes for this list right now. <a href="#/watchlists">Edit the list</a></p>'; },
+    async movers(p, b) { const r = M.moveRows(await quotes(p)); if (!alive(p, b)) return; b.innerHTML = r.length ? M.barsHtml(r) + from : '<p class="mu">No price changes for this list right now. <a href="#/watchlists">Edit the list</a></p>'; },
     async watch(p, b) {
       const q = await quotes(p); if (!alive(p, b)) return;
-      b.innerHTML = q.length ? `<ul class="wp-list">${q.map(x => `<li><button type="button" class="wp-sym" draggable="true" data-pick="${esc(x.s)}" data-no-tr>${esc(x.s)}</button><span class="num">${px(x.v)}</span><span class="num ${H.cls(x.c)}">${x.c == null ? '-' : H.pct(x.c, 2)}</span></li>`).join('')}</ul><a href="#/watchlists?id=${encodeURIComponent(p.l)}">Edit the list</a>` : '<p class="mu">This list is empty. <a href="#/watchlists">Add symbols</a></p>';
+      b.innerHTML = q.length ? `<ul class="wp-list">${q.map(x => `<li><button type="button" class="wp-sym" draggable="true" data-pick="${esc(x.s)}" data-no-tr>${esc(x.s)}</button><span class="num">${px(x.v)}</span><span class="num ${H.cls(x.c)}">${x.c == null ? '-' : H.pct(x.c, 2)}</span></li>`).join('')}</ul>${from}<a href="#/watchlists?id=${encodeURIComponent(p.l)}">Edit the list</a>` : '<p class="mu">This list is empty. <a href="#/watchlists">Add symbols</a></p>';
     },
     async heat(p, b) {
       const q = (await quotes(p)).sort((x, y) => (y.c ?? -99) - (x.c ?? -99)); if (!alive(p, b)) return;
-      b.innerHTML = q.length ? `<div class="wp-heat">${q.map(x => `<button type="button" draggable="true" data-pick="${esc(x.s)}" class="${x.c == null ? '' : x.c >= 0 ? 'u' : 'd'}" style="--t:${x.c == null ? 0 : Math.round(12 + Math.min(1, Math.abs(x.c) / 4) * 48)}%"><b data-no-tr>${esc(x.s)}</b><span>${x.c == null ? '-' : H.pct(x.c, 2)}</span></button>`).join('')}</div>` : '<p class="mu">This list is empty.</p>';
+      b.innerHTML = q.length ? `<div class="wp-heat">${q.map(x => `<button type="button" draggable="true" data-pick="${esc(x.s)}" class="${x.c == null ? '' : x.c >= 0 ? 'u' : 'd'}" style="--t:${x.c == null ? 0 : Math.round(12 + Math.min(1, Math.abs(x.c) / 4) * 48)}%"><b data-no-tr>${esc(x.s)}</b><span>${x.c == null ? '-' : H.pct(x.c, 2)}</span></button>`).join('')}</div>${from}` : '<p class="mu">This list is empty.</p>';
+    },
+    // The ready-made scans of the Scanner page, with its own figures and times.
+    async scan(p, b) {
+      scanMeta ||= await H.api('/scanners/market/meta'); const P = scanOf(p), spec = presetSpec(PRESETS[p.q] ? p.q : 'unusual', {}, scanMeta.liquid); if (!scanMeta.ready) { spec.list = 'mega'; scanMeta = null; }
+      const d = await H.api('/scanners/market/run', { body: { spec } }); if (!alive(p, b)) return; const f = P.sort[0], k = f === 'change' ? 'price' : f, rows = (d.rows || []).slice(0, 40);
+      const src = d.source === 'sample' ? `${freshBadge('synthetic')} Sample prices, not real.` : `${freshBadge(d.live ? (scanMeta?.fast ? 'realtime' : 'delayed') : 'close')} ${d.at ? new Date(d.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : ''}`;
+      b.innerHTML = `${P.risk ? `<p class="wp-from"><b>Extra risk.</b> ${esc(P.risk)}</p>` : ''}${rows.length ? `<ul class="wp-list"><li class="wp-lh"><span>Symbol</span><span class="num">${esc(colName(k))}</span><span class="num">Today</span></li>${rows.map(x => `<li><button type="button" class="wp-sym" draggable="true" data-pick="${esc(x.s)}" title="${esc(x.name || '')}" data-no-tr>${esc(x.s)}</button><span class="num">${x[k] == null ? '-' : esc(showFig(k, x[k]))}</span><span class="num ${H.cls(x.change)}">${x.change == null ? '-' : H.pct(x.change, 2)}</span></li>`).join('')}</ul>` : `<p class="mu">${esc(d.message || 'Nothing matches right now.')}</p>`}${rows.length || d.source === 'sample' ? `<p class="wp-from">${src}</p>` : ''}<a href="#/scanner">Open the Scanner</a>`;
+    },
+    // A press fills the ticket of the same symbol on this board. It sends nothing.
+    async ladder(p, b, again) {
+      if (again) return; b.innerHTML = ladderCard(p.s); const card = b.firstElementChild; card.removeAttribute('id'); card.classList.remove('card'); H.$('h2', card).remove();
+      const stop = wireLadder(card, { api: H.api, symbol: p.s, account: mine(), crypto: p.s.includes('/'), ticket: () => { const t = board().panels.find(x => x.t === 'ticket' && x.s === p.s && !WIN.out(x.id)); if (t?.f) fold(t); return t && els.get(t.id)?.querySelector('form.wt'); } }); charts.set(p.id, { live: true, draw() {}, point() {}, stop });
     },
     async positions(p, b) {
       const a = await account(); if (!alive(p, b)) return;
@@ -143,9 +208,9 @@ async function workspace(view) {
       const l = await H.api('/orders?account=' + encodeURIComponent(H.state.account || 'paper')); if (!alive(p, b)) return; const o = (Array.isArray(l) ? l : l.orders || []).slice(0, 30);
       b.innerHTML = `${o.length ? `<ul class="wp-list">${o.map(x => row(`<b data-no-tr>${esc(x.symbol)}</b> ${esc(x.side || '')}`, esc(x.qty != null ? String(+(+x.qty).toFixed(4)) : x.notional ? H.money(x.notional) : ''), `<span class="mu">${esc(x.status || '')}</span>`)).join('')}</ul>` : '<p class="mu">No orders in this account.</p>'}<a href="#/orders">All orders</a>`;
     },
-    async news(p, b) {
-      const n = await H.api('/news/sentiment?symbols=' + encodeURIComponent(p.s)); if (!alive(p, b)) return;
-      b.innerHTML = `<ul class="news">${n.items.slice(0, 15).map(i => `<li><a href="${esc(H.safeUrl(i.url))}" target="_blank" rel="noopener noreferrer">${esc(i.headline)}</a></li>`).join('') || '<li class="mu">No headlines</li>'}</ul>`;
+    async news(p, b, again) {
+      const { newsList } = await import('./newsfeed.js'); if (!alive(p, b)) return; if (again && b.nf?.s === p.s) return b.nf.load(true); b.nf?.stop(); b.innerHTML = ''; // new items arrive by themselves
+      b.nf = Object.assign(newsList(H, b, () => ({ scope: 'sym', symbols: p.s, kinds: ['news', 'filing'] })), { s: p.s }); H.onLeave(b.nf.stop); await b.nf.load();
     },
     async risk(p, b) {
       const r = await H.api('/risk'); if (!alive(p, b)) return;
@@ -154,16 +219,16 @@ async function workspace(view) {
     async notes(p, b, again) {
       if (again) return; b.innerHTML = '<textarea aria-label="Notes" maxlength="4000" placeholder="Your notes for this board"></textarea>'; const t = b.firstChild; t.value = p.n || ''; t.oninput = () => { p.n = t.value; save(); };
     },
-    // Every order is reviewed and confirmed before it is sent.
+    // Every order is reviewed before it is sent (one-tap orders, when on, only on practice money).
     async ticket(p, b, again) {
       if (again) return; const now = H.state.account || 'paper';
-      b.innerHTML = `<form class="wt"><div class="seg" role="group" aria-label="Side"><button type="button" data-s="buy" class="on" aria-pressed="true">Buy</button><button type="button" data-s="sell" aria-pressed="false">Sell</button></div><label>Amount in dollars<input name="notional" type="number" min="1" step="any" inputmode="decimal" required></label><label>Account<select name="account">${H.accountOptions(accts, now)}<option value="smart">Smart route</option></select></label><button>Review order</button><div class="err" role="alert"></div><div data-card></div></form>`;
-      const f = b.firstChild; let side = 'buy'; f.onsubmit = e => e.preventDefault(); H.preBuyCard(H.$('[data-card]', f), p.s, { compact: true });
+      b.innerHTML = `<form class="wt"><div class="seg" role="group" aria-label="Side"><button type="button" data-s="buy" class="on" aria-pressed="true">Buy</button><button type="button" data-s="sell" aria-pressed="false">Sell</button></div><label>Order type<select name="type"><option value="market">Market</option><option value="limit">Limit</option></select></label><label data-for="market">Amount in dollars<input name="notional" type="number" min="1" step="any" inputmode="decimal"></label><div class="wt-2" data-for="limit" hidden><label>Shares<input name="qty" type="number" min="0" step="any" inputmode="decimal"></label><label>Limit price<input name="limit_price" type="number" min="0" step="any" inputmode="decimal"></label></div><label>Account<select name="account">${H.accountOptions(accts, now)}<option value="smart">Smart route</option></select></label><button>Review order</button><div class="err" role="alert"></div><div data-card></div></form>`;
+      const f = b.firstChild; let side = 'buy'; f.onsubmit = e => e.preventDefault(); f.type.onchange = () => { const lim = f.type.value === 'limit'; H.$('[data-for=market]', f).hidden = lim; H.$('[data-for=limit]', f).hidden = !lim; f.account.querySelector('[value=smart]').disabled = lim; if (lim && f.account.value === 'smart') f.account.value = now; }; H.preBuyCard(H.$('[data-card]', f), p.s, { compact: true });
       H.$$('[data-s]', f).forEach(x => (x.onclick = () => { side = x.dataset.s; H.$$('[data-s]', f).forEach(y => { y.classList.toggle('on', y === x); y.setAttribute('aria-pressed', String(y === x)); }); }));
       H.act(f.querySelector('button:not([type])'), async () => {
-        const v = H.form(f); if (!(+v.notional > 0)) throw new Error('Enter an amount in dollars.');
-        if (!(await H.reviewOrder({ account: v.account, title: `${side === 'buy' ? 'Buy' : 'Sell'} ${p.s}`, rows: [['Amount', H.money(+v.notional)], ['Order type', 'Market']], risk: v.account === 'smart' ? null : { symbol: p.s, side, notional: +v.notional }, note: v.account === 'smart' ? 'Smart route picks one of your accounts. It can be a real-money account.' : 'A market order fills at the next price, which can differ from the last one.' }))) return '';
-        const r = await H.api('/orders', { body: { symbol: p.s, side, notional: v.notional, account: v.account } }); acct = null; for (const q of board().panels) if (['positions', 'orders', 'posmap', 'alloc', 'posbars', 'equity'].includes(q.t)) fill(q, true);
+        const v = H.form(f), lim = v.type === 'limit'; if (lim ? !(+v.qty > 0 && +v.limit_price > 0) : !(+v.notional > 0)) throw new Error(lim ? 'Enter the shares and the limit price.' : 'Enter an amount in dollars.'); const what = lim ? { qty: +v.qty } : { notional: +v.notional };
+        if (!(await H.reviewOrder({ account: v.account, title: `${side === 'buy' ? 'Buy' : 'Sell'} ${p.s}`, rows: lim ? [['Shares', String(+v.qty)], ['Order type', 'Limit'], ['Limit price', H.money(+v.limit_price)], ['Up to', H.money(v.qty * v.limit_price)]] : [['Amount', H.money(+v.notional)], ['Order type', 'Market']], tap: v.account !== 'smart', risk: v.account === 'smart' ? null : { symbol: p.s, side, ...what, ...(lim ? { price: +v.limit_price } : {}) }, note: lim ? 'A limit order fills at your price or better, or not at all. It is good for today.' : v.account === 'smart' ? 'Smart route picks one of your accounts. It can be a real-money account.' : 'A market order fills at the next price, which can differ from the last one.' }))) return '';
+        const r = await H.api('/orders', { body: { symbol: p.s, side, account: v.account, ...(lim ? { type: 'limit', qty: v.qty, limit_price: v.limit_price, time_in_force: p.s.includes('/') ? 'gtc' : 'day' } : { notional: v.notional }) } }); acct = null; for (const q of board().panels) if (['positions', 'orders', 'posmap', 'alloc', 'posbars', 'equity'].includes(q.t)) fill(q, true);
         return `${r.status}${r.routedTo ? ' at ' + r.routedTo : ''}${r.notes?.length ? '. ' + r.notes.join(' ') : ''}`;
       }, f.querySelector('.err'));
     },
@@ -200,7 +265,7 @@ async function workspace(view) {
       ${K.cmp || K.group === 'Study' || K.group === 'Price moves only' || p.k === 'heikin' || p.k === 'volcandles' || p.k === 'volume' ? '' : `<div class="wp-ind">${p.i.map(i => `<button type="button" class="small ghost" data-unind="${i}" aria-label="Remove ${esc(byId(i).name)}">${esc(byId(i).name)} ✕</button>`).join('')}</div>${p.i.length < W.MAX_IND ? `<label>Add an indicator<select name="ind"><option value="">Choose</option>${GROUPS.map(g => `<optgroup label="${esc(g)}">${INDICATORS.filter(x => x.group === g && !p.i.includes(x.id)).map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('')}</optgroup>`).join('')}</select></label>` : ''}`}
       ${K.group === 'Price' || p.k === 'profile' ? `<label class="check"><input type="checkbox" name="vol" ${p.vol === false ? '' : 'checked'}> Volume</label>` : ''}${K.group === 'Study' || K.cmp || p.k === 'volume' ? '' : `<label class="check"><input type="checkbox" name="log" ${p.log ? 'checked' : ''}> Log scale</label>`}
       ${zoomable(p.k) ? '<div class="wp-z"><button type="button" class="small ghost" data-z="0.75">Zoom in</button><button type="button" class="small ghost" data-z="1.33">Zoom out</button></div>' : ''}<a href="#/chart?symbol=${encodeURIComponent(p.s)}">Open the full chart</a>` : ''}
-      ${T.sym || T.list ? `<label>Link<select name="g">${LINKS.map((t, i) => `<option value="${i}" ${i === p.g ? 'selected' : ''}>${t}</option>`).join('')}</select></label>` : ''}<button type="button" class="small ghost" data-copy ${st.lock ? 'disabled' : ''}>Copy this panel</button><button type="button" class="small ghost" data-big>Big or small</button>`;
+      ${p.t === 'scan' ? `<p class="mu">${esc(scanOf(p).about)} ${esc(scanOf(p).note)}</p>` : ''}${linkable(p) ? `<label>Link<select name="g">${LINKS.map((t, i) => `<option value="${i}" ${i === p.g ? 'selected' : ''}>${t}</option>`).join('')}</select></label>` : ''}<button type="button" class="small ghost" data-copy ${st.lock ? 'disabled' : ''}>Copy this panel</button><button type="button" class="small ghost" data-big>Big or small</button>${WIN.can ? '<button type="button" class="small ghost" data-out>Open in its own window</button>' : ''}`;
     const change = fn => { mark(); fn(); remake(p); settings(p); save(); bar(); };
     box.onchange = ev => { const t = ev.target, v = t.value; if (t.name === 'c') change(() => { p.c = [...new Set(v.toUpperCase().split(/[\s,]+/).filter(W.symOk))].slice(0, p.k === 'compare' ? W.MAX_CMP : 1); }); if (t.name === 'ind' && v) change(() => { p.i.push(v); }); if (t.name === 'vol') change(() => { if (t.checked) delete p.vol; else p.vol = false; }); if (t.name === 'log') change(() => { if (t.checked) p.log = true; else delete p.log; }); if (t.name === 'g') change(() => link(p, +v)); };
     box.onclick = ev => { const u = ev.target.closest('[data-unind]'), z = ev.target.closest('[data-z]'); if (u) change(() => { p.i = p.i.filter(i => i !== u.dataset.unind); }); if (z) charts.get(p.id)?.zoom(+z.dataset.z); if (ev.target.closest('[data-copy]')) add({ ...structuredClone(p), id: W.newId() }); };
@@ -208,14 +273,16 @@ async function workspace(view) {
   function link(p, g) { p.g = g; const o = g && p.s && board().panels.find(q => q !== p && q.g === g && q.s); if (o) p.s = o.s; }
   function add(p, at) {
     if (st.lock) return null; if (board().panels.length >= W.MAX_PANELS) { say(`A board holds ${W.MAX_PANELS} panels.`); $('#wsSaved').textContent = `A board holds ${W.MAX_PANELS} panels.`; return null; }
-    mark(); H.$('.ws-empty', ws)?.remove(); const l = board().panels, q = { ...p, ...(at || W.freeSpot(l, p.w, p.h)) }; delete q.o; setPanels(W.settle([...l, q], q.id)); const n = panel(q.id), e = make(n); place(); fill(n); save(); bar(); if (!at) e.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); say(`${title(n)} added`); return n;
+    mark(); H.$('.ws-empty', ws)?.remove(); const l = board().panels, q = { ...p, ...(at || W.freeSpot(l, p.w, p.h)) }; delete q.o; delete q.f; delete q.u; setPanels(W.settle([...l, q], q.id)); const n = panel(q.id), e = make(n); place(); fill(n); save(); bar(); if (!at) e.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); say(`${title(n)} added`); return n;
   }
   function remove(p) { if (st.lock) return; mark(); charts.get(p.id)?.stop(); charts.delete(p.id); els.get(p.id).remove(); els.delete(p.id); setPanels(W.settle(board().panels.filter(q => q !== p))); if (!board().panels.length) build(); else place(); save(); bar(); say(`${title(p)} removed`); }
+
+  function fold(p) { mark(); if (p.f) { delete p.f; p.h = p.u || W.TYPES[p.t].h; delete p.u; } else { p.f = true; p.u = p.h; p.h = W.FOLD_H; if (big === p.id) big = null; } keep(W.settle(board().panels, p.id)); remake(p); place(); save(); bar(); els.get(p.id).querySelector('[data-fold]')?.focus({ preventScroll: true }); say(`${title(p)} ${p.f ? 'folded' : 'opened'}`); }
 
   // ---------- drag and resize ----------
   /** mode: 'move' or an edge ('e', 's', 'se', 'w', 'sw'). Works with a mouse, a pen and a finger. Escape puts it back. */
   function start(ev, p, mode, fresh) {
-    if (st.lock || drag || big) return; ev.preventDefault(); const e = els.get(p.id), base = board().panels, one = narrow(), r = e.getBoundingClientRect(), D = drag = { ax: ev.clientX - r.left, ay: ev.clientY - r.top, x: ev.clientX, y: ev.clientY, last: base, raf: 0 };
+    if (st.lock || drag || big || pop || (p.f && mode.includes('s'))) return; ev.preventDefault(); const e = els.get(p.id), base = board().panels, one = narrow(), r = e.getBoundingClientRect(), D = drag = { ax: ev.clientX - r.left, ay: ev.clientY - r.top, x: ev.clientX, y: ev.clientY, last: base, raf: 0 };
     const o0 = { ...p }, ph = document.createElement('div'); e.classList.add(mode === 'move' ? 'moving' : 'sizing'); document.body.classList.add('ws-busy'); if (!one) { ph.className = 'ws-ghost'; ws.append(ph); }
     const step = () => {
       D.raf = 0; const b = ws.getBoundingClientRect(), c = cell(); let q;
@@ -258,11 +325,13 @@ async function workspace(view) {
   ws.addEventListener('drop', e => { const s = e.target.closest('.wpanel'), p = s && panel(s.dataset.id); if (!p?.s) return; e.preventDefault(); s.classList.remove('over'); setSym(p, e.dataTransfer.getData('text/plain')); });
   ws.addEventListener('change', e => {
     const s = e.target.closest('.wpanel'), p = s && panel(s.dataset.id), c = e.target.classList; if (!p) return; if (c.contains('wsym')) return setSym(p, e.target.value);
-    const f = c.contains('wp-k') ? 'k' : c.contains('wp-tf') ? 'tf' : c.contains('wp-l') ? 'l' : c.contains('wp-m') ? 'm' : null; if (!f) return; mark(); p[f] = e.target.value; const cmp = f === 'k' && W.KINDS[p.k].cmp; if (cmp && !p.c.length) p.c = [p.s === 'SPY' ? 'QQQ' : 'SPY']; remake(p); if (cmp) settings(p); save(); bar(); els.get(p.id).querySelector(f === 'k' ? '.wp-k' : f === 'tf' ? '.wp-tf' : f === 'm' ? '.wp-m' : '.wp-l')?.focus({ preventScroll: true });
+    const f = c.contains('wp-k') ? 'k' : c.contains('wp-tf') ? 'tf' : c.contains('wp-l') ? 'l' : c.contains('wp-m') ? 'm' : c.contains('wp-q') ? 'q' : null; if (!f) return; mark(); p[f] = e.target.value; const cmp = f === 'k' && W.KINDS[p.k].cmp; if (cmp && !p.c.length) p.c = [p.s === 'SPY' ? 'QQQ' : 'SPY']; remake(p); if (cmp) settings(p); save(); bar(); els.get(p.id).querySelector(f === 'k' ? '.wp-k' : f === 'tf' ? '.wp-tf' : f === 'm' ? '.wp-m' : f === 'q' ? '.wp-q' : '.wp-l')?.focus({ preventScroll: true });
   });
   ws.addEventListener('click', e => {
     const s = e.target.closest('.wpanel'), p = s && panel(s.dataset.id); if (!p) return; const k = e.target.closest('[data-pick]'); if (k) return pick(p, k.dataset.pick);
-    if (e.target.closest('[data-del]')) return remove(p); if (e.target.closest('[data-set]')) return settings(p); if (e.target.closest('[data-big]')) { big = big === p.id ? null : p.id; place(); return redraw(); }
+    if (e.target.closest('[data-del]')) return remove(p); if (e.target.closest('[data-set]')) return settings(p); if (e.target.closest('[data-fold]')) return fold(p); if (e.target.closest('[data-back]')) return WIN.back(p.id);
+    if (e.target.closest('[data-out]')) { if (WIN.out(p.id)) return WIN.back(p.id); if (p.f) fold(p); if (WIN.open(p, board().id)) fill(p); else toast({ kind: 'reject', title: 'The window did not open', body: 'Your browser blocked it. Allow pop-ups for this site and press again.', ms: 8000 }); return; }
+    if (e.target.closest('[data-big]')) { if (p.f) fold(p); big = big === p.id ? null : p.id; place(); return redraw(); }
     if (e.target.closest('[data-link]')) { mark(); link(p, (p.g + 1) % LINKS.length); remake(p); save(); bar(); els.get(p.id).querySelector('[data-link]').focus({ preventScroll: true }); say(`Link color: ${LINKS[p.g]}`); }
   });
 
@@ -290,7 +359,7 @@ async function workspace(view) {
   $('#wsFull').onclick = () => (document.fullscreenElement ? document.exitFullscreen() : view.requestFullscreen?.().catch(() => {})); if (!document.fullscreenEnabled) $('#wsFull').hidden = true;
   const onFull = () => { view.classList.toggle('ws-fs', !!document.fullscreenElement); H.$('span', $('#wsFull')).textContent = document.fullscreenElement ? 'Leave full screen' : 'Full screen'; place(); };
   // ---------- boards: any number of them ----------
-  const open = id => { if (id === st.on) return; st.on = id; build(); save(); };
+  const open = id => { if (id === st.on) return; swap(id); save(); };
   $('#wsTabs').onclick = e => { const b = e.target.closest('[data-b]'); if (b) open(b.dataset.b); };
   $('#wsNew').onclick = () => boards(true); $('#wsAll').onclick = () => boards(false);
   // drag a tab to another place in the row
@@ -318,10 +387,24 @@ async function workspace(view) {
   }
 
   // ---------- life ----------
+  // Another screen changed the boards: shown at once, unless a panel is being dragged or a change of this screen is still on its way.
+  let typed = 0; ws.addEventListener('input', () => { typed = Date.now(); });
+  const fresh = async d => {
+    if (gone) return; if (drag || timer || busy || dirty || document.querySelector('dialog[open]') || Date.now() - typed < 4000) { later = d; return; } later = null;
+    const r = await H.api('/prefs/boards').catch(() => null); if (!r?.value || gone || timer || busy) return; const before = JSON.stringify(st); if (renew(r.value) && !pop) { undo.push(before); if (undo.length > 30) undo.shift(); bar(); if (d.at !== 0) sayChanged(d, 'Workspace', () => $('#wsUndo').click()); }
+  };
+  H.onLeave(onSync('prefs:boards', fresh)); const wait = setInterval(() => { if (later) fresh(later); }, 1500), back = () => { if (dirty) send(); }; addEventListener('online', back); H.onLeave(() => { clearInterval(wait); removeEventListener('online', back); });
+  // The account chosen in the main window counts in its panel windows too.
+  if (pop) { const chosen = e => { if (e.key !== 'qp_account' || !e.newValue || e.newValue === H.state.account) return; H.state.account = e.newValue; acct = null; build(); }; addEventListener('storage', chosen); H.onLeave(() => removeEventListener('storage', chosen)); }
+  const winBtn = $('#wsWin'), lostBtn = () => { const l = WIN.lost(); winBtn.hidden = !l.length; winBtn.innerHTML = l.length ? `${ICON.out}<span>Reopen ${l.length} ${l.length === 1 ? 'window' : 'windows'}</span>` : ''; }; if (WIN.can) setTimeout(() => !gone && lostBtn(), 900);
+  winBtn.onclick = () => { for (const x of WIN.lost()) { const b = st.boards.find(k => k.id === x.b), p = b?.panels.find(k => k.id === x.p); if (p && !WIN.open(p, b.id)) { toast({ kind: 'reject', title: 'Not every window opened', body: 'Allow pop-ups for this site to open several at once, or press again for the next one.', ms: 8000 }); break; } if (b === board()) fill(p); } lostBtn(); };
   let was = narrow(); const ro = new ResizeObserver(() => { if (drag) return; if (was !== narrow()) { was = narrow(); bar(); } place(); }); ro.observe(ws); const strip = new ResizeObserver(seeTab); strip.observe($('#wsTabs'));
   const theme = new MutationObserver(() => { redraw(); if (!pal.hidden) pictures(); }); theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   const esc27 = e => { if (e.key === 'Escape' && big && !drag) { big = null; place(); redraw(); } }; addEventListener('keydown', esc27); document.addEventListener('fullscreenchange', onFull);
   const tick = setInterval(() => { if (document.hidden || drag) return; board().panels.forEach((p, i) => { if (LIVE.has(p.t)) setTimeout(() => panel(p.id) === p && !gone && fill(p, true), i * 150); }); }, REFRESH);
-  H.onLeave(() => { gone = true; clearInterval(tick); ro.disconnect(); strip.disconnect(); theme.disconnect(); removeEventListener('keydown', esc27); document.removeEventListener('fullscreenchange', onFull); charts.forEach(c => c.stop()); document.body.classList.remove('ws-busy'); if (timer) send(); });
-  build();
+  H.onLeave(() => { gone = true; clearInterval(tick); ro.disconnect(); strip.disconnect(); theme.disconnect(); removeEventListener('keydown', esc27); document.removeEventListener('fullscreenchange', onFull); charts.forEach(c => c.stop()); rooms.forEach(drop); document.body.classList.remove('ws-busy'); if (timer) send(); WIN.stop(); });
+  // POS-08: a closed position leaves the account's panels at once, not at the next minute.
+  const MONEY = new Set(['positions', 'orders', 'posmap', 'alloc', 'posbars', 'equity']);
+  H.watchPositions?.(ws, [mine()], { shown: () => (acct?.got || []).map(p => ({ symbol: p.symbol })), onGone: () => {}, onChange: () => { acct = null; if (!drag) for (const p of board().panels) if (MONEY.has(p.t)) fill(p, true); } });
+  build(); if (savedAt('/prefs/boards')) tell(`No connection. Boards as saved ${savedText(savedAt('/prefs/boards'))}`);
 }

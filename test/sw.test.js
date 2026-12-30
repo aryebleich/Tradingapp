@@ -39,6 +39,9 @@ test('sw: the app page and watchlists open offline from the last visit, marked o
   assert.equal(page.status, 200); assert.equal(page.headers.get('X-QP-Offline'), '1');
   const lists = await s.fire('/api/alpaca/watchlists');
   assert.equal(lists.headers.get('X-QP-Offline'), '1'); assert.equal((await lists.json()).path, '/api/alpaca/watchlists');
+  // A-10: a saved answer says when it was saved, and each question has its own copy.
+  assert.ok(Math.abs(Date.now() - +lists.headers.get('X-QP-Saved')) < 60e3); online.value = true; await s.fire('/api/watchlists/main/figures?cols=rsi'); await s.fire('/api/prefs/boards'); assert.equal(await s.fire('/api/prefs/seen'), null); online.value = false;
+  assert.equal((await s.fire('/api/watchlists/main/figures?cols=rsi')).headers.get('X-QP-Offline'), '1'); assert.equal((await s.fire('/api/watchlists/main/figures?cols=atrPct')).type, 'error'); assert.equal((await s.fire('/api/prefs/boards')).status, 200);
   // Nothing saved yet for this address: a network error, never someone else's data.
   assert.equal((await s.fire('/api/alpaca/watchlists/abc')).type, 'error');
 });

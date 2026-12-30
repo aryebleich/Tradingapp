@@ -71,6 +71,7 @@ private val MIX = listOf(Color(0xFF2F6BFF), Color(0xFF13B5D6), Color(0xFF8B5CF6)
 fun HomeScreen(pad: PaddingValues) {
     val app = LocalApp.current
     val acct = rememberLoaded(app.account, app.version, everyMs = 30_000, cache = "account:${app.account}") { Repo.account(app.account) }
+    WatchHeld(acct, app.account) // POS-07: a closed position leaves the list at once
     val watch = app.watch.take(5)
     val snaps = rememberLoaded(watch.joinToString(), everyMs = 15_000, cache = "snaps:${watch.joinToString()}") { Repo.snaps(watch) }
     val inboxCount = rememberLoaded("inboxCount", app.version, app.stack.size, everyMs = 60_000) { runCatching { Api.obj("/inbox/count").optInt("unread") }.getOrNull() }

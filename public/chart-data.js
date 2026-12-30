@@ -77,10 +77,11 @@ export async function history(api, sym, tf, { onKept = () => {}, since = null } 
   await e.p; return e;
 }
 /** Older bars in front, when the member moves the chart back past the first one. Returns how many were added. */
-export async function older(api, e) {
-  if (e.done || e.o || !e.ohlc || !e.bars.length || e.bars.length >= MAX_BARS) return 0;
+export async function older(api, e, until = Infinity) {
+  if (e.o) return e.o; // another chart is already asking: its bars count for both
+  if (e.done || !e.ohlc || !e.bars.length || e.bars.length >= MAX_BARS) return 0;
   e.o = (async () => {
-    const first = e.bars[0].t, r = await fetchBars(api, e.sym, e.info, first - e.info.days * DAY, first - 60e3), add = r.bars.filter(b => b.t < first);
+    const first = e.bars[0].t, r = await fetchBars(api, e.sym, e.info, Math.min(first - e.info.days * DAY, until), first - 60e3), add = r.bars.filter(b => b.t < first);
     if (!add.length) { e.done = true; return 0; } e.bars = [...add, ...e.bars]; return add.length;
   })().catch(() => { e.done = true; return 0; });
   const n = await e.o; e.o = null; return n;

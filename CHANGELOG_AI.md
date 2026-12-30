@@ -4,6 +4,259 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## Claude: BOOKS-05: the owner's full bookkeeping list, the missing parts
+
+- Investments → Checks & files (#/bizinvest?part=records): documents (encrypted, on a transaction or an account), a bookkeeper's entries that wait for the owner's yes, closed years, the owner's own fields, and what Overview shows.
+- A broker's trade confirmations or 1099-B sales next to the books, trade by trade; parts of one trade are added up. The broker's own cost next to the books for linked accounts.
+- Splits, mergers, spin-offs and new names of what is held that the books don't have; a split or a new name is added with one press. The owner gets a notice once.
+- Trades still settling, option positions by name (covered call, spreads, condors), lots that turn long-term within 60 days, bonds coming due, and the accounts side by side with time-weighted results.
+- Income from lending shares is its own kind of transaction. Budget has a 12-month look ahead that the owner can change.
+
+## Claude: QBO-02: the owner's Alpaca account into QuickBooks once a day, and the QuickBooks webhook
+
+- Investments → QuickBooks (#/bizinvest?part=quickbooks, owner only): connect, pick the Alpaca account and the first day, then Off, Practice (shows the entries, sends nothing) or Send. It starts off.
+- Each run reads Alpaca into the books, then adds what QuickBooks is missing: realized gains from the books' tax lots, dividends, interest, fees, and one entry that brings the brokerage account to today's value. Transfers are left to the bank feed.
+- What was sent is read from QuickBooks itself by entry number (ALP-date-kind), so a second run adds nothing twice; a correction is a new entry and nothing is changed or deleted.
+- A change to today's value above the owner's limit waits for a yes. Failures try three times, then go to the owner's Telegram. Real books still need the Real QuickBooks switch, and a practice account can never go into them.
+- /api/qbo/webhook checks Intuit's signature, answers at once and keeps what changed for the connected company.
+- One sign-in address, /api/qbo/callback, for the owner's books and for members' own QuickBooks. QBO_ENVIRONMENT, QBO_REDIRECT_URI and QBO_WEBHOOK_VERIFIER are in Admin → Keys. While QuickBooks is set to sandbox, members don't see it.
+- Fixed: a member's QuickBooks sign-in could fail as "expired" when the answer reached the other server process.
+
+## 2026-12-30 · Claude · BOOKS-04: analysis, targets, goals and budgets in the books
+
+- Investments has Analysis: time-weighted and money-weighted (IRR) returns next to the S&P 500, a 60/40 mix and bonds, and what the same money in SPY would be worth; volatility, worst fall, Sharpe, beta; allocation by kind, account, broker, sector, region, strategy and currency; warnings above the owner's own limits; what moves together; a market or one-holding what-if; options Greeks; a look back on any mix.
+- Targets & goals, for the owner only: what to buy or sell to be back at the targets, with new money only when wanted, and what a goal asks for at the owner's own guess of growth.
+- Reports has "Your own report" by symbol, account, broker, person, strategy or month, with CSV.
+- Transactions & tax year has Budget: a budget a month per category, margin, average income and expenses, growth and how long the bank balance lasts.
+- D.bars takes an adjustment, so past values use prices as they were. Everything else asks as before.
+- Not checked with a real broker account; browser check with made-up prices. Table bk_labels is only added. Tests: test/invest-stats.test.js. Rollback: revert the commit.
+
+## 2026-12-30 · Claude · BOOKS-03: brokerage accounting
+
+- New page Investments (#/bizinvest, My business), next to Transactions & tax year: accounts at any broker with cash, holdings, tax lots, whose they are, the household total and the bank balances.
+- 22 kinds of transactions: buys, sells, shorts, options (expired, exercised, assigned), futures 60/40, deposits, withdrawals, transfers between accounts, dividends, reinvesting, return of capital, interest, margin interest, fees, tax withheld, splits, mergers, spin-offs, rights; in 24 currencies with the day's rate.
+- Tax lots by first in, last in, highest cost or chosen shares. Wash sales across all accounts, retirement accounts included. A 1099 check, losses that could be taken, estimated tax in four payments, with the business's profit when asked.
+- History comes from a broker's CSV file (shown first, never added twice), a linked Alpaca account, or by hand. What a file doesn't say clearly is listed, not guessed. A statement check compares cash and positions on any day.
+- Reports by month, quarter or year, balance sheet, cash flow, one Excel file and six CSV files.
+- Not included: reading PDF statements, and "substantially identical" funds or options in wash sales. Checked with made-up data, not with a real broker file or account.
+- Tables bk_brokers, bk_inv, bk_invchecks, bk_1099, bk_quotes are only added. Tests: test/invest-core.test.js, test/invest.test.js. Rollback: revert the commit.
+
+## 2026-12-30 · Claude · BOOKS-02: Brightolio's own bookkeeping, part 1 (core)
+
+- New page Transactions & tax year (#/bizbank, My business) on top of Business Books. The journal of Business Books stays the only place an expense lives; a bank row points to its entry.
+- Bank rows come from a CSV file (shown before it is saved; overlapping files add nothing) or from a bank linked through Plaid. The link needs its keys in Admin → Keys and the owner's switch, off at the start, and asks for the Transactions product only.
+- Each row is business or personal, with payee rules for new and waiting rows. Personal rows never reach profit. Rows are matched with expenses typed or texted before; possible duplicates are shown and wait for a person.
+- Recurring expenses are added on their day, found in the bank rows, and corrected by the real amount. The statement check closes a period only when it adds up to the cent.
+- Tax year: totals by category with the usual Schedule C line, what is still missing, one Excel file (src/core/xlsx.js, no library) and four CSV files. QuickBooks stays export only.
+- Accountant access: the owner names an email address as accountant (reads and downloads) or bookkeeper (also sorts), for a time or until taken back. They never see personal rows or a personal account. A log shows who did what.
+- Income seen at the bank and marked as income now counts in Business Books' profit (source `bankincome`); Stripe payouts never do.
+- Tables bk_* are new and only added. Tests: test/bankbooks.test.js (13). Not tried with a real bank. Rollback: revert the commit; the tables can stay.
+
+## 2026-12-30 · Claude · Support inbox: finished messages stay readable
+
+- Admin → Support inbox: a message marked Done moves to a "Done" list under the open ones, with its full text and an "Open again" button. Before, it disappeared from the page (it was always kept in the database).
+- `POST /api/admin/messages/:id` takes `{ open: true }` to put a message back; without it, it closes the message as before, so the Android app is unchanged. Test: test/admin.test.js. Rollback: revert the commit.
+- On a phone the text of a message was cut off at the right edge of the table. Each message is now stacked: subject, sender, then the whole text.
+
+## 2026-12-30 · Claude · PRO-11, part 5: range bars, compare, and any date (CH-09, CH-10)
+
+- **Compare** lays up to four lines over the chart: other symbols, or the same symbol 1, 2, 3, 5 or 10 years earlier. Each starts level with the chart at the first bar on screen, so it shows the percent change since then; the price scale switches to percent and back by itself. Every line has its own dash and its name. A comparison never uses a later price than the bar it stands on.
+- **Dates:** from the last 5 days to everything there is, or one date. Older prices load in one request (20 years of daily bars), shared by all charts of the page. When prices start later than the date asked for, the chart says so.
+- **Range bars** join Renko and point and figure: every bar has the same height, from the member's own size or the usual move (ATR). Built from the bars of the timeframe and labeled as an estimate.
+- Typing 10s or 100t as a timeframe now says why it is not possible yet: it needs every single trade (OWN-06).
+- Fixed: two charts asking for older prices at once could leave one of them short.
+- Tests: test/chart-compare.test.js. Rollback: revert the commit; nothing on the server changed.
+
+## 2026-12-30 · Claude · PRO-11, part 4: build an indicator without code, keep it on the chart, share it (C-10, CH-08)
+
+- **Indicators → Build your own.** Drag parts (price, volume, numbers, any of the 129 indicators) into boxes, or tap a box and then a part; join them with plus, minus, times and divided by; mark the bars where all or any of the conditions are true, such as "EMA 9 is above EMA 21 and volume is above 2 × average volume". The chart shows it while it is being built, with how many times it was true and a note that the past is not a forecast.
+- **"Open as a script"** turns it into Brightolio Script for editing by hand. There is one engine for both, so the chart, the script and the alert give the same answer. Scripts can now mark bars too: `plotshape(cond, "Name")`.
+- **Your own indicators stay on the chart** (up to four, on every device and in templates), with an alert after the close.
+- **Share by link:** a read-only copy as it was when shared, without a name or account; "Stop sharing" ends the link. Opening one first shows what it does; a signed-out person gets to it after signing in.
+- New: public/indicator-builder.js, public/builder-core.js, `GET /api/scripts/shared/:code`, `POST /api/scripts/:id/share`; columns spec, share_code and shared on scripts (added at start, nothing to run). Rollback: revert the commit; the columns can stay.
+
+## 2026-12-30 · Claude · PRO-11, part 3: the indicator library (C-09)
+
+- **Every one of the 129 indicators now says in one plain sentence what it shows.** Search looks in the names and the sentences; categories, "Most used", "On the chart" and starred favorites (kept on the account) make the list short. Add and Remove are on each row.
+- **Each indicator can be kept to some bars only:** minutes, hours, days, or weeks and months.
+- **Alerts on every line of an indicator** (the upper, middle and lower band, %K against %D), plus "Your own condition": a line, above or below, a number.
+- **Fixed:** the library's window was cut off on the right on a computer; on some indicators it offered an alert on zero that could never come (the average true range).
+- New: public/indicator-notes.js, test/chart-library.test.js. No new route. Rollback: revert the commit.
+
+## 2026-12-30 · Claude · PRO-11, part 2: levels with a score, more chart patterns, volume by price
+
+- **Support and resistance (C-17):** found from turns of the price, prices where much was traded and round numbers, and scored by how often the price turned back there. Point at a level to read why; a list under the chart draws it as a line, sets an alert, or hides the levels on that chart only.
+- **Chart patterns (C-20)** have their own switch, and flags and wedges are new. Each shape says how closely it fits the textbook one, and every candle pattern its strength, always with "a pattern match, not a prediction". New alerts for any of them, on finished bars, and the scanner knows the new shapes.
+- **Volume by price (C-19):** for the bars on screen, for each day (each month on daily bars), or for a range marked with a new drawing tool. Busiest price, value area (70%, can be changed), busy and thin prices, and the volume of the row under the pointer.
+- **Fixed:** after changing the symbol, the bull and bear marks and candle patterns of the last symbol could stay when both had the same number of bars.
+- New: public/chart-levels.js. Rollback: revert the commit.
+
+## 2026-12-30 · Claude · PRO-11, part 1: Heikin-Ashi, Renko, point and figure, Fibonacci levels
+
+- **Three chart types on the main chart:** Heikin-Ashi (C-03), Renko (C-04) and point and figure (C-05). The chart always says what it is. The crosshair on averaged candles shows the real and the averaged prices; orders, alerts and the price tag always use real prices.
+- **Bricks and boxes** by the usual move (ATR), a price amount or a percent, from closes or highs and lows, with 1 to 10 boxes for a turn. Point and figure has month marks and optional Buy and Sell labels for a breakout, off by default. Nothing is loaded again when a size changes. A script runs on them, but without a backtest, because nobody traded at brick prices.
+- **Fibonacci:** every retracement has its own levels with prices (C-15), a new three-point extension tool (C-16), points that go to the high or low of the bar, and an alert for any level.
+- New: public/chart-types.js, test/chart-types.test.js. Rollback: revert the commit; saved charts fall back to candles.
+
+## 2026-12-29 · Claude · BROK-02: add a broker, and choose one
+
+- **On top of Brokers:** "Add a broker" with search, the brokers that can be linked now first, then the ones where an account can be opened now and linked later. It remembers where the member stopped, on that device.
+- **Help me choose:** what to buy, which kind of account, and trade or only see. It lists only brokers that offer all of it, in alphabetical order, with the ones that work here first. No ranking and no paid places.
+- **A page for each of 14 brokers** (Fidelity, Schwab, Robinhood, Vanguard and others): what to have ready, how to open the account with steps to tick off, the broker's address to check, how to link it, and how to end the access. Facts carry their date and links (docs/research/broker-guide.md).
+- **Tell me when I can link it:** one message when linking opens. Admin → Brokerage accounts shows how many wait for each broker.
+- The connect forms moved into these pages; linked brokers keep their cards. Tests: test/brokerguide.test.js. Rollback: revert the commit (the broker_waits table can stay).
+
+## 2026-12-29 · Claude · Chart types in the Android app (Android 4.42)
+
+- Scheduled run. The website's Workspace (WS-01) is a board of draggable panels for a big screen; on the phone its chart types come as one native screen, ChartTypesScreen.kt (Markets → Chart types), on the same /api/alpaca/data/bars as the app's charts.
+- Eleven types, with the website's math ported from public/ws-core.js (heikin, boxSize, renko, lineBreak, drawdown, volatility, periods) and its own descriptions: Candles, Heikin-Ashi, Line, Area, Baseline, Renko (with its brick size), Three-line break, Volume (green or red against the bar before, with the 20-bar average), Fall from the high, Volatility (a yearly rate for the bar size) and Returns by period (always on five years of bars).
+- The remaining types (Kagi, point and figure, volume profile, the comparisons and the other studies) and saved boards stay on the website for now.
+- ChartKindsTest; shot 81.
+
+## 2026-12-29 · Claude · QBO-01: the owner's books by text and picture message
+
+- **Receipts:** the owner texts a photo to the existing Vonage number. It is saved encrypted at once, read on this server with Tesseract, and the answer shows vendor, amount, date and category with a one-time code. YES saves it in Business Books and in the connected QuickBooks, with the photo. EDIT changes it (and sends a new code); NO deletes the photo.
+- **Commands:** SPENT, PROFIT, EXPENSES (also with a month), LAST 5, UNDO, BOOKS. STOP, START and HELP work as before. Members' texting and Telnyx are unchanged.
+- **Safety:** only the owner's phone; Vonage's signature on every message; a new random code for each save, good once and for 10 minutes; five wrong codes close them all. Nothing a text says can pay, transfer or change a setting: the QuickBooks client can only read accounts and vendors, add a vendor, add or delete an expense and attach a photo.
+- **Never twice:** repeated webhooks are dropped, the same photo or receipt is held back, saves are keyed, and QuickBooks gets the same request number on a retry.
+- **#/bizpending** (Pending receipts): approve, change or drop what is waiting, send what QuickBooks missed, check what the number can do and what it is linked to (read only), connect QuickBooks, and see what happened.
+- **Real QuickBooks starts off.** It needs BOOKS_QBO_ENV=production and the switch on that page. Expenses already in the real QuickBooks are left out of the CSV.
+- Tests: test/textbooks.test.js. Rollback: revert the commit, or turn texts off on the page.
+
+## 2026-12-29 · Claude · BOOKS-01: Business Books, only for the owner
+
+- **#/bizbooks** (My business → Business Books): sales, refunds, Stripe fees and payouts by month; an expense form with date, vendor, category, amount and receipt (photo or PDF); the owner's own money, kept apart from income; profit and loss by month; and two CSV files (a journal with QuickBooks Online's column names, and profit and loss).
+- **Stripe is only read.** Each movement of the Stripe balance is kept in `stripe_ledger`, and their sum is compared with the balance Stripe reports. A difference is shown on the page. Members' deposits are not counted as sales. Months follow the Stripe account's time zone.
+- **Access:** the server refuses signed-out visitors, members and other admins on every address. Receipts are private and never cached. CSV cells can't run as formulas. Saves carry a key, so a double press saves once.
+- **Fixed:** receipt photos could not be uploaded on Bank & receipts, because the security policy blocked the step that makes them smaller.
+- Tests: test/ownerbooks.test.js. Rollback: revert the commit (the table can stay).
+
+## 2026-12-29 · Claude · LINK-01: Charts, Options, Trade and Positions lead to each other
+
+- **Next steps for the same symbol:** a thin row under the title of Charts, Trade, Options, Options lab and the analyzer: Chart, Trade, Option chain, Strategy builder, Analyze, Orders, Positions. It follows the chart when its symbol changes. Coins have no option links, and a section switched off in Admin has no link.
+- **Shortcuts inside Charts and Options:** while one of them is open, its tools stand under its menu entry (option chain, analysis, my options, strategy builder, income scanner, income bots; chart, market replay, several charts, scanners). They keep the symbol and close when you leave.
+- **Rows:** positions and orders have a Chart button (an option opens the chart of its stock); scanner matches have a Trade button, which opens the quick ticket. The Options lab tabs keep the symbol.
+- Tests: test/symlinks.test.js and a browser step. The stand-in for Alpaca now knows the order of a closed position, which the app has followed since POS-08. Rollback: revert the commit.
+
+## 2026-12-29 · Claude · PAY-05 and PAY-06: paying and managing billing inside Brightolio
+
+- **Paying stays on Brightolio.** The plan, credit packs, deposits through Stripe and the UPGRADE text link open Stripe's own form inside the page. Card and bank details go only to Stripe's frames. The bank's 3D Secure step, trials, receipts and bank payments work as before, because the webhook is the same. Without a public key (STRIPE_PUBLISHABLE_KEY, same mode as the secret key), or when a browser blocks the form, Stripe's page is still there.
+- **Manage billing in the app:** the plan and its date, the card or bank account that pays, change it, switch between monthly and yearly with the price shown first, invoices as PDF, cancel, keep, and pay a failed payment again. Stripe's portal is only a link at the bottom.
+- **Safety:** every Stripe object is found through the signed-in member's own customer. A switch or a second payment needs a yes for the exact amount shown. A refused payment leaves the plan as it was. The live-payments switch in Admin still decides.
+- Tests: test/billing-manage.test.js (a stand-in for Stripe). Rollback: revert the commit, or remove STRIPE_PUBLISHABLE_KEY to go back to Stripe's page only.
+## 2026-12-29 · Claude · POS-08: a closed position leaves every positions list right away
+
+- **Why:** a list was drawn once a fixed moment after Close, often before the broker filled the order, and then only every 20 seconds, never while the page was in use. A close made by a stop, a bot, a schedule, a text or the broker's own app had only that slow refresh, and a remembered copy could show the old position again.
+- **Now:** GET /api/positions/held says what each account still holds. Every list on screen asks it (practice money every 3 seconds, Alpaca 4, other brokers 15, faster just after an order) and takes the closed row out at once, also while the person is typing. Cash and totals follow.
+- A position stays until its closing order fills, because it is still owned. An account that doesn't answer never loses a row.
+- What was read while an order was on its way is no longer remembered. The sections of the grouped list no longer stop the 20 second refresh.
+- Coordinated with the app.brightolio.com and Android sessions; the app part is in Android 4.41.
+- Tests: test/held.test.js, and a browser run of the lists at 390 and 1280 px with a pretend broker that fills late. Rollback: revert the commit.
+
+## 2026-12-29 · Claude · EXEC-03 and POS-07: quicker orders, better Positions settings
+
+- **Notices before an order need no tick.** The text stays, with an optional "Don't show this again". Order settings brings a notice back. A halt in trading always shows. No broker and no rule asks for a tick on these price notices. The server still refuses a limit far from the market from the API and automations, and Risk controls can still block it for the member too.
+- **One-tap orders**, off at first, for practice and test money only. With a serious notice the review still opens. Real-money orders always open the review; Ctrl or Cmd with Enter sends from there, and a held Enter key never sends.
+- **Saved orders** on the tickets: side, type, size and how long; never a price.
+- **A quick ticket** opens over the page from Positions and watchlists, and with a shortcut (Shift+T, when hotkeys are on).
+- **Positions settings:** "Combined" is now "Single list". Sections for grouping and sorting, columns, profit and loss (dollars, percent or both), display and brokers (open with one account or all brokers), with hints and a reset.
+- Tests: test/orderprefs.test.js and a browser step. Rollback: revert the commit.
+## 2026-12-29 · Claude · Closed positions leave the app's lists at once (Android 4.41)
+
+- Agreed with the security inspection session (POS-07): it builds GET /api/positions/held on the server and the website; the app part is this session's.
+- Repo.kt Held and WatchHeld, used by Home and Activity: while the screen is open and the app is in front, it asks which symbols the account still holds at the server's pace (every, at least 2 seconds), compares symbols without "/" and in capitals, drops only rows that were on screen before the question, then reads the account again so cash and totals follow. An account that answered error, any non-200 answer or a missing account never removes a row; 404 (the server doesn't have it yet) waits 2 minutes, 429 one minute, other errors 15 seconds.
+- Safe to ship before the server part is live: until then nothing changes.
+- HeldTest.
+
+## 2026-12-29 · Claude · Account alerts and the email-confirmation switch in the Android app (Android 4.40)
+
+- The owner asked to keep bringing the other sessions' changes to the app, to make sure new members confirm their email at sign-up, and that this session works only on the native app.
+- WATCH-01: AccountWatchScreen.kt on GET and PUT /api/account-watch, the website's Risk controls card as a native screen: the alert switch, the three levels (0 skips one), the daily report (Pro; disabled with "Part of Pro" otherwise) and the accounts (the only one is ticked). Markets → Account alerts. Messages go to the inbox and to notifications, never email or text; nothing is bought or sold.
+- EMAIL-01: the sign-up code screen has been in the app since 4.32 (a new email-and-password member sees it right after sign-up, and a 403 confirmEmail opens it). The owner's switch "New members must confirm their email" is now also on the app's Admin → Users (GET and PUT /admin/email-confirm). It stays off until the owner turns it on; the server first sends the owner a test email, and asks no one while email is not working. Not turned on by this session (owner action).
+- The switch card sits below Account check: a list item that starts at zero height at the top of a list is scrolled past.
+- AccountWatchTest, EmailConfirmTest; shots 79 and 80.
+
+## 2026-12-29 · Claude · BROK-01: Brokers is its own section
+
+- Brokers is always in the menu, under Workspace. Your accounts with value, cash, holdings and when each last answered, one total, and buttons to its Positions, Orders and Trade. Pick the account that opens first on every device. A card for each broker: connected, needs action, not connected or coming soon, and what works there (stocks, options, crypto, order types, real or practice).
+- Trade, Positions and Orders have a broker picker. Positions and Orders can show all brokers at once, by broker or by symbol. As on Every broker, the free plan shows one account in the total and Pro adds them up.
+- Net Worth lists each brokerage account. Fixed: test money was counted in the net worth, an account linked twice could count twice, and a broker that didn't answer was left out without a word.
+- Fixed: options held at Tradier, tastytrade, Schwab and TradeStation showed the wrong value or profit, because a contract is for 100 shares.
+- An order a broker refuses now names the broker. The brokers page no longer shows members a note about the server's setup.
+- The old addresses still work. Tests: test/brokerhub.test.js and a browser step. Rollback: revert the commit; the table broker_health can stay.
+
+## 2026-12-29 · Claude · Market replay in the Android app (Android 4.39)
+
+- Scheduled run. The website's Market replay (REPLAY-01) practice mode is now native: ReplayScreen.kt on GET /api/market-replay (symbol and day) and /market-replay/surprise.
+- A native candle chart grows bar by bar with Play or Pause, Next bar and three speeds; the previous close is a dashed line; buys and sells show as a triangle with B or S (never color alone). Buy with half, Buy with all, Sell all and End the day use $10,000 of pretend money counted on the phone only (the website's replay-core math, with ReplayTest). At the end: the result against buying at the start and holding, and the website's sentence about it; Surprise me reveals the stock and day.
+- Showing one of your own journal trades on its chart (?trade=) stays on the website for now.
+- ReplayTest; shot 78.
+## 2026-12-29 · Claude · NAV-03: All my money is now Net Worth
+
+- The new name is in the menu, on the page, in links, help, search and the Android app's list of pages. The address (#/money) stays, and searching for the old name still finds the page. Rollback: revert the commit.
+
+## 2026-12-29 · Claude · NAV-02: Charts and Options in a better place in the menu
+
+- Charts and Options have no pages folded under them, yet stood between the folding groups. They now stand at the top, right after Workspace. Below the line come only groups: Trading tools (it was called Trade, like the page above it), Scan, Research, Automate, Invest, Account. Every page and address stays the same. Rollback: revert the commit.
+
+## 2026-12-29 · Claude · MAIL-02 and NAV-01: Admin → Email, and a menu that always shows Trade, Positions and Workspace
+
+- Admin → Email (new page): write to one person, or to a group (all, paying, trial, free, joined lately, admins). A preview with the number of people comes first; if that number changed, nothing is sent and it asks to look again. Send yourself a test, start from a template, save your own.
+- News, tips and offers go only to confirmed members who asked, behind the legal gate (off), with the postal address and an unsubscribe link. Service messages go to the group without an unsubscribe link, and the page says they may hold nothing promotional.
+- Sent emails with their state and a filter; one member's email choices, whether the address works, and what they were sent. An admin can turn a kind off for a member, never on.
+- Replies and new messages in Calls, texts & email now say when an email couldn't be sent, for example because the address bounced.
+- Menu: Trade, Positions and Workspace are at the top and never in a folded group. How to earn is now in the Account group. On phones the bar at the bottom starts with Workspace; Watchlists is its second tab. Members who know the earlier bar are told once.
+- Tests: test/email.test.js, test/sections.test.js, test/mobile-pro.test.js and two browser steps. Rollback: revert the commit; the new columns of email_news can stay.
+
+## 2026-12-29 · Claude · MAIL-01: everything Resend offers, in one place
+
+- Every email now has the Brightolio look (light and dark), with a plain-text copy, one clear button, and replies going to the contact address. No open or click tracking.
+- Settings, Emails: members choose alerts, reports, order updates and the portfolio summary. Each optional email has a one-click unsubscribe that works without signing in. Codes and account messages always come.
+- Delivery reports from Resend (signed): what arrived, bounced or was marked as spam, in Admin → Calls, texts & email. Addresses that bounce are no longer written to, except for codes; the member sees why and can try again.
+- New kinds, each off until switched on in Admin: new sign-in, security changes, payment receipts, real-money order updates, and a daily or weekly portfolio summary for members who choose it. Admin shows and sends a sample of each.
+- News to members: only to confirmed members who asked for it, with the postal address, behind the legal gate "News emails to members" (off).
+- On Resend's free plan the last part of the day's 100 emails is kept for codes and security messages. A failed send is tried again with the same key, so nobody gets it twice.
+- Fixed: Admin → Calls, texts & email was wider than a 360 px phone.
+- Tests: test/email.test.js and one browser step. Rollback: revert the commit; the tables email_log, email_blocked, signin_marks, email_once and email_news can stay.
+
+## 2026-12-29 · Claude · PRO-10: calendars and news (M-01 to M-05)
+
+- News (#/news): a live feed of company filings (SEC 8-K, 10-Q, 10-K, in plain words by their official category), Federal Reserve and SEC releases, and the headlines the site already had. Filter by holdings, a watchlist, symbols, kind or a word; new items arrive by themselves, wait while a summary is open, and can ring for chosen symbols or words. The sentiment view and the brief are the second tab. The News panel in Workspace and the News card on Home use the same feed.
+- Alerts: a new kind for a word or name in the news, and the news kind now also covers filings.
+- Economic calendar (#/calendar?tab=economic): jobs, CPI, PCE, GDP, PPI, retail sales, JOLTS, jobless claims, and the Fed, ECB, Bank of England and Bank of Japan decisions, with importance, the value before, the result, a timeline of the market day and filters. Big reports also show on the month.
+- Earnings calendar: dates for holdings and watchlists, estimates marked as such, past surprises and the price move after each report. Dividend calendar: ex, record and pay days, amount, yield and the cash for the shares held. Both have a reminder the day before, off until turned on.
+- Charts: E and D marks on daily and weekly bars.
+- New Admin switch "Licensed news and forecasts" (off): the headline stream and economic forecasts.
+- Tests: test/calnews.test.js and one browser step. Rollback: revert the commit; the tables news_items and news_symbols can stay.
+## 2026-12-29 · Claude · My panels in the Android app (Android 4.38)
+
+- Scheduled run. The website's panels from a sentence (TREND-05), their alerts (TREND-06) and the one-year look-back (TREND-07) are now native: PanelsScreen.kt on /api/scanners/panels.
+- Make a panel from a sentence or an example, check the rule (and the AI note when AI read it), Keep or Discard. Saved panels show their rule, the live list (refreshed every 90 seconds; a symbol opens its page), the alert switch, Move up or down and Remove (with a confirm). Look back a year shows how often the rule was met and the next 1, 5 and 20 trading days beside all days, each stock, and the limits, in the website's words. Leveraged lists carry their risk note. A panel never places or prepares an order.
+- Entry: Markets → My panels, and a button at the top of the Scanner. Rename stays on the website for now.
+- PanelsTest; shot 77.
+
+## 2026-12-29 · Claude · PRO-09: watchlists, Workspace and sync (A-08 to A-10, U-07, U-08, P-06, MB-07, MB-09)
+
+- Watchlists: up to 1,000 lists in folders, up to 14 columns of the member's choice (price, change, volume, indicators, company figures, next earnings), sorting, six named color flags, notes. Rows and lists are dragged or moved with the arrow keys. Removing a symbol or deleting a list can be undone.
+- Quick add: a star next to a symbol in the search, the stock profile and the chart, "watch NVDA" in the search, and Shift+W.
+- On a phone a swipe on a row opens the ticket or a price alert; both directions can be changed in Settings, Display.
+- Sync: watchlists, boards, Home layouts, chart settings, drawings, saved scans and alerts show on the member's other open screens within a second or two. The latest change wins; the one it replaced is named and can be brought back (ten versions, 30 days, Settings). Without a connection the saved copy shows with its time and nothing can be changed.
+- Home: choose, order and fold the cards, and keep several layouts (Morning scan, Day trading, Long term). Without a layout Home is as before.
+- Workspace: scanner and price ladder panels, panels that fold, limit orders in its ticket, a Morning scan board. The last boards stay in memory, so switching takes about 10 ms. A panel can open in its own window, linked by symbol and account, and opens where it stood.
+- Fixed: notes typed on a board after a panel was added or removed could be lost. Recent orders showed an options spread with no name and the side "undefined". The Watchlists help said an Alpaca account was needed.
+- Tests: test/sync.test.js, additions to workspace, watchlists and sw tests, two browser steps. Rollback: revert the commit; the two new tables (sync_marks, sync_history) can stay.
+
+## 2026-12-29 · Claude · PRO-08: options, rebuilt (O-01 to O-17, P-09, X-03, MB-04)
+
+- Chain: every listed expiration, weekly, monthly and long-term. Strikes near the price load first, the rest follows, and only the rows on screen are refreshed. 15 columns to pick, filters by strike range and moneyness, arrow keys. On a phone: one side at a time, swipe to change it, tap for the contract card with the next strike one tap or swipe away.
+- Open interest now shows. It never came with the prices, so the levels and max pain had nothing to work with; it is read from the exchanges' contract list.
+- New Analysis tab: calls against puts, open interest by strike with max pain, volatility by strike and by expiration, realized volatility over 10, 20, 30 and 60 days against implied, and the expected move by date.
+- Strategy builder: 25 strategies in six groups (new: calendars, diagonals, short straddle) with delta, width and strike settings. The risk graph shows today, a middle date and expiration, breakevens and the expected move; strikes can be dragged on it or moved with the arrow keys. Sliders for price, days and volatility, fees, a table view, Greeks and chances in plain words, and warnings for unlimited risk, early assignment, wide spreads and no buyers.
+- Covered calls and cash-secured puts list strikes with yearly figures and check the shares held; a covered call can't be sent without the shares.
+- Contracts can be combined on the chain and opened in the builder, and a held position opens there too. All legs go out as one order after the same review as before.
+- Fixed: the old payoff graph treated both dates of a two-date position as one. The options desk called 15-minute-late prices "live".
+- Tests: test/options-core.test.js (textbook prices, 20,000 made-up price paths, every strategy) and test/options-data.test.js. Rollback: revert the commit; no database change.
+
 ## 2026-12-29 · Claude · PRO-07: the scanner covers the whole US market (S-01 to S-04, S-06, S-09 to S-16, S-18 to S-20)
 
 - Whole market: every listed US stock and fund instead of lists of up to 60. A year of daily bars per stock is read once a night and kept as a small state; today's prices are laid over it and shared by everyone.

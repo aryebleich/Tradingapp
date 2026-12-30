@@ -8,8 +8,7 @@ import { requireUser } from '../core/auth.js';
 import { encrypt, tryDecrypt } from '../core/crypto.js';
 import { plaid, plaidEnabled } from './roundup.js';
 import { akoyaView, refreshAkoya } from './akoya.js'; // AKO-01
-import { accountSummary, lastPrice } from '../trading/brokers.js';
-import { accountsFor } from '../ext/routes.js';
+import { lastPrice } from '../trading/brokers.js';
 
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });
 const r2 = x => +(+x || 0).toFixed(2);
@@ -67,16 +66,11 @@ export async function overview(user) {
     const px = await cryptoPrice(CHAINS[w.chain].symbol, user.id);
     wallets.push({ id: w.id, chain: w.chain, name: CHAINS[w.chain].name, address: w.address, label: w.label, amount: w.amount, price: px, value: px != null && w.amount != null ? r2(w.amount * px) : null, checkedAt: w.checked_at });
   }
-  const brokerage = [];
-  for (const a of await accountsFor(user.id, { manual: true }).catch(() => [])) {
-    if (a.id === 'paper' || a.connected === false) continue;
-    const s = await accountSummary(user.id, a.id).catch(() => null);
-    if (s) brokerage.push({ id: a.id, name: a.name || a.id, value: r2(s.equity) });
-  }
+  const { rows: brokerage, total: brokerageTotal } = await (await import('../ext/brokertools.js')).realAccounts(user.id).catch(() => ({ rows: [], total: 0 })); // BROK-01
   const { listAlts } = await import('./alts.js');
   const priv = await listAlts(user.id, 'private');
   const parts = {
-    brokerage: r2(brokerage.reduce((s, a) => s + a.value, 0)), cash: r2(sums.cash), investmentsElsewhere: r2(sums.investment),
+    brokerage: brokerageTotal, cash: r2(sums.cash), investmentsElsewhere: r2(sums.investment),
     crypto: r2(wallets.reduce((s, w) => s + (w.value || 0), 0)), private: r2(priv.reduce((s, a) => s + a.stats.value, 0)),
     creditCards: r2(-sums.credit), loans: r2(-sums.loan), mortgages: r2(-sums.mortgage),
   };

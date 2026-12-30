@@ -1,12 +1,13 @@
 // Command bar (Ctrl+K / "/"): besides searching, it understands a few plain commands and turns them
 // into actions. A trade command only opens the ticket filled in; nothing is ever placed from here.
-//   buy 10 AAPL · sell $500 TSLA · buy AAPL · sell all NVDA · chart MSFT · options SPY · news AAPL
+//   buy 10 AAPL · sell $500 TSLA · buy AAPL · sell all NVDA · chart MSFT · options SPY · news AAPL · watch NVDA
 //   dark mode · light mode · orders · positions
 const SYM = '([A-Za-z][A-Za-z0-9.]{0,9}(?:[/-][A-Za-z]{2,5})?)';
 const AMT = '(\\$\\s?[\\d,]+(?:\\.\\d{1,2})?|[\\d,]*\\.?\\d+)';
 const TRADE = new RegExp(`^(buy|sell)\\s+(?:${AMT}\\s+(?:shares?\\s+(?:of\\s+)?|of\\s+)?)?${SYM}$`, 'i');
 const SELL_ALL = new RegExp(`^sell\\s+all\\s+(?:of\\s+)?(?:my\\s+)?${SYM}$`, 'i');
 const LOOK = new RegExp(`^(chart|options|news|quote)\\s+${SYM}$`, 'i');
+const WATCH = new RegExp(`^(?:watch|(?:add\\s+to\\s+)?watchlist)\\s+${SYM}$`, 'i');
 const up = s => String(s).toUpperCase();
 const enc = encodeURIComponent;
 const fmtAmt = a => (a.dollars ? `$${a.value.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(a.value) ? 0 : 2, maximumFractionDigits: 2 })}` : `${a.value.toLocaleString('en-US', { maximumFractionDigits: 6 })} share${a.value === 1 ? '' : 's'}`);
@@ -35,6 +36,7 @@ export function parseCommand(q) {
     if (amt) p.set(amt.dollars ? 'notional' : 'qty', String(amt.value));
     return [{ kind: 'trade', label: `${side === 'buy' ? 'Buy' : 'Sell'} ${amt ? fmtAmt(amt) + ' of ' : ''}${s}`, sub: 'Opens the ticket filled in; you review it before anything is sent', url: '#/trade?' + p }];
   }
+  if ((m = t.match(WATCH))) { const s = up(m[1]); return [{ kind: 'watch', label: `Add ${s} to a watchlist`, sub: 'Choose the lists', symbol: s, url: '#/watchlists' }]; }
   if ((m = t.match(LOOK))) {
     const what = m[1].toLowerCase(), s = up(m[2]);
     const url = { chart: `#/chart?symbol=${enc(s)}`, options: `#/options?symbol=${enc(s)}`, news: `#/news?symbols=${enc(s)}`, quote: `#/trade?symbol=${enc(s)}` }[what];

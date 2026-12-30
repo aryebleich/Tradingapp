@@ -22,29 +22,19 @@ export async function snapCard(slot, H) {
   const msg = document.createElement('div'), body = document.createElement('div'); slot.replaceChildren(msg, body);
   await finish(H, msg);
   const d = await H.api('/snaptrade').catch(() => null); if (!d?.on || !slot.isConnected) { if (!msg.innerHTML) slot.replaceChildren(); return; }
-  draw(body, d, H);
+  draw(body, d, H); // new links start in the finder (addbroker.js, BROK-02)
 }
 function draw(box, d, H) {
+  if (!d.links.length) { box.replaceChildren(); return; }
   const { esc, money } = H, link = l => `<div class="snaplink" data-l="${esc(l.id)}"><div class="libhead"><h3>${esc(l.broker)}</h3><span class="pill ${l.broken ? 'warn' : l.trade ? 'pos' : 'viewonly'}">${l.broken ? 'Sign in again' : l.trade ? 'View and trade' : 'View only'}</span></div>
       ${l.accounts.map(a => `<div class="snapacct" data-a="${esc(a.id)}"><div class="row" style="justify-content:space-between;gap:8px"><span>${esc(a.name)}${a.mask ? ` <span class="mu">…${esc(a.mask)}</span>` : ''}${a.paper ? ' <span class="pill">Practice</span>' : ''}</span><b class="snapsum">${l.broken ? '-' : '…'}</b></div><div class="snapord"></div></div>`).join('') || '<p class="mu">Your broker is still sending the accounts. Tap Refresh in a minute.</p>'}
       <div class="row" style="gap:8px;flex-wrap:wrap">${l.broken ? `<button type="button" data-again="${esc(l.slug)}" data-access="${l.trade ? 'trade' : 'read'}">Reconnect</button>` : ''}<button type="button" class="ghost" data-off>Remove</button></div><div class="err"></div></div>`;
-  box.innerHTML = `<section class="card snapcard"><div class="row" style="justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">More brokers <span class="pill">Pro</span></h2>${d.links.length ? '<button type="button" class="ghost small" id="snapRef">Refresh</button>' : ''}</div>
+  box.innerHTML = `<section class="card snapcard"><div class="row" style="justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">Linked through SnapTrade</h2><button type="button" class="ghost small" id="snapRef">Refresh</button></div>
     ${d.note ? `<p class="mu small-print">${esc(d.note)}</p>` : ''}
     <p class="mu">See accounts at other brokers next to your own here and, where the broker allows it, trade in them.</p>
     ${d.links.map(link).join('')}
-    ${!d.paid ? '<p>Linking more brokers is part of Pro.</p><a href="#/funding"><button type="button">See Pro</button></a>'
-    : d.down || !d.brokers.length ? '<p class="mu">New links are not available right now. Please try again in a few minutes.</p>'
-    : `<form id="snapNew"><label>Broker<select name="broker">${d.brokers.map(b => `<option value="${esc(b.slug)}">${esc(b.name)}${b.trade ? '' : ' (view only)'}</option>`).join('')}</select></label>
-      <fieldset class="snapacc"><legend>What Brightolio can do</legend><label class="check"><input type="radio" name="access" value="read" checked> View only: balances, holdings and orders</label><label class="check"><input type="radio" name="access" value="trade"> View and trade: you confirm each order before it is sent</label></fieldset>
-      <p class="mu small-print">SnapTrade, a separate company, links the account. You sign in on its page, so Brightolio never sees your broker password. You can remove the link here at any time.</p>
-      <button>Continue</button><div class="err"></div></form>`}</section>`;
+</section>`;
   const go = async body => { location.href = (await H.api('/snaptrade/start', { body })).url; return 'Opening the sign-in…'; };
-  const f = H.$('#snapNew', box);
-  if (f) {
-    const fit = () => { const b = d.brokers.find(x => x.slug === f.broker.value), t = f.querySelector('[value=trade]'); t.disabled = !b?.trade; if (t.disabled) f.querySelector('[value=read]').checked = true; };
-    f.broker.onchange = fit; fit();
-    H.act(H.$('button', f), () => go({ broker: f.broker.value, access: f.querySelector('[name=access]:checked').value }));
-  }
   if (H.$('#snapRef', box)) H.act(H.$('#snapRef', box), async () => { draw(box, await H.api('/snaptrade/refresh', { body: {} }), H); return ''; });
   for (const el of H.$$('.snaplink', box)) {
     H.act(H.$('[data-off]', el), async () => { if (!confirm('Remove this broker link? Brightolio will no longer see or trade in its accounts. Nothing changes at your broker.')) return ''; await H.api('/snaptrade/' + el.dataset.l, { method: 'DELETE' }); draw(box, await H.api('/snaptrade'), H); return ''; });

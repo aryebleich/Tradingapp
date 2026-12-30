@@ -11,24 +11,17 @@ import { rateLimit } from '../core/auth.js';
 const KEY = 'sections_off';
 // [group, [[entry, name, [[page, name], ...tabs]]]]. An entry without tabs is one page.
 export const SECTIONS = [
-  ['Home', [['dashboard', 'Home'], ['start', 'Get started'], ['earn', 'How to earn'], ['funding', 'Plans & billing'], ['extras', 'My tools']]],
-  ['Trade', [
-    ['trade', 'Trade'],
-    ['positions', 'Positions'],
+  ['Home', [['dashboard', 'Home'], ['start', 'Get started'], ['trade', 'Trade'], ['positions', 'Positions'], ['workspace', 'Workspace', [['workspace', 'Workspace (several charts)'], ['watchlists', 'Watchlists']]], ['brokers', 'Brokers', [['brokers', 'My brokers'], ['allbrokers', 'Every broker'], ['brightcash', 'Bright Cash']]], ['chart', 'Charts', [['chart', 'Chart'], ['marketreplay', 'Market replay']]], ['options', 'Options', [['options', 'Options desk'], ['optionslab', 'Options lab']]], ['funding', 'Plans & billing'], ['extras', 'My tools']]],
+  ['Trading tools', [
     ['orders', 'Orders'],
     ['daytrader', 'Day trading hub'],
     ['active', 'Active trading desk'],
     ['short', 'Short selling'],
     ['tradetools', 'Planning tools'],
     ['text', 'Phone & text', [['text', 'Text commands'], ['hotline', 'Phone hotline']]]]],
-  ['Charts', [
-    ['workspace', 'Workspace', [['workspace', 'Workspace (several charts)'], ['watchlists', 'Watchlists']]],
-    ['chart', 'Chart', [['chart', 'Chart'], ['marketreplay', 'Market replay']]]]],
   ['Scan', [
     ['scanner', 'Scanners', [['scanner', 'Scanner'], ['leaders', 'New leaders'], ['valuescan', 'Growth at a price'], ['divscan', 'Dividends'], ['momentum', 'Momentum ranking']]],
     ['markets', 'Market overview']]],
-  ['Options', [
-    ['options', 'Options', [['options', 'Options desk'], ['optionslab', 'Options lab']]]]],
   ['Research', [
     ['analyze', 'Stock & fund analyzer', [['analyze', 'Stock & fund analyzer'], ['earnings', 'Earnings vs expectations'], ['compare', 'Compare stocks']]],
     ['research', 'Research & news', [['research', 'Plain-language research'], ['news', 'News & sentiment'], ['intel', 'Market intelligence'], ['regime', 'Market regime'], ['institutions', 'Institutional portfolios'], ['insiders', 'Insider trades'], ['congress', 'Congressional trades'], ['categories', 'Companies by category'], ['rates', 'Rates vs stocks']]],
@@ -51,18 +44,19 @@ export const SECTIONS = [
     ['spend', 'Invest as you spend'],
     ['retirement', 'Retirement & IRAs']]],
   ['Account', [
-    ['accounts', 'Accounts', [['accounts', 'All accounts'], ['account', 'Alpaca account'], ['brokers', 'Other brokerages'], ['allbrokers', 'Every broker'], ['brightcash', 'Bright Cash'], ['debitcard', 'Test card']]],
+    ['accounts', 'Accounts', [['accounts', 'All accounts'], ['account', 'Alpaca account'], ['debitcard', 'Test card']]],
     ['insights', 'Performance', [['insights', 'Insights & journal'], ['longterm', 'Long-term view'], ['execution', 'Execution & routing'], ['brief', 'Weekly brief']]],
     ['riskview', 'Risk', [['riskview', 'Portfolio & risk'], ['risk', 'Risk controls'], ['margin', 'Margin center'], ['diversify', 'Diversification']]],
     ['tax', 'Taxes', [['tax', 'Taxes'], ['taxpilot', 'Tax autopilot']]],
-    ['money', 'All my money', [['money', 'All my money'], ['private', 'Private markets'], ['currencies', 'Currencies']]],
+    ['money', 'Net Worth', [['money', 'Net Worth'], ['private', 'Private markets'], ['currencies', 'Currencies']]],
     ['referrals', 'Invite & earn'],
     ['learn', 'Learning center'],
+    ['earn', 'How to earn'],
     ['security', 'Security & protection', [['security', 'Security & help'], ['protection', 'Investor protection']]],
     ['android', 'Android app'],
     ['inbox', 'Inbox'],
     ['settings', 'Settings']]],
-  ['My business', [['business', 'Business dashboard'], ['invoices', 'Invoices & payments'], ['books', 'Bookkeeping'], ['bank', 'Bank & receipts'], ['inventory', 'Inventory'], ['payroll', 'Payroll'], ['bizreports', 'Financial reports']]],
+  ['My business', [['business', 'Business dashboard'], ['bizbooks', 'Business Books'], ['bizbank', 'Transactions & tax year'], ['bizinvest', 'Investments'], ['bizpending', 'Pending receipts'], ['invoices', 'Invoices & payments'], ['books', 'Bookkeeping'], ['bank', 'Bank & receipts'], ['inventory', 'Inventory'], ['payroll', 'Payroll'], ['bizreports', 'Financial reports']]],
 ];
 // Always on: nobody can be locked out, and the promise on the site holds (cancel in Plans & billing,
 // delete your data in Settings, lock the account in Security).

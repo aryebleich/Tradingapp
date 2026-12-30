@@ -3,7 +3,8 @@
 // interest, broker fees, and the brokerage account itself), and sends a month of bookkeeping or a
 // tax year as one balanced journal entry. A month or year is sent once (send again replaces it on
 // purpose only). Keys: QBO_CLIENT_ID and QBO_CLIENT_SECRET from developer.intuit.com; QBO_ENV is
-// "sandbox" while testing. Add PUBLIC_URL/oauth/quickbooks/callback as the app's redirect URI.
+// "sandbox" while testing (QBO_ENVIRONMENT is the same; members don't see QuickBooks then). The redirect address is
+// PUBLIC_URL/api/qbo/callback, shared with the owner's own books (server.js tells them apart by the state).
 import crypto from 'node:crypto';
 import express from 'express';
 import { audit, now } from '../core/db.js';
@@ -14,22 +15,21 @@ import { booksFor } from './books.js';
 import { ACCOUNT_IDS } from '../trading/brokers.js';
 
 const env = k => process.env[k] || '';
+const mode = () => (env('QBO_ENVIRONMENT') || env('QBO_ENV')).trim().toLowerCase(), sandbox = () => mode() === 'sandbox';
 export const qboReady = () => !!(env('QBO_CLIENT_ID') && env('QBO_CLIENT_SECRET'));
 const AUTH = () => env('QBO_AUTH_URL') || 'https://appcenter.intuit.com/connect/oauth2';
 const TOKEN = () => env('QBO_TOKEN_URL') || 'https://oauth.platform.intuit.com/oauth2/v1/tokens/bearer';
-const API = () => (env('QBO_API_URL') || (env('QBO_ENV') === 'sandbox' ? 'https://sandbox-quickbooks.api.intuit.com' : 'https://quickbooks.api.intuit.com')).replace(/\/$/, '');
-export const redirectUri = () => (env('PUBLIC_URL') || 'http://localhost:3000').replace(/\/$/, '') + '/oauth/quickbooks/callback';
+const API = () => (env('QBO_API_URL') || (sandbox() ? 'https://sandbox-quickbooks.api.intuit.com' : 'https://quickbooks.api.intuit.com')).replace(/\/$/, '');
+export const redirectUri = () => (env('PUBLIC_URL') || 'http://localhost:3000').replace(/\/$/, '') + (env('QBO_REDIRECT_URI').endsWith('/oauth/quickbooks/callback') ? '/oauth/quickbooks/callback' : '/api/qbo/callback');
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });
-const states = new Map(); // state -> { userId, at }
 const MAP_KEYS = { gains: 'Investment gains and losses', dividends: 'Dividend income', interest: 'Interest income', fees: 'Broker fees', cash: 'Brokerage account (asset)' };
 
 const conn = async userId => (await getSetting(userId, 'qbo', null)) || null;
 const basic = () => 'Basic ' + Buffer.from(`${env('QBO_CLIENT_ID')}:${env('QBO_CLIENT_SECRET')}`).toString('base64');
 
-export function authUrl(userId) {
+export async function authUrl(userId) { // the state is kept with the user, so every server process knows it
   const state = crypto.randomBytes(18).toString('base64url');
-  for (const [k, v] of states) if (now() - v.at > 10 * 60e3) states.delete(k);
-  states.set(state, { userId, at: now() });
+  await setSetting(userId, 'qboState', { state, at: now() });
   return `${AUTH()}?${new URLSearchParams({ client_id: env('QBO_CLIENT_ID'), redirect_uri: redirectUri(), response_type: 'code', scope: 'com.intuit.quickbooks.accounting', state })}`;
 }
 async function token(body) {
@@ -39,8 +39,9 @@ async function token(body) {
   return d;
 }
 export async function finish(userId, { code, state, realmId }) {
-  const s = states.get(state); states.delete(state);
-  if (!s || s.userId !== userId || now() - s.at > 10 * 60e3) throw bad('The QuickBooks connection expired. Please try again.');
+  const s = await getSetting(userId, 'qboState', null);
+  if (!s || typeof state !== 'string' || s.state !== state || now() - s.at > 10 * 60e3) throw bad('The QuickBooks connection expired. Please try again.');
+  await setSetting(userId, 'qboState', null);
   if (!/^\d{1,30}$/.test(String(realmId || ''))) throw bad('QuickBooks did not say which company to use.');
   const d = await token({ grant_type: 'authorization_code', code, redirect_uri: redirectUri() });
   const cur = await conn(userId) || {};
@@ -83,13 +84,13 @@ export function journalFor(books, period, map, account) {
 }
 
 export const quickbooksRouter = (() => {
-  const r = express.Router();
+  const r = express.Router(), open = req => qboReady() && (!sandbox() || req.user.role === 'admin');
   r.use(requireUser);
   r.get('/', async (req, res) => {
     const c = await conn(req.user.id);
-    res.json({ ready: qboReady(), connected: !!c?.refresh, realm: c?.realm || null, map: c?.map || {}, mapKeys: MAP_KEYS, sent: c?.sent || {}, redirectUri: redirectUri(), sandbox: env('QBO_ENV') === 'sandbox' });
+    res.json({ ready: open(req), connected: !!c?.refresh, realm: c?.realm || null, map: c?.map || {}, mapKeys: MAP_KEYS, sent: c?.sent || {}, sandbox: sandbox() });
   });
-  r.get('/connect', (req, res) => { if (!qboReady()) throw bad('QuickBooks is not set up on this server yet'); res.json({ url: authUrl(req.user.id) }); });
+  r.get('/connect', async (req, res) => { if (!open(req)) throw bad('QuickBooks is not available yet'); res.json({ url: await authUrl(req.user.id) }); });
   r.post('/disconnect', async (req, res) => { await setSetting(req.user.id, 'qbo', null); await audit(req.user.id, 'quickbooks_disconnected', null, req.ip); res.json({ ok: true }); });
   // The company's active accounts, for mapping.
   r.get('/accounts', async (req, res) => {

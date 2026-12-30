@@ -603,6 +603,33 @@ CREATE TABLE IF NOT EXISTS biz_docs (
   updated_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS biz_docs_user_kind ON biz_docs(user_id, kind);
+-- BOOKS-02: the bank side of Business Books (src/business/bankbooks.js). Amounts are cents; money in is above 0.
+CREATE TABLE IF NOT EXISTS bk_items (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, institution TEXT NOT NULL, token TEXT NOT NULL, cursor TEXT, status TEXT NOT NULL DEFAULT '', synced_at INTEGER, created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS bk_accounts (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, name TEXT NOT NULL, kind TEXT NOT NULL, use TEXT NOT NULL, last4 TEXT, item_id INTEGER, plaid_id TEXT, balance INTEGER, balance_at INTEGER, created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS bk_tx (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, account_id INTEGER NOT NULL, ext TEXT NOT NULL, day TEXT NOT NULL, name TEXT NOT NULL, vendor TEXT, cents INTEGER NOT NULL, source TEXT NOT NULL, tag TEXT NOT NULL DEFAULT '', category TEXT NOT NULL DEFAULT '', entry_id INTEGER, how TEXT NOT NULL DEFAULT '', decided_by TEXT NOT NULL DEFAULT '', dup_ok INTEGER NOT NULL DEFAULT 0, recurring_id INTEGER, recon_id INTEGER, created_at INTEGER NOT NULL);
+CREATE UNIQUE INDEX IF NOT EXISTS bk_tx_ext ON bk_tx(account_id, ext);
+CREATE INDEX IF NOT EXISTS bk_tx_user ON bk_tx(user_id, day);
+CREATE TABLE IF NOT EXISTS bk_rules (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, text TEXT NOT NULL, dir TEXT NOT NULL DEFAULT 'any', cents INTEGER, tag TEXT NOT NULL, category TEXT NOT NULL DEFAULT '', vendor TEXT, created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS bk_recurring (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, name TEXT NOT NULL, cents INTEGER NOT NULL, every TEXT NOT NULL, first_day TEXT NOT NULL, category TEXT NOT NULL, paid_from TEXT NOT NULL, enter INTEGER NOT NULL DEFAULT 1, active INTEGER NOT NULL DEFAULT 1, next_day TEXT, created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS bk_recons (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, account_id INTEGER NOT NULL, from_day TEXT NOT NULL, to_day TEXT NOT NULL, opening INTEGER NOT NULL, closing INTEGER NOT NULL, rows INTEGER NOT NULL, created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS bk_access (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, email TEXT NOT NULL, shown TEXT NOT NULL, role TEXT NOT NULL, until INTEGER, created_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS bk_access_email ON bk_access(email);
+-- BOOKS-03: brokerage accounting (src/business/invest.js)
+CREATE TABLE IF NOT EXISTS bk_brokers (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, name TEXT NOT NULL, broker TEXT NOT NULL DEFAULT '', kind TEXT NOT NULL, person TEXT NOT NULL DEFAULT '', method TEXT NOT NULL, use TEXT NOT NULL, last4 TEXT, ccy TEXT NOT NULL DEFAULT 'USD', ref TEXT, created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS bk_inv (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, account_id INTEGER NOT NULL, ext TEXT NOT NULL, day TEXT NOT NULL, type TEXT NOT NULL, data TEXT NOT NULL, created_at INTEGER NOT NULL);
+CREATE UNIQUE INDEX IF NOT EXISTS bk_inv_ext ON bk_inv(account_id, ext);
+CREATE INDEX IF NOT EXISTS bk_inv_user ON bk_inv(user_id, day);
+CREATE TABLE IF NOT EXISTS bk_invchecks (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, account_id INTEGER NOT NULL, day TEXT NOT NULL, data TEXT NOT NULL, created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS bk_1099 (user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, account_id INTEGER NOT NULL, year TEXT NOT NULL, data TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS bk_quotes (user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, symbol TEXT NOT NULL, price REAL NOT NULL, day TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS bk_labels (user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, symbol TEXT NOT NULL, data TEXT NOT NULL); -- BOOKS-04
+-- BOOKS-05: documents of the investments (encrypted)
+CREATE TABLE IF NOT EXISTS bk_files (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, account_id INTEGER, tx_id INTEGER, kind TEXT NOT NULL, name TEXT NOT NULL, day TEXT NOT NULL, data TEXT NOT NULL, created_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS bk_files_user ON bk_files(user_id, day);
+-- QBO-02: the daily QuickBooks runs, one at a time, and what QuickBooks says changed
+CREATE TABLE IF NOT EXISTS qbo_runs (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, at INTEGER NOT NULL, day TEXT NOT NULL, how TEXT NOT NULL, status TEXT NOT NULL, data TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS qbo_lock (user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, until INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS qbo_changes (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, at INTEGER NOT NULL, name TEXT NOT NULL, op TEXT NOT NULL, eid TEXT NOT NULL, seen INTEGER NOT NULL DEFAULT 0);
 -- Groups of the user's Alpaca accounts with their own portfolio view (src/trading/consolidate.js).
 CREATE TABLE IF NOT EXISTS account_groups (
   id INTEGER PRIMARY KEY,
@@ -1295,6 +1322,10 @@ const MIGRATIONS = [
   // them late or out of order); per-object state lets a late "subscription updated" be ignored after
   // the subscription was deleted; ledger.livemode keeps test-mode payments out of revenue reports
   // (NULL = written before this column existed, counted as live).
+  'CREATE TABLE IF NOT EXISTS stripe_ledger (id TEXT PRIMARY KEY, mode TEXT NOT NULL, created INTEGER NOT NULL, cat TEXT NOT NULL, currency TEXT NOT NULL, amount INTEGER NOT NULL, fee INTEGER NOT NULL, net INTEGER NOT NULL, source TEXT, deposit INTEGER NOT NULL DEFAULT 0)', // BOOKS-01
+  'CREATE INDEX IF NOT EXISTS ix_stripe_ledger_mode ON stripe_ledger (mode, created)',
+  'CREATE TABLE IF NOT EXISTS book_texts (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, uuid TEXT NOT NULL UNIQUE, kind TEXT NOT NULL, status TEXT NOT NULL, media TEXT, image TEXT, hash TEXT, data TEXT, code_hash TEXT, code_exp INTEGER, entry_id INTEGER, tries INTEGER NOT NULL DEFAULT 0, reply_failed INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL, updated INTEGER NOT NULL)', // QBO-01
+  'CREATE INDEX IF NOT EXISTS ix_book_texts_user ON book_texts (user_id, status)',
   'CREATE TABLE IF NOT EXISTS stripe_events (id TEXT PRIMARY KEY, type TEXT NOT NULL, livemode INTEGER, created INTEGER, status TEXT NOT NULL, received_at INTEGER NOT NULL, done_at INTEGER)',
   'CREATE TABLE IF NOT EXISTS stripe_object_state (object_id TEXT PRIMARY KEY, last_created INTEGER NOT NULL, terminal INTEGER NOT NULL DEFAULT 0)',
   'ALTER TABLE ledger ADD COLUMN livemode INTEGER',
@@ -1347,6 +1378,10 @@ const MIGRATIONS = [
   'CREATE TABLE IF NOT EXISTS verified_days (user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, account TEXT NOT NULL, day TEXT NOT NULL, equity REAL NOT NULL, flow REAL NOT NULL DEFAULT 0, PRIMARY KEY (user_id, account, day))',
   // SNAP-02: orders left waiting at a linked broker, until they end and the member is told.
   'CREATE TABLE IF NOT EXISTS snap_watch (account TEXT NOT NULL, order_id TEXT NOT NULL, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, symbol TEXT NOT NULL, side TEXT NOT NULL, qty REAL NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (account, order_id))',
+  // BROK-01: when each linked account last answered, and what it said when it didn't.
+  'CREATE TABLE IF NOT EXISTS broker_health (user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, account TEXT NOT NULL, ok_at INTEGER, err_at INTEGER, err TEXT, PRIMARY KEY (user_id, account))',
+  // BROK-02: members who asked to hear when a broker can be linked.
+  'CREATE TABLE IF NOT EXISTS broker_waits (user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, broker TEXT NOT NULL, at INTEGER NOT NULL, told_at INTEGER, PRIMARY KEY (user_id, broker))',
   'CREATE TABLE IF NOT EXISTS snap_events (id TEXT PRIMARY KEY, type TEXT, at INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS snap_gone (uid TEXT PRIMARY KEY, client TEXT NOT NULL, at INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS snap_months (month TEXT NOT NULL, member INTEGER NOT NULL, PRIMARY KEY (month, member))',
@@ -1388,6 +1423,30 @@ const MIGRATIONS = [
   'CREATE INDEX IF NOT EXISTS intraday_log_user ON intraday_log (user_id, at)',
   // CHART-01: chart drawings saved to the account, per symbol and timeframe (src/market/chartdrawings.js).
   'CREATE TABLE IF NOT EXISTS chart_drawings (user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, symbol TEXT NOT NULL, tf TEXT NOT NULL, data TEXT NOT NULL, updated_at INTEGER NOT NULL, PRIMARY KEY (user_id, symbol, tf))',
+  // A-10 (src/core/sync.js): when each synced topic of a member last changed and on which screen, and the versions other screens replaced.
+  'CREATE TABLE IF NOT EXISTS sync_marks (user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, topic TEXT NOT NULL, at INTEGER NOT NULL, screen TEXT, device TEXT, PRIMARY KEY (user_id, topic))',
+  'CREATE TABLE IF NOT EXISTS sync_history (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, k TEXT NOT NULL, v TEXT NOT NULL, at INTEGER NOT NULL, saved_at INTEGER NOT NULL, device TEXT)',
+  'CREATE INDEX IF NOT EXISTS ix_sync_history_user ON sync_history (user_id, k, id)',
+  // PRO-10 (src/market/newsfeed.js): company filings and agency releases of the last 30 days, and the symbols each one is about. Public data.
+  'CREATE TABLE IF NOT EXISTS news_items (id TEXT PRIMARY KEY, kind TEXT NOT NULL, source TEXT NOT NULL, form TEXT, title TEXT NOT NULL, summary TEXT, url TEXT, symbols TEXT, at INTEGER NOT NULL, seen_at INTEGER NOT NULL)',
+  'CREATE INDEX IF NOT EXISTS ix_news_items_at ON news_items (at)',
+  'CREATE INDEX IF NOT EXISTS ix_news_items_seen ON news_items (seen_at)',
+  'CREATE TABLE IF NOT EXISTS news_symbols (symbol TEXT NOT NULL, at INTEGER NOT NULL, id TEXT NOT NULL, PRIMARY KEY (symbol, at, id))',
+  'CREATE INDEX IF NOT EXISTS ix_news_symbols_at ON news_symbols (at)',
+  // MAIL-01 (src/messaging/email.js): what happened to each email (never its words or the full address), addresses that bounced or
+  // complained, one-way marks of a member's browsers and networks, receipts already sent, and news messages with the place reached.
+  'CREATE TABLE IF NOT EXISTS email_log (id TEXT PRIMARY KEY, user_id INTEGER, kind TEXT, to_mask TEXT, status TEXT NOT NULL, note TEXT, at INTEGER NOT NULL, updated_at INTEGER)',
+  'CREATE INDEX IF NOT EXISTS ix_email_log_at ON email_log (at)',
+  'CREATE INDEX IF NOT EXISTS ix_email_log_user ON email_log (user_id)',
+  'CREATE TABLE IF NOT EXISTS email_blocked (email TEXT PRIMARY KEY, reason TEXT NOT NULL, note TEXT, at INTEGER NOT NULL)',
+  'CREATE TABLE IF NOT EXISTS signin_marks (user_id INTEGER NOT NULL, mark TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (user_id, mark))',
+  'CREATE INDEX IF NOT EXISTS ix_signin_marks_at ON signin_marks (at)',
+  'CREATE TABLE IF NOT EXISTS email_once (id TEXT PRIMARY KEY, user_id INTEGER, at INTEGER NOT NULL)',
+  'CREATE INDEX IF NOT EXISTS ix_email_once_user ON email_once (user_id)',
+  'CREATE INDEX IF NOT EXISTS ix_email_once_at ON email_once (at)',
+  'CREATE TABLE IF NOT EXISTS email_news (id INTEGER PRIMARY KEY AUTOINCREMENT, subject TEXT NOT NULL, body TEXT NOT NULL, status TEXT NOT NULL, last_user INTEGER NOT NULL DEFAULT 0, sent INTEGER NOT NULL DEFAULT 0, note TEXT, created_by INTEGER, created_at INTEGER NOT NULL, done_at INTEGER)',
+  "ALTER TABLE email_news ADD COLUMN kind TEXT NOT NULL DEFAULT 'news'", // MAIL-02: 'account' or 'news', the group and how many it was for
+  'ALTER TABLE email_news ADD COLUMN grp TEXT', 'ALTER TABLE email_news ADD COLUMN total INTEGER',
   // Rows read (every row a query scans costs time): an index for every WHERE column the app filters
   // on. user_id on every table that has it, then the scheduler's, housekeeping's and lookups' columns
   // (READS_AUDIT.md lists the full scans these remove).
@@ -1526,6 +1585,12 @@ const MIGRATIONS = [
   'ALTER TABLE scanners ADD COLUMN times TEXT',
   'ALTER TABLE scanners ADD COLUMN alert TEXT',
   'ALTER TABLE scanners ADD COLUMN state TEXT',
+  'ALTER TABLE scripts ADD COLUMN spec TEXT', // CH-08: made with the builder (public/builder-core.js)
+  'ALTER TABLE scripts ADD COLUMN share_code TEXT',
+  'ALTER TABLE bk_inv ADD COLUMN waits INTEGER NOT NULL DEFAULT 0', // BOOKS-05: added by a bookkeeper, waits for the owner's yes
+  'ALTER TABLE bk_inv ADD COLUMN by_email TEXT',
+  'ALTER TABLE scripts ADD COLUMN shared TEXT', // C-10: the copy a link shows; later changes don't reach it
+  'CREATE UNIQUE INDEX IF NOT EXISTS scripts_share ON scripts (share_code)',
   'ALTER TABLE scanners ADD COLUMN share_code TEXT',
   'CREATE UNIQUE INDEX IF NOT EXISTS scanners_share ON scanners (share_code)',
   // DEP-01: member deposits are written down as off (Admin → Security → Legal gates). Runs on every start but
@@ -1661,8 +1726,11 @@ function wrote(sql, args) {
 on('write', ({ t, args }) => { for (const h of writeHooks) { try { h(t, args, true); } catch {} } });
 export const now = () => Date.now();
 
+/** fn(userId, event) after every security-log entry (src/messaging/email.js tells members about some of them). */
+const auditHooks = []; export const onAudit = fn => { auditHooks.push(fn); };
 export async function audit(userId, event, detail, ip) {
   await run('INSERT INTO audit_log (user_id, event, detail, ip, at) VALUES (?,?,?,?,?)', userId ?? null, event, detail ? JSON.stringify(detail) : null, ip ?? null, now());
+  for (const f of auditHooks) try { f(userId, event); } catch { /* a notice never stops the log */ }
 }
 
 // Runs fn inside a write transaction; fn receives one/all/run bound to it.

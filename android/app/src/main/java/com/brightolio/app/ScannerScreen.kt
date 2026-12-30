@@ -93,6 +93,7 @@ fun ScannerScreen() {
         LazyColumn(Modifier.fillMaxSize()) {
             item {
                 Column(Modifier.padding(horizontal = 20.dp)) {
+                    SoftButton("My panels: describe a list in your own words", Modifier.fillMaxWidth().padding(bottom = 8.dp)) { app.open(Screen.Panels) }
                     ChipRow(Scan.UNIVERSES, universe) { universe = it }
                     Spacer(Modifier.height(8.dp))
                     ChipRow(Scan.FILTERS, filter) { filter = it }

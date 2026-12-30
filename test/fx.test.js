@@ -62,7 +62,7 @@ test('ticker tape, live dot, toasts, alerts and skeletons are wired in', () => {
   const app = fs.readFileSync('public/app.js', 'utf8');
   assert.match(app, /FX\.orderToast\(r, opts\.body\)/); assert.match(app, /FX\.watchAlerts\(api/); assert.match(app, /FX\.countTo\(el, txt\)/);
   const tr = fs.readFileSync('public/pages/trading.js', 'utf8');
-  assert.match(tr, /FX\.tapeHtml\(\)/); assert.match(tr, /FX\.sparkline\(/); assert.match(tr, /chartbox fx-loading/); assert.match(tr, /data-px>\$\{SK\}/);
+  assert.match(tr, /FX\.tapeHtml\(\)/); assert.match(fs.readFileSync('public/pages/watchlists.js', 'utf8'), /FX\.sparkline\(/); assert.match(tr, /chartbox fx-loading/); assert.match(fs.readFileSync('public/pages/watchlists.js', 'utf8'), /'px'\) return SK/);
   assert.match(fs.readFileSync('public/pages/simple.js', 'utf8'), /FX\.wireTape\(/);
 });
 

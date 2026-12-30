@@ -2,6 +2,9 @@
 // and the AI strategist. Prices refresh every 20 seconds while the page is open, so in / at / out of
 // the money, value and return follow the market.
 import { optionCheck, checkHtml, whatIf } from '../option-check.js';
+import { chainTab, ivStrip, chanceBox } from './optchain.js';
+import { analysisTab } from './optvol.js';
+import { greekWords } from '../options-core.js';
 let H;
 const A = (p, o) => H.api('/alpaca' + p, o);
 const f2 = v => (v == null || !Number.isFinite(+v) ? '-' : (+v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
@@ -15,17 +18,7 @@ const DISCLOSE = `<details class="optrisk"><summary><b>Options risk disclosure</
   <li>Spreads limit risk but also gain; early assignment of one leg can leave the rest of a spread open. Commissions and the bid/ask spread reduce returns.</li>
   <li>Read <a href="${ODD}" target="_blank" rel="noopener">Characteristics and Risks of Standardized Options</a> (the Options Disclosure Document). A real account needs options approval from the brokerage.</li></ul></details>`;
 
-// IV rank and percentile (OPT-01): today's 30-day at-the-money IV against the days recorded for this symbol.
-export function ivStrip(v) {
-  if (!v || v.iv30 == null) return '';
-  const pc = x => (x == null ? '-' : `${(+x).toFixed(1)}%`), lvl = x => (x == null ? '' : x >= 70 ? ' warn' : x <= 30 ? ' ok' : '');
-  const ranked = v.enough
-    ? `<div class="stat"><span>IV rank</span><b class="${lvl(v.rank).trim()}">${Math.round(v.rank)}</b></div><div class="stat"><span>IV percentile</span><b>${Math.round(v.percentile)}</b></div><div class="stat"><span>Range of the last ${v.days} days</span><b>${pc(v.low)} – ${pc(v.high)}</b></div>`
-    : `<div class="stat"><span>IV rank and percentile</span><b class="mu">Building history: ${v.days} of ${v.minDays} days</b></div>`;
-  return `<div class="stats ivstrip" aria-label="Implied volatility"><div class="stat"><span>IV, 30 days at the money</span><b>${pc(v.iv30)}</b></div>${ranked}${v.realized30 == null ? '' : `<div class="stat"><span>Realized, 30 days</span><b>${pc(v.realized30)}</b>${v.ivToRealized ? `<small class="mu">IV is ${v.ivToRealized}× realized</small>` : ''}</div>`}</div>
-    <p class="mu small-print" style="margin-top:4px">${String(v.note || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))}</p>`;
-}
-
+export { ivStrip };
 export function registerOptionsDesk(routes, helpers) { H = helpers; routes.options = desk; }
 
 let timer = null;
@@ -33,57 +26,18 @@ const every = (fn, ms, view) => { clearInterval(timer); timer = setInterval(() =
 
 async function desk(view, q) {
   const und = (q.get('underlying') || q.get('symbol') || 'SPY').toUpperCase(), tab = q.get('tab') || 'chain', account = q.get('account') || H.state.account || 'paper';
-  const tabs = [['chain', 'Chain'], ['mine', 'My options'], ['ai', 'AI strategist'], ['spread', 'Spread builder'], ['lab', 'Strategies']];
+  const tabs = [['chain', 'Chain'], ['analysis', 'Analysis'], ['mine', 'My options'], ['ai', 'AI strategist'], ['spread', 'Spread builder'], ['lab', 'Strategies']];
   view.innerHTML = `<div class="pagehead"><div><h1>Options desk</h1><p class="mu" style="margin:4px 0 0">Calls and puts with strike, premium, expiration, every Greek, in / at / out of the money, time decay and live return; buy or sell contracts, close, roll or exercise; and AI that builds and reviews trades.</p></div></div>
     <div class="card row" style="align-items:center;justify-content:space-between"><form id="uf" class="row" style="align-items:flex-end"><label>Underlying<input name="u" value="${H.esc(und)}" style="max-width:120px" data-no-tr></label><button class="small">Load</button></form>
       <div class="chips">${tabs.map(([k, n]) => `<button type="button" class="chip ${k === tab ? 'on' : ''}" data-t="${k}">${n}</button>`).join('')}</div></div>
     <div id="od"></div>${DISCLOSE}`;
-  const go = (extra = '') => (location.hash = `#/options?underlying=${encodeURIComponent(und)}&tab=${tab}${extra}`);
   H.$('#uf', view).onsubmit = e => { e.preventDefault(); location.hash = `#/options?underlying=${encodeURIComponent(H.form(e.target).u.trim().toUpperCase())}&tab=${tab === 'mine' ? 'chain' : tab}`; };
   H.$$('[data-t]', view).forEach(b => (b.onclick = () => { if (b.dataset.t === 'lab') { location.hash = '#/optionslab?symbol=' + encodeURIComponent(und); return; } if (b.dataset.t === 'spread') { location.hash = '#/optionschain?underlying=' + encodeURIComponent(und); return; } location.hash = `#/options?underlying=${encodeURIComponent(und)}&tab=${b.dataset.t}`; }));
   const out = H.$('#od', view);
   if (tab === 'mine') return mine(out, account, view);
   if (tab === 'ai') return strategist(out, und, q, view);
-  return chainTab(out, und, q, view, go);
-}
-
-// ---------- chain ----------
-async function chainTab(out, und, q, view, go) {
-  const range = q.get('range') || '10', exp = q.get('exp') || '';
-  out.innerHTML = '<p class="mu card">Loading the chain…</p>';
-  let d;
-  const load = async () => { d = await H.api(`/optdesk/chain/${encodeURIComponent(und)}${exp ? '?expiration=' + exp : ''}`); return d; };
-  try { await load(); } catch (x) { out.innerHTML = `<p class="err card">${H.esc(x.message)}</p>`; return; }
-  if (!d.contracts.length) { out.innerHTML = '<p class="mu card">No option contracts found for this symbol.</p>'; return; }
-  const draw = () => {
-    const lim = range === 'all' ? Infinity : +range;
-    const all = [...new Set(d.contracts.map(c => c.strike))].sort((a, b) => a - b);
-    let strikes = all.filter(k => Math.abs(k / d.spot - 1) * 100 <= lim);
-    // No strike that close to the price: show them all rather than an empty table.
-    const widened = !strikes.length && all.length;
-    if (widened) strikes = all;
-    const by = {}; for (const c of d.contracts) (by[c.strike] ||= {})[c.type] = c;
-    const cells = (c, t) => !c ? `<td colspan="7" class="mu">-</td>` : `<td class="num pick ${t} ${c.moneyness === 'ITM' ? 'itm' : ''}" data-sym="${c.symbol}">${f2(c.bid)}</td><td class="num pick ${t} ${c.moneyness === 'ITM' ? 'itm' : ''}" data-sym="${c.symbol}">${f2(c.ask)}</td><td class="num ${c.moneyness === 'ITM' ? 'itm' : ''}"><b>${f2(c.mid)}</b></td><td class="num ${c.moneyness === 'ITM' ? 'itm' : ''}">${c.iv != null ? c.iv.toFixed(1) + '%' : '-'}</td><td class="num ${c.moneyness === 'ITM' ? 'itm' : ''}">${f2(c.delta)}</td><td class="num ${c.moneyness === 'ITM' ? 'itm' : ''}">${usd(-c.decayPerDay)}</td><td class="num ${c.moneyness === 'ITM' ? 'itm' : ''}">${Math.round(c.probItm)}%</td>`;
-    const head = '<th class="num">Bid</th><th class="num">Ask</th><th class="num">Premium</th><th class="num">IV</th><th class="num">Delta</th><th class="num">Decay / day</th><th class="num">Chance ITM</th>';
-    H.$('#cb', out).innerHTML = `<div class="card"><div class="row" style="justify-content:space-between;align-items:center;gap:10px">
-        <div><b data-no-tr>${H.esc(d.underlying)}</b> <b>${f2(d.spot)}</b> · expires ${H.esc(d.expiration)} (${Math.round(d.dte)} days)${d.expectedMove.straddle ? ` · expected move ±${f2(d.expectedMove.straddle)} (${d.expectedMove.pct}%)` : ''}</div>
-        <div class="row"><label class="inline">Strikes <select id="rg">${[['5', '±5%'], ['10', '±10%'], ['20', '±20%'], ['all', 'All']].map(([v, n]) => `<option value="${v}" ${v === range ? 'selected' : ''}>${n}</option>`).join('')}</select></label><span class="mu small-print" id="upd">Live · updates every 20 s</span></div></div>
-      ${ivStrip(d.iv)}
-      <div class="chips expchips" data-no-fig>${d.expirations.map(e => `<button type="button" class="chip ${e.date === d.expiration ? 'on' : ''}" data-e="${e.date}">${e.date.slice(5)} <small>${e.dte}d</small></button>`).join('')}</div>
-      <div class="tablewrap"><table class="chain optchain"><tr><th colspan="7" class="ctr">Calls</th><th class="ctr">Strike</th><th colspan="7" class="ctr">Puts</th></tr><tr>${head}<th class="ctr">Price</th>${head}</tr>
-      ${strikes.map(k => `<tr class="${k === d.atmStrike ? 'atmrow' : ''}">${cells(by[k].call, 'call')}<td class="strike"><b>${f2(k)}</b><small class="mu">${(k / d.spot - 1) * 100 >= 0 ? '+' : ''}${((k / d.spot - 1) * 100).toFixed(1)}%</small></td>${cells(by[k].put, 'put')}</tr>`).join('')}</table></div>
-      <p class="mu small-print">Shaded: in the money. Highlighted row: at the money. Click a call's or put's bid or ask to open the contract. Premium is the mid price, per share (one contract is 100 shares).${widened ? ' No strikes are that close to the price, so all strikes are shown.' : ''}</p></div>`;
-    H.$('#lv', out).innerHTML = levelsHtml(d.levels, d.spot);
-    H.$('#rg', out).onchange = e => go(`&range=${e.target.value}&exp=${d.expiration}`);
-    H.$$('[data-e]', out).forEach(b => (b.onclick = () => go(`&range=${range}&exp=${b.dataset.e}`)));
-    H.$$('td.pick', out).forEach(td => (td.onclick = () => contract(H.$('#ct', out), td.dataset.sym, q.get('account') || H.state.account)));
-  };
-  out.innerHTML = '<div id="cb"></div><div id="lv"></div><div id="ct"></div>';
-  draw();
-  const ct = H.$('#ct', out);
-  if (q.get('contract')) contract(ct, q.get('contract'), q.get('account') || H.state.account);
-  // Live: the chain and the open contract follow the market (not while the user is typing in it).
-  every(async () => { await load(); draw(); if (ct.dataset.sym && !ct.contains(document.activeElement)) await contract(ct, ct.dataset.sym, q.get('account') || H.state.account, true); }, 20000, view);
+  if (tab === 'analysis') return analysisTab(out, und, q, H);
+  return chainTab(out, und, q, H, { contract, levelsHtml });
 }
 
 // Open-interest levels (O-07, O-08): walls, max pain, estimated dealer gamma, and open interest by strike.
@@ -119,14 +73,16 @@ async function contract(box, sym, account, quiet) {
   const maxDecay = Math.max(1, ...a.decay.map(x => x.value));
   box.innerHTML = `<div class="card optct"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0"><span data-no-tr>${H.esc(c.symbol)}</span></h2><span class="pill ${mcls}">${mlabel} · ${c.fromSpotPct >= 0 ? '+' : ''}${c.fromSpotPct}%</span></div>
     <p class="mu" style="margin:4px 0 10px">${c.type === 'call' ? 'Call' : 'Put'} · strike <b>${f2(c.strike)}</b> · expires <b>${H.esc(c.expiration)}</b> (${Math.round(c.dte)} days) · underlying ${f2(d.spot)}</p>
-    <div class="stats">${st('Premium (mid)', f2(c.mid), `bid ${f2(c.bid)} / ask ${f2(c.ask)}`)}${st('Intrinsic value', f2(c.intrinsic))}${st('Time value', f2(c.timeValue))}${st('Implied volatility', c.iv != null ? c.iv + '%' : '-')}${st('Delta', f2(c.delta), 'moves per $1 in the stock')}${st('Gamma', c.gamma)}${st('Theta', f2(c.theta), 'per share a day')}${st('Vega', f2(c.vega), 'per 1 point of IV')}${st('Chance in the money', Math.round(c.probItm) + '%')}${st('Volume / open interest', `${c.volume ?? '-'} / ${c.openInterest ?? '-'}`)}</div>
+    <div class="stats">${st('Premium (mid)', f2(c.mid), `bid ${f2(c.bid)} / ask ${f2(c.ask)}`)}${st('Intrinsic value', f2(c.intrinsic))}${st('Time value', f2(c.timeValue))}${st('Implied volatility', c.iv != null ? c.iv + '%' : '-')}${st('Delta', f2(c.delta), 'moves per $1 in the stock')}${st('Gamma', c.gamma)}${st('Theta', f2(c.theta), 'per share a day')}${st('Vega', f2(c.vega), 'per 1 point of IV')}${st('Rho', f2(c.rho), 'per 1 point of interest')}${st('Chance in the money', Math.round(c.probItm) + '%')}${st('Chance of touching the strike', a.touch + '%')}${st('Volume / open interest', `${c.volume ?? '-'} / ${c.openInterest ?? '-'}`)}</div>
     <div class="seg" style="margin:12px 0"><button type="button" data-side="buy" class="${side === 'buy' ? 'on' : ''}">Buy to open</button><button type="button" data-side="sell" class="${side === 'sell' ? 'on' : ''}">Sell to open</button></div>
     <div class="row" style="align-items:flex-end"><label>Contracts<input id="cq" type="number" min="1" step="1" value="${qty}" style="max-width:100px"></label><label>Limit price<input id="cl" type="number" step="0.01" min="0.01" value="${f2(c.mid).replace(/,/g, '')}" style="max-width:120px"></label></div>
+    <details class="oc-words"><summary>What the Greeks mean for ${qty} contract${qty > 1 ? 's' : ''}</summary><ul>${Object.values(greekWords(Object.fromEntries(['delta', 'gamma', 'theta', 'vega', 'rho'].map(k => [k, (side === 'sell' ? -1 : 1) * 100 * qty * (c[k] || 0)])))).map(w => `<li>${w}</li>`).join('')}</ul></details>
     <div class="stats">${st(side === 'buy' ? 'Cost' : 'Credit received', usd(Math.abs(a.cost)))}${st('Most you can lose', `<span class="neg">${usd(a.maxLoss)}</span>`)}${st('Most you can gain', `<span class="pos">${usd(a.maxGain)}</span>`)}${st('Break-even at expiry', f2(a.breakeven))}${st('Chance of profit', a.probProfit + '%', 'at expiry, from IV')}${st('Time decay', usd(a.thetaPerDay) + ' / day', side === 'buy' ? 'works against you' : 'works for you')}${st('Acts like', `${a.deltaShares} shares`)}</div>
     ${a.assignment ? `<p class="banner">${H.esc(a.assignment)}</p>` : ''}
     <div class="grid2"><div><h3>Time decay (price unchanged)</h3><table class="slim"><tr><th>Days left</th><th class="num">Value</th><th class="num">P/L</th><th></th></tr>${a.decay.map(x => `<tr><td>${x.daysLeft}</td><td class="num">${f2(x.value)}</td><td class="num ${H.cls(x.pnl)}">${usd(x.pnl)}</td><td style="width:40%"><span class="decaybar" style="width:${(x.value / maxDecay * 100).toFixed(0)}%"></span></td></tr>`).join('')}</table></div>
       <div><h3>Return if the price moves</h3><div class="tablewrap"><table class="slim scen"><tr><th>Move</th><th class="num">Price</th>${a.scenarios[0].cells.map(x => `<th class="num">${x.label}</th>`).join('')}</tr>${a.scenarios.map(s => `<tr class="${s.move === 0 ? 'atmrow' : ''}"><td>${s.move > 0 ? '+' : ''}${s.move}%</td><td class="num">${f2(s.price)}</td>${s.cells.map(x => `<td class="num ${H.cls(x.pnl)}">${usd(x.pnl)}<small>${x.roi != null ? ` ${x.roi > 0 ? '+' : ''}${x.roi}%` : ''}</small></td>`).join('')}</tr>`).join('')}</table></div><p class="mu small-print">Return on ${side === 'buy' ? 'the premium paid' : c.type === 'put' ? 'the cash set aside to buy the shares' : 'an estimated 20% margin'}.</p></div></div>
     <div class="optwhat"><h3>What if</h3><div class="grid3"><label>Price <b id="wpv"></b><input type="range" id="wp" min="-30" max="30" step="1" value="${+box.dataset.wp || 0}"></label><label>Days later <b id="wdv"></b><input type="range" id="wd" min="0" max="${Math.max(1, Math.ceil(c.dte))}" step="1" value="${+box.dataset.wd || 0}"></label><label>Implied volatility <b id="wvv"></b><input type="range" id="wv" min="-30" max="50" step="1" value="${+box.dataset.wv || 0}"></label></div><p id="wo" role="status"></p></div>
+    <div class="oc-chance"></div>
     <div id="chk">${box._chk?.key === chkKey ? checkHtml(box._chk.v) : ''}</div>
     <label class="check"><input type="checkbox" id="ack"> I have read the options risk disclosure below and understand that ${side === 'buy' ? 'I can lose the whole premium' : c.type === 'call' ? 'a call sold without the shares has unlimited risk' : 'I may have to buy 100 shares a contract at the strike'}.</label>
     <div class="row"><button type="button" id="place">${side === 'buy' ? 'Buy' : 'Sell'} ${qty} contract${qty > 1 ? 's' : ''} to open</button><button type="button" class="ghost" id="aiX">AI: explain this trade</button></div><div class="err" id="cerr"></div><div id="aiXo"></div></div>`;
@@ -138,6 +94,7 @@ async function contract(box, sym, account, quiet) {
     H.$('#wo', box).innerHTML = `Worth about <b>${f2(r.value)}</b> a share: <b class="${H.cls(r.pnl)}">${usd(r.pnl)}</b> against the price now. <span class="mu">An estimate, before spreads and fees.</span>`;
   };
   ['wp', 'wd', 'wv'].forEach(k => (H.$('#' + k, box).oninput = what)); what();
+  if (c.iv > 0) chanceBox(H.$('.oc-chance', box), H, { S: d.spot, iv: c.iv / 100, days: c.dte, at: a.breakeven });
   // One check per contract, side and size; the 20-second refresh reuses it.
   if (box._chk?.key !== chkKey) { const p = optionCheck(H.api, [{ symbol: sym, side, qty }]); box._chk = { key: chkKey, p }; }
   const chk = box._chk; chk.p.then(v => { chk.v = v; if (box._chk === chk && H.$('#chk', box)) H.$('#chk', box).innerHTML = checkHtml(v); if (!v && box._chk === chk) box._chk = null; });
@@ -158,17 +115,20 @@ async function mine(out, account, view) {
   const draw = async () => {
     const d = await H.api('/optdesk/positions?account=' + encodeURIComponent(account));
     const g = d.greeks;
-    out.innerHTML = !d.positions.length ? `<p class="mu card">No open option positions in this account. ${account === 'paper' ? 'Options trade on an Alpaca account; the Options lab lets you practice strategies.' : ''}</p>` : `<div class="card"><h2>My options <span class="mu small-print" style="font-weight:400">live · updates every 20 s</span></h2>
-      <div class="stats"><div class="stat"><span>Delta</span><b>${g.delta}</b><small class="mu">share-equivalent</small></div><div class="stat"><span>Gamma</span><b>${g.gamma}</b></div><div class="stat"><span>Theta</span><b class="${H.cls(g.theta)}">${usd(g.theta)}</b><small class="mu">a day</small></div><div class="stat"><span>Vega</span><b>${usd(g.vega)}</b><small class="mu">per IV point</small></div></div>
+    out.innerHTML = !d.positions.length ? `<p class="mu card">No open option positions in this account. ${account === 'paper' ? 'Options trade on an Alpaca account; the Options lab lets you practice strategies.' : ''}</p>` : `<div class="card"><h2>My options <span class="mu small-print" style="font-weight:400">prices refresh every 20 seconds; option trades can be 15 minutes late</span></h2>
+      <div class="stats oc-greeks">${[['delta', 'Delta'], ['gamma', 'Gamma'], ['theta', 'Theta'], ['vega', 'Vega'], ['rho', 'Rho']].map(([k, n]) => `<div class="stat"><span>${n}</span><b>${k === 'delta' || k === 'gamma' ? g[k] : usd(g[k])}</b><small class="mu">${H.esc(d.words?.[k] || '')}</small></div>`).join('')}</div>
+      <p class="chips">${[...new Set(d.positions.map(p => p.underlying))].map(u => `<button type="button" class="chip" data-graph="${H.esc(u)}">Risk graph of <span data-no-tr>${H.esc(u)}</span></button>`).join('')}</p>
       <div class="tablewrap"><table class="slim"><tr><th>Contract</th><th class="num">Qty</th><th class="num">Paid / now</th><th class="num">P/L</th><th class="num">Return</th><th>Moneyness</th><th class="num">Days left</th><th class="num">Decay / day</th><th></th></tr>
-      ${d.positions.map((p, i) => { const [ml, mc] = MON[p.moneyness] || ['', '']; return `<tr><td><b data-no-tr>${H.esc(p.underlying)}</b> ${f2(p.strike)} ${p.type} <small class="mu">${H.esc(p.expiration)}</small></td><td class="num">${p.qty}</td><td class="num">${f2(p.avgPrice)} / ${f2(p.mid)}</td><td class="num ${H.cls(p.pnl)}">${usd(p.pnl)}</td><td class="num ${H.cls(p.roi)}"><b>${p.roi != null ? (p.roi > 0 ? '+' : '') + p.roi + '%' : '-'}</b></td><td><span class="pill ${mc}">${ml}</span></td><td class="num">${Math.round(p.dte)}</td><td class="num ${H.cls(p.decayPerDay)}">${usd(p.decayPerDay)}</td>
+      ${d.positions.map((p, i) => { const [ml, mc] = MON[p.moneyness] || ['', '']; return `<tr data-held="${H.esc(p.symbol)}"><td><b data-no-tr>${H.esc(p.underlying)}</b> ${f2(p.strike)} ${p.type} <small class="mu">${H.esc(p.expiration)}</small></td><td class="num">${p.qty}</td><td class="num">${f2(p.avgPrice)} / ${f2(p.mid)}</td><td class="num ${H.cls(p.pnl)}">${usd(p.pnl)}</td><td class="num ${H.cls(p.roi)}"><b>${p.roi != null ? (p.roi > 0 ? '+' : '') + p.roi + '%' : '-'}</b></td><td><span class="pill ${mc}">${ml}</span></td><td class="num">${Math.round(p.dte)}</td><td class="num ${H.cls(p.decayPerDay)}">${usd(p.decayPerDay)}</td>
         <td class="nowrap"><button type="button" class="small ghost" data-close="${i}">Close</button> <a href="#/options?underlying=${encodeURIComponent(p.underlying)}&tab=chain"><button type="button" class="small ghost">Roll</button></a>${p.canExercise ? ` <button type="button" class="small ghost" data-ex="${i}">Exercise</button>` : ''}</td></tr>`; }).join('')}</table></div>
       <button type="button" id="aiR">AI review of my options</button><div id="aiRo"></div></div>`;
+    H.$$('[data-graph]', out).forEach(b => (b.onclick = () => { const l = d.positions.filter(p => p.underlying === b.dataset.graph); sessionStorage.setItem('qp_opt', JSON.stringify({ underlying: b.dataset.graph, spot: l[0].spot, held: true, legs: l.map(p => ({ kind: p.type, side: p.qty < 0 ? 'sell' : 'buy', qty: Math.abs(p.qty), strike: p.strike, expiration: p.expiration, premium: p.avgPrice, iv: (p.iv || 30) / 100, symbol: p.symbol })) })); location.hash = '#/optionslab?symbol=' + encodeURIComponent(b.dataset.graph); }));
     H.$$('[data-close]', out).forEach(b => H.act(b, async () => { const p = d.positions[+b.dataset.close]; if (!await H.reviewOrder({ account, title: `Close ${Math.abs(p.qty)} ${p.symbol}`, rows: [['Contract', p.symbol], ['Side', p.qty > 0 ? 'Sell to close' : 'Buy to close'], ['Contracts', String(Math.abs(p.qty))], ['Limit price', 'about ' + f2(p.mid) + ' a share'], ['Time in force', 'Day order']] })) return ''; const r = await A('/orders', { body: { symbol: p.symbol, side: p.qty > 0 ? 'sell' : 'buy', qty: Math.abs(p.qty), type: 'limit', limit_price: +p.mid.toFixed(2), time_in_force: 'day', position_intent: p.qty > 0 ? 'sell_to_close' : 'buy_to_close' } }); return `Order ${r.status || 'sent'}`; }));
     H.$$('[data-ex]', out).forEach(b => H.act(b, async () => { const p = d.positions[+b.dataset.ex]; if (!await H.reviewOrder({ account, title: `Exercise ${p.qty} ${p.symbol}`, okText: 'Exercise', rows: [['Contract', p.symbol], ['You ' + (p.type === 'call' ? 'buy' : 'sell'), `${p.qty * 100} shares at ${f2(p.strike)}`]], note: p.moneyness !== 'ITM' ? 'It is out of the money: selling it would usually be worth more.' : '' })) return ''; return (await H.api('/optdesk/exercise', { body: { account, symbol: p.symbol } })).note; }));
     if (H.$('#aiR', out)) H.act(H.$('#aiR', out), async () => { const r = await H.api('/optdesk/ai/review', { body: { account } }); H.$('#aiRo', out).innerHTML = `<div class="aibox"><p>${H.esc(r.overview)}</p><ul>${r.positions.map(x => `<li><b data-no-tr>${H.esc(x.symbol)}</b>: <span class="pill">${H.esc(x.action)}</span> ${H.esc(x.why)}</li>`).join('')}</ul><p class="mu small-print">${r.engine ? 'By ' + H.esc(r.engine) + '. ' : 'Plain rules (no AI set up). '}Education, not advice.</p>${H.evidenceHtml ? H.evidenceHtml(r.evidence) : ''}</div>`; return ''; });
   };
   try { await draw(); } catch (x) { out.innerHTML = `<p class="err card">${H.esc(x.message)}</p>`; return; }
+  H.watchPositions?.(out, [account], { onChange: () => { if (!H.$('#aiRo', out)?.innerHTML) draw().catch(() => {}); } });
   every(() => (H.$('#aiRo', out)?.innerHTML ? Promise.resolve() : draw()), 20000, view);
 }
 

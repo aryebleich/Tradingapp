@@ -58,12 +58,12 @@ object Admin {
     /** The website's Admin menu, in its order (public/app.js ADMIN_GROUPS and BIZ_NAV). */
     val GROUPS = listOf(
         Group("People", listOf(Page("admin", "Overview"), Page("admin-users", "Users"), Page("admin-admins", "Admins"), Page("admin-support", "Support inbox"),
-            Page("admin-brokerage", "Brokerage accounts"), Page("admin-comms", "Calls, texts & email"), Page("admin-phone", "Phone line"), Page("admin-phoneaccts", "Phone & text accounts"))),
+            Page("admin-brokerage", "Brokerage accounts"), Page("admin-email", "Email"), Page("admin-comms", "Calls, texts & email"), Page("admin-phone", "Phone line"), Page("admin-phoneaccts", "Phone & text accounts"))),
         Group("Money", listOf(Page("admin-money", "Money & fees"), Page("admin-prices", "Prices"), Page("admin-giving", "Giving"), Page("admin-sponsored", "Sponsored news"), Page("admin-upgrades", "Upgrades"))),
         Group("Site & content", listOf(Page("admin-readme", "Overview"), Page("admin-sections", "Sections"), Page("admin-seo", "SEO"), Page("admin-strategies", "Original strategies"), Page("admin-trust", "Trust"))),
         Group("Technical", listOf(Page("admin-agents", "AI team"), Page("admin-ai", "AI & privacy"), Page("admin-routing", "Routing"), Page("admin-keys", "Keys"), Page("admin-security", "Security (and security questions)"),
             Page("admin-data", "Market data"), Page("admin-hosting", "Hosting"), Page("admin-database", "Database"), Page("admin-analytics", "Analytics"), Page("admin-setup", "Setup"))),
-        Group("My business", listOf(Page("business", "Business dashboard"), Page("invoices", "Invoices & payments"), Page("books", "Bookkeeping"), Page("bank", "Bank & receipts"),
+        Group("My business", listOf(Page("business", "Business dashboard"), Page("bizbooks", "Business Books"), Page("bizbank", "Transactions & tax year"), Page("bizinvest", "Investments"), Page("bizpending", "Pending receipts"), Page("invoices", "Invoices & payments"), Page("books", "Bookkeeping"), Page("bank", "Bank & receipts"),
             Page("inventory", "Inventory"), Page("payroll", "Payroll"), Page("bizreports", "Financial reports"))),
     )
 
@@ -334,6 +334,7 @@ fun AdminUsersScreen() {
                         }
                     }
                 }
+                item { EmailConfirmCard() }
                 item {
                     Glass(Modifier.padding(horizontal = 20.dp, vertical = 6.dp).fillMaxWidth().animateContentSize()) {
                         Row(verticalAlignment = Alignment.CenterVertically) {

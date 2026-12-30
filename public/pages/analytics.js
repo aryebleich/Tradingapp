@@ -360,12 +360,14 @@ async function spend(view) {
 
 // ---------- news, sentiment, brief and podcast ----------
 async function news(view, q) {
+  const tabs = on => `<nav class="chips cal-tabs" aria-label="News"><a href="#/news" class="chip${on === 'feed' ? ' on' : ''}"${on === 'feed' ? ' aria-current="page"' : ''}>Live feed</a><a href="#/news?view=tone" class="chip${on === 'tone' ? ' on' : ''}"${on === 'tone' ? ' aria-current="page"' : ''}>Sentiment and brief</a></nav>`;
+  if (q.get('view') !== 'tone' && !q.get('symbols')) return (await import('./newsfeed.js')).newsPage(H, view, q, tabs);
   const syms = q.get('symbols') || 'SPY, AAPL, NVDA, TSLA';
-  view.innerHTML = `<div class="pagehead"><h1>News & sentiment</h1><p class="mu">Headlines scored for tone, what traders on StockTwits are saying, and an AI brief you can read or listen to like a short podcast.</p></div>
+  view.innerHTML = `<div class="pagehead"><h1>News & sentiment</h1><p class="mu">Headlines scored for tone, what traders on StockTwits are saying, and an AI brief you can read or listen to like a short podcast.</p></div>${tabs('tone')}
     <form class="card row" id="nf"><label style="flex:3">Symbols<input name="symbols" value="${H.esc(syms)}" data-no-tr></label><button>Update</button><button type="button" class="ghost" id="brief">Brief me</button></form>
     <div id="briefOut"></div><div id="sent"><div class="skel"><div class="box"></div></div></div>`;
   const f = H.$('#nf', view), list = () => f.symbols.value;
-  f.onsubmit = e => { e.preventDefault(); location.hash = '#/news?symbols=' + encodeURIComponent(list()); };
+  f.onsubmit = e => { e.preventDefault(); location.hash = '#/news?view=tone&symbols=' + encodeURIComponent(list()); };
   H.onLeave(() => window.speechSynthesis?.cancel());
   const tone = l => ({ positive: 'ok', negative: 'bad' }[l] || '');
   const d = await H.api('/news/sentiment?symbols=' + encodeURIComponent(syms)).catch(e => ({ error: e.message }));

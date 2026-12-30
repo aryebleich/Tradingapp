@@ -295,6 +295,20 @@ class Shots {
     @Test fun comms() { Fake.comms = true; try { app(true) { it.open(Screen.Comms) }; rule.waitUntil(8000) { rule.onAllNodesWithText("New message").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("74-messages-and-calls") } finally { Fake.comms = false } }
     @Test fun marginRoom() { app(true) { it.open(Screen.MarginRoom) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Room left").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("75-margin-room") }
     @Test fun mfaSetup() { bare { MfaSetupScreen(JSONObject().put("hasPassword", true), {}, {}) }; rule.waitForIdle(); shot("76-two-factor-required") }
+    @Test fun panels() { app(true) { it.open(Screen.Panels) }; rule.waitUntil(8000) { rule.onAllNodesWithText("NVDA").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("77-panels") }
+    @Test fun replay() {
+        app(true) { it.open(Screen.Replay) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Load the day").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("Load the day").performClick()
+        rule.waitUntil(8000) { rule.onAllNodesWithText("Buy with half").fetchSemanticsNodes().isNotEmpty() }
+        repeat(14) { rule.onNodeWithText("Next bar").performClick() }; rule.onNodeWithText("Buy with half").performScrollTo().performClick()
+        repeat(16) { rule.onNodeWithText("Next bar").performClick() }; rule.onNodeWithText("Pretend account").performScrollTo(); rule.waitForIdle(); shot("78-market-replay")
+    }
+    @Test fun emailSwitch() { app(true) { it.open(Screen.AdminUsers) }; rule.waitUntil(8000) { rule.onAllNodesWithText("New members must confirm their email").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("80-admin-email-confirm") }
+    @Test fun accountWatch() { app(true) { it.open(Screen.AccountWatch) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Save alerts").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("79-account-alerts") }
+    @Test fun chartTypes() {
+        app(true) { it.open(Screen.ChartTypes("NVDA")) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Baseline").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("Baseline").performScrollTo().performClick(); rule.waitForIdle(); shot("81-chart-types")
+    }
     @Test fun earn() { app(true) { it.open(Screen.Earn) }; rule.waitUntil(8000) { rule.onAllNodesWithText("How investing can earn money").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("65-how-to-earn") }
     @Test fun admin() { app(true) { it.open(Screen.Admin) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Monthly recurring").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("59-admin") }
     @Test fun adminUsers() { app(true) { it.open(Screen.AdminUsers) }; rule.waitUntil(8000) { rule.onAllNodesWithText("REAL PERSON").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("60-admin-users") }
@@ -353,6 +367,20 @@ object Fake {
             .put("earnings", JSONObject().put("available", true).put("next", JSONObject().put("date", "2027-01-29").put("when", "after the close").put("epsEstimate", 2.35).put("revenueEstimate", 1.24e11))
                 .put("score", JSONObject().put("summary", "Beat expectations in 4 of the last 4 quarters."))
                 .put("history", JSONArray().put(JSONObject().put("period", "Q4 2026").put("estimate", 1.6).put("eps", 1.64).put("surprisePct", 2.5)).put(JSONObject().put("period", "Q3 2026").put("estimate", 1.43).put("eps", 1.46).put("surprisePct", 2.1))))
+        path == "/account-watch" -> JSONObject().put("paid", true).put("hasLossLimit", true)
+            .put("settings", JSONObject().put("on", true).put("report", true).put("dropPct", 10).put("posPct", 25).put("lossPct", 80).put("accounts", JSONArray().put("paper")))
+            .put("accounts", JSONArray().put(JSONObject().put("id", "paper").put("name", "Practice account")).put(JSONObject().put("id", "alpaca:live").put("name", "Alpaca")))
+        path.startsWith("/market-replay") -> JSONObject().put("symbol", "SPY").put("day", "2026-12-28").put("minutes", 5).put("prevClose", 598.4).put("bars", JSONArray().also { b ->
+            var c = 599.0; for (n in 0 until 78) { val o = c; c += kotlin.math.sin(n / 6.0) * 0.9 + (if (n % 7 == 0) -0.5 else 0.25)
+                b.put(JSONObject().put("t", 1798468200000L + n * 300_000L).put("o", o).put("h", maxOf(o, c) + 0.35).put("l", minOf(o, c) - 0.35).put("c", c)) } })
+        path == "/scanners/panels" -> JSONObject().put("max", 12).put("maxAlerts", 3).put("panels", JSONArray().put(JSONObject().put("id", "p1").put("name", "Big movers on volume")
+            .put("text", "Stocks up over 3% on twice their usual volume").put("alert", true).put("list", "The most traded US stocks today")
+            .put("rule", JSONArray().put("Change today at least 3%").put("Volume against usual at least 2×")).put("sort", "Highest first by: Change today")
+            .put("how", JSONArray()).put("spec", JSONObject())))
+        path == "/scanners/panels/p1/list" -> JSONObject().put("result", JSONObject().put("cols", JSONArray().put("price").put("change").put("relVol"))
+            .put("matches", 2).put("looked", 60).put("noData", 0).put("at", 1766932200000L).put("source", "alpaca")
+            .put("rows", JSONArray().put(JSONObject().put("symbol", "NVDA").put("at", JSONObject().put("price", 141.2).put("change", 4.31).put("relVol", 2.4)))
+                .put(JSONObject().put("symbol", "PLTR").put("at", JSONObject().put("price", 78.05).put("change", 3.12).put("relVol", 2.1)))))
         path.startsWith("/invest/margin/room") -> JSONObject().put("account", "paper").put("live", false).put("estimated", true)
             .put("now", JSONObject().put("equity", 24800).put("required", 9120).put("room", 15680).put("usedPct", 37).put("loan", 6200).put("borrowed", true).put("fallPct", 41.2).put("level", "watch"))
             .put("low", JSONObject().put("room", 14210).put("at", 1766932200000L))
@@ -498,6 +526,8 @@ object Fake {
         path == "/mybrief" -> JSONObject().put("empty", false).put("lines", JSONArray().put("Biggest moves today: NVDA +2.1%, AAPL -0.6%."))
             .put("rows", JSONArray().put(JSONObject().put("symbol", "SPY").put("held", true).put("weightPct", 42.4).put("price", 600.81).put("changePct", 0.4).put("sector", "Index fund")))
             .put("earnings", JSONArray()).put("headlines", JSONArray()).put("note", "")
+        path == "/admin/email-confirm" -> JSONObject().put("on", false).put("working", false).put("waiting", 0).put("title", "Confirm email at sign-up").put("name", "New members must confirm their email")
+            .put("about", "After signing up with an email and password, the member enters a 6-digit code we email. Until then they can't trade, deposit or link a broker.")
         path == "/admin/summary" -> JSONObject().put("funnel", JSONObject().put("mrr", 1240).put("arr", 14880).put("revenue30", 1310).put("conversion", 4.2)
                 .put("signups", 312).put("connected", 88).put("traded", 141).put("trialing", 9).put("paying", 13))
             .put("pendingTransfers", JSONArray().put(JSONObject().put("id", 21).put("email", "lee@example.com").put("amount", 500).put("at", 1766880000000L)))

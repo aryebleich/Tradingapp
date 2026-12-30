@@ -148,7 +148,7 @@ const G = {
   tokenized: ['Tokenized securities', 'Shares and funds recorded on a blockchain, which can trade at more hours of the day.',
     ['Check who issues the token and what backs it.'],
     'Rules and protections can differ from regular shares.'],
-  money: ['All my money', 'Brings your accounts together: cash, investments and debts, so you see your whole picture in one place.', ['Connect the accounts you want to include.'], null],
+  money: ['Net Worth', 'Brings your accounts together: cash, investments and debts, so you see your whole picture in one place.', ['Connect the accounts you want to include.'], null],
   accounts: ['All accounts', 'Every account you connected, side by side, with totals.', ['Use "Equalize" to spread money evenly between accounts.'], null],
   private: ['Private markets', 'Investments that do not trade on a stock exchange, such as private companies and private funds.',
     ['Check the minimum investment and how long your money is locked up.'],

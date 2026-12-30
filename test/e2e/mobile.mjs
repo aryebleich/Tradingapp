@@ -71,7 +71,7 @@ if (LIVE) console.log(routes.length ? `live: signed in as the test account, ${ro
 
 const PAGES = [
   ...['login', 'register', 'forgot'].map(r => ({ id: 'out-' + r, url: '/app#/' + r, auth: false })),
-  ...(routes.length ? ['dashboard', ...routes.filter(r => r !== 'dashboard')] : []).map(r => ({ id: r.replace(/\W+/g, '_'), url: '/app#/' + r, auth: true })),
+  ...(routes.length ? ['dashboard', ...routes.filter(r => r !== 'dashboard'), ...(LIVE ? [] : ['optionslab?symbol=OPTX', 'options?underlying=OPTX', 'options?tab=analysis&underlying=OPTX'])] : []).map(r => ({ id: r.replace(/\W+/g, '_'), url: '/app#/' + r, auth: true })),
 ].filter(pg => !ONLY || ONLY.some(o => pg.id === o || pg.id === 'out-' + o));
 // Variants: every page in light English on every phone; dark and Yiddish on two phones (not --quick: one).
 const VARIANTS = [];

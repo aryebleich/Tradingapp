@@ -911,7 +911,7 @@ class AdminTest {
         assertEquals("Your first pet?", q?.question); assertEquals("Open Admin", q?.title)
         assertNull(AdminAsk.questionOf(ApiException("Forbidden", 403))); assertNull(AdminAsk.questionOf(ApiException("x", 400, JSONObject("""{"adminQuestion":{}}"""))))
         assertEquals(Screen.AdminUsers, Native.screenFor("/app#/admin-users")); assertEquals(Screen.Admin, Admin.screenOf("admin"))
-        assertEquals(35, Admin.GROUPS.sumOf { it.pages.size })
+        assertEquals(40, Admin.GROUPS.sumOf { it.pages.size })
     }
 }
 
@@ -1110,5 +1110,90 @@ class MarginRoomTest {
         assertNull(TwoStep.notice(JSONObject("""{"mfa":{"required":true,"done":false,"mustSetUp":true}}""")))
         assertTrue(TwoStep.notice(JSONObject("""{"mfa":{"required":true,"done":false,"grace":true,"deadline":1767000000000}}"""))!!.startsWith("Your account needs two-factor sign-in by "))
         assertNull(TwoStep.notice(JSONObject("{}")))
+    }
+}
+
+class PanelsTest {
+    @Test fun readsPanelsAndLists() {
+        val p = Panels.panels(JSONObject("""{"panels":[{"id":"a","name":"N","text":"t","alert":true,"list":"Dow 30","rule":["RSI (14) at most 35"],"sort":"Lowest first by: RSI (14)","how":[{"name":"RSI (14)","calc":"x"}],"spec":{}}]}"""))
+        assertEquals(1, p.size); assertTrue(p[0].alert); assertEquals(listOf("RSI (14) at most 35"), p[0].rule); assertEquals("RSI (14)" to "x", p[0].how[0])
+        val r = Panels.result(JSONObject("""{"cols":["price","change","dollars","relVol","rsi"],"matches":30,"looked":60,"noData":2,"at":0,"rows":[{"symbol":"A","at":{"price":10,"change":-1.5,"dollars":2500,"relVol":2,"rsi":31.6}}],"source":"synthetic","risk":null}"""))
+        assertEquals("-1.50%", Panels.cell("change", r.rows[0].at["change"])); assertEquals("$2.5B", Panels.cell("dollars", 2500.0)); assertEquals("2.0×", Panels.cell("relVol", 2.0)); assertEquals("32", Panels.cell("rsi", 31.6))
+        assertNull(r.risk)
+        assertTrue(Panels.footer(r).startsWith("30 of 60 match, the first 1 shown; 2 without enough data. Prices from"))
+        assertTrue(Panels.footer(r).endsWith("(sample prices, not real, daily bars)."))
+    }
+    @Test fun readsTheLookBack() {
+        val l = Panels.look(JSONObject("""{"met":1200,"onDays":15,"days":251,"from":"2026-01-02","to":"2026-12-28","few":true,"source":"alpaca","ahead":[{"h":5,"rule":{"low":-4,"high":5.5,"mid":0.4,"avg":0.5,"up":54,"worst":-20,"best":30},"every":null}],"per":[{"symbol":"A","met":3,"of":250,"last":"2026-12-01"}],"limits":["x"]}"""))
+        assertEquals("Stocks on this list met the rule 1,200 times on 15 of 251 trading days, from Jan 2, 2026 to Dec 28, 2026.", Panels.lookSummary(l))
+        assertTrue(l.few); assertFalse(l.sample)
+        assertEquals("After the rule: 8 in 10 between -4.0% and +5.5%, the middle one +0.4%; rose 54% of the time", Panels.aheadLine("After the rule", l.ahead[0].rule))
+        assertEquals("All days: no results yet", Panels.aheadLine("All days", l.ahead[0].every))
+    }
+}
+
+class ReplayTest {
+    @Test fun practiceMathMatchesTheWebsite() {
+        var s = Replay.Book()
+        s = Replay.buy(s, 100.0, 0.5, 5); assertEquals(5000.0, s.cash, 1e-9); assertEquals(50.0, s.qty, 1e-9); assertEquals(100.0, s.avg, 1e-9)
+        s = Replay.buy(s, 50.0, 1.0, 6); assertEquals(0.0, s.cash, 1e-9); assertEquals(150.0, s.qty, 1e-9); assertEquals(10000.0 / 150, s.avg, 1e-9)
+        assertTrue(s === Replay.buy(s, 50.0, 1.0, 7))
+        s = Replay.sell(s, 80.0, 8); assertEquals(12000.0, s.cash, 1e-9); assertEquals(2000.0, s.trades.last().pnl!!, 1e-9); assertEquals(0.0, s.qty, 1e-9)
+        val bars = List(10) { Replay.Bar(it.toLong(), 0.0, 0.0, 0.0, 100.0 + it) }
+        val r = Replay.score(s, bars, 5, 9); assertEquals(20.0, r.pct, 1e-9); assertEquals(3.81, r.hold, 1e-9); assertEquals(2, r.buys)
+        assertTrue(Replay.verdict(r).startsWith("You did better"))
+        assertEquals("You didn't buy. Staying out is a choice too.", Replay.verdict(Replay.score(Replay.Book(), bars, 5, 9)))
+    }
+    @Test fun pastDaySkipsTheWeekend() {
+        assertEquals("2026-12-25", Replay.pastDay(java.time.LocalDate.parse("2026-12-28")))
+        assertEquals("2026-12-28", Replay.pastDay(java.time.LocalDate.parse("2026-12-29")))
+        assertEquals("/market-replay?symbol=BRK.B&day=2026-12-28", Replay.query("BRK.B", "2026-12-28"))
+    }
+}
+
+class AccountWatchTest {
+    @Test fun readsAndSends() {
+        val v = AccountWatch.parse(JSONObject("""{"settings":{"on":false,"report":true,"accounts":["paper","gone"],"dropPct":10,"posPct":25.5,"lossPct":80},"accounts":[{"id":"paper","name":"Practice account"},{"id":"a","name":"A"}],"paid":false,"hasLossLimit":false}"""))
+        assertEquals(listOf("paper"), AccountWatch.picked(v)); assertEquals("10", AccountWatch.show(10.0)); assertEquals("25.5", AccountWatch.show(v.settings.posPct)); assertFalse(v.paid)
+        val one = AccountWatch.parse(JSONObject("""{"settings":{},"accounts":[{"id":"paper","name":"P"}]}"""))
+        assertEquals(listOf("paper"), AccountWatch.picked(one)); assertEquals(10.0, one.settings.dropPct, 1e-9)
+        val b = AccountWatch.body(true, false, " 5 ", "", "80", listOf("paper"))
+        assertTrue(b.getBoolean("on")); assertEquals("5", b.getString("dropPct")); assertEquals("", b.getString("posPct")); assertEquals("paper", b.getJSONArray("accounts").getString(0))
+    }
+}
+
+class EmailConfirmTest {
+    @Test fun readsTheSwitch() {
+        val x = EmailConfirm.parse(JSONObject("""{"on":true,"working":false,"missing":"Add an email key first.","waiting":3,"about":"a"}"""))
+        assertTrue(x.on); assertFalse(x.working); assertEquals("Add an email key first.", x.missing); assertEquals(3, x.waiting); assertEquals("New members must confirm their email", x.name)
+        assertNull(EmailConfirm.parse(JSONObject("""{"missing":null}""")).missing)
+    }
+}
+
+class HeldTest {
+    @Test fun dropsOnlyWhatTheAccountNoLongerHolds() {
+        val d = JSONObject("""{"accounts":{"paper":{"held":{"AAPL":5,"MSFT":-2,"BTC/USD":0.5,"X":0}},"alpaca":{"error":true}},"every":3000}""")
+        assertEquals(setOf("AAPL", "MSFT", "BTCUSD"), Held.parse(d, "paper"))
+        assertNull(Held.parse(d, "alpaca")); assertNull(Held.parse(d, "schwab")); assertNull(Held.parse(JSONObject("{}"), "paper"))
+        assertEquals(emptySet<String>(), Held.parse(JSONObject("""{"accounts":{"paper":{"held":{}}}}"""), "paper"))
+        assertEquals(setOf("TSLA"), Held.gone(listOf("AAPL", "BTCUSD", "TSLA"), Held.parse(d, "paper")!!))
+        assertEquals(emptySet<String>(), Held.gone(listOf("btc/usd"), setOf("BTCUSD")))
+        assertEquals(3000L, Held.every(d)); assertEquals(2000L, Held.every(JSONObject("""{"every":100}"""))); assertEquals(4000L, Held.every(JSONObject("{}")))
+        assertEquals(120_000L, Held.backoff(404)); assertEquals(60_000L, Held.backoff(429)); assertEquals(15_000L, Held.backoff(500))
+    }
+}
+
+class ChartKindsTest {
+    private fun bars(vararg c: Double) = c.mapIndexed { i, x -> Bar(i * 86_400_000L, x, x + 1, x - 1, x, 100.0 + i) }
+    @Test fun mathMatchesTheWebsite() {
+        val h = ChartKinds.heikin(bars(10.0, 12.0)); assertEquals(10.0, h[0].o, 1e-9); assertEquals(10.0, h[0].c, 1e-9); assertEquals(10.0, h[1].o, 1e-9); assertEquals(12.0, h[1].c, 1e-9)
+        assertEquals(listOf(0.0, 0.0, -10.0, 0.0), ChartKinds.drawdown(listOf(10.0, 10.0, 9.0, 11.0)).map { Math.round(it * 1e6) / 1e6 })
+        val r = ChartKinds.renko(bars(100.0, 103.0, 98.0), 2.0); assertEquals(listOf(true, false), r.map { it.c > it.o }); assertEquals(98.0, r[1].c, 1e-9)
+        val lb = ChartKinds.lineBreak(bars(10.0, 11.0, 12.0, 11.5, 13.0, 9.0)); assertEquals(listOf(11.0, 12.0, 13.0, 9.0), lb.map { it.c })
+        assertEquals(2.0, ChartKinds.boxSize(bars(100.0, 100.0, 100.0)), 1e-9)
+        val v = ChartKinds.volatility(List(25) { 100.0 }); assertNull(v[19]); assertEquals(0.0, v[24]!!, 1e-9)
+        assertEquals("+1.50%", ChartKinds.pct(1.5)); assertEquals("-", ChartKinds.pct(null))
+        val p = ChartKinds.periods(List(400) { Bar(1735689600000L + it * 86_400_000L, 0.0, 0.0, 0.0, 100.0 + it, 0.0) })
+        assertEquals(6, p.size); assertEquals("1 week", p[0].first); assertEquals((499.0 / 492.0 - 1) * 100, p[0].second!!, 1e-9)
     }
 }

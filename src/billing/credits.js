@@ -83,7 +83,7 @@ export function creditsRouter({ checkout }) {
     const pack = config().packs.find(p => p.id === req.body?.pack);
     if (pack && !(pack.price > 0)) throw Object.assign(new Error('This credit pack has no price yet.'), { status: 400 });
     if (!pack) throw Object.assign(new Error('Pick a credit pack'), { status: 400 });
-    res.json(await checkout(req.user, pack));
+    res.json(await checkout(req.user, pack, { onPage: req.body?.onPage === true }));
   });
   return r;
 }
