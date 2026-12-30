@@ -313,6 +313,10 @@ class Shots {
         app(true) { it.open(Screen.LinkedOrders("NVDA")) }; rule.waitUntil(8000) { rule.onAllNodesWithText("NVDA is at", substring = true).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Review both orders").performScrollTo().performClick(); rule.waitForIdle(); shot("82-linked-orders")
     }
+    @Test fun plans() {
+        app(true) { it.open(Screen.Plans) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Open plans & billing").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitForIdle(); shot("83-plans")
+    }
     @Test fun earn() { app(true) { it.open(Screen.Earn) }; rule.waitUntil(8000) { rule.onAllNodesWithText("How investing can earn money").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("65-how-to-earn") }
     @Test fun admin() { app(true) { it.open(Screen.Admin) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Monthly recurring").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("59-admin") }
     @Test fun adminUsers() { app(true) { it.open(Screen.AdminUsers) }; rule.waitUntil(8000) { rule.onAllNodesWithText("REAL PERSON").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("60-admin-users") }

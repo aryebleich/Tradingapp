@@ -19,7 +19,7 @@ android {
         minSdk = 24
         targetSdk = 36
         versionCode = versionNumber
-        versionName = "4.44.$versionNumber"
+        versionName = "4.45.$versionNumber"
         buildConfigField("String", "BASE_URL", "\"$appHost\"")
         // The host Android verifies for App Links (links in texts and emails open the app).
         manifestPlaceholders["appLinkHost"] = appHost.removePrefix("https://").removePrefix("http://").substringBefore('/').substringBefore(':')
@@ -71,6 +71,8 @@ dependencies {
     implementation("androidx.credentials:credentials-play-services-auth:1.6.0")
     implementation("com.google.android.libraries.identity.googleid:googleid:1.2.1")
     implementation("com.google.android.play:app-update-ktx:2.1.0")
+    // Plans paid through Google Play (PlayBilling.kt): Google Play Billing, the owner's choice for the Play Store app (OWN-23).
+    implementation("com.android.billingclient:billing-ktx:8.3.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
     testImplementation("junit:junit:4.13.2")

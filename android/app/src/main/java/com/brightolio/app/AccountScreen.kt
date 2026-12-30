@@ -118,7 +118,7 @@ fun AccountScreen(pad: PaddingValues) {
                 }
                 Spacer(Modifier.height(14.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    SoftButton("Manage plan", Modifier.weight(1f)) { open("/app#/funding") }
+                    SoftButton("Manage plan", Modifier.weight(1f)) { app.open(Screen.Plans) }
                     SoftButton("Settings", Modifier.weight(1f), icon = Icons.Outlined.Settings) { app.open(Screen.Settings) }
                 }
             }

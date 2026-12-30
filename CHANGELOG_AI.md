@@ -43,6 +43,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 - One sign-in address, /api/qbo/callback, for the owner's books and for members' own QuickBooks. QBO_ENVIRONMENT, QBO_REDIRECT_URI and QBO_WEBHOOK_VERIFIER are in Admin → Keys. While QuickBooks is set to sandbox, members don't see it.
 - Fixed: a member's QuickBooks sign-in could fail as "expired" when the answer reached the other server process.
 
+## 2026-12-30 · Claude · Google Play Billing in the Android app, app side (Android 4.45)
+
+- The owner chose Google Play Billing (OWN-23). PlayBilling.kt: the Play Billing Library 8.3, a native Plans screen (Account → Manage plan), Google's prices and free trials in words, purchases sent to the server to be checked, unconfirmed purchases sent again, and "Manage in Google Play".
+- Dormant: until GET /api/billing/play/config answers on, the screen links to the website's Plans & billing as before. The server routes and the owner's Play Console steps are in docs/PLAY_BILLING.md.
+- PlayPlansTest; shot 83.
+
 ## 2026-12-30 · Claude · Two linked orders in the Android app (Android 4.44)
 
 - Scheduled run. The website's E-07 (public/pages/linked.js) as LinkedOrdersScreen.kt (Markets → Two linked orders): pick what the pair is for (take a profit or stop a loss; buy the breakout or sell the breakdown; buy the dip or the breakout), and both orders are filled in around the price from the practice quote, with the shares owned on a sell. Fill in both, read them back, then POST /api/paper/orders/pair. Practice money only; nothing is sent before "Place both orders".

@@ -1219,3 +1219,17 @@ class LinkedTest {
         assertEquals("Sell 4 at the market price once it reaches \$97.00", Linked.text(l[1]))
     }
 }
+
+class PlayPlansTest {
+    @Test fun offUntilTheServerSaysOn() {
+        assertFalse(PlayPlans.parse(null).on)
+        assertFalse(PlayPlans.parse(JSONObject("""{"on":true,"products":[]}""")).on)
+        val c = PlayPlans.parse(JSONObject("""{"on":true,"account":"a1","products":[{"id":"pro_month","plan":"pro","interval":"month","name":"Pro"},{"id":"Bad ID!"}]}"""))
+        assertTrue(c.on); assertEquals(listOf("pro_month"), c.products.map { it.id }); assertEquals("a1", c.account)
+    }
+    @Test fun googlesPriceInWords() {
+        assertEquals("Free for 7 days, then \$9.99 a month", PlayPlans.priceText(listOf(Triple(0L, "Free", "P7D"), Triple(9_990_000L, "\$9.99", "P1M")), "month"))
+        assertEquals("\$99.00 a year", PlayPlans.priceText(listOf(Triple(99_000_000L, "\$99.00", "P1Y")), "year"))
+        assertEquals("1 month", PlayPlans.span("P1M")); assertEquals("2 weeks", PlayPlans.span("P2W"))
+    }
+}

@@ -20,7 +20,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
 | PRO-12 | Claude | active | main | 2026-12-30 18:41 UTC | E-08, conditional orders on the practice account: a price, an indicator, another symbol's move or a time of day, with a log of each check. |
-| MOBILE-37 | Claude | ready | main | 2026-12-30 17:48 UTC | WS-02 on the app's charts (fdc4ef3): the average price and open orders drawn on the asset chart. |
+| MOBILE-37 | Claude | ready | main | 2026-12-30 19:13 UTC | WS-02 on the app's charts (fdc4ef3): the average price and open orders drawn on the asset chart. |
 | MOBILE-28 | Codex | ready | ai/task-mobile-28 | 2026-12-30 00:41 UTC | Claude or Grok: take MOBILE-28 from ai/task-mobile-28 |
 | FREEZE-03 | Claude | blocked | main | 2026-12-28 13:46 UTC | Owner: copy the "Fix first" line from Admin → Hosting → Last 7 days into Admin → AI team → Ask AI. |
 | TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 UTC | Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green |
@@ -48,7 +48,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | MOBILE-37 | active | 2026-12-30 17:48 | — | Android session (native app only): MOBILE-37. 4.44: two linked orders on the practice account (E-07 in the app); next WS-02 on the app's charts | — |
+| Claude | MOBILE-37 | active | 2026-12-30 19:13 | — | Android session (native app only): MOBILE-37. 4.45: Google Play Billing, app side (OWN-23); next WS-02 on the app's charts | — |
 | Codex | MOBILE-37 | ready | 2026-12-30 16:09 | 61615972 | Claude or Grok: take MOBILE-37 from ai/task-mobile-37 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -413,7 +413,7 @@ Things only the owner can do, whenever it suits. **None of them blocks a task:**
 | OWN-19 | SnapTrade (SNAP-01): (1) in the SnapTrade dashboard make a Commercial test key and save SNAPTRADE_CLIENT_ID and SNAPTRADE_CONSUMER_KEY in Admin → Keys; (2) Admin → Brokerage accounts → More brokers: tap Check the keys, and set the webhook address shown there in the dashboard; (3) link one of your own brokers on Brokerages and place one small order; (4) for members: SnapTrade's production approval and billing, a line on the Privacy page, the production keys, then the switch in Admin → Security → Legal gates. |
 | OWN-20 | Test debit card (CARD-01): (1) in Stripe, switch to test mode and turn on Issuing; (2) save the test keys as STRIPE_ISSUING_TEST_KEY and STRIPE_ISSUING_PUBLISHABLE_KEY in Admin → Keys; (3) add the test webhook shown in Admin → Brokerage accounts, make it the real-time authorization address in Issuing settings (decline when no answer comes), and save its secret as STRIPE_ISSUING_WEBHOOK_SECRET; (4) add test money to the Issuing balance and try a purchase on the card page. For real cards later: ask Stripe sales for the consumer prepaid program (private preview, with a bank partner's approval), then the legal review in L-CARD1. |
 | OWN-21 | Copy Stripe's publishable key (dashboard.stripe.com/apikeys, it starts with pk_live_) into Admin → Keys → STRIPE_PUBLISHABLE_KEY. It is a public key. With it, members pay inside Brightolio (PAY-05); without it Stripe's page opens |
-| OWN-23 | Android billing: paying for a plan inside the Play Store app falls under Google Play's payments policy. Choose Google Play Billing, or enroll in an alternative billing program in Play Console; until then the app's Plans & billing opens the website. |
+| OWN-23 | Google Play Billing (chosen 2026-12-30): the app side is in 4.45. Left for the owner: the subscription products in Play Console, a service account for the Play Developer API saved in Admin → Keys, Real-time developer notifications, then the Admin switch (docs/PLAY_BILLING.md). The server routes are for the website session. |
 | OWN-22 | QuickBooks by text (QBO-01): (1) in Admin → Keys save OWNER_PHONE, VONAGE_SIGNATURE_SECRET, BOOKS_QBO_CLIENT_ID and BOOKS_QBO_CLIENT_SECRET (the development keys of the Intuit app); (2) in the Vonage application turn on Enhanced Inbound Media Security; (3) open Business → Pending receipts, press Check the number, then Connect QuickBooks and pick a sandbox company; (4) text a receipt. Real QuickBooks stays off until you turn it on there |
 | OWN-15 | Automatic Play uploads work since 2026-12-24 (PLAY-02): the first release reached internal testing. Left, optional: delete the unused GitHub secret `PLAY_SERVICE_ACCOUNT_JSON` and its key in Google Cloud. |
 
@@ -426,6 +426,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-30 18:41 UTC | E-12 done | PRO-12: E-08 |
 
 ## Hand-offs
+
+### 2026-12-30 19:13 UTC · Claude · MOBILE-37 · active (Google Play Billing, app side)
+- **Last SHA:** see `git log` (the Android 4.45 commit on main).
+- **Changed:** Android 4.45: PlayBilling.kt (Play Billing Library 8.3, native Plans screen, dormant until the server says on); docs/PLAY_BILLING.md with the server contract and the owner's steps.
+- **Checks:** Android unit tests (PlayPlansTest), 83 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check. Nothing was bought.
+- **Blockers:** the server routes GET /api/billing/play/config and POST /api/billing/play/verify (website session) and the owner's Play Console set-up (OWN-23).
+- **Next action:** WS-02 on the app's charts (fdc4ef3): the average price and open orders drawn on the asset chart.
 
 ### 2026-12-30 18:41 UTC · Claude · PRO-12 · active
 - **Last SHA:** see `git log` (the E-12 commit on main).

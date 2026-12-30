@@ -142,6 +142,7 @@ sealed interface Screen {
     data object AccountWatch : Screen
     data class ChartTypes(val symbol: String? = null) : Screen
     data class LinkedOrders(val symbol: String? = null) : Screen
+    data object Plans : Screen
     /** A page of the website inside the app, signed in (WebScreen.kt). */
     data class Web(val path: String) : Screen
 }
@@ -330,6 +331,7 @@ fun MainShell(app: AppState) {
                             Screen.AccountWatch -> AccountWatchScreen()
                             is Screen.ChartTypes -> ChartTypesScreen(s.symbol)
                             is Screen.LinkedOrders -> LinkedOrdersScreen(s.symbol)
+                            Screen.Plans -> PlansScreen()
                             Screen.Accounts -> AccountsScreen()
                             is Screen.Research -> ResearchScreen(s.symbol)
                             is Screen.Analyze -> AnalyzeScreen(s.symbol)
