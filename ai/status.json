@@ -15,10 +15,10 @@
     {
       "name": "Codex",
       "task": "MOBILE-37",
-      "state": "active",
+      "state": "ready",
       "updated": "2026-12-30 07:56",
-      "lastSha": "cd65a12",
-      "next": "Working on MOBILE-37 in GitHub Actions (run 52707139634).",
+      "lastSha": "a90fb88d",
+      "next": "Claude or Grok: take MOBILE-37 from ai/task-mobile-37",
       "reset": null
     },
     {
@@ -32,19 +32,18 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "MOBILE-37",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Codex",
-        "updated": "2026-12-30 07:56",
-        "task": "Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, \"Choose what this shows\" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
+      {
+        "id": "MOBILE-37",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-30 07:56",
+        "task": "Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, \"Choose what this shows\" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native."
+      },
       {
         "id": "MOBILE-28",
         "state": "ready",
@@ -3075,6 +3074,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-30 07:56 UTC",
+      "assistant": "Codex",
+      "task": "MOBILE-37",
+      "state": "ready",
+      "last_sha": "a90fb88d",
+      "changed": "see the commits (taken over from Claude)",
+      "checks": "see the run",
+      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
+      "next_action": "Claude or Grok: take MOBILE-37 from ai/task-mobile-37"
+    },
+    {
       "at": "2026-12-30 02:06 UTC",
       "assistant": "Claude",
       "task": "BOOKS-05",
@@ -3176,17 +3186,6 @@
       "checks": "npm test, clean-check, npm audit, and the page in a browser at 320, 390 and 1280 px, light and dark. Totals were compared with a Stripe stand-in, not with real sales.",
       "blockers": "none. With a live Stripe key the page reads Stripe only while Stripe live is on in Admin, like every other call.",
       "next_action": "QBO-01: read src/messaging/vonage.js, then build the receipt flow behind an Admin switch that starts off."
-    },
-    {
-      "at": "2026-12-29 19:39 UTC",
-      "assistant": "Claude",
-      "task": "LINK-01",
-      "state": "done",
-      "last_sha": "see git log (the LINK-01 commit on main).",
-      "changed": "public/symlinks.js (new: the row of next steps for a symbol, and the open section's tools under its menu entry), public/app.js, public/pages/optionslab.js (its tabs keep the symbol), trading.js, simple.js and scan.js (Chart and Trade buttons in the rows). No menu entry was added, moved or renamed.",
-      "checks": "npm test, clean-check, npm audit, the browser and phone suites, and the pages at 320, 360 and 1280 px.",
-      "blockers": "none.",
-      "next_action": "PRO-11: compare C-03 to C-05 in docs/PRO_SPEC.md with public/chart.js and public/chart-core.js, then build what is missing."
     }
   ]
 }
