@@ -14,11 +14,11 @@
     },
     {
       "name": "Codex",
-      "task": "MOBILE-37",
-      "state": "ready",
-      "updated": "2026-12-30 16:09",
-      "lastSha": "61615972",
-      "next": "Claude or Grok: take MOBILE-37 from ai/task-mobile-37",
+      "task": "PRO-12",
+      "state": "active",
+      "updated": "2026-12-30 22:07",
+      "lastSha": "be6f872",
+      "next": "Working on PRO-12 in GitHub Actions (run 52849744264).",
       "reset": null
     },
     {
@@ -38,8 +38,8 @@
         "state": "active",
         "priority": null,
         "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-30 18:38",
+        "claimedBy": "Codex",
+        "updated": "2026-12-30 22:07",
         "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Advanced orders and execution analytics: E-07 to E-14, E-18, E-20, X-01, X-05, X-08, X-10, U-05. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
       }
     ],
