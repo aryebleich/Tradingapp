@@ -12,11 +12,11 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 413 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 414 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
-| 1. Professional trading terminal | 51 | 8 | 0 |
+| 1. Professional trading terminal | 52 | 8 | 0 |
 | 2. Brightolio AI | 19 | 1 | 0 |
 | 3. Advanced market scanners | 18 | 6 | 0 |
 | 4. Automated trading ecosystem | 20 | 4 | 0 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 413 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 26 | 8 | 1 |
-| **All** | **265** | **108** | **40** |
+| **All** | **266** | **108** | **40** |
 
 ### The 20 biggest gaps
 
@@ -96,6 +96,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | T-25 | Why did it trade? (EXPL-01) | done | src/trading/why.js (one sentence per automated order from the values it decided on, no AI; saved in order_intents, paper_orders and fills.why; a trade without one says so), GET /api/why, #/insights?tab=why, the Journal's "Why?", the week's automations on the Coach tab, and Reality Check's verdict history (src/rotation/reality.js verdictHistory) on #/strategy; test/why.test.js refuses an automated order without a reason | A longest-hold reminder | Terminal | Free | — | 4/2 |
 | T-26 | Bracket templates and practice brackets (BRKT-01) | done | public/bracket-core.js, public/pages/brackets.js (both tickets), src/trading/brackets.js, GET/PUT /api/brackets, src/trading/paperorders.js (entry, then a target and a stop where one cancels the other), test/brackets.test.js | Short-sale brackets on the practice account | Terminal | Free | — | 4/2 |
 | T-59 | A limit order that walks from the middle toward the other side, on the practice account (E-12) | partial | public/walk-core.js, public/pages/walk.js, src/trading/walk.js, POST /api/paper/orders/walk, #/orders; test/walk.test.js | Brokerage accounts, behind an Admin switch | Terminal | Free | — | 4/2 |
+| T-60 | Broker setup notes (BROK-03): how each SnapTrade broker connects, what to do there first, links to its own guide, and "May have problems" | done | src/ext/snap-broker-notes.js, src/ext/brokerguide.js, public/pages/addbroker.js (#/brokers?add=), test/snap-broker-notes.test.js | On since the owner's approval (2026-12-30); switch "Broker setup notes (SnapTrade)" | Terminal | Free | — | 4/1 |
 | T-58 | Two linked orders on the practice account, the first to fill cancels the other (E-07) | done | public/pages/linked.js, src/trading/paperorders.js (placePair), POST /api/paper/orders/pair, #/orders; test/linked-orders.test.js | A pair of two entries on Alpaca accounts (the broker links only a target and a stop) | Terminal | Free | — | 4/2 |
 | T-27 | Order lists: several orders, one review (STAGE-01) | done | public/staging-core.js, public/pages/staging.js (both tickets), src/trading/staging.js (/api/staging: list, add, check, send), test/staging.test.js | Short-sale brackets on the practice account | Terminal | Free | — | 4/2 |
 | T-28 | (ACCT-01) Brokerage accounts: one Alpaca panel for members, Admin list and opening-flow test | done | public/alpaca-ui.js connectPanel (#/account, #/accounts, #/open-account), Admin → Brokerage accounts (#/admin-brokerage, public/pages/brokerage-admin.js, src/admin/brokerage.js), test/brokerage-admin.test.js | — | Terminal | Free | — | 4/2 |

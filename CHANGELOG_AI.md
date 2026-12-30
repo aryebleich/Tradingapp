@@ -4,6 +4,16 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## Claude: BROK-03: the SnapTrade setup notes are on for members
+
+- The owner approved it. Members who can link SnapTrade brokers see the steps and the links; the Admin switch "Broker setup notes (SnapTrade)" turns them off. SnapTrade's own switch is unchanged.
+
+## Claude: BROK-03: setup help for SnapTrade brokers, behind a switch that is off
+
+- Admins see on each SnapTrade broker how it connects ("Needs an API key", "Broker sign-in"), a "Before you connect" box with the steps and a safety line, "Having trouble?" with links, and "May have problems" when SnapTrade reports it. Members see none of it until "Broker setup notes (SnapTrade)" is on in Admin → Brokerage accounts.
+- Notes for Binance, Kraken, Trading 212, Interactive Brokers and eight brokers with a username and password. Other brokers get a general hint and a link to their own site.
+- For everyone: the Interactive Brokers steps now say Reporting, then Flex Queries; Vanguard UK is no longer taken for Vanguard.
+
 ## Claude: E-12: a limit order that walks, on the practice account
 
 - Orders → "Walk a limit order": it starts in the middle of the bid and the ask and moves toward the other side every few seconds until it fills or reaches the worst price the member set. The step, the wait and the worst price are filled in from the current spread and can be changed; the review shows the most it can cost compared with the start.

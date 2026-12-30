@@ -14,7 +14,7 @@ export const fake = http.createServer(async (req, res) => {
   if (req.headers.signature !== signature(body, u.pathname, u.search.slice(1), KEY) || q.get('clientId') !== 'CID') { F.bad++; return say(401, { detail: 'Invalid signature' }); }
   if (F.down) return say(503, {});
   const me = q.get('userId'), acct = u.pathname.match(/^\/accounts\/([^/]+)\/(.*)$/);
-  if (u.pathname === '/brokerages') return say(200, [['VANGUARD', 'Vanguard', false], ['ALPACA', 'Alpaca', true], ['WEBULL', 'Webull', true], ['FIDELITY', 'Fidelity', false], ['OLD', 'Old', true, false]].map(([slug, name, t, on = true]) => ({ slug, name, allows_trading: t, enabled: on })));
+  if (u.pathname === '/brokerages') return say(200, [['VANGUARD', 'Vanguard', false], ['ALPACA', 'Alpaca', true], ['WEBULL', 'Webull', true], ['FIDELITY', 'Fidelity', false], ['OLD', 'Old', true, false]].map(([slug, name, t, on = true]) => ({ slug, name, allows_trading: t, enabled: on })).concat(F.more || []));
   if (u.pathname === '/snapTrade/partners') return say(200, { name: 'Test partner' });
   if (u.pathname === '/snapTrade/registerUser') { F.users[body.userId] = 'sec-' + body.userId; return say(200, { userId: body.userId, userSecret: F.users[body.userId] }); }
   if (u.pathname === '/snapTrade/deleteUser') { delete F.users[me]; return say(200, { status: 'deleted' }); }
