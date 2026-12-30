@@ -22,6 +22,7 @@ export function tfInfo(tf) {
 export const tfOk = tf => !!tfInfo(tf);
 /** What a person types: 3m, 45 min, 2h, 90m, D, 1W, 1M. Throws a plain sentence when it can't be used. */
 export function parseTf(text) {
+  if (/^\s*\d+\s*(s|secs?|seconds?|t|ticks?)\s*$/i.test(String(text || ''))) throw new Error('Seconds and tick charts need every single trade, which our price data does not include yet. The shortest bar is 1m.'); // CH-09
   const m = /^\s*(\d{0,4})\s*(minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|months?|mo|M)\s*$/i.exec(String(text || '')); if (!m) throw new Error('Type a number and a letter, such as 3m, 45m or 2h.');
   const n = +(m[1] || 1), u = m[2] === 'M' || /^mo/i.test(m[2]) ? 'Month' : { m: 'Min', h: 'Hour', d: 'Day', w: 'Week' }[m[2][0].toLowerCase()];
   const tf = u === 'Min' && n > 59 && n % 60 === 0 ? `${n / 60}Hour` : `${n}${u}`;
@@ -90,7 +91,7 @@ export function quietMarket(bars, info, sym, now = Date.now()) {
 
 // ---------- the look (C-01, C-02, C-06, CH-04) ----------
 export const TYPES = { candles: ['Candles', 'Open, high, low and close of each bar.'], hollow: ['Hollow candles', 'Hollow when the bar closed above its open. The color compares with the close before.'], volume: ['Candles by volume', 'The more shares a bar traded, the stronger its color.'], bars: ['Bars (OHLC)', 'A line from low to high with ticks for open and close.'], line: ['Line', 'One price of each bar, joined.'], area: ['Area', 'A line with the space below filled.'], baseline: ['Baseline', 'Above or below a price you choose.'],
-  heikin: ['Heikin-Ashi', 'Averaged candles that smooth a trend. The crosshair shows the averaged and the real prices; orders and alerts always use real prices.'], renko: ['Renko', 'A brick each time the price moves by one brick size. Time is left out: a quiet week may add nothing.'], pnf: ['Point and figure', 'Columns of X while the price rises and O while it falls. A number or letter is the first box of a month (1 = January, C = December).'] };
+  heikin: ['Heikin-Ashi', 'Averaged candles that smooth a trend. The crosshair shows the averaged and the real prices; orders and alerts always use real prices.'], renko: ['Renko', 'A brick each time the price moves by one brick size. Time is left out: a quiet week may add nothing.'], pnf: ['Point and figure', 'Columns of X while the price rises and O while it falls. A number or letter is the first box of a month (1 = January, C = December).'], range: ['Range bars', 'Every bar has the same height from low to high, so a busy hour makes many and a quiet week few. Worked out from the bars of the timeframe: a shorter one is closer to the real path.'] };
 export const SOURCES = { close: 'Close', open: 'Open', high: 'High', low: 'Low', hl2: 'Middle (H+L)/2', hlc3: 'Typical (H+L+C)/3', ohlc4: 'Average (O+H+L+C)/4' };
 export const LOOK = { type: 'candles', src: 'close', base: null, scale: 'lin', ext: true, gaps: false, up: null, down: null, wickUp: null, wickDown: null, edgeUp: null, edgeDown: null, line: null, bg: null, gridColor: null, grid: 'normal', cross: 'dash', font: 0, water: false, left: true, boxBy: 'atr', boxPts: null, boxPct: 1, boxAtr: 14, boxFrom: 'close', rev: 3, sig: false, vpKind: 'view', vpRows: 40, vpArea: 70 };
 const PICK = { type: Object.keys(TYPES), src: Object.keys(SOURCES), scale: ['lin', 'log', 'pct'], grid: ['off', 'normal', 'strong'], cross: ['dash', 'dots', 'solid', 'off'], boxBy: ['atr', 'pts', 'pct'], boxFrom: ['close', 'hl'], vpKind: ['view', 'day'] }, COLOR = ['up', 'down', 'wickUp', 'wickDown', 'edgeUp', 'edgeDown', 'line', 'bg', 'gridColor'];
@@ -103,6 +104,25 @@ export function cleanLook(v) {
   if (Number.isFinite(+v.base) && +v.base > 0) o.base = +v.base; if (Number.isFinite(+v.font)) o.font = Math.max(-1, Math.min(4, Math.round(+v.font)));
   return o;
 }
+
+// ---------- CH-10: comparing with other symbols, or with the same symbol in earlier years ----------
+export const MAX_CMP = 4, MAX_YEARS = 20;
+/** [{ sym, y }]: sym null = the chart's own symbol; y = years earlier (0 = the same dates). */
+export function cleanCmp(l) {
+  const out = []; for (const x of Array.isArray(l) ? l : []) { const sym = typeof x?.sym === 'string' && symOk(x.sym) ? x.sym : null, y = Number.isInteger(x?.y) && x.y > 0 && x.y <= MAX_YEARS ? x.y : 0; if ((sym || y) && !(x?.sym && !sym) && !out.some(o => o.sym === sym && o.y === y)) out.push({ sym, y }); }
+  return out.slice(0, MAX_CMP);
+}
+export const cmpName = (c, own) => `${c.sym || own}${c.y ? `, ${c.y} year${c.y === 1 ? '' : 's'} earlier` : ''}`;
+export const yearsBack = (t, y) => { if (!y) return t; const d = new Date(t); d.setUTCFullYear(d.getUTCFullYear() - y); return d.getTime(); };
+/** The other one's close for each bar: the last at or before that time (y years earlier), never a later one; null where it has none. */
+export function alignTo(bars, other, y = 0, gap = 12 * DAY) {
+  const out = new Array(bars.length).fill(null); let j = -1;
+  for (let i = 0; i < bars.length; i++) { const t = yearsBack(bars[i].t, y); while (j + 1 < other.length && other[j + 1].t <= t) j++; if (j >= 0 && t - other[j].t < gap) out[i] = other[j].c; }
+  return out;
+}
+/** Where a range of dates starts. null = from the first price there is. */
+export const SPANS_BACK = { '5D': 'Last 5 days', '1M': 'Last month', '3M': 'Last 3 months', '6M': 'Last 6 months', YTD: 'This year', '1Y': 'Last year', '5Y': 'Last 5 years', '10Y': 'Last 10 years', ALL: 'Everything there is' };
+export function spanStart(k, now = Date.now()) { const d = new Date(now), m = /^(\d+)([DMY])$/.exec(k); if (k === 'YTD') return Date.UTC(d.getUTCFullYear(), 0, 1); if (!m) return null; if (m[2] === 'D') return now - (+m[1] + 2) * DAY; if (m[2] === 'Y') return yearsBack(now, +m[1]); d.setUTCMonth(d.getUTCMonth() - +m[1]); return d.getTime(); }
 
 // ---------- indicators on the chart (C-11 to C-14, CH-07) ----------
 export const MAX_STUDIES = 12, OVERLAYS = { regime: true, vol: true, pat: true, ai: false, oil: false, ord: true, ev: true, shape: false, vp: false };

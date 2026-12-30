@@ -4,6 +4,15 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-30 · Claude · PRO-11, part 5: range bars, compare, and any date (CH-09, CH-10)
+
+- **Compare** lays up to four lines over the chart: other symbols, or the same symbol 1, 2, 3, 5 or 10 years earlier. Each starts level with the chart at the first bar on screen, so it shows the percent change since then; the price scale switches to percent and back by itself. Every line has its own dash and its name. A comparison never uses a later price than the bar it stands on.
+- **Dates:** from the last 5 days to everything there is, or one date. Older prices load in one request (20 years of daily bars), shared by all charts of the page. When prices start later than the date asked for, the chart says so.
+- **Range bars** join Renko and point and figure: every bar has the same height, from the member's own size or the usual move (ATR). Built from the bars of the timeframe and labeled as an estimate.
+- Typing 10s or 100t as a timeframe now says why it is not possible yet: it needs every single trade (OWN-06).
+- Fixed: two charts asking for older prices at once could leave one of them short.
+- Tests: test/chart-compare.test.js. Rollback: revert the commit; nothing on the server changed.
+
 ## 2026-12-30 · Claude · PRO-11, part 4: build an indicator without code, keep it on the chart, share it (C-10, CH-08)
 
 - **Indicators → Build your own.** Drag parts (price, volume, numbers, any of the 129 indicators) into boxes, or tap a box and then a part; join them with plus, minus, times and divided by; mark the bars where all or any of the conditions are true, such as "EMA 9 is above EMA 21 and volume is above 2 × average volume". The chart shows it while it is being built, with how many times it was true and a note that the past is not a forecast.

@@ -205,8 +205,8 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 | CH-06 | Synchronized charts | done | Charts of the same symbol share their drawings |
 | CH-07 | Easy indicator configuration | done |  |
 | CH-08 | No-code indicator builder | done | Up to 4 lines and 6 conditions; more in a script |
-| CH-09 | Advanced time intervals | to check | |
-| CH-10 | Historical analysis and replay | to check | |
+| CH-09 | Advanced time intervals | done | Range bars from loaded bars; second and tick bars wait for a feed of every trade (OWN-06) and say so |
+| CH-10 | Historical analysis and replay | done | As far back as the data source goes; the chart names the first date |
 
 ## Trading execution improvements
 

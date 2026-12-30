@@ -9,6 +9,7 @@ import * as CS from './chartsync.js';
 import * as SH from './chart-shapes.js';
 
 const PAL = ['#f59e0b', '#3b82f6', '#8b5cf6', '#0ea5e9', '#f97316', '#14b8a6', '#e11d48', '#84cc16'];
+export const CMP_COLORS = ['#e11d48', '#0891b2', '#8b5cf6', '#ca8a04']; // CH-10
 /** The color of line j of the k-th indicator: the member's own, or one from the list. */
 export const colorOf = (st, k, j = 0) => st.c?.[j] || PAL[(k + (byId(st.id)?.fill ? 0 : j)) % PAL.length];
 export const priceOf = s => ({ close: b => b.c, open: b => b.o, high: b => b.h, low: b => b.l, hl2: b => (b.h + b.l) / 2, hlc3: b => (b.h + b.l + b.c) / 3, ohlc4: b => (b.o + b.h + b.l + b.c) / 4 }[s] || (b => b.c));
@@ -32,10 +33,10 @@ export function levels({ d, fmt, last, onAlert }, H) {
     (document.fullscreenElement || document.body).append(m); m.showModal();
   });
 }
-export function ask({ title, label, hint = '', value = '', max = 40, ok = 'Save' }, H) {
+export function ask({ title, label, hint = '', value = '', max = 40, ok = 'Save', type = 'text' }, H) {
   return new Promise(res => {
     const d = document.createElement('dialog'); d.className = 'secure'; d.setAttribute('aria-labelledby', 'askH');
-    d.innerHTML = `<form method="dialog"><h2 id="askH">${H.esc(title)}</h2><label>${H.esc(label)}<input name="v" maxlength="${max}" value="${H.esc(value)}" autocomplete="off" required></label>${hint ? `<p class="mu small-print">${H.esc(hint)}</p>` : ''}<div class="row" style="justify-content:flex-end;margin-top:14px"><button class="ghost" value="no" formnovalidate>Cancel</button><button value="yes">${H.esc(ok)}</button></div></form>`;
+    d.innerHTML = `<form method="dialog"><h2 id="askH">${H.esc(title)}</h2><label>${H.esc(label)}<input name="v" type="${type}" maxlength="${max}" value="${H.esc(value)}" autocomplete="off" required></label>${hint ? `<p class="mu small-print">${H.esc(hint)}</p>` : ''}<div class="row" style="justify-content:flex-end;margin-top:14px"><button class="ghost" value="no" formnovalidate>Cancel</button><button value="yes">${H.esc(ok)}</button></div></form>`;
     (document.fullscreenElement || document.body).append(d); const i = d.querySelector('input');
     // Enter saves; without this the first button (Cancel) would take it.
     i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); d.querySelector('[value=yes]').click(); } };
@@ -96,11 +97,28 @@ export function settings({ H, el, cfg, lib, applied, active, useTemplate, render
   const tick = (id, label, v) => `<label class="chk"><input type="checkbox" data-chk="${id}"${v ? ' checked' : ''}>${label}</label>`;
   const hex = n => { const g = document.createElement('canvas').getContext('2d'); g.fillStyle = getComputedStyle(document.documentElement).getPropertyValue(n).trim(); return /^#[0-9a-f]{6}$/i.test(g.fillStyle) ? g.fillStyle : '#888888'; };
 
+  // CH-10: other symbols, or the same one in earlier years, over the chart.
+  function cmpSet(l) {
+    const had = cfg.cmp.length; cfg.cmp = K.cleanCmp(l); // a comparison reads best in percent; the scale the member had comes back after the last one
+    if (!had && cfg.cmp.length && cfg.look.scale === 'lin') { cfg.look.scale = 'pct'; cfg.cmpPct = true; } else if (!cfg.cmp.length && cfg.cmpPct) { if (cfg.look.scale === 'pct') cfg.look.scale = 'lin'; delete cfg.cmpPct; }
+    applied(); if (kind === 'cmp') compare();
+  }
+  function compare(note = '') {
+    const p = active(), full = cfg.cmp.length >= K.MAX_CMP, off = p.info.intraday && cfg.cmp.some(c => c.y), brick = ['renko', 'pnf', 'range'].includes(cfg.look.type);
+    open('cmp', 'Compare', `<p class="mu small-print">Each line starts level with ${esc(p.sym)} at the first bar on screen, so what you see is the percent change since then. Move the chart to compare from another day.</p>
+      ${cfg.cmp.length ? `<ul class="csaved">${cfg.cmp.map((c, i) => `<li><span class="cpick"><i class="sw" style="background:${CMP_COLORS[i]}" aria-hidden="true"></i> <b data-no-tr>${esc(K.cmpName(c, p.sym))}</b></span><button type="button" class="ghost small" data-c="${i}" aria-label="Remove ${esc(K.cmpName(c, p.sym))}">×</button></li>`).join('')}</ul>` : ''}
+      ${off ? '<p class="mu small-print">Earlier years are shown on daily, weekly and monthly bars.</p>' : ''}${brick ? '<p class="mu small-print">Not shown on Renko, range bars or point and figure: they don’t run along time.</p>' : ''}
+      ${full ? `<p class="mu">Up to ${K.MAX_CMP} at a time.</p>` : `<form data-f><fieldset><legend>Another symbol</legend><div class="row"><input name="sym" placeholder="QQQ" aria-label="Symbol" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="15"><button>Add</button></div></fieldset></form>
+      <fieldset><legend>${esc(p.sym)} in earlier years</legend><div class="chips">${[1, 2, 3, 5, 10].map(y => `<button type="button" class="chip" data-y="${y}"${cfg.cmp.some(c => !c.sym && c.y === y) ? ' disabled' : ''}>${y} year${y > 1 ? 's' : ''} earlier</button>`).join('')}</div></fieldset>`}<p class="mu small-print">Past prices, adjusted for splits and dividends. How they moved before says nothing about what comes next.</p><div class="err" role="alert">${esc(note)}</div>`);
+    const f = $('[data-f]', el); if (f) f.onsubmit = e => { e.preventDefault(); const s = f.sym.value.trim().toUpperCase(); if (!CS.symOk(s) || s === p.sym) { $('.err', el).textContent = s === p.sym ? 'That is the symbol of this chart. Pick an earlier year below instead.' : 'Type a symbol, such as QQQ or BTC/USD.'; return; } cmpSet([...cfg.cmp, { sym: s, y: 0 }]); $('[name=sym]', el)?.focus(); };
+    $$('[data-y]', el).forEach(b => (b.onclick = () => cmpSet([...cfg.cmp, { sym: null, y: +b.dataset.y }]))); $$('[data-c]', el).forEach(b => (b.onclick = () => cmpSet(cfg.cmp.filter((_, i) => i !== +b.dataset.c))));
+  }
+
   // C-04, C-05: the size of a brick or a box, and what fills it.
-  const boxFields = L => { const n = (k, label, v, a) => `<label>${label}<input type="number" inputmode="decimal" data-num="${k}" value="${v ?? ''}" ${a}></label>`; return `${pick('boxBy', L.type === 'renko' ? 'Brick size' : 'Box size', [['atr', 'From the usual move (ATR)'], ['pts', 'A price amount'], ['pct', 'A percent']], L.boxBy)}${L.boxBy === 'atr' ? n('boxAtr', 'Bars in the ATR', L.boxAtr, 'min="2" max="100" step="1"') : L.boxBy === 'pts' ? n('boxPts', 'Amount', L.boxPts, 'min="0" step="any" placeholder="From the ATR"') : n('boxPct', 'Percent', L.boxPct, 'min="0.01" max="50" step="any"')}${pick('boxFrom', 'Built from', [['close', 'Closing prices'], ['hl', 'Highs and lows']], L.boxFrom)}${L.type === 'pnf' ? n('rev', 'Boxes for a turn', L.rev, 'min="1" max="10" step="1"') + tick('sig', 'Mark a new high or low against the column before (Buy, Sell)', L.sig) + (L.sig ? '<p class="mu small-print">Buy and Sell are the names this method gives a breakout. They are not advice.</p>' : '') : ''}<p class="mu small-print">An ATR size changes a little as new prices come in, so older ${L.type === 'renko' ? 'bricks' : 'columns'} can move. A fixed amount stays put.</p>`; };
+  const boxFields = L => { const n = (k, label, v, a) => `<label>${label}<input type="number" inputmode="decimal" data-num="${k}" value="${v ?? ''}" ${a}></label>`; return `${pick('boxBy', L.type === 'renko' ? 'Brick size' : L.type === 'range' ? 'Height of a bar' : 'Box size', [['atr', 'From the usual move (ATR)'], ['pts', 'A price amount'], ['pct', 'A percent']], L.boxBy)}${L.boxBy === 'atr' ? n('boxAtr', 'Bars in the ATR', L.boxAtr, 'min="2" max="100" step="1"') : L.boxBy === 'pts' ? n('boxPts', 'Amount', L.boxPts, 'min="0" step="any" placeholder="From the ATR"') : n('boxPct', 'Percent', L.boxPct, 'min="0.01" max="50" step="any"')}${L.type === 'range' ? '' : pick('boxFrom', 'Built from', [['close', 'Closing prices'], ['hl', 'Highs and lows']], L.boxFrom)}${L.type === 'pnf' ? n('rev', 'Boxes for a turn', L.rev, 'min="1" max="10" step="1"') + tick('sig', 'Mark a new high or low against the column before (Buy, Sell)', L.sig) + (L.sig ? '<p class="mu small-print">Buy and Sell are the names this method gives a breakout. They are not advice.</p>' : '') : ''}<p class="mu small-print">An ATR size changes a little as new prices come in, so older ${L.type === 'renko' ? 'bricks' : 'columns'} can move. A fixed amount stays put.</p>`; };
   // ---------- the look (C-01, C-02, C-06, CH-04) ----------
   function look() {
-    const L = cfg.look, line = ['line', 'area', 'baseline'].includes(L.type), box = ['renko', 'pnf'].includes(L.type), up = hex('--gr'), dn = hex('--rd');
+    const L = cfg.look, line = ['line', 'area', 'baseline'].includes(L.type), box = ['renko', 'pnf', 'range'].includes(L.type), up = hex('--gr'), dn = hex('--rd');
     open('look', 'Chart settings', `<fieldset><legend>Prices</legend>${pick('type', 'Chart type', Object.entries(K.TYPES).map(([k, [t]]) => [k, t]), L.type)}<p class="mu small-print">${esc(K.TYPES[L.type][1])}</p>
         ${line ? pick('src', 'Price shown', Object.entries(K.SOURCES), L.src) : ''}${L.type === 'baseline' ? `<label>Baseline price<input type="number" step="any" min="0" inputmode="decimal" data-num="base" value="${L.base ?? ''}" placeholder="First price on screen"></label>` : ''}${box ? boxFields(L) : ''}
         ${pick('scale', 'Price scale', [['lin', 'Regular'], ['log', 'Logarithmic (equal percent, equal height)'], ['pct', 'Percent from the first bar on screen']], L.scale)}
@@ -176,5 +194,5 @@ export function settings({ H, el, cfg, lib, applied, active, useTemplate, render
       Object.assign(cfg, { layout: t.layout, tf: t.tf, tfs: [...t.tfs], groups: [...t.groups], link: { ...cfg.link, ...t.link }, symbols: cfg.symbols.map((s, i) => t.symbols[i] || s) }); save(); render();
     }));
   }
-  return { look, study, saved, build, close, refresh: () => kind === 'look' && look() };
+  return { look, study, saved, build, compare, cmpSet, close, refresh: () => kind === 'look' && look() };
 }

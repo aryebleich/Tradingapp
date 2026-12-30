@@ -88,7 +88,7 @@ async function chartPage(view, q) {
   cfg.look = K.cleanLook(cfg.look); cfg.ov = K.cleanOverlays(cfg.ov || cfg.ind);
   // Before PRO-04 the averages, bands, RSI and MACD were fixed check boxes; they become indicators that can be edited.
   cfg.studies = saved0 ? K.cleanStudies([...(cfg.ov && saved0.ov ? [] : K.fromOldInd({ sma20: true, sma50: true, rsi: true, ...saved0.ind })), ...(saved0.studies || [])]) : START();
-  cfg.own = K.cleanOwn(cfg.own); cfg.link = CS.links(cfg); cfg.tf = K.tfOk(cfg.tf) ? cfg.tf : '1Day'; cfg.tfs = Array.isArray(cfg.tfs) ? cfg.tfs.map(t => (K.tfOk(t) ? t : cfg.tf)) : [];
+  cfg.own = K.cleanOwn(cfg.own); cfg.cmp = K.cleanCmp(cfg.cmp); cfg.link = CS.links(cfg); cfg.tf = K.tfOk(cfg.tf) ? cfg.tf : '1Day'; cfg.tfs = Array.isArray(cfg.tfs) ? cfg.tfs.map(t => (K.tfOk(t) ? t : cfg.tf)) : [];
   cfg.symbols = DEF.symbols.map((s, i) => (CS.symOk(cfg.symbols?.[i]) ? cfg.symbols[i] : s)); 
   // MB-02: with a finger, points snap to the candles unless the member turned the magnet off.
   cfg.magSet = cfg.magSet === true; cfg.magnet = cfg.magSet || !COARSE.matches ? cfg.magnet === true : true;
@@ -123,6 +123,8 @@ async function chartPage(view, q) {
       <button type="button" class="ghost small" id="savBtn" title="Templates and saved layouts">Saved</button>
       <div class="seg" id="lay" role="group" aria-label="Charts on the page">${K.LAYOUTS.map(n => `<button type="button" data-l="${n}" class="${n === cfg.layout ? 'on' : ''}" aria-pressed="${n === cfg.layout}" ${n > maxLayout ? 'data-locked="1" title="More charts per layout come with the paid plan"' : `title="${n} chart${n > 1 ? 's' : ''}"`} aria-label="${n} chart${n > 1 ? 's' : ''}">${svg(GRID[n])}</button>`).join('')}</div>
       ${cfg.layout > 1 ? `<div class="seg" id="links" role="group" aria-label="Link the charts">${[['symbol', '🔗 Symbol', 'One symbol in every chart of the same color'], ['tf', 'Timeframe', 'One timeframe for every chart of the same color (off: each chart its own; the buttons set the active chart)'], ['crosshair', 'Crosshair', 'Show the time under the pointer in every chart of the same color'], ['range', 'Dates', 'Move and zoom the charts of the same color together']].map(([k, t, tt]) => `<button type="button" data-link="${k}" title="${tt}" aria-pressed="${cfg.link[k]}" class="${cfg.link[k] ? 'on' : ''}">${t}</button>`).join('')}</div>` : ''}
+      <button type="button" class="ghost small" id="cmpBtn" title="Lay other symbols, or earlier years, over the chart">⇄ Compare</button>
+      <select id="dates" style="width:auto;max-width:130px" aria-label="Dates on screen" title="Dates on screen"><option value="">Dates</option>${Object.entries(K.SPANS_BACK).map(([k, t]) => `<option value="${k}">${t}</option>`).join('')}<option value="at">Go to a date…</option></select>
       <button type="button" class="ghost small" id="rpBtn" title="Replay the price history bar by bar">⏵ Replay</button>
       <button type="button" class="ghost small" id="scBtn" title="Write your own indicator, strategy or alert">{ } Script</button>
       <button type="button" class="ghost small" id="fullBtn" title="Full screen (turn a phone sideways)" aria-pressed="false">⛶ Full screen</button>
@@ -147,7 +149,7 @@ async function chartPage(view, q) {
     <div class="chartside" id="side"></div>`;
   let tool = 'none', gone = false;
   const panels = [], root = H.$('#chartRoot', view), phone = matchMedia('(max-width: 640px), (max-height: 520px) and (pointer: coarse)'), esc = H.esc;
-  const save = () => { const { tf, tfs, link, layout, symbols, ov, studies, own, look, groups, magnet, magSet, ownTf } = cfg; keep('qp_chart', { tf, tfs, link, layout, symbols, ov, studies, own, look, groups, magnet, magSet, ownTf, lastAt: cfg.lastAt }); follow2(); };
+  const save = () => { const { tf, tfs, link, layout, symbols, ov, studies, own, cmp, cmpPct, look, groups, magnet, magSet, ownTf } = cfg; keep('qp_chart', { tf, tfs, link, layout, symbols, ov, studies, own, cmp, cmpPct, look, groups, magnet, magSet, ownTf, lastAt: cfg.lastAt }); follow2(); };
   const setKey = () => JSON.stringify([cfg.look, cfg.ov, cfg.studies, cfg.own]); let sentKey = setKey(), lastT = 0;
   const putCharts = async () => { const r = await H.api('/prefs/charts', { method: 'PUT', body: { value: lib.v } }); lib.v = K.cleanCharts(r.value); return r; };
   /** A change of the look or the indicators goes to the account a moment later, so the next device opens with it. */
@@ -241,7 +243,7 @@ async function chartPage(view, q) {
   }, on => { const was = liveOn; liveOn = on; panels.forEach(p => p.state(on ? '' : was === true || p.wasLive ? 'drop' : '', liveAt)); if (on) panels.forEach(p => { p.wasLive = true; }); });
   const follow = () => live.set(panels.filter(p => p.seen !== false && (!phone.matches || p.i === active)).map(p => p.sym)); H.onLeave(() => live.stop());
   // Once a minute the newest bars are read again (volume, corrections), only for charts on screen while their market trades.
-  const again = setInterval(() => { if (document.hidden || gone) return; for (const p of panels) if (p.seen !== false && p.bars.length && !p.full && (p.sym.includes('/') || marketAwake())) p.refresh(); }, 60e3); H.onLeave(() => clearInterval(again));
+  const again = setInterval(() => { if (document.hidden || gone) return; for (const p of panels) if (p.seen !== false && p.bars.length && !p.full && (p.sym.includes('/') || marketAwake())) { p.refresh(); p.cmpAgain(); } }, 60e3); H.onLeave(() => clearInterval(again));
   // MB-06: nothing is loaded in the background; back on screen after a minute or more, the charts catch up at once.
   let away = 0; const onBack = () => { if (document.hidden) { away = Date.now(); return; } if (away && Date.now() - away > 60e3) for (const p of panels) if (p.seen !== false && p.bars.length && !p.full) p.refresh(); away = 0; };
   document.addEventListener('visibilitychange', onBack); H.onLeave(() => document.removeEventListener('visibilitychange', onBack)); H.onLeave(onWeak(() => panels.forEach(p => p.status())));
@@ -254,6 +256,12 @@ async function chartPage(view, q) {
   H.$('#tfMore', view).onchange = e => {
     const v = e.target.value; if (!v) return tfButtons(); if (v !== 'own') return setTf(v);
     P.ask({ title: 'Your own timeframe', label: 'Length of one bar', hint: 'Minutes from 1 to 59 (3m, 45m) or hours from 1 to 23 (2h, 6h).', ok: 'Use it' }, H).then(t => { try { if (t == null) return tfButtons(); const tf = K.parseTf(t); if (!K.TF_MAIN.includes(tf)) cfg.ownTf = [...new Set([tf, ...(cfg.ownTf || [])])].slice(0, 6); setTf(tf); } catch (er) { tfButtons(); panels[active].say(er.message); } });
+  };
+  // CH-10: any dates, as far back as the prices go.
+  H.$('#dates', view).onchange = async e => {
+    const v = e.target.value, p = panels[active]; e.target.value = ''; if (!v || !p.bars.length) return; if (p.full) return p.say('Leave the replay first.');
+    if (v !== 'at') return p.goTo(K.spanStart(v), null);
+    const t = await P.ask({ title: 'Go to a date', label: 'Date', hint: 'Such as 2020-03-16.', ok: 'Go', type: 'date' }, H), d = Date.parse(t || ''); if (t == null) return; if (!(d > 0) || d > Date.now()) return p.say('Pick a date in the past.'); p.goTo(d, 'at');
   };
   H.$('#ctype', view).value = cfg.look.type; H.$('#ctype', view).onchange = e => { cfg.look.type = e.target.value; applied(false); panel.refresh(); };
   H.$$('[data-tool]', view).forEach(b => (b.onclick = () => setTool(b.dataset.tool)));
@@ -293,7 +301,8 @@ async function chartPage(view, q) {
   const studiesEl = H.$('#studies', view), scCard = H.$('#scCard', view), src = H.$('#scSrc', view), scOut = H.$('#scOut', view), scErr = H.$('#scErr', view); let saved = [], savedId = null;
   const drawStudies = () => {
     studiesEl.innerHTML = cfg.studies.map((st, k) => { const d = byId(st.id), nums = Object.entries(st.params).filter(([n]) => ['length', 'fast', 'slow', 'signal', 'k', 'd', 'mult'].includes(n)).map(x => x[1]).join(', ');
-      return `<span class="chip study${st.hide ? ' off' : ''}"><i class="sw" style="background:${P.colorOf(st, k, 0)}" aria-hidden="true"></i><b>${H.esc(d.name.replace(/^.*\(([A-Z]{2,5})\)$/, '$1'))}</b>${nums ? ` <span class="mu">${H.esc(nums)}</span>` : ''}${st.tf ? ` <span class="mu">${K.tfInfo(st.tf).label}</span>` : ''} <button type="button" class="small ghost" data-eye="${k}" aria-pressed="${!st.hide}" aria-label="${st.hide ? 'Show' : 'Hide'} ${H.esc(d.name)}" title="${st.hide ? 'Show' : 'Hide'}">${st.hide ? '◌' : '◉'}</button><button type="button" class="small ghost" data-edit="${k}" aria-label="Settings of ${H.esc(d.name)}" title="Settings and alerts">⚙</button><button type="button" class="small ghost" data-rm="${k}" aria-label="Remove ${H.esc(d.name)}" title="Remove">×</button></span>`; }).join('') + cfg.own.map(id => { const x = mine.get(id); return x ? `<span class="chip study"><b>${H.esc(x.name)}</b> <span class="mu">yours</span> <button type="button" class="small ghost" data-oed="${id}" aria-label="Change ${H.esc(x.name)}" title="Change">⚙</button><button type="button" class="small ghost" data-orm="${id}" aria-label="Take ${H.esc(x.name)} off the chart" title="Take off the chart">×</button></span>` : ''; }).join('');
+      return `<span class="chip study${st.hide ? ' off' : ''}"><i class="sw" style="background:${P.colorOf(st, k, 0)}" aria-hidden="true"></i><b>${H.esc(d.name.replace(/^.*\(([A-Z]{2,5})\)$/, '$1'))}</b>${nums ? ` <span class="mu">${H.esc(nums)}</span>` : ''}${st.tf ? ` <span class="mu">${K.tfInfo(st.tf).label}</span>` : ''} <button type="button" class="small ghost" data-eye="${k}" aria-pressed="${!st.hide}" aria-label="${st.hide ? 'Show' : 'Hide'} ${H.esc(d.name)}" title="${st.hide ? 'Show' : 'Hide'}">${st.hide ? '◌' : '◉'}</button><button type="button" class="small ghost" data-edit="${k}" aria-label="Settings of ${H.esc(d.name)}" title="Settings and alerts">⚙</button><button type="button" class="small ghost" data-rm="${k}" aria-label="Remove ${H.esc(d.name)}" title="Remove">×</button></span>`; }).join('') + cfg.own.map(id => { const x = mine.get(id); return x ? `<span class="chip study"><b>${H.esc(x.name)}</b> <span class="mu">yours</span> <button type="button" class="small ghost" data-oed="${id}" aria-label="Change ${H.esc(x.name)}" title="Change">⚙</button><button type="button" class="small ghost" data-orm="${id}" aria-label="Take ${H.esc(x.name)} off the chart" title="Take off the chart">×</button></span>` : ''; }).join('') + cfg.cmp.map((c, i) => { const n = K.cmpName(c, 'This symbol'); return `<span class="chip study"><i class="sw" style="background:${P.CMP_COLORS[i]}" aria-hidden="true"></i><b data-no-tr>${H.esc(n)}</b> <button type="button" class="small ghost" data-crm="${i}" aria-label="Stop comparing with ${H.esc(n)}" title="Remove">×</button></span>`; }).join('');
+    H.$$('[data-crm]', studiesEl).forEach(b => (b.onclick = () => { panel.cmpSet(cfg.cmp.filter((_, i) => i !== +b.dataset.crm)); }));
     H.$$('[data-orm]', studiesEl).forEach(b => (b.onclick = () => { cfg.own = cfg.own.filter(i => i !== +b.dataset.orm); applied(false); })); H.$$('[data-oed]', studiesEl).forEach(b => (b.onclick = () => ownEdit(mine.get(+b.dataset.oed))));
     H.$$('[data-rm]', studiesEl).forEach(b => (b.onclick = () => { cfg.studies.splice(+b.dataset.rm, 1); panel.close('study'); applied(false); }));
     H.$$('[data-eye]', studiesEl).forEach(b => (b.onclick = () => { const s = cfg.studies[+b.dataset.eye]; if (s.hide) delete s.hide; else s.hide = true; applied(false); }));
@@ -320,7 +329,7 @@ async function chartPage(view, q) {
     const c = H.$('[data-copy]', d); if (c) c.onclick = async () => { c.disabled = true; try { const r = await H.api('/scripts', { body: { name: x.name, symbol: panels[active].sym, source: x.source, spec: x.spec } }); if (cfg.own.length < K.MAX_OWN) cfg.own.push(r.id); await loadMine(); applied(false); d.close(); panels[active].say(`Saved your copy of “${x.name}”.`); } catch (e) { err.textContent = e.message; c.disabled = false; } };
   }
   const shareLink = code => `${location.origin}${location.pathname}#/chart?script=${code}`;
-  H.$('#setBtn', view).onclick = () => panel.look(); H.$('#savBtn', view).onclick = () => panel.saved();
+  H.$('#cmpBtn', view).onclick = () => panel.compare(); H.$('#setBtn', view).onclick = () => panel.look(); H.$('#savBtn', view).onclick = () => panel.saved();
   H.$('#indBtn', view).onclick = () => P.library({ H, cfg, root, fav: () => lib.v.fav || [], setFav: list => { lib.v.fav = list; return signedIn ? putCharts() : keep('qp_charts', lib.v); }, remove: id => { cfg.studies = cfg.studies.filter(s => s.id !== id); panel.close('study'); applied(false); },
     own: signedIn ? { list: () => [...mine.values()], on: id => cfg.own.includes(id), toggle: id => { if (cfg.own.includes(id)) cfg.own = cfg.own.filter(i => i !== id); else if (cfg.own.length >= K.MAX_OWN) return `Up to ${K.MAX_OWN} of your own at a time. Remove one first.`; else cfg.own.push(id); applied(false); return ''; }, edit: x => ownEdit(x), build: () => build(), link: shareLink, share: async (x, on) => { const r = await H.api(`/scripts/${x.id}/share`, { method: 'POST', body: { on } }); x.share = r.code; return r.code; }, del: async x => { await H.api('/scripts/' + x.id, { method: 'DELETE' }); cfg.own = cfg.own.filter(i => i !== x.id); await loadMine(); applied(false); } } : null,
     add: id => { if (cfg.studies.length >= K.MAX_STUDIES) return `Up to ${K.MAX_STUDIES} indicators at a time. Remove one first.`; cfg.studies.push(K.cleanStudy({ id })); applied(false); return ''; } });
@@ -557,6 +566,28 @@ class Panel {
   /** The dates on screen, for the next timeframe and for linked charts. */
   range() { if (!this.bars.length) return null; const v = this.view; return { from: this.tOfSlot(Math.max(0, v.end - v.n)), to: this.live ? this.bars.at(-1).t : this.tOfSlot(v.end - 1), live: this.live }; }
   showRange(r) { if (!this.bars.length || this.full) return; const a = this.slotOfT(r.from), z = r.live ? this.total : this.slotOfT(r.to) + 1; this.view = { n: Math.max(10, z - a), end: z }; if (r.live) this.view.end += this.margin(); this.bound(); this.draw(); }
+  /** CH-10: shows the dates from t (null = the first price there is) to now, or around t; older prices are loaded first. */
+  async goTo(t, how) {
+    if (!this.entry?.bars.length || this.busy) return; const e = this.entry, id = this.gen, first = () => e.bars[0].t, crypto = this.sym.includes('/'), share = this.info.intraday && !crypto ? 0.48 : this.info.min === 1440 && !crypto ? 0.69 : 1;
+    let from = t ?? Date.UTC(1990, 0, 1); if (e.ohlc && from < first() && !e.done) {
+      const room = 20000 - e.bars.length, need = (first() - from) / this.info.ms * share; if (need > room && this.info.intraday) { this.say(`That is too far back for ${this.info.label} bars. Pick a longer timeframe, such as 1D.`); return; }
+      this.busy = true; this.say('Loading older prices…'); let n = 1; try { while (n && from < first() && !e.done && e.bars.length < 20000) n = await older(H.api, e, from); } finally { this.busy = false; } if (id !== this.gen || !this.cv.isConnected) return; this.sameEntry(p => p.take(p.entry)); this.say('');
+    }
+    const start = this.bars[0]?.t; if (start == null) return; if (t != null && from < start - 6 * 864e5) this.say(`Prices here start on ${new Date(start).toISOString().slice(0, 10)}. Nothing older is available.`); else if (t == null) this.say(`Every price there is, from ${new Date(start).toISOString().slice(0, 10)}.`);
+    from = Math.max(from, start); this.yr = null; if (how === 'at') { const i = this.indexAt(this.slotOfT(from)), n = Math.round(this.view.n / 2), z = this.bars; this.showRange({ from: z[Math.max(0, i - n)].t, to: z[Math.min(z.length - 1, i + n)].t }); this.kb = i; this.draw(); } else this.showRange({ from, live: true }); this.onRange?.();
+  }
+  // ---------- CH-10: other symbols, or earlier years, over the price: each starts level with it at the first bar on screen ----------
+  cmpEntry(sym) { const k = `${sym}|${this.tf}`, m = (this.cmpE ||= new Map()); if (!m.has(k)) { const x = { e: null, bad: false }; m.set(k, x); history(H.api, sym, this.tf, { onKept: e => { x.e = e; this.draw(); } }).then(e => { x.e = e; x.bad = !e.bars.length; this.draw(); }).catch(() => { x.bad = true; this.draw(); }); } return m.get(k); }
+  cmpAgain() { if (this.full) return; for (const c of this.cfg.cmp) if (c.sym && c.sym !== this.sym) history(H.api, c.sym, this.tf).then(() => this.draw()).catch(() => {}); }
+  compares(from, to) {
+    if (!this.cfg.cmp.length || this.brick) return []; const b = this.bars, out = [];
+    this.cfg.cmp.forEach((c, k) => {
+      const sym = c.sym || this.sym; if ((sym === this.sym && !c.y) || (c.y && this.info.intraday)) return; const x = this.cmpEntry(sym), e = x.e; if (!e?.bars.length) { if (x.bad) out.push({ k, name: K.cmpName(c, this.sym), bad: true }); return; }
+      const want = K.yearsBack(b[from].t, c.y); if (want < e.bars[0].t - 6 * 864e5 && !e.done && !x.busy && !x.stop && e.ohlc) { x.busy = true; older(H.api, e, want - 30 * 864e5).then(n => { x.busy = false; x.stop = !n; if (n && e === this.entry && this.cv.isConnected) this.sameEntry(p => p.take(p.entry)); this.draw(); }); }
+      const key = `${sym}:${c.y}:${e.bars.length}:${e.bars[0].t}:${e.bars.at(-1).c}:${b.length}:${b[0].t}`; if (x[c.y]?.key !== key) x[c.y] = { key, v: K.alignTo(b, e.bars, c.y, this.info.min > 1440 ? 45 * 864e5 : 12 * 864e5) };
+      const v = x[c.y].v; let i0 = from; while (i0 < to && v[i0] == null) i0++; if (i0 >= to) { out.push({ k, name: K.cmpName(c, this.sym), bad: !x.busy }); return; } const m = b[i0].c / v[i0]; out.push({ k, name: K.cmpName(c, this.sym), i0, at: i => (v[i] == null ? null : v[i] * m), pct: i => (v[i] == null ? null : (v[i] / v[i0] - 1) * 100) });
+    }); return out;
+  }
   back() { if (this.full || this.busy || !this.entry?.ohlc || this.entry.done) return; this.busy = true; older(H.api, this.entry).then(n => { this.busy = false; if (n && this.cv.isConnected) this.sameEntry(p => p.take(p.entry)); }); }
   sameEntry(f) { (this.page.panels || [this]).forEach(p => p.entry === this.entry && f(p)); }
   replay(frac) {
@@ -659,7 +690,7 @@ class Panel {
   async load({ keep: kr = false } = {}) {
     this.want = false; const note = H.$('.cnote', this.el), sym = this.sym, tf = this.tf, info = this.info, id = ++this.gen, r = kr ? this.range() : null, mine = () => id === this.gen && this.cv.isConnected;
     if (this.copilot && this.copilot.symbol !== sym) this.copilot = null; // a new symbol starts without the last one's co-pilot drawings
-    Object.assign(this, { bars: [], full: null, sl: null, script: null, entry: null, loadedTf: tf, yr: null, mouse: null, kb: null, temp: null, tickAt: 0, failed: '', mk: null, ses: null }); this.htf.clear(); this.pick(null);
+    Object.assign(this, { bars: [], full: null, sl: null, script: null, entry: null, loadedTf: tf, yr: null, cmpE: null, mouse: null, kb: null, temp: null, tickAt: 0, failed: '', mk: null, ses: null }); this.htf.clear(); this.pick(null);
     note.textContent = 'Loading...'; this.store = this.page.storeOf(sym, tf); this.label(); this.draw(); let shown = false;
     const show = e => { if (!mine() || !e.bars.length) return; this.take(e, { reset: !shown, range: r }); shown = true; this.about(e); };
     try {
@@ -734,13 +765,14 @@ class Panel {
     const base = (this.bars[from]?.c || 1), F = L.scale === 'log' ? Math.log : v => v, U = L.scale === 'log' ? Math.exp : v => v;
     let lo = Infinity, hi = -Infinity; for (let i = from; i < to; i++) { const b = this.ha?.[i] || this.bars[i]; if (b.l < lo) lo = b.l; if (b.h > hi) hi = b.h; }
     if (this.brick) { const q = this.brick.L; lo = Math.max(1e-9, q.at(q.of(lo) - 1)); hi = q.at(q.of(hi) + 1); }
+    const cmp = this.compares(from, to); for (const c of cmp) if (!c.bad) for (let i = c.i0; i < to; i++) { const v = c.at(i); if (v == null) continue; if (v < lo) lo = v; if (v > hi) hi = v; }
     if (L.type === 'baseline' && L.base && L.base > lo * 0.5 && L.base < hi * 2) { lo = Math.min(lo, L.base); hi = Math.max(hi, L.base); }
     if (!(hi > lo)) { hi = (hi || 1) * 1.01; lo = (lo || 1) * 0.99; }
     lo = F(lo); hi = F(hi); const pad = (hi - lo) * 0.06; lo -= pad; hi += pad; if (this.yr) [lo, hi] = this.yr;
     const pct = v => (v / base - 1) * 100, un = v => base * (1 + v / 100), count = Math.max(4, Math.min(10, Math.round((priceH - top) / 38)));
     let ticks = L.scale === 'pct' ? niceTicks(pct(U(lo)), pct(U(hi)), count) : niceTicks(U(lo), U(hi), count); const lab = L.scale === 'pct' ? v => `${v > 0 ? '+' : ''}${+v.toFixed(2)}%` : tickLabel(ticks);
     if (L.scale === 'log' && U(hi) / U(lo) > 4) { ticks = []; for (let e = Math.floor(Math.log10(U(lo))); e <= Math.log10(U(hi)); e++) for (const m of U(hi) / U(lo) > 100 ? [1, 3] : [1, 1.5, 2, 3, 5, 7]) { const v = m * 10 ** e; if (v >= U(lo) && v <= U(hi)) ticks.push(v); } }
-    return { w, h, axis, axisL, top, priceH, sub, from, to, n: to - from, bw, lo, hi, base, ticks: ticks.map(v => ({ p: L.scale === 'pct' ? un(v) : v, s: L.scale === 'log' ? fmt(v) : lab(v) })), Xs: s => axisL + (s - s0 + 0.5) * bw, X: i => axisL + (this.slot(i) - s0 + 0.5) * bw, Y: p => top + (1 - (F(Math.max(p, 1e-9)) - lo) / (hi - lo)) * (priceH - top), P: y => U(lo + (1 - (y - top) / (priceH - top)) * (hi - lo)), S: x => (x - axisL) / bw + s0 - 0.5, I: x => this.indexAt((x - axisL) / bw + s0 - 0.5) };
+    return { cmp, w, h, axis, axisL, top, priceH, sub, from, to, n: to - from, bw, lo, hi, base, ticks: ticks.map(v => ({ p: L.scale === 'pct' ? un(v) : v, s: L.scale === 'log' ? fmt(v) : lab(v) })), Xs: s => axisL + (s - s0 + 0.5) * bw, X: i => axisL + (this.slot(i) - s0 + 0.5) * bw, Y: p => top + (1 - (F(Math.max(p, 1e-9)) - lo) / (hi - lo)) * (priceH - top), P: y => U(lo + (1 - (y - top) / (priceH - top)) * (hi - lo)), S: x => (x - axisL) / bw + s0 - 0.5, I: x => this.indexAt((x - axisL) / bw + s0 - 0.5) };
   }
   /** The scale the drawings use (chart-shapes.js). */
   scale(G) { const b = this.bars; return { x: t => G.Xs(this.slotOfT(t)), y: G.Y, t: x => this.tOfSlot(G.S(x)), p: G.P, left: G.axisL, right: G.w - G.axis, top: 0, bottom: G.priceH, first: b[0]?.t, last: b.at(-1)?.t, at: (l, t) => lineAt(l, t, this.sym) }; }
@@ -831,6 +863,10 @@ class Panel {
     // open-interest levels from the options desk (O-08C), fetched once per symbol when the toggle is on
     if (ind.oil) drawOiLines(g, G, this.oiLines(), C);
     // script lines on the price, and its backtest's buys and sells
+    for (const c of G.cmp) if (!c.bad) { // a dash of its own beside the color, and its name where it ends
+      g.save(); g.strokeStyle = P.CMP_COLORS[c.k]; g.lineWidth = 1.8; g.setLineDash([[], [7, 3], [2, 3], [10, 3, 2, 3]][c.k]); g.beginPath(); let on = false, last = null; for (let i = c.i0; i < G.to; i++) { const v = c.at(i); if (v == null) continue; on ? g.lineTo(G.X(i), G.Y(v)) : g.moveTo(G.X(i), G.Y(v)); on = true; last = i; } g.stroke(); g.restore();
+      if (last != null) { F(); const t = `${c.name} ${c.pct(last) >= 0 ? '+' : ''}${c.pct(last).toFixed(1)}%`, tw = g.measureText(t).width + 8, y = Math.max(16, Math.min(G.priceH - 6, G.Y(c.at(last)) - 5 - c.k * 2)), x = Math.max(G.axisL + 2, Math.min(G.X(last), right) - tw); g.fillStyle = L.bg || C('--card'); g.globalAlpha = 0.85; g.fillRect(x, y - 11, tw, 15); g.globalAlpha = 1; g.fillStyle = C('--tx'); g.textAlign = 'left'; g.fillText(t, x + 4, y); }
+    }
     for (const { r } of this.scripts()) {
       if (r.overlay) r.plots.forEach((pl, k) => line(g, G, pl.values, pl.color || ['#7c3aed', '#0891b2', '#ea580c', '#16a34a'][k % 4], 1.6));
       for (const m of r.shapes) for (let i = G.from; i < G.to; i++) if (m.when[i]) { const X = G.X(i), y = Math.min(G.priceH - 8, G.Y(b[i].l) + 16); g.fillStyle = m.color || C('--ac'); g.beginPath(); g.moveTo(X, y - 5); g.lineTo(X + 5, y); g.lineTo(X, y + 5); g.lineTo(X - 5, y); g.fill(); }
@@ -873,7 +909,7 @@ class Panel {
       if (y > 0 && y < G.priceH) tag(y, ptext(G.P(y)), C('--tx'), C('--card'));
       const tl = this.brick ? `${tlabel(x0.t0, this.tf, true)} to ${tlabel(x0.end ?? x0.t, this.tf, true)}` : tlabel(x0.t, this.tf, true), tw = g.measureText(tl).width + 12, tx = Math.max(G.axisL + tw / 2, Math.min(right - tw / 2, X)); g.fillStyle = C('--tx'); g.fillRect(tx - tw / 2, G.h - 19, tw, 18); g.fillStyle = C('--card'); g.textAlign = 'center'; g.fillText(tl, tx, G.h - 6); g.textAlign = 'left';
       const H0 = this.ha?.[at], pat = ind.pat && !this.brick ? this.marks().pats.filter(p => p.i === at).map(p => PATTERNS[p.name]) : [], ch = at ? (x0.c / b[at - 1].c - 1) * 100 : 0;
-      ro.textContent = this.brick ? `${tl}  ${L.type === 'renko' ? `Brick ${x0.up ? 'up' : 'down'} ${fmt(x0.o)} to ${fmt(x0.c)}` : `${x0.up ? 'X' : 'O'} column, ${x0.hi - x0.lo + 1} ${x0.hi === x0.lo ? 'box' : 'boxes'}, ${fmt(x0.l)} to ${fmt(x0.h)}${L.sig && x0.sig != null ? `, ${x0.up ? 'buy' : 'sell'} signal at ${fmt(this.brick.L.at(x0.sig))}` : ''}`}${x0.v ? '  V ' + compact(x0.v) : ''}  Real price now ${fmt(z.c)}${ind.ord ? this.orders.at(at) : ''}` : `${tl}  ${H0 ? 'Real ' : ''}O ${fmt(x0.o)}  H ${fmt(x0.h)}  L ${fmt(x0.l)}  C ${fmt(x0.c)}${this.ohlc ? '  V ' + compact(x0.v) : ''}  ${ch >= 0 ? '+' : ''}${ch.toFixed(2)}%${H0 ? `  · Averaged O ${fmt(H0.o)}  H ${fmt(H0.h)}  L ${fmt(H0.l)}  C ${fmt(H0.c)}` : ''}${ses[at] ? ses[at] === 'pre' ? '  · before the open' : '  · after hours' : ''}${at === b.length - 1 && this.isOpenBar() ? '  · bar still open' : ''}${pat.length ? '  · ' + pat.join(', ') : ''}${ind.ev && this.evMap?.get(at) && this.dayMarks() ? '  · ' + this.evMap.get(at).map(x => x.t).join(', ') : ''}${ind.ord ? this.orders.at(at) : ''}`;
+      ro.textContent = this.brick ? `${tl}  ${L.type === 'range' ? `Range bar${x0.open ? ' still open' : ''} O ${fmt(x0.o)}  H ${fmt(x0.h)}  L ${fmt(x0.l)}  C ${fmt(x0.c)}` : L.type === 'renko' ? `Brick ${x0.up ? 'up' : 'down'} ${fmt(x0.o)} to ${fmt(x0.c)}` : `${x0.up ? 'X' : 'O'} column, ${x0.hi - x0.lo + 1} ${x0.hi === x0.lo ? 'box' : 'boxes'}, ${fmt(x0.l)} to ${fmt(x0.h)}${L.sig && x0.sig != null ? `, ${x0.up ? 'buy' : 'sell'} signal at ${fmt(this.brick.L.at(x0.sig))}` : ''}`}${x0.v ? '  V ' + compact(x0.v) : ''}  Real price now ${fmt(z.c)}${ind.ord ? this.orders.at(at) : ''}` : `${tl}  ${H0 ? 'Real ' : ''}O ${fmt(x0.o)}  H ${fmt(x0.h)}  L ${fmt(x0.l)}  C ${fmt(x0.c)}${this.ohlc ? '  V ' + compact(x0.v) : ''}  ${ch >= 0 ? '+' : ''}${ch.toFixed(2)}%${H0 ? `  · Averaged O ${fmt(H0.o)}  H ${fmt(H0.h)}  L ${fmt(H0.l)}  C ${fmt(H0.c)}` : ''}${ses[at] ? ses[at] === 'pre' ? '  · before the open' : '  · after hours' : ''}${at === b.length - 1 && this.isOpenBar() ? '  · bar still open' : ''}${G.cmp.filter(c => !c.bad && at >= c.i0 && c.pct(at) != null).map(c => `  · ${c.name} ${c.pct(at) >= 0 ? '+' : ''}${c.pct(at).toFixed(1)}%`).join('')}${pat.length ? '  · ' + pat.join(', ') : ''}${ind.ev && this.evMap?.get(at) && this.dayMarks() ? '  · ' + this.evMap.get(at).map(x => x.t).join(', ') : ''}${ind.ord ? this.orders.at(at) : ''}`;
     } else { const ch = R.length > 1 ? (z.c / R.at(-2).c - 1) * 100 : 0; ro.textContent = `${fmt(z.c)}  ${ch >= 0 ? '+' : ''}${ch.toFixed(2)}%${this.isOpenBar() ? '  · bar still open' : ''}`; }
     this.loupe(g, G, C, ptext); this.bar();
   }
@@ -911,6 +947,7 @@ class Panel {
   /** Renko bricks, or columns of X and O. */
   bricks(g, G, C, { upC, dnC }) {
     const L = this.cfg.look, b = this.bars, q = this.brick.L; g.save();
+    if (L.type === 'range') { for (let i = G.from; i < G.to; i++) { const x = b[i], X = G.X(i), w = Math.max(1, G.bw * 0.7), y = Math.min(G.Y(x.o), G.Y(x.c)), h = Math.max(1, Math.abs(G.Y(x.o) - G.Y(x.c))); g.strokeStyle = g.fillStyle = x.up ? upC : dnC; g.lineWidth = 1; g.beginPath(); g.moveTo(X, G.Y(x.h)); g.lineTo(X, G.Y(x.l)); g.stroke(); g.globalAlpha = x.open ? 0.5 : 1; if (x.up && w > 3) { g.fillStyle = L.bg || C('--card'); g.fillRect(X - w / 2, y, w, h); g.strokeRect(X - w / 2 + 0.5, y + 0.5, w - 1, Math.max(1, h - 1)); } else g.fillRect(X - w / 2, y, w, h); g.globalAlpha = 1; } g.restore(); return; }
     if (L.type === 'renko') for (let i = G.from; i < G.to; i++) { const x = b[i], y1 = G.Y(x.h), y2 = G.Y(x.l), w = Math.max(1, G.bw * 0.92); g.fillStyle = g.strokeStyle = x.up ? upC : dnC; g.globalAlpha = x.up ? 0.35 : 0.95; g.fillRect(G.X(i) - w / 2, y1, w, Math.max(1, y2 - y1)); g.globalAlpha = 1; if (w > 3) g.strokeRect(G.X(i) - w / 2 + 0.5, y1 + 0.5, w - 1, Math.max(1, y2 - y1 - 1)); }
     else for (let i = G.from; i < G.to; i++) {
       const x = b[i], X = G.X(i), px = Math.abs(G.Y(q.at(x.lo)) - G.Y(q.at(x.lo + 1))), r = Math.min(G.bw * 0.42, px * 0.42), col = x.up ? upC : dnC; g.strokeStyle = col; g.lineWidth = Math.max(1, Math.min(2.2, r * 0.3));

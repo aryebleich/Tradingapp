@@ -3,7 +3,7 @@
 // Renko and point and figure make their own rows: { t, t0, o, h, l, c, v, up } (t0 to t = the dates the row covers).
 export { heikin } from './ws-core.js';
 import { boxSize } from './ws-core.js';
-export const BRICKS = new Set(['renko', 'pnf']), MAX_ROWS = 4000;
+export const BRICKS = new Set(['renko', 'pnf', 'range']), MAX_ROWS = 4000;
 
 /** Average true range of the last bars (Wilder's smoothing). */
 export function atr(b, n = 14) {
@@ -47,11 +47,27 @@ export function pnf(b, look = {}) {
   cols.forEach((c, i) => { const p = cols[i - 2]; c.o = L.at(c.up ? c.lo : c.hi); c.c = L.at(c.up ? c.hi : c.lo); c.l = L.at(c.lo); c.h = L.at(c.hi); if (p && c.up && c.hi > p.hi) c.sig = p.hi + 1; if (p && !c.up && c.lo < p.lo) c.sig = p.lo - 1; });
   return { rows: cols.slice(-MAX_ROWS), L };
 }
+/** CH-09: range bars: each bar covers the same distance from low to high, however long it takes. The way price went inside a
+ *  bar of time is not known, so it is taken as open, the nearer end, the other end, close; a gap is filled with bars. */
+export function range(b, look = {}) {
+  if (!b.length) return { rows: [], L: null }; const L = ladder(b, look), size = L.by === 'pct' ? b.at(-1).c * L.pct / 100 : L.box, rows = [], fresh = (p, t) => ({ o: p, h: p, l: p, c: p, t, t0: t, v: 0 }); let cur = fresh(b[0].o, b[0].t);
+  for (const x of b) {
+    const from = rows.length;
+    for (const p of [x.o, ...(x.c >= x.o ? [x.l, x.h] : [x.h, x.l]), x.c]) for (;;) {
+      const top = cur.l + size, bot = cur.h - size, end = p >= top - 1e-9 ? top : p <= bot + 1e-9 ? bot : null; if (end == null) { cur.h = Math.max(cur.h, p); cur.l = Math.min(cur.l, p); cur.c = p; break; }
+      cur.c = end; if (end === top) cur.h = top; else cur.l = bot; cur.t = x.t + (rows.length - from); cur.end = x.t; cur.up = cur.c >= cur.o; rows.push(cur); cur = fresh(end, x.t);
+    }
+    const n = rows.length - from + 1; for (let i = from; i < rows.length; i++) rows[i].v += (x.v || 0) / n; cur.v += (x.v || 0) / n;
+  }
+  if (cur.h > cur.l) rows.push({ ...cur, t: Math.max(b.at(-1).t, (rows.at(-1)?.t || 0) + 1), end: b.at(-1).t, up: cur.c >= cur.o, open: true });
+  return { rows: rows.slice(-MAX_ROWS), L: { ...L, size } };
+}
 export const MONTH_MARK = '123456789ABC';
-export const shape = (type, bars, look) => (type === 'renko' ? renko(bars, look) : pnf(bars, look));
+export const shape = (type, bars, look) => (type === 'renko' ? renko(bars, look) : type === 'range' ? range(bars, look) : pnf(bars, look));
 /** What the chart says about itself, always on the chart, so an averaged price is never taken for a trade. */
 export function typeNote(type, L, look, fmt) {
   if (type === 'heikin') return 'Heikin-Ashi: averaged prices, not trades';
   if (!L) return ''; const by = L.by === 'atr' ? ` (ATR ${look.boxAtr})` : '', small = L.small ? ', the smallest that fits' : '', from = look.boxFrom === 'hl' ? 'highs and lows' : 'closes';
+  if (type === 'range') return `Range bars of ${boxText(L, fmt)}${by}${small}, estimated from the bars of the timeframe`;
   return type === 'renko' ? `Renko from ${from}: brick ${boxText(L, fmt)}${by}${small}` : `Point and figure from ${from}: box ${boxText(L, fmt)}${by}${small}, turn ${look.rev}`;
 }
