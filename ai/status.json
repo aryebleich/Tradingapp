@@ -32,7 +32,17 @@
     }
   ],
   "queue": {
-    "active": [],
+    "active": [
+      {
+        "id": "PRO-12",
+        "state": "active",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-30 13:48",
+        "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Advanced orders and execution analytics: E-07 to E-14, E-18, E-20, X-01, X-05, X-08, X-10, U-05. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
+      }
+    ],
     "paused": [],
     "ready": [
       {
@@ -90,15 +100,6 @@
         "task": "Price-alert notifications in the Android app open the alert's stock (the notification's link goes through the app's link reader from MOBILE-24), and the Updates screen gets the website's mute choices (GET/PUT /api/inbox/prefs). Done when a tapped alert opens its stock and a muted kind stops showing."
       },
       {
-        "id": "PRO-12",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": "2026-12-29 02:53",
-        "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Advanced orders and execution analytics: E-07 to E-14, E-18, E-20, X-01, X-05, X-08, X-10, U-05. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
-      },
-      {
         "id": "PRO-13",
         "state": "ready",
         "priority": null,
@@ -133,15 +134,6 @@
         "claimedBy": null,
         "updated": "2026-12-29 02:53",
         "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Licensed data features, built switched off: M-06 to M-10, S-05, S-07, S-08, S-17. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
-      },
-      {
-        "id": "WS-02",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": "2026-12-28 23:46",
-        "task": "Workspace round two: the member's saved panels (TREND-05) as a Workspace panel, their open orders and average entry price as lines on the Workspace charts, and sharing a board as a link that copies only its layout (no notes, no accounts). Lines only show; nothing is sent from a chart. Done when all three work at 390 and 1280 px with tests."
       },
       {
         "id": "TREND-08",
@@ -392,6 +384,15 @@
       }
     ],
     "done": [
+      {
+        "id": "WS-02",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-30 13:43",
+        "task": "Workspace round two: the member's saved panels (TREND-05) as a Workspace panel, their open orders and average entry price as lines on the Workspace charts, and sharing a board as a link that copies only its layout (no notes, no accounts). Lines only show; nothing is sent from a chart. Done when all three work at 390 and 1280 px with tests."
+      },
       {
         "id": "SUP-02",
         "state": "done",
@@ -3092,6 +3093,28 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-30 13:48 UTC",
+      "assistant": "Claude",
+      "task": "PRO-12",
+      "state": "active",
+      "last_sha": "see git log (the E-07 commit on main).",
+      "changed": "E-07 linked orders on the practice account (POST /api/paper/orders/pair, Orders → \"Place two linked orders\"). The other IDs of the row are still \"to check\" in docs/PRO_SPEC.md.",
+      "checks": "npm test, clean-check, Orders at 320, 390 and 1280 px and dark. No order was sent to a broker.",
+      "blockers": "none.",
+      "next_action": "E-12, the price-walking limit order, on the practice account first: start at the middle, step toward the far side, stop at the member's worst price."
+    },
+    {
+      "at": "2026-12-30 13:43 UTC",
+      "assistant": "Claude",
+      "task": "WS-02",
+      "state": "done",
+      "last_sha": "see git log (the WS-02 commit on main).",
+      "changed": "Workspace charts show the member's average price and working orders (GET /api/orders/chart, the source of the full chart; a setting per chart turns them off); \"My scanner panel\" as a Workspace panel; a board shared by a link that holds only its layout and symbols (public/ws-core.js shareCode, fromShare, linesOf).",
+      "checks": "npm test, clean-check, Workspace at 320, 390 and 1280 px and dark. Prices were sample prices; a real Alpaca account was not tried.",
+      "blockers": "none.",
+      "next_action": "PRO-12 (docs/PRO_SPEC.md): read its IDs, compare each with what is live, and build the first missing one."
+    },
+    {
       "at": "2026-12-30 13:46 UTC",
       "assistant": "Claude",
       "task": "MOBILE-37",
@@ -3182,28 +3205,6 @@
       "choices_made": "a shared indicator is a copy as it was when shared; at most four own indicators and four comparisons; Buy and Sell labels of point and figure are off by default.",
       "blockers": "second and tick bars need a feed of every trade (OWN-06).",
       "next_action": "WS-02: start with the member's open orders and average entry price as lines on the Workspace charts (public/ws-charts.js), showing only, nothing sent from a chart."
-    },
-    {
-      "at": "2026-12-29 22:42 UTC",
-      "assistant": "Claude",
-      "task": "BROK-02",
-      "state": "done",
-      "last_sha": "see git log (the BROK-02 commit on main).",
-      "changed": "Brokers starts with \"Add a broker\" (search and two lists), \"Help me choose\" (three questions, public/pages/broker-fit.js) and a page for each of 14 brokers: what to prepare, opening, linking, ending the access (public/pages/addbroker.js, src/ext/brokerguide.js). \"Tell me when I can link it\" (table broker_waits, job brokerwaits). The connect forms moved from the cards into those pages.",
-      "checks": "npm test, clean-check, npm audit, the pages at 320, 390 and 1280 px and dark. Not tried: a real sign-in at any broker.",
-      "blockers": "linking Fidelity, Robinhood, Vanguard, Webull and E*TRADE needs OWN-19.",
-      "next_action": "PRO-11: compare C-03 to C-05 in docs/PRO_SPEC.md with public/chart.js and public/chart-core.js, then build what is missing."
-    },
-    {
-      "at": "2026-12-29 21:47 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-37",
-      "state": "active (Chart types)",
-      "last_sha": "see git log (the Android 4.42 commit on main).",
-      "changed": "Android 4.42: ChartTypesScreen.kt (eleven of the Workspace's chart types, the ws-core.js math), Markets → Chart types.",
-      "checks": "Android unit tests (ChartKindsTest), 81 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
-      "blockers": "none.",
-      "next_action": "read LINK-01 (Charts, Options, Trade and Positions lead to each other) and PAY-05/06 (billing inside Brightolio) on main and bring what the app lacks; then the remaining chart types (compare, ratio, volume profile)."
     }
   ]
 }

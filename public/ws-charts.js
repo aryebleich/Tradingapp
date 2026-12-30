@@ -9,6 +9,8 @@ export const px = v => (v == null ? '-' : v.toLocaleString('en-US', { minimumFra
 const pc = v => (v == null ? '-' : `${v > 0 ? '+' : ''}${v.toFixed(2)}%`), big = v => (v >= 1e9 ? (v / 1e9).toFixed(2) + 'B' : v >= 1e6 ? (v / 1e6).toFixed(2) + 'M' : v >= 1e3 ? (v / 1e3).toFixed(1) + 'K' : String(Math.round(v)));
 const DAILY = new Set(['1Day', '1Week', '1Month']);
 export const when = (t, tf, full) => { const d = new Date(t); return DAILY.has(tf) ? d.toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', ...(tf === '1Month' && !full ? {} : { day: 'numeric' }), ...(full || tf !== '1Day' ? { year: full ? 'numeric' : '2-digit' } : {}) }) : d.toLocaleString('en-US', { ...(full ? { month: 'short', day: 'numeric' } : {}), hour: 'numeric', minute: '2-digit' }); };
+/** Chart types on the real price scale, where the member's own prices can stand. */
+export const MINE = k => CLOSES.has(k) || ['candles', 'hollow', 'heikin', 'volcandles', 'bars', 'hilo', 'hlcarea', 'ribbon', 'channel', 'profile', 'renko', 'linebreak', 'kagi', 'pnf'].includes(k);
 /** The rows a chart type draws, before zooming: bars, bricks, columns or pairs. */
 export function rowsOf(kind, d) {
   const b = d.bars;
@@ -115,6 +117,15 @@ export function draw(cv, d, view, o) {
   const tag = (x, y, ww, col) => { g.fillStyle = col; g.beginPath(); g.roundRect(x, y, ww, 17, 4); g.fill(); };
   if (!base && !o.mini && kind !== 'kagi' && kind !== 'pnf') { const v = tail.c, y = Y(v); if (end === all.length && y > 0 && y < ph) { const col = stat ? C('--ac-fill') : (tail.c >= (tail.o ?? all.at(-2)?.c ?? v) ? C('--gr-fill') : C('--rd-fill')); g.strokeStyle = col; g.globalAlpha = 0.55; g.setLineDash([2, 3]); g.beginPath(); g.moveTo(0, y); g.lineTo(plotW, y); g.stroke(); g.setLineDash([]); g.globalAlpha = 1; tag(plotW + 1, y - 8.5, AX - 2, col); g.fillStyle = '#fff'; g.textAlign = 'left'; g.fillText(lab(v), plotW + 5, y + 4); } }
   if (o.mini) return { text: '' };
+  // WS-02: the member's average price and working orders. One outside the prices on screen stays at the edge with an arrow.
+  if (MINE(kind) && o.my?.length) {
+    const used = []; g.textAlign = 'left';
+    for (const l of [...o.my].sort((p, q) => q.price - p.price).slice(0, 12)) {
+      const y0 = Y(l.price), off = !(y0 >= 6) ? '↑ ' : y0 > ph - 6 ? '↓ ' : '', col = l.kind === 'avg' ? C('--ac-fill') : C(l.kind === 'sell' ? '--rd-fill' : '--gr-fill'), t = `${off}${l.text} at ${px(l.price)}`, ww = Math.min(plotW - 8, g.measureText(t).width + 12);
+      if (!off) { g.strokeStyle = col; g.lineWidth = 1.4; g.setLineDash(l.kind === 'avg' ? [] : [6, 4]); g.beginPath(); g.moveTo(0, y0); g.lineTo(plotW, y0); g.stroke(); g.setLineDash([]); g.lineWidth = 1; }
+      let y = Math.max(22, Math.min(ph - 20, (off === '↑ ' ? 6 : off ? ph : y0) - 8.5)); for (let q = 0; q < 12 && used.some(u => Math.abs(u - y) < 18); q++) y += y > ph / 2 ? -18 : 18; if (y < 4 || y > ph - 17) continue; used.push(y); tag(4, y, ww, col); g.save(); g.beginPath(); g.rect(4, y, ww - 4, 17); g.clip(); g.fillStyle = '#fff'; g.fillText(t, 10, y + 12.5); g.restore();
+    }
+  }
   if (legend) { g.textAlign = 'left'; let x = 6; for (const [i, s] of legend.entries()) { const t = `${s.sym} ${pc(s.c.findLast(v => v != null))}`, tw = g.measureText(t).width; if (x + tw > plotW) break; g.fillStyle = C('--card'); g.globalAlpha = 0.8; g.fillRect(x - 3, 3, tw + 6, 16); g.globalAlpha = 1; g.fillStyle = PAL[i % PAL.length]; g.fillText(t, x, 15); x += tw + 14; } }
   // crosshair: this panel's pointer, or the time under the pointer in a linked chart
   let i = -1, y = null; if (o.mouse && o.mouse.x < plotW) { i = volX ? volX.findIndex(([q, ww]) => o.mouse.x < q + ww) : Math.min(n - 1, Math.max(0, Math.floor(o.mouse.x / bw))); y = o.mouse.y; } else if (o.ext != null && o.ext >= vis[0].t) i = vis.findLastIndex(x => x.t <= o.ext);

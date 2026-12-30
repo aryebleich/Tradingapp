@@ -65,8 +65,9 @@ export function costs({ side, qty, price, bid, ask, type = 'market' }, f = fees(
 }
 
 // Shares promised to open practice sell orders. A bracket's target and stop share the same shares: counted once.
-export const reservedSells = async (userId, symbol) => (await one(`SELECT COALESCE(SUM(q), 0) q FROM (SELECT MAX(qty) q FROM paper_orders
-  WHERE user_id = ? AND symbol = ? AND side = 'sell' AND status = 'open' GROUP BY COALESCE(parent_id, -id))`, userId, symbol)).q;
+// So do two orders where one cancels the other (E-07); `except` leaves such a pair out.
+export const reservedSells = async (userId, symbol, except = null) => (await one(`SELECT COALESCE(SUM(q), 0) q FROM (SELECT MAX(qty) q FROM paper_orders
+  WHERE user_id = ? AND symbol = ? AND side = 'sell' AND status = 'open' AND oco IS NOT ? GROUP BY COALESCE('p' || parent_id, 'x' || oco, id))`, userId, symbol, except ?? -1)).q;
 async function holding(userId, account, symbol) {
   if (account === 'paper') {
     const p = await one("SELECT qty, avg_price FROM positions WHERE user_id = ? AND account = 'paper' AND symbol = ?", userId, symbol);

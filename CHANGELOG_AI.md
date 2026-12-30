@@ -4,6 +4,17 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## Claude: E-07: two linked orders on the practice account
+
+- Orders → "Place two linked orders": two orders for one symbol where the first to fill cancels the other. Three ready plans: take a profit or stop a loss, buy the breakout or sell the breakdown, buy the dip or the breakout. The prices start near the current price, both orders are read back, and nothing is placed before the last button.
+- The orders list shows them as linked. Cancelling one cancels both. Two sells count the same shares once.
+
+## Claude: WS-02: your orders, your panels and shared boards in the Workspace
+
+- Workspace charts show the member's average price and open orders as lines. One outside the prices on screen waits at the edge with an arrow. A setting on each chart turns them off. Nothing is sent from these charts.
+- "My scanner panel": a panel made from a sentence on the Scanner page can stand on a board, read again every minute.
+- A board can be shared by a link (All boards → Share by link). It holds the panels, their places, chart settings and symbols; never notes, lists, accounts, positions or orders. Whoever opens it sees it first and presses a button to add it.
+
 ## Claude: SUP-02 and LOOP-03: where a contact message came from, and rest days for the AI loop
 
 - Admin → Support inbox shows the kind of device (phone, tablet or computer, and the browser) and the page for each new contact message. The contact form says so.
