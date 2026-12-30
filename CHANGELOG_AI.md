@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## Claude: OWN-23: the server side of Google Play payments, switch off
+
+- GET /api/billing/play/config and POST /api/billing/play/verify for the Android app. Each purchase is checked with Google and acknowledged; a job reads renewals, cancellations and refunds.
+- Nobody pays twice: a Google Play payer can't start a plan on the website, and a website payer isn't offered one in the app. Manage billing on the website links a Google Play payer to Google Play.
+- Off until the owner turns on "Google Play payments in the Android app"; it also needs the products in Play Console and a service account key.
+
 ## 2026-12-31 · Claude · The account-status stream test no longer fails by chance
 
 - test/alpaca.test.js opened a stream and read it only later; when Node cleaned up memory in between, it closed the unread stream ("stream ended before ACTION_REQUIRED", CI on 3cb953e). The test now holds the response. The server reads its streams at once, so members were not affected.

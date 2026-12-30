@@ -529,6 +529,7 @@ router.get('/export', requireUser, async (req, res) => {
 export const KEEP_ON_DELETE = ['audit_log', 'exec_audit']; // security log and the hash-chained order log
 export async function deleteUserData(userId) {
   await import('../wealth/akoya.js').then(m => m.revokeAll(userId)).catch(() => {}); // AKO-01: linked firms stop sharing
+  await import('../billing/play.js').then(m => m.stopFor(userId)).catch(() => {}); // OWN-23: Google Play stops charging
   await import('../ext/snaptrade.js').then(m => m.forget(userId)).catch(() => {}); // SNAP-01: the member is deleted at SnapTrade too
   // Every table that holds a user_id, found at run time so new features are never left behind
   // (hosted libSQL does not always enforce ON DELETE CASCADE). The security audit log and the
