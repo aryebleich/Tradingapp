@@ -56,12 +56,14 @@ const num = v => (v === null || v === undefined || v === '' || !Number.isFinite(
 const DIRECT = /alpaca|schwab|tradestation|tastytrade|tastyworks|tradier/i;
 const FIRST = ['fidelity', 'robinhood', 'webull', 'e*trade', 'etrade', 'interactive brokers', 'vanguard', 'coinbase', 'public', 'kraken'];
 let brokerList = null;
+const siteUrl = v => { try { const u = new URL(v); return u.protocol === 'https:' && !u.username && !u.port ? u.href : null; } catch { return null; } };
 export async function brokers() {
   const key = sha256(env('SNAPTRADE_CLIENT_ID') + API());
-  if (brokerList?.key === key && now() - brokerList.at < 6 * 3600e3) return brokerList.v;
+  const age = brokerList?.key === key ? now() - brokerList.at : Infinity; if (age < 3600e3) return brokerList.v; // an hour, so "May have problems" is not old news
+  let got; try { got = await call('GET', '/brokerages'); } catch (e) { if (age < 6 * 3600e3) return brokerList.v; throw e; }
   const rank = n => { const i = FIRST.findIndex(f => n.toLowerCase().startsWith(f)); return i < 0 ? 99 : i; };
-  const v = list(await call('GET', '/brokerages')).filter(b => b?.enabled !== false && !b?.maintenance_mode && /^[A-Z0-9][A-Z0-9_-]{0,60}$/i.test(b?.slug || '') && !DIRECT.test(`${b.slug} ${b.name}`))
-    .map(b => ({ slug: b.slug, name: text(b.display_name) || text(b.name) || b.slug, trade: b.allows_trading === true })).sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name));
+  const v = list(got).filter(b => b?.enabled !== false && !b?.maintenance_mode && /^[A-Z0-9][A-Z0-9_-]{0,60}$/i.test(b?.slug || '') && !DIRECT.test(`${b.slug} ${b.name}`))
+    .map(b => ({ slug: b.slug, name: text(b.display_name) || text(b.name) || b.slug, trade: b.allows_trading === true, degraded: b.is_degraded === true, url: siteUrl(b.url) })).sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name));
   brokerList = { key, at: now(), v };
   return v;
 }
@@ -354,7 +356,7 @@ async function view(user) {
   if (!snapFor(user)) return { on: false };
   const paid = isPaid(user), conns = paid ? await all('SELECT * FROM snap_conns WHERE user_id = ? AND confirmed = 1 ORDER BY created_at', user.id) : [], rows = paid ? await all(ROW + ' AND a.user_id = ? ORDER BY a.id', user.id) : [];
   let offered = [], down = false; try { offered = await brokers(); } catch { down = true; }
-  return { on: true, paid, down, brokers: offered, ...(user.role === 'admin' && !legalGate('snapTrade') ? { note: 'Only admins see this card until "More brokers (SnapTrade)" is on in Admin → Security → Legal gates.' } : {}),
+  return { on: true, paid, down, brokers: offered.map(({ slug, name, trade }) => ({ slug, name, trade })), ...(user.role === 'admin' && !legalGate('snapTrade') ? { note: 'Only admins see this card until "More brokers (SnapTrade)" is on in Admin → Security → Legal gates.' } : {}),
     links: conns.map(c => ({ id: c.id, broker: c.broker, slug: c.slug, trade: !!c.trade, broken: !!c.disabled, accounts: rows.filter(r => r.conn_id === c.id).map(r => ({ id: 'snap:' + r.id, name: r.name, mask: r.mask, paper: !!r.paper })) })) };
 }
 export const snapRouter = (() => { // mounted under /api/snaptrade
@@ -421,5 +423,6 @@ export async function snapAdmin({ test = false } = {}) {
   const waits = await (await import('./brokerguide.js')).waitingCounts(); if (waits.length) out.facts.push(['Members waiting to link', waits.slice(0, 8).map(w => `${w.broker} ${w.n}`).join(', ')]); // BROK-02
   if (test) try { const p = await call('GET', '/snapTrade/partners'); brokerList = null; const b = await brokers(); out.test = { ok: true, text: `The keys work${text(p?.name) ? ` (${text(p.name)})` : ''}. ${b.length} brokers can be linked, ${b.filter(x => x.trade).length} of them for trading.` }; }
     catch (e) { out.test = { ok: false, text: !ready ? 'Save both keys first.' : e.http === 401 || e.http === 403 ? 'SnapTrade refused the keys. Check that both values come from the same key and that it is a Commercial key.' : 'SnapTrade did not answer. Try again in a minute.' }; }
+  if (out.test?.ok) { const m = (await import('./snap-broker-notes.js')).unmatched(await brokers()); out.facts.push(['Setup notes that match no SnapTrade broker', m.join(', ') || 'None']); } // BROK-03
   return out;
 }

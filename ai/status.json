@@ -466,6 +466,15 @@
         "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Advanced charts: C-03 to C-05, C-09, C-10, C-15 to C-17, C-19, C-20, CH-08 to CH-10. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
       },
       {
+        "id": "BROK-03",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-30 19:09",
+        "task": "Owner request (2026-12-30): setup help for each SnapTrade broker, behind \"Broker setup notes (SnapTrade)\" (off, admins only). Done when badges, \"Before you connect\", \"Having trouble?\", the fallback and \"May have problems\" show for admins, with tests of the link rule; members see it only after the owner turns it on"
+      },
+      {
         "id": "BROK-02",
         "state": "done",
         "priority": null,
@@ -3097,6 +3106,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-30 19:09 UTC",
+      "assistant": "Claude",
+      "task": "BROK-03",
+      "state": "done",
+      "last_sha": "see git log (the BROK-03 commit on main).",
+      "changed": "src/ext/snap-broker-notes.js (one entry per broker), src/ext/brokerguide.js, src/ext/snaptrade.js (is_degraded and url, list kept one hour), public/pages/addbroker.js, the switch in src/admin/brokertools.js.",
+      "checks": "npm test, clean-check, the finder and four broker pages at 320, 390 and 1280 px and dark. Tried against the stand-in for SnapTrade, not the live service.",
+      "blockers": "SnapTrade publishes no slug list, so some slugs in the file are unconfirmed; the name match covers them, and \"Check the keys\" in Admin → Brokerage accounts names every note that matches no broker.",
+      "next_action": "with the keys saved, run \"Check the keys\" and correct any slug it names. PRO-12 goes on with E-08."
+    },
+    {
       "at": "2026-12-30 18:41 UTC",
       "assistant": "Claude",
       "task": "PRO-12",
@@ -3195,18 +3215,6 @@
       "choices_made": "no public link to the books; approval covers investment entries.",
       "blockers": "reading PDF statements, short interest and prices of foreign securities need a data provider (OWN-06). Open futures contracts are kept as results only.",
       "next_action": "WS-02: start with the member's open orders and average entry price as lines on the Workspace charts (public/ws-charts.js), showing only, nothing sent from a chart."
-    },
-    {
-      "at": "2026-12-30 02:00 UTC",
-      "assistant": "Claude",
-      "task": "QBO-02",
-      "state": "done",
-      "last_sha": "see git log (the QBO-02 commit on main).",
-      "changed": "src/business/qbosync.js, Investments → QuickBooks, the webhook, and one QuickBooks sign-in address for the owner and for members.",
-      "checks": "npm test with stand-ins for Alpaca and Intuit, clean-check, the page at 320, 390 and 1280 px and dark. Not tried: Intuit's own test company.",
-      "choices_made": "starts off; practice mode first; a change above $1,000 waits for a yes; realized gains and dividends accounts must exist by name in real books, the others may be added.",
-      "blockers": "the owner connects QuickBooks once and enters the webhook address in the Intuit app.",
-      "next_action": "BOOKS-05: list the owner's lines that have no page yet, and start with documents on investment transactions."
     }
   ]
 }

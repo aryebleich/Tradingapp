@@ -7,6 +7,7 @@ import { audit } from '../core/db.js';
 const bad = (m, status = 400) => Object.assign(new Error(m), { status }), KEY = 'broker_tools';
 // page: the member page that disappears while every tool on it is off.
 export const TOOLS = {
+  brokerNotes: { name: 'Broker setup notes (SnapTrade)', open: '#/brokers', what: 'Under "Add a broker": how each SnapTrade broker connects, what to do there first (an API key, a setting or a sign-in), links to its own guide, and "May have problems" when SnapTrade says so. Brightolio never asks for a broker\'s key here.' },
   oneScreen: { name: 'Every broker on one screen', page: 'allbrokers', what: 'All linked accounts with one total. Free members see one broker, Pro sees all of them.' },
   crypto: { name: 'Stocks and crypto together', page: 'allbrokers', what: 'Splits the total into stocks, crypto and cash, and sets one move alert on everything a member holds.' },
   calendar: { name: 'Dividend and earnings calendar', page: 'allbrokers', what: 'The next 30 days for everything a member holds, at every broker.' },

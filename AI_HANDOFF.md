@@ -105,6 +105,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | QBO-02 | done | P1 | Claude | — | 2026-12-30 02:00 | Owner request (2026-12-30): their Alpaca account into their own QuickBooks once a day (realized gains, dividends, interest, fees, today's value), practice mode first, off by default, plus the QuickBooks webhook and one sign-in address for both kinds of connection. Done when it runs against a stand-in for QuickBooks with tests, never adds twice, and the page works at 390 and 1280 px. |
 | BOOKS-04 | done | P2 | Claude | — | 2026-12-30 01:45 | Owner request (2026-12-30), part 3 (analytics), after BOOKS-03: allocation, benchmarks, time- and money-weighted returns, volatility, beta, Sharpe, drawdown, correlation, exposure, concentration alerts, rebalancing, goals, what-if, dashboards, budgets and KPIs over all books accounts. Reuse the pages that exist; paid data stays behind an Admin switch, off. Done when each item works with tests or waits for a named provider. |
 | PRO-11 | done | P2 | Claude | — | 2026-12-30 00:05 | Owner request (2026-12-29), docs/PRO_SPEC.md. Advanced charts: C-03 to C-05, C-09, C-10, C-15 to C-17, C-19, C-20, CH-08 to CH-10. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
+| BROK-03 | done | P1 | Claude | — | 2026-12-30 19:09 | Owner request (2026-12-30): setup help for each SnapTrade broker, behind "Broker setup notes (SnapTrade)" (off, admins only). Done when badges, "Before you connect", "Having trouble?", the fallback and "May have problems" show for admins, with tests of the link rule; members see it only after the owner turns it on | — |
 | BROK-02 | done | P1 | Claude | — | 2026-12-29 22:42 | Owner request (2026-12-29): a better flow to add a broker, on top of Brokers, and a path to choose one with exact steps to open an account (Fidelity and others) and link it. Done when a member can search or be guided to a broker, sees what to prepare, how to open it, how to link it and how to end the access, with sources and the date checked; at 360 px, with tests | — |
 | QBO-01 | done | P1 | Claude | — | 2026-12-29 20:44 | Owner request (2026-12-29): the owner's own QuickBooks by text and picture message on the existing Vonage number: receipt photo, free text reading on the server, a one-time code before each save, commands, a Pending receipts page. Done when the five test cases pass (good photo, blurry photo, duplicate, wrong sender, expired code) and real QuickBooks stays off until the owner turns it on | — |
 | BOOKS-01 | done | P1 | Claude | — | 2026-12-29 20:23 | Owner request (2026-12-29): the owner-only Business Books page. Done when monthly Stripe sales, refunds, fees and payouts, expenses with receipts, owner contributions, profit and loss and the QuickBooks CSV work, totals match Stripe, and the server refuses everyone else | — |
@@ -426,6 +427,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-30 18:41 UTC | E-12 done | PRO-12: E-08 |
 
 ## Hand-offs
+
+### 2026-12-30 19:09 UTC · Claude · BROK-03 · done
+- **Last SHA:** see `git log` (the BROK-03 commit on main).
+- **Changed:** src/ext/snap-broker-notes.js (one entry per broker), src/ext/brokerguide.js, src/ext/snaptrade.js (is_degraded and url, list kept one hour), public/pages/addbroker.js, the switch in src/admin/brokertools.js.
+- **Checks:** npm test, clean-check, the finder and four broker pages at 320, 390 and 1280 px and dark. Tried against the stand-in for SnapTrade, not the live service.
+- **Blockers:** SnapTrade publishes no slug list, so some slugs in the file are unconfirmed; the name match covers them, and "Check the keys" in Admin → Brokerage accounts names every note that matches no broker.
+- **Next action:** with the keys saved, run "Check the keys" and correct any slug it names. PRO-12 goes on with E-08.
 
 ### 2026-12-30 18:41 UTC · Claude · PRO-12 · active
 - **Last SHA:** see `git log` (the E-12 commit on main).

@@ -8,6 +8,8 @@ import { isPaid } from '../trading/fees.js';
 import { snapFor, brokers as snapBrokers } from './snaptrade.js';
 import { akoyaFor, providers } from '../wealth/akoya.js';
 import { hub, CAN } from './brokerhub.js';
+import { setupFor } from './snap-broker-notes.js';
+import { toolFor } from '../admin/brokertools.js';
 
 const bad = (m, status = 400) => Object.assign(new Error(m), { status });
 export const CHECKED = '2026-12-29', STALE_DAYS = 120;
@@ -27,7 +29,7 @@ export const FIRMS = [
     steps: ['Choose Open an account and pick the type: individual, joint or IRA.', 'Enter your personal, job and money details.', 'Create your sign-in.', 'Add money. It has to clear before your first order.'], notes: ['People in some other countries can apply with a passport.'], src: [['Minimum to open', 'https://help.en-us.firstrade.com/article/69-how-much-money-do-i-need-to-open-an-account-with-firstrade'], ['What you can trade', 'https://www.firstrade.com/trading']] },
   { id: 'ibkr', name: 'Interactive Brokers', site: 'interactivebrokers.com', open: 'https://www.interactivebrokers.com/', offers: 'socfi', min: '$0 ($2,000 for margin)', match: /interactive|ibkr/i, need: [PHOTO, ID + ' or tax ID', 'Your income, net worth and trading experience', JOB, BANK],
     steps: ['Choose Open account, then Individual.', 'Pick IBKR Lite or IBKR Pro. Read the price page first: the two charge differently.', 'Choose a cash account if you don\'t plan to borrow.', 'Enter your details, income and experience, and send a photo of your ID.', 'Add money by bank transfer or wire once it is approved.'],
-    link: ['If it asks for a Flex token and a query ID: at Interactive Brokers open Performance & Reports, then Flex Queries, then Flex Web Service Configuration. Turn it on and copy the token. A token lasts 6 hours unless you choose longer, up to a year.'], end: 'At Interactive Brokers, turn the Flex Web Service off or make a new token: the old one stops working.', notes: ['A wide choice of markets and countries, with a longer application.'], src: [['Minimums', 'https://www.interactivebrokers.com/en/accounts/required-minimums.php'], ['What you need', 'https://www.interactivebrokers.com/en/general/what-you-need-inv.php'], ['Flex token', 'https://www.ibkrguides.com/clientportal/performanceandstatements/flex-web-service.htm']] },
+    link: ['If it asks for a Flex token and a query ID: at Interactive Brokers open Reporting, then Flex Queries, then Flex Web Service Configuration. Turn it on and copy the token. A token lasts 6 hours unless you choose longer, up to a year.'], end: 'At Interactive Brokers, turn the Flex Web Service off or make a new token: the old one stops working.', notes: ['A wide choice of markets and countries, with a longer application.'], src: [['Minimums', 'https://www.interactivebrokers.com/en/accounts/required-minimums.php'], ['What you need', 'https://www.interactivebrokers.com/en/general/what-you-need-inv.php'], ['Flex token', 'https://www.ibkrguides.com/clientportal/performanceandstatements/flex-web-service.htm']] },
   { id: 'public', name: 'Public', site: 'public.com', open: 'https://public.com/', offers: 'soci', min: 'See its page', match: /^public\b/i, need: [ID, HOME, 'Proof that you are a US citizen, permanent resident or visa holder, if it asks', BANK],
     steps: ['Choose Sign up and enter your email.', 'Enter your name, address, date of birth and Social Security number.', 'If it can\'t confirm them, send a photo of your license or passport.', 'Link your bank and add money.'], notes: ['Its papers give two different minimums, so check before you add money.'], src: [['Who can open one', 'https://help.public.com/en/articles/4374819-who-can-create-an-account'], ['IRA', 'https://public.com/ira']] },
   { id: 'robinhood', name: 'Robinhood', site: 'robinhood.com', open: 'https://robinhood.com/us/en/support/articles/open-an-account/', offers: 'soci', min: 'See its page', match: /^robinhood/i, need: [ID + ' (a tax ID number is not accepted)', HOME, 'An email you can open to read a 6-digit code'],
@@ -44,18 +46,20 @@ export const FIRMS = [
   { id: 'tradier', name: 'Tradier', site: 'tradier.com', open: 'https://tradier.com/', offers: 'soi', min: '$0 ($2,000 for margin)', match: /tradier/i, need: [ID, PHOTO, JOB, BANK],
     steps: ['Choose Open an account and create your sign-in.', 'Pick Individual, Joint or IRA.', 'Enter your personal, job and money details.', 'Add money when it is approved.'],
     link: ['Sign in at web.tradier.com, tap your name at the top right, then API Access.', 'Copy the production token. To test without real money, copy the sandbox token and tick the sandbox box below.', 'Paste it below and tap Connect.'], end: 'At Tradier, open API Access and make a new token: the old one stops working.', notes: ['$50 a year with fewer than 2 trades in the year, and $30 a year for an IRA.'], src: [['Prices', 'https://tradier.com/individuals/pricing'], ['Token', 'https://docs.tradier.com/overview/authentication']] },
-  { id: 'vanguard', name: 'Vanguard', site: 'vanguard.com', open: 'https://investor.vanguard.com/accounts-plans/brokerage-accounts', offers: 'sofi', min: '$0', match: /^vanguard/i, need: [ID, JOB, BANK],
+  { id: 'vanguard', name: 'Vanguard', site: 'vanguard.com', open: 'https://investor.vanguard.com/accounts-plans/brokerage-accounts', offers: 'sofi', min: '$0', match: /^vanguard(?!.*\buk\b)/i, need: [ID, JOB, BANK],
     steps: ['Choose Open an account and create a Vanguard sign-in, or use yours.', 'Pick Brokerage account or an IRA.', 'Enter your personal and job details. It takes 5 to 10 minutes.', 'Choose how to add money. It is usually ready to invest in 3 to 7 days.'], notes: ['Most Vanguard mutual funds need $3,000 to start. Its ETFs need $1.', '$25 a year for each brokerage account, which Vanguard says you may be able to avoid.'], src: [['Brokerage account', 'https://investor.vanguard.com/accounts-plans/brokerage-accounts']] },
   { id: 'webull', name: 'Webull', site: 'webull.com', open: 'https://www.webull.com/', offers: 'soci', min: '$0', match: /^webull/i, need: [ID + ' or ITIN', PHOTO + ', valid for more than a month', HOME],
     steps: ['Get the app or sign up on the website with your phone or email.', 'Choose Open account and pick Individual cash, margin or IRA.', 'Enter your name exactly as it is on your ID.', 'Take photos of the ID itself. Screenshots, scans and digital IDs are not accepted.', 'Link your bank and add money.'], notes: [], src: [['Requirements', 'https://www.webull.com/help/faq/622-Opening-Your-Account'], ['IRA', 'https://www.webull.com/help/faq/11011-Trading-in-an-IRA']] },
 ];
 const DIRECT = new Set(['alpaca', 'schwab', 'tastytrade', 'tradestation', 'tradier']);
 const SNAP_LINK = n => ['Choose below what Brightolio may do, then tap Continue.', 'SnapTrade\'s page opens. It is a separate company that makes the link.', `Sign in to ${n} the way that page asks and approve the access.`, 'You come back here. Balances can take a few minutes to appear.'];
+// With the setup notes on (BROK-03), the third step says what that page wants.
+const snapSteps = (n, auth) => SNAP_LINK(n).map((t, i) => (i === 2 && auth === 'api_key' ? 'Paste there what you made at ' + n + '.' : t));
 const END = n => `At ${n}, look in the security or privacy settings for connected or third-party apps and remove it there too.`;
 
 /** What this member can do with each firm right now: linked, ready, pro (needs a paid plan), busy or soon. */
 export async function guide(user) {
-  const h = await hub(user), on = snapFor(user), paid = isPaid(user); let list = [], down = false;
+  const h = await hub(user), on = snapFor(user), notes = toolFor('brokerNotes', user), paid = isPaid(user); let list = [], down = false;
   if (on) try { list = await snapBrokers(); } catch { down = true; }
   const linked = on ? (await all('SELECT DISTINCT broker FROM snap_conns WHERE user_id = ? AND confirmed = 1', user.id)).map(r => r.broker) : [], worth = akoyaFor(user) ? providers().map(p => p.name) : [], waits = new Set((await all('SELECT broker FROM broker_waits WHERE user_id = ? AND told_at IS NULL', user.id)).map(r => r.broker));
   const firms = FIRMS.map(({ match, ...f }) => {
@@ -64,10 +68,10 @@ export async function guide(user) {
       const b = h.brokers.find(x => x.id === f.id), c = CAN[f.id];
       return { ...out, link: f.link || [], how: f.id === 'alpaca' ? 'alpaca' : 'direct', state: { connected: 'linked', action: 'again', ready: 'ready', soon: 'soon' }[b.status], can: c.stocks, works: c, connect: { kind: b.kind, fields: b.fields, about: b.about } };
     }
-    const s = list.find(b => match.test(b.name)), mine = linked.some(n => match.test(n));
-    return { ...out, how: 'snap', link: [...SNAP_LINK(f.name).slice(0, f.signin ? 2 : 3), ...(f.link || []), SNAP_LINK(f.name)[3]], state: mine ? 'linked' : !s ? (down ? 'busy' : 'soon') : paid ? 'ready' : 'pro', can: s ? (s.trade ? 'trade' : 'view') : null, slug: s?.slug || null };
+    const s = list.find(b => match.test(b.name)), mine = linked.some(n => match.test(n)), setup = notes && s ? setupFor(s, STALE_DAYS, now()) : null, steps = snapSteps(f.name, setup?.auth);
+    return { ...out, how: 'snap', link: [...steps.slice(0, f.signin ? 2 : 3), ...(setup?.steps.length ? [] : f.link || []), steps[3]], ...(setup && { setup }), state: mine ? 'linked' : !s ? (down ? 'busy' : 'soon') : paid ? 'ready' : 'pro', can: s ? (s.trade ? 'trade' : 'view') : null, slug: s?.slug || null };
   });
-  const more = list.filter(b => !FIRMS.some(f => f.match.test(b.name))).map(b => ({ slug: b.slug, name: b.name, can: b.trade ? 'trade' : 'view', state: linked.includes(b.name) ? 'linked' : paid ? 'ready' : 'pro' }));
+  const more = list.filter(b => !FIRMS.some(f => f.match.test(b.name))).map(b => ({ slug: b.slug, name: b.name, can: b.trade ? 'trade' : 'view', state: linked.includes(b.name) ? 'linked' : paid ? 'ready' : 'pro', ...(notes && (setup => ({ setup, link: snapSteps(b.name, setup.auth) }))(setupFor(b, STALE_DAYS, now()))) }));
   return { firms, more, moreLink: SNAP_LINK('your broker'), checked: CHECKED, old: now() - Date.parse(CHECKED) > STALE_DAYS * 864e5 };
 }
 /** Tells each member who asked, once, when the broker they wait for can be linked. */
