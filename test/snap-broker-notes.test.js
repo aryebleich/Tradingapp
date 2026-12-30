@@ -30,8 +30,9 @@ test('matching: the slug first, then the name; look-alikes stay out', () => {
   assert.ok(!unmatched([{ slug: 'KRAKEN', name: 'Kraken' }]).includes('Kraken')); assert.ok(unmatched([]).includes('XTB'));
   const s = setupFor({ slug: 'KRAKEN', name: 'Kraken', trade: false }, 120, Date.parse('2027-12-30')); assert.equal(s.old, true); assert.deepEqual(s.trade, []); assert.equal(setupFor({ slug: 'KRAKEN', name: 'Kraken', trade: true }, 120, Date.parse('2027-01-10')).old, false);
 });
-test('the switch starts off: admins see the notes, members see none of it', async () => {
-  assert.equal(toolOn('brokerNotes'), false); const g = await get(jane); assert.ok(g.more.some(b => b.name === 'Kraken'));
+test('on for members since the owner approved it; with the switch off only admins see the notes', async () => {
+  assert.equal(toolOn('brokerNotes'), true); assert.equal(toolOn('oneScreen'), false); assert.ok((await get(jane)).more.find(b => b.name === 'Kraken').setup);
+  assert.equal((await admin('/admin/broker-tools/brokerNotes', { on: false }, 'PUT')).status, 200); assert.equal(toolOn('brokerNotes'), false); const g = await get(jane); assert.ok(g.more.some(b => b.name === 'Kraken'));
   assert.doesNotMatch(JSON.stringify(g), /"setup"|May have|degraded/); assert.ok(!(await jane('/snaptrade')).body.brokers?.some(b => 'degraded' in b || 'url' in b));
   assert.ok((await get(admin)).more.find(b => b.name === 'Kraken').setup); assert.match(JSON.stringify(g.firms.find(f => f.id === 'ibkr').link), /open Reporting, then Flex Queries/); assert.equal(g.firms.find(f => f.id === 'vanguard').slug, 'VANGUARD');
 });

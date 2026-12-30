@@ -4,6 +4,10 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## Claude: BROK-03: the SnapTrade setup notes are on for members
+
+- The owner approved it. Members who can link SnapTrade brokers see the steps and the links; the Admin switch "Broker setup notes (SnapTrade)" turns them off. SnapTrade's own switch is unchanged.
+
 ## Claude: BROK-03: setup help for SnapTrade brokers, behind a switch that is off
 
 - Admins see on each SnapTrade broker how it connects ("Needs an API key", "Broker sign-in"), a "Before you connect" box with the steps and a safety line, "Having trouble?" with links, and "May have problems" when SnapTrade reports it. Members see none of it until "Broker setup notes (SnapTrade)" is on in Admin → Brokerage accounts.

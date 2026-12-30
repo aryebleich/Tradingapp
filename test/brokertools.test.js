@@ -22,7 +22,7 @@ const sw = (id, on = true) => admin('/admin/broker-tools/' + id, { on }, 'PUT');
 const A = await linkFor(jane, uid(J));
 
 test('every tool starts off: hidden from members, open to admins, changed only by admins', async () => {
-  const t = (await admin('/admin/broker-tools')).body; assert.ok(t.tools.length >= 5); assert.ok(t.tools.every(x => x.on === false));
+  const t = (await admin('/admin/broker-tools')).body; assert.ok(t.tools.length >= 5); assert.deepEqual(t.tools.filter(x => x.on).map(x => x.id), ['brokerNotes'], 'only what the owner approved is on'); // BROK-03
   assert.equal((await jane('/broker-tools/all')).status, 403); assert.equal((await jane('/broker-tools/cash')).status, 403);
   assert.deepEqual((await jane('/auth/me')).body.user.hide.filter(x => ['allbrokers', 'brightcash'].includes(x)), ['allbrokers', 'brightcash']);
   assert.equal((await admin('/broker-tools/all')).status, 200); assert.ok(!(await admin('/auth/me')).body.user.hide.includes('allbrokers'));

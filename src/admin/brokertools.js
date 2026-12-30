@@ -7,7 +7,7 @@ import { audit } from '../core/db.js';
 const bad = (m, status = 400) => Object.assign(new Error(m), { status }), KEY = 'broker_tools';
 // page: the member page that disappears while every tool on it is off.
 export const TOOLS = {
-  brokerNotes: { name: 'Broker setup notes (SnapTrade)', open: '#/brokers', what: 'Under "Add a broker": how each SnapTrade broker connects, what to do there first (an API key, a setting or a sign-in), links to its own guide, and "May have problems" when SnapTrade says so. Brightolio never asks for a broker\'s key here.' },
+  brokerNotes: { live: true, name: 'Broker setup notes (SnapTrade)', open: '#/brokers', what: 'Under "Add a broker": how each SnapTrade broker connects, what to do there first (an API key, a setting or a sign-in), links to its own guide, and "May have problems" when SnapTrade says so. Brightolio never asks for a broker\'s key here.' },
   oneScreen: { name: 'Every broker on one screen', page: 'allbrokers', what: 'All linked accounts with one total. Free members see one broker, Pro sees all of them.' },
   crypto: { name: 'Stocks and crypto together', page: 'allbrokers', what: 'Splits the total into stocks, crypto and cash, and sets one move alert on everything a member holds.' },
   calendar: { name: 'Dividend and earnings calendar', page: 'allbrokers', what: 'The next 30 days for everything a member holds, at every broker.' },
@@ -26,7 +26,8 @@ export const TOOLS = {
   leaderboard: { name: 'Verified results', open: '#/traders', what: 'Members who join show percentages from all their real accounts together, with deposits taken out, three days late, under their alias. Needs 20 trading days before anyone appears.' },
 };
 const stored = () => { const v = siteGet(KEY, {}); return v && typeof v === 'object' ? v : {}; };
-export const toolOn = id => Object.hasOwn(TOOLS, id) && stored()[id] === true;
+// live: the owner approved it for members (BROK-03, 2026-12-30), so it is on until the switch here is turned off.
+export const toolOn = id => Object.hasOwn(TOOLS, id) && (stored()[id] ?? TOOLS[id].live) === true;
 export const toolFor = (id, user) => toolOn(id) || user?.role === 'admin';
 export const needTool = (id, user) => { if (!toolFor(id, user)) throw bad('This is not available yet.', 403); };
 /** Pages left out of the menu for this member (src/core/auth.js adds them to the sections that are off). */

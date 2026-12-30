@@ -472,7 +472,7 @@
         "suggested": "Claude",
         "claimedBy": null,
         "updated": "2026-12-30 19:09",
-        "task": "Owner request (2026-12-30): setup help for each SnapTrade broker, behind \"Broker setup notes (SnapTrade)\" (off, admins only). Done when badges, \"Before you connect\", \"Having trouble?\", the fallback and \"May have problems\" show for admins, with tests of the link rule; members see it only after the owner turns it on"
+        "task": "Owner request (2026-12-30): setup help for each SnapTrade broker, behind \"Broker setup notes (SnapTrade)\" (off, admins only). Done when badges, \"Before you connect\", \"Having trouble?\", the fallback and \"May have problems\" show for admins, with tests of the link rule; the owner approved it for members on 2026-12-30"
       },
       {
         "id": "BROK-02",
@@ -3106,6 +3106,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-30 19:19 UTC",
+      "assistant": "Claude",
+      "task": "BROK-03",
+      "state": "done",
+      "last_sha": "see git log (the commit that turns the notes on).",
+      "changed": "the owner approved the setup notes for members, so \"Broker setup notes (SnapTrade)\" is on unless it is turned off in Admin (live in src/admin/brokertools.js). SnapTrade's own switch is unchanged.",
+      "checks": "npm test, clean-check.",
+      "blockers": "none.",
+      "next_action": "PRO-12, E-08. With the SnapTrade keys saved, \"Check the keys\" names any note that matches no broker."
+    },
+    {
       "at": "2026-12-30 19:09 UTC",
       "assistant": "Claude",
       "task": "BROK-03",
@@ -3203,18 +3214,6 @@
       "checks": "see the run",
       "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
       "next_action": "Claude or Grok: take MOBILE-37 from ai/task-mobile-37"
-    },
-    {
-      "at": "2026-12-30 02:06 UTC",
-      "assistant": "Claude",
-      "task": "BOOKS-05",
-      "state": "done",
-      "last_sha": "see git log (the BOOKS-05 commit on main).",
-      "changed": "Investments → Checks & files (src/business/invest-records.js, public/pages/bizchecks.js), own fields and documents on transactions, a 12-month look ahead on Budget.",
-      "checks": "npm test, clean-check, the page at 320, 390 and 1280 px and dark. Not tried: a real broker's 1099-B file.",
-      "choices_made": "no public link to the books; approval covers investment entries.",
-      "blockers": "reading PDF statements, short interest and prices of foreign securities need a data provider (OWN-06). Open futures contracts are kept as results only.",
-      "next_action": "WS-02: start with the member's open orders and average entry price as lines on the Workspace charts (public/ws-charts.js), showing only, nothing sent from a chart."
     }
   ]
 }
