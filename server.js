@@ -1806,7 +1806,7 @@ api.get('/admin/summary', U, auth.requireAdmin, async (req, res) => res.json({
   depositFee: { ...PAY.feeTerms(), collected: (await one("SELECT COALESCE(SUM(amount), 0) n FROM ledger WHERE kind = 'deposit_fee' AND status = 'collected' AND COALESCE(livemode, 1) = 1")).n },
 }));
 api.get('/admin/messages', U, auth.requireAdmin, async (req, res) => res.json(await all('SELECT * FROM messages ORDER BY id DESC LIMIT 100')));
-api.post('/admin/messages/:id', U, auth.requireAdmin, async (req, res) => { await run("UPDATE messages SET status = 'closed' WHERE id = ?", +req.params.id); res.json({ ok: true }); });
+api.post('/admin/messages/:id', U, auth.requireAdmin, async (req, res) => { await run('UPDATE messages SET status = ? WHERE id = ?', req.body?.open === true ? 'open' : 'closed', +req.params.id); res.json({ ok: true }); }); // { open: true } puts it back
 api.post('/admin/assess-fees', U, auth.requireAdmin, wrap(async (req, res) => res.json(await assessAllFees())));
 // Which services are set up in the environment (names only, never the values).
 api.get('/admin/setup', U, auth.requireAdmin, async (req, res) => {

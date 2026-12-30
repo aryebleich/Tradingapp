@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-30 · Claude · Support inbox: finished messages stay readable
+
+- Admin → Support inbox: a message marked Done moves to a "Done" list under the open ones, with its full text and an "Open again" button. Before, it disappeared from the page (it was always kept in the database).
+- `POST /api/admin/messages/:id` takes `{ open: true }` to put a message back; without it, it closes the message as before, so the Android app is unchanged. Test: test/admin.test.js. Rollback: revert the commit.
+- On a phone the text of a message was cut off at the right edge of the table. Each message is now stacked: subject, sender, then the whole text.
+
 ## 2026-12-30 · Claude · PRO-11, part 5: range bars, compare, and any date (CH-09, CH-10)
 
 - **Compare** lays up to four lines over the chart: other symbols, or the same symbol 1, 2, 3, 5 or 10 years earlier. Each starts level with the chart at the first bar on screen, so it shows the percent change since then; the price scale switches to percent and back by itself. Every line has its own dash and its name. A comparison never uses a later price than the bar it stands on.
