@@ -15,10 +15,10 @@
     {
       "name": "Codex",
       "task": "MOBILE-28",
-      "state": "active",
-      "updated": "2026-12-30 00:40",
-      "lastSha": "3cd5e19",
-      "next": "Working on MOBILE-28 in GitHub Actions (run 52647838482).",
+      "state": "ready",
+      "updated": "2026-12-30 00:41",
+      "lastSha": "33515e1e",
+      "next": "Claude or Grok: take MOBILE-28 from ai/task-mobile-28",
       "reset": null
     },
     {
@@ -41,19 +41,19 @@
         "claimedBy": "Claude",
         "updated": "2026-12-29 21:47",
         "task": "Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, \"Choose what this shows\" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native."
-      },
-      {
-        "id": "MOBILE-28",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Codex",
-        "updated": "2026-12-30 00:40",
-        "task": "Owner request (\"Inspect app.brightolio.com, take all features that still don't exist and turn them on in the Android app\"). Every section of the website's menu (NAV and HUBS in public/app.js) is listed in the app's All features catalog, grouped as on the website, opening the app's own screen when it has one and the website page inside the app otherwise; sections switched off in Admin (user.hide) stay hidden; a test fails when the website gains a section the app does not list. Then native screens for the most used missing pages, one per push (AI assistant, calendar and earnings, dividends). Done when the remaining most-used pages (Tax autopilot, Portfolios) open natively; catalog, AI assistant, calendar, dividends, taxes and bots are done."
       }
     ],
     "paused": [],
     "ready": [
+      {
+        "id": "MOBILE-28",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-30 00:41",
+        "task": "Owner request (\"Inspect app.brightolio.com, take all features that still don't exist and turn them on in the Android app\"). Every section of the website's menu (NAV and HUBS in public/app.js) is listed in the app's All features catalog, grouped as on the website, opening the app's own screen when it has one and the website page inside the app otherwise; sections switched off in Admin (user.hide) stay hidden; a test fails when the website gains a section the app does not list. Then native screens for the most used missing pages, one per push (AI assistant, calendar and earnings, dividends). Done when the remaining most-used pages (Tax autopilot, Portfolios) open natively; catalog, AI assistant, calendar, dividends, taxes and bots are done."
+      },
       {
         "id": "MOBILE-34",
         "state": "ready",
@@ -3030,6 +3030,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-30 00:41 UTC",
+      "assistant": "Codex",
+      "task": "MOBILE-28",
+      "state": "ready",
+      "last_sha": "33515e1e",
+      "changed": "see the commits",
+      "checks": "see the run",
+      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
+      "next_action": "Claude or Grok: take MOBILE-28 from ai/task-mobile-28"
+    },
+    {
       "at": "2026-12-30 00:05 UTC",
       "assistant": "Claude",
       "task": "PRO-11",
@@ -3128,17 +3139,6 @@
       "checks": "npm test, clean-check, npm audit, the browser and phone suites, and the pages at 320, 390 and 1280 px.",
       "blockers": "none. Android session: /api/posstrategy prefs gained sort, pnl and start.",
       "next_action": "PAY-05: Stripe's embedded checkout inside Plans & billing."
-    },
-    {
-      "at": "2026-12-29 18:54 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-37",
-      "state": "active (POS-07 app part)",
-      "last_sha": "see git log (the Android 4.41 commit on main).",
-      "changed": "Android 4.41: Repo.kt Held and WatchHeld on Home and Activity, for GET /api/positions/held (the server part is the security inspection session's, branch claude/sharp-maxwell-c5vz64).",
-      "checks": "Android unit tests (HeldTest), 80 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
-      "blockers": "none; the app waits for the server address and changes nothing until it is live.",
-      "next_action": "when /api/positions/held is on main, check a close on the paper account in the app; then the Workspace (WS-01) as a native screen."
     }
   ]
 }
