@@ -27,7 +27,7 @@ const MUST = new Set(['RLZ', 'DIV']); // in real books these exist already, unde
 export const settingsOf = async u => ({ mode: 'off', ref: '', start: '', limit: 1000, ...(await getSetting(u, KEY, {})) });
 
 // ---------- pure ----------
-const kindOf = k => ({ dividend: 'DIV', capgain: 'DIV', interest: 'INT', fee: 'FEE', margin: 'FEE', tax: 'FEE' })[k];
+const kindOf = k => ({ dividend: 'DIV', capgain: 'DIV', interest: 'INT', lending: 'INT', fee: 'FEE', margin: 'FEE', tax: 'FEE' })[k];
 /** Cents for each day and kind, from the books of one account. */
 export function dayTotals(s, account, start, until) {
   const m = {}, add = (day, kind, v) => { if (kind && day >= start && day <= until) m[`${day} ${kind}`] = (m[`${day} ${kind}`] || 0) + C(v); };

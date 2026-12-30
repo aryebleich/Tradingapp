@@ -19,10 +19,10 @@ export const TYPES = {
   buy: { name: 'Buy', need: ['symbol', 'qty', 'price'] }, sell: { name: 'Sell', need: ['symbol', 'qty', 'price'] }, short: { name: 'Sell short, or sell to open', need: ['symbol', 'qty', 'price'] }, cover: { name: 'Buy to cover, or to close', need: ['symbol', 'qty', 'price'] },
   expire: { name: 'Option expired', need: ['symbol', 'qty'] }, exercise: { name: 'Option exercised or assigned', need: ['symbol', 'qty'] }, futures: { name: 'Futures result', need: ['amount'] },
   deposit: { name: 'Deposit', need: ['amount'] }, withdraw: { name: 'Withdrawal', need: ['amount'] }, move: { name: 'Transfer to another of my accounts', need: ['to'] }, sharesin: { name: 'Shares moved in', need: ['symbol', 'qty', 'amount'] }, sharesout: { name: 'Shares moved out', need: ['symbol', 'qty'] },
-  dividend: { name: 'Dividend', need: ['symbol', 'amount'] }, drip: { name: 'Dividend reinvested', need: ['symbol', 'qty', 'amount'] }, capgain: { name: 'Capital gain paid by a fund', need: ['symbol', 'amount'] }, roc: { name: 'Return of capital', need: ['symbol', 'amount'] }, interest: { name: 'Interest', need: ['amount'] }, margin: { name: 'Margin interest paid', need: ['amount'] }, fee: { name: 'Fee', need: ['amount'] }, tax: { name: 'Tax withheld', need: ['amount'] },
+  dividend: { name: 'Dividend', need: ['symbol', 'amount'] }, drip: { name: 'Dividend reinvested', need: ['symbol', 'qty', 'amount'] }, capgain: { name: 'Capital gain paid by a fund', need: ['symbol', 'amount'] }, roc: { name: 'Return of capital', need: ['symbol', 'amount'] }, interest: { name: 'Interest', need: ['amount'] }, lending: { name: 'Paid for lending my shares', need: ['amount'] }, margin: { name: 'Margin interest paid', need: ['amount'] }, fee: { name: 'Fee', need: ['amount'] }, tax: { name: 'Tax withheld', need: ['amount'] },
   split: { name: 'Split or reverse split', need: ['symbol', 'ratio'] }, merger: { name: 'Merger or new symbol', need: ['symbol'] }, spinoff: { name: 'Spin-off or rights received', need: ['symbol', 'to', 'ratio'] }, convert: { name: 'Rights or warrants used', need: ['symbol', 'to', 'ratio'] },
 };
-const PLUS = new Set(['deposit', 'dividend', 'capgain', 'roc', 'interest', 'sell', 'short']), MINUS = new Set(['withdraw', 'margin', 'fee', 'tax', 'buy', 'cover', 'convert']);
+const PLUS = new Set(['deposit', 'dividend', 'capgain', 'roc', 'interest', 'lending', 'sell', 'short']), MINUS = new Set(['withdraw', 'margin', 'fee', 'tax', 'buy', 'cover', 'convert']);
 /** The cash a transaction moves in its account, in the account's currency. What the person typed wins over quantity × price. */
 export function cashOf(e) {
   if (['drip', 'split', 'spinoff', 'sharesin', 'sharesout', 'expire', 'merger', 'move'].includes(e.type)) return e.type === 'move' ? -(e.amount || 0) : ['split', 'merger'].includes(e.type) ? e.amount || 0 : -(e.fee || 0);
@@ -92,7 +92,7 @@ export function replay(events, accounts, { until = '9999-12-31', onDay = null } 
     else if (e.type === 'drip') { put(e, 'dividend', e.amount, { qualified: e.qualified !== false }); add(acct, s, make(e, e.qty, usd(e, e.amount))); }
     else if (e.type === 'capgain') put(e, 'capgain', cash);
     else if (e.type === 'roc') { const l = lots(acct, s), q = sum(l, 'qty'), v = usd(e, cash); if (!q) problem(e, `The books hold no ${s} on this day.`); let over = 0; for (const x of l) { const p = v * x.qty / q; const k = Math.min(p, x.basis); x.basis -= k; over += p - k; } if (over > 0.005) realized.push({ id: e.id, account: e.account, symbol: s, qty: 0, acquired: l[0]?.held || e.day, sold: e.day, proceeds: over, cost: 0, gain: over, disallowed: 0, washQty: 0, long: l[0] ? longTerm(l[0].held, e.day) : false, short: false, taxable: !acct.retirement, unknown: false }); put(e, 'roc', cash); }
-    else if (['interest', 'margin', 'fee', 'tax'].includes(e.type)) put(e, e.type, cash);
+    else if (['interest', 'lending', 'margin', 'fee', 'tax'].includes(e.type)) put(e, e.type, cash);
     else if (e.type === 'split') {
       const l = lots(acct, s), k = e.ratio; if (!l.length && !acct.short[s]) problem(e, `The books hold no ${s} on this day.`); for (const x of l) x.qty *= k; for (const x of acct.short[s] || []) x.qty *= k;
       const q = sum(l, 'qty'), part = q - Math.floor(q + 1e-6); if (e.amount && part > 1e-6) sold(e, acct, s, part, usd(e, e.amount), { noWash: true }); // cash for the part of a share that was left
@@ -126,12 +126,12 @@ const inside = (d, from, to) => d >= from && d <= to, total = (l, k = 'amount') 
 export function period(state, from, to, { taxable = false } = {}) {
   const R = state.realized.filter(r => inside(r.sold, from, to) && (!taxable || r.taxable)), I = state.income.filter(i => inside(i.day, from, to) && (!taxable || i.taxable)), of = k => total(I.filter(i => i.kind === k)), fut = total(R.filter(r => r.futures), 'net');
   const st = total(R.filter(r => !r.long && !r.futures), 'net'), lt = total(R.filter(r => r.long), 'net');
-  return { shortTerm: r2(st + fut * 0.4), longTerm: r2(lt + fut * 0.6), futures: fut, realized: r2(st + lt + fut), washSales: total(R, 'disallowed'), sales: R.length, unknown: R.filter(r => r.unknown).length, dividends: of('dividend'), qualified: total(I.filter(i => i.kind === 'dividend' && i.qualified)), capgain: of('capgain'), returnOfCapital: of('roc'), interest: of('interest'), marginInterest: r2(-of('margin')), fees: r2(-of('fee')), taxWithheld: r2(-of('tax')) };
+  return { shortTerm: r2(st + fut * 0.4), longTerm: r2(lt + fut * 0.6), futures: fut, realized: r2(st + lt + fut), washSales: total(R, 'disallowed'), sales: R.length, unknown: R.filter(r => r.unknown).length, dividends: of('dividend'), qualified: total(I.filter(i => i.kind === 'dividend' && i.qualified)), capgain: of('capgain'), returnOfCapital: of('roc'), interest: of('interest'), lending: of('lending'), marginInterest: r2(-of('margin')), fees: r2(-of('fee')), taxWithheld: r2(-of('tax')) };
 }
 /** Money that came in and went out of the accounts, by kind; transfers between them add up to nothing. */
 export function cashFlow(flows, from, to) {
   const g = { deposits: 0, withdrawals: 0, bought: 0, sold: 0, income: 0, costs: 0, other: 0 }; for (const e of flows) { if (!inside(e.day, from, to)) continue; const c = e.usd;
-    g[e.type === 'deposit' ? 'deposits' : e.type === 'withdraw' ? 'withdrawals' : ['buy', 'cover', 'convert'].includes(e.type) ? 'bought' : ['sell', 'short'].includes(e.type) ? 'sold' : ['dividend', 'capgain', 'roc', 'interest'].includes(e.type) ? 'income' : ['fee', 'margin', 'tax'].includes(e.type) ? 'costs' : 'other'] += c; }
+    g[e.type === 'deposit' ? 'deposits' : e.type === 'withdraw' ? 'withdrawals' : ['buy', 'cover', 'convert'].includes(e.type) ? 'bought' : ['sell', 'short'].includes(e.type) ? 'sold' : ['dividend', 'capgain', 'roc', 'interest', 'lending'].includes(e.type) ? 'income' : ['fee', 'margin', 'tax'].includes(e.type) ? 'costs' : 'other'] += c; }
   for (const k in g) g[k] = r2(g[k]); g.change = r2(Object.values(g).reduce((a, b) => a + b, 0)); return g;
 }
 /** The boxes of the broker's 1099 forms next to the same figures here. typed: { proceeds, basis, wash, dividends, … } */

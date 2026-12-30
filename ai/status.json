@@ -41,15 +41,6 @@
         "claimedBy": "Claude",
         "updated": "2026-12-29 21:47",
         "task": "Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, \"Choose what this shows\" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native."
-      },
-      {
-        "id": "BOOKS-05",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": "2026-12-30 02:00",
-        "task": "Owner request (2026-12-30): their full brokerage bookkeeping list, compared line by line with what is live, and the gaps built: documents on transactions, approval, settlement and confirmation checks, account comparison, missing cost, holding-period view, corporate action help, sharing and record keeping. Done when every line is live, or named with what it waits for."
       }
     ],
     "paused": [],
@@ -402,6 +393,15 @@
       }
     ],
     "done": [
+      {
+        "id": "BOOKS-05",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-30 02:06",
+        "task": "Owner request (2026-12-30): their full brokerage bookkeeping list, compared line by line with what is live, and the gaps built: documents on transactions, approval, settlement and confirmation checks, account comparison, missing cost, holding-period view, corporate action help, sharing and record keeping. Done when every line is live, or named with what it waits for."
+      },
       {
         "id": "BOOKS-02",
         "state": "done",
@@ -3075,6 +3075,18 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-30 02:06 UTC",
+      "assistant": "Claude",
+      "task": "BOOKS-05",
+      "state": "done",
+      "last_sha": "see git log (the BOOKS-05 commit on main).",
+      "changed": "Investments → Checks & files (src/business/invest-records.js, public/pages/bizchecks.js), own fields and documents on transactions, a 12-month look ahead on Budget.",
+      "checks": "npm test, clean-check, the page at 320, 390 and 1280 px and dark. Not tried: a real broker's 1099-B file.",
+      "choices_made": "no public link to the books; approval covers investment entries.",
+      "blockers": "reading PDF statements, short interest and prices of foreign securities need a data provider (OWN-06). Open futures contracts are kept as results only.",
+      "next_action": "WS-02: start with the member's open orders and average entry price as lines on the Workspace charts (public/ws-charts.js), showing only, nothing sent from a chart."
+    },
+    {
       "at": "2026-12-30 02:00 UTC",
       "assistant": "Claude",
       "task": "QBO-02",
@@ -3175,17 +3187,6 @@
       "checks": "npm test, clean-check, npm audit, the browser and phone suites, and the pages at 320, 360 and 1280 px.",
       "blockers": "none.",
       "next_action": "PRO-11: compare C-03 to C-05 in docs/PRO_SPEC.md with public/chart.js and public/chart-core.js, then build what is missing."
-    },
-    {
-      "at": "2026-12-29 19:12 UTC",
-      "assistant": "Claude",
-      "task": "PAY-05, PAY-06",
-      "state": "done",
-      "last_sha": "see git log (the PAY-05 commit on main).",
-      "changed": "src/billing/onpage.js (Stripe's form in the page, and what the browser may load), src/billing/manage.js (/api/billing/manage), public/payform.js, public/paylink.js, public/pages/billing.js, public/cancelplan.js; the checkout, credits and deposit routes answer { embed } when asked with onPage: true, and { url } as before otherwise.",
-      "checks": "npm test, clean-check, npm audit, the browser and phone suites, and the billing pages at 320, 390 and 1280 px with a stand-in for Stripe. Not tried with Stripe itself.",
-      "blockers": "the form needs STRIPE_PUBLISHABLE_KEY in Admin → Keys (owner). Until then Stripe's page opens as before; card changes too. Switch, cancel, keep and invoices work without it.",
-      "next_action": "LINK-01."
     }
   ]
 }

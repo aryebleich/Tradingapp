@@ -20,7 +20,6 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
 | MOBILE-37 | Claude | active | main | 2026-12-29 21:47 UTC | read LINK-01 (Charts, Options, Trade and Positions lead to each other) and PAY-05/06 (billing inside Brightolio) on main and bring what the app lacks; then the remaining chart types (compare, ratio, volume profile). |
-| BOOKS-05 | Claude | active | main | 2026-12-30 02:00 | — |
 | MOBILE-28 | Codex | ready | ai/task-mobile-28 | 2026-12-30 00:41 UTC | Claude or Grok: take MOBILE-28 from ai/task-mobile-28 |
 | FREEZE-03 | Claude | blocked | main | 2026-12-28 13:46 UTC | Owner: copy the "Fix first" line from Admin → Hosting → Last 7 days into Admin → AI team → Ask AI. |
 | TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 UTC | Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green |
@@ -59,7 +58,6 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
 | MOBILE-37 | active | P1 | Claude | Claude | 2026-12-29 21:47 | Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, "Choose what this shows" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native. |
-| BOOKS-05 | active | P1 | Claude | — | 2026-12-30 02:00 | Owner request (2026-12-30): their full brokerage bookkeeping list, compared line by line with what is live, and the gaps built: documents on transactions, approval, settlement and confirmation checks, account comparison, missing cost, holding-period view, corporate action help, sharing and record keeping. Done when every line is live, or named with what it waits for. |
 | MOBILE-28 | ready | P1 | Claude | — | 2026-12-30 00:41 | Owner request ("Inspect app.brightolio.com, take all features that still don't exist and turn them on in the Android app"). Every section of the website's menu (NAV and HUBS in public/app.js) is listed in the app's All features catalog, grouped as on the website, opening the app's own screen when it has one and the website page inside the app otherwise; sections switched off in Admin (user.hide) stay hidden; a test fails when the website gains a section the app does not list. Then native screens for the most used missing pages, one per push (AI assistant, calendar and earnings, dividends). Done when the remaining most-used pages (Tax autopilot, Portfolios) open natively; catalog, AI assistant, calendar, dividends, taxes and bots are done. |
 | MOBILE-34 | ready | P2 | Claude |  | 2026-12-24 22:17 | Positions round two in the app: Close all (with the website's confirmation), Close later (the website's scheduled close) and add cash evenly / trim all / equalize (POST /api/equalize/spread/preview and run, password step). Rank 7. Done when all three work on the paper account with confirmations. |
 | MOBILE-35 | ready | P2 | Claude |  | 2026-12-24 22:17 | Earnings native in the app: the calendar, expected vs reported, and the call summary. Rank 8. Done when /app#/earnings opens natively. |
@@ -98,6 +96,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| BOOKS-05 | done | P1 | Claude | — | 2026-12-30 02:06 | Owner request (2026-12-30): their full brokerage bookkeeping list, compared line by line with what is live, and the gaps built: documents on transactions, approval, settlement and confirmation checks, account comparison, missing cost, holding-period view, corporate action help, sharing and record keeping. Done when every line is live, or named with what it waits for. |
 | BOOKS-02 | done | P1 | Claude | — | 2026-12-30 01:45 | Owner request (2026-12-30). Brightolio's own bookkeeping, part 1 (core), on Business Books: bank link through Plaid (off until its key and switch are on) and CSV import, business or personal per transaction with payee rules, matching with entered expenses, duplicates, statement check, recurring expenses, tax-year summary, Excel and CSV, receipts, log, accountant access with roles. QuickBooks stays export only. Done when all of it works at 390 and 1280 px with tests. |
 | BOOKS-03 | done | P1 | Claude | — | 2026-12-30 01:45 | Owner request (2026-12-30), part 2 (brokerage accounting), after BOOKS-02: broker accounts with cash and securities, deposits, withdrawals, transfers, fees and statements; trades with commissions, options, shorts, margin interest and currencies; corporate actions; tax lots (FIFO, LIFO, chosen shares), wash sales, 1099 checks, estimated tax; gain, dividend, fee, holdings, balance sheet, cash flow and household reports. Compare with src/wealth/tax.js, books.js and exports.js first. Done when each item works with tests or waits for a named provider. |
 | QBO-02 | done | P1 | Claude | — | 2026-12-30 02:00 | Owner request (2026-12-30): their Alpaca account into their own QuickBooks once a day (realized gains, dividends, interest, fees, today's value), practice mode first, off by default, plus the QuickBooks webhook and one sign-in address for both kinds of connection. Done when it runs against a stand-in for QuickBooks with tests, never adds twice, and the page works at 390 and 1280 px. |
@@ -420,9 +419,17 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-30 02:00 UTC | QBO-02 done (QuickBooks once a day, webhook) | BOOKS-05 |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-30 02:06 UTC | QBO-02 and BOOKS-05 done | WS-02 |
 
 ## Hand-offs
+
+### 2026-12-30 02:06 UTC · Claude · BOOKS-05 · done
+- **Last SHA:** see `git log` (the BOOKS-05 commit on main).
+- **Changed:** Investments → Checks & files (src/business/invest-records.js, public/pages/bizchecks.js), own fields and documents on transactions, a 12-month look ahead on Budget.
+- **Checks:** npm test, clean-check, the page at 320, 390 and 1280 px and dark. Not tried: a real broker's 1099-B file.
+- **Choices made:** no public link to the books; approval covers investment entries.
+- **Blockers:** reading PDF statements, short interest and prices of foreign securities need a data provider (OWN-06). Open futures contracts are kept as results only.
+- **Next action:** WS-02: start with the member's open orders and average entry price as lines on the Workspace charts (public/ws-charts.js), showing only, nothing sent from a chart.
 
 ### 2026-12-30 02:00 UTC · Claude · QBO-02 · done
 - **Last SHA:** see `git log` (the QBO-02 commit on main).

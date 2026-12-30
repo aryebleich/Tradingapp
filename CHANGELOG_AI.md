@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## Claude: BOOKS-05: the owner's full bookkeeping list, the missing parts
+
+- Investments → Checks & files (#/bizinvest?part=records): documents (encrypted, on a transaction or an account), a bookkeeper's entries that wait for the owner's yes, closed years, the owner's own fields, and what Overview shows.
+- A broker's trade confirmations or 1099-B sales next to the books, trade by trade; parts of one trade are added up. The broker's own cost next to the books for linked accounts.
+- Splits, mergers, spin-offs and new names of what is held that the books don't have; a split or a new name is added with one press. The owner gets a notice once.
+- Trades still settling, option positions by name (covered call, spreads, condors), lots that turn long-term within 60 days, bonds coming due, and the accounts side by side with time-weighted results.
+- Income from lending shares is its own kind of transaction. Budget has a 12-month look ahead that the owner can change.
+
 ## Claude: QBO-02: the owner's Alpaca account into QuickBooks once a day, and the QuickBooks webhook
 
 - Investments → QuickBooks (#/bizinvest?part=quickbooks, owner only): connect, pick the Alpaca account and the first day, then Off, Practice (shows the entries, sends nothing) or Send. It starts off.

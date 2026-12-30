@@ -681,7 +681,7 @@ app.use('/api/watchlists', express.json({ limit: '1mb' })); // a list with its n
 app.use('/api/prefs/boards', express.json({ limit: '5mb' })); // the Workspace: any number of boards (WS-03)
 app.use('/api/biz/receipts', express.json({ limit: '4mb' })); // receipt photos
 app.use('/api/biz/owner/expenses', express.json({ limit: '4mb' })); // an expense with its receipt
-app.use(['/api/books/import', '/api/books/rows', '/api/books/invest/import'], express.json({ limit: '4mb' })); // a bank's CSV file, a receipt (BOOKS-02)
+app.use(['/api/books/import', '/api/books/rows', '/api/books/invest/import', '/api/books/invest/records'], express.json({ limit: '4mb' })); // a bank's CSV file, a receipt (BOOKS-02)
 app.use('/api/biz/bank/import', express.json({ limit: '3mb' })); // bank CSV files
 app.use(express.json({ limit: '200kb' }));
 app.use(express.urlencoded({ extended: false, limit: '50kb' }));

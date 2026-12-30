@@ -623,6 +623,9 @@ CREATE TABLE IF NOT EXISTS bk_invchecks (id INTEGER PRIMARY KEY, user_id INTEGER
 CREATE TABLE IF NOT EXISTS bk_1099 (user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, account_id INTEGER NOT NULL, year TEXT NOT NULL, data TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS bk_quotes (user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, symbol TEXT NOT NULL, price REAL NOT NULL, day TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS bk_labels (user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, symbol TEXT NOT NULL, data TEXT NOT NULL); -- BOOKS-04
+-- BOOKS-05: documents of the investments (encrypted)
+CREATE TABLE IF NOT EXISTS bk_files (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, account_id INTEGER, tx_id INTEGER, kind TEXT NOT NULL, name TEXT NOT NULL, day TEXT NOT NULL, data TEXT NOT NULL, created_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS bk_files_user ON bk_files(user_id, day);
 -- QBO-02: the daily QuickBooks runs, one at a time, and what QuickBooks says changed
 CREATE TABLE IF NOT EXISTS qbo_runs (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, at INTEGER NOT NULL, day TEXT NOT NULL, how TEXT NOT NULL, status TEXT NOT NULL, data TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS qbo_lock (user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, until INTEGER NOT NULL);
@@ -1584,6 +1587,8 @@ const MIGRATIONS = [
   'ALTER TABLE scanners ADD COLUMN state TEXT',
   'ALTER TABLE scripts ADD COLUMN spec TEXT', // CH-08: made with the builder (public/builder-core.js)
   'ALTER TABLE scripts ADD COLUMN share_code TEXT',
+  'ALTER TABLE bk_inv ADD COLUMN waits INTEGER NOT NULL DEFAULT 0', // BOOKS-05: added by a bookkeeper, waits for the owner's yes
+  'ALTER TABLE bk_inv ADD COLUMN by_email TEXT',
   'ALTER TABLE scripts ADD COLUMN shared TEXT', // C-10: the copy a link shows; later changes don't reach it
   'CREATE UNIQUE INDEX IF NOT EXISTS scripts_share ON scripts (share_code)',
   'ALTER TABLE scanners ADD COLUMN share_code TEXT',
