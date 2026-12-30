@@ -53,6 +53,7 @@ export const JOBS = [
   // Business: recurring invoices go out, once a day.
   ['aifunds', 30, async t => (await import('../ai/aifunds.js')).runAiFunds(t), 'tradingDay'],
   ['business', 1440, async t => (await import('../business/routes.js')).runBusiness(t)],
+  ['bankbooks', 1440, async () => (await import('../business/bankbooks.js')).runBankBooks()], // BOOKS-02: bank rows and recurring bills
   // Equalize accounts at the market open (9:30 to 10:00 New York), for users who turned it on.
   ['equalize', 5, async t => (await import('../trading/equalize.js')).runEqualize(t), 'session'],
   // Optional features: family allowances on their schedule, and the monthly statement on the 1st.

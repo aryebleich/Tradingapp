@@ -96,8 +96,9 @@ export const _reset = () => { checks.clear(); zone = null; };
 
 // ---------- the books ----------
 const FROM = { bank: ['Business account', '1000'], card: ['Credit card', '2300'], own: ['My own money', null] };
-async function contributionAccount(userId) {
-  const l = await accounts(userId), have = l.find(a => a.contrib) || l.find(a => a.type === 'equity' && /^owner contributions$/i.test(a.name)); if (have) return have.code;
+export const isContribution = a => a.contrib || (a.type === 'equity' && /^owner contributions$/i.test(a.name));
+export async function contributionAccount(userId) {
+  const l = await accounts(userId), have = l.find(isContribution); if (have) return have.code;
   let code = 3050; while (l.some(a => a.code === String(code))) code++;
   return (await put(userId, 'account', { code: String(code), name: 'Owner contributions', type: 'equity', contrib: true })).code;
 }
@@ -123,7 +124,7 @@ export async function saveExpense(userId, b, id = null, extra = null) { // extra
   const e = E.checkEntry({ date, memo: vendor, source: 'expense', lines: [{ account: cat.code, debit: amount }, { account: FROM[paidFrom][1] || await contributionAccount(userId), credit: amount }] }, await accounts(userId));
   let receipt = before?.receipt || null;
   if (image) { const r = { vendor, date, total: amount, tax: 0, category: cat.code, read: false, image, bank: null }; receipt = (await put(userId, 'receipt', r, receipt)).id; }
-  return put(userId, 'entry', { ...e, vendor, paidFrom, note: text(b.note, 200), receipt, key: before?.key || key, at: before?.at || now(), ...(before?.via ? { via: before.via } : {}), ...(before?.qbo ? { qbo: before.qbo } : {}), ...extra }, id);
+  return put(userId, 'entry', { ...e, vendor, paidFrom, note: text(b.note, 200), receipt, key: before?.key || key, at: before?.at || now(), ...(before?.via ? { via: before.via } : {}), ...(before?.qbo ? { qbo: before.qbo } : {}), ...(before?.recurring ? { recurring: before.recurring } : {}), ...(before?.bank ? { bank: before.bank } : {}), ...extra }, id);
 }
 export async function saveContribution(userId, b) {
   const amount = amountOf(b.amount), date = dateOf(b.date), key = text(b.key, 60) || null;
@@ -135,6 +136,7 @@ export async function removeEntry(userId, id, source) {
   const e = await get(userId, 'entry', id); if (e?.source !== source) throw bad('Nothing to delete', 404);
   await run("DELETE FROM biz_docs WHERE user_id = ? AND id = ? AND kind = 'entry'", userId, e.id);
   if (e.receipt) await run("DELETE FROM biz_docs WHERE user_id = ? AND id = ? AND kind = 'receipt'", userId, e.receipt);
+  await run("UPDATE bk_tx SET tag = '', category = '', entry_id = NULL, how = '', decided_by = '' WHERE user_id = ? AND entry_id = ?", userId, e.id); // its bank row is looked at again (BOOKS-02)
   return e;
 }
 
@@ -146,12 +148,13 @@ export async function monthly(userId, from, to) {
   const start = Date.parse(from + '-01T00:00:00Z') / 1000 - 2 * 86400, end = Date.parse(lastDay(to) + 'T00:00:00Z') / 1000 + 3 * 86400;
   const rows = await all('SELECT * FROM stripe_ledger WHERE mode = ? AND created >= ? AND created < ?', mode, start, end), by = {}, others = new Set(), currency = 'usd';
   for (const r of rows) { if (r.currency !== currency) { others.add(r.currency.toUpperCase()); continue; } (by[monthOf(+r.created)] ||= []).push({ ...r, amount: +r.amount, fee: +r.fee, net: +r.net }); }
-  const contrib = new Set(accts.filter(a => a.contrib || (a.type === 'equity' && /^owner contributions$/i.test(a.name))).map(a => a.code)), out = [], c = v => Math.round(v) / (ZERO.has(currency) ? 1 : 100);
+  const contrib = new Set(accts.filter(isContribution).map(a => a.code)), fromBank = entries.filter(e => e.source === 'bankincome'), out = [], c = v => Math.round(v) / (ZERO.has(currency) ? 1 : 100);
   for (let m = from; m <= to; m = monthsBack(m, -1)) {
     const s = Object.fromEntries(Object.entries(totals(by[m] || [])).map(([k, v]) => [k, k === 'count' ? v : c(v)])), p = E.profitAndLoss(entries, accts, m + '-01', lastDay(m));
-    const income = E.r2(s.sales - s.refunds - s.disputes), expenses = E.r2(p.totalExpenses + s.fees);
+    const bankIncome = E.profitAndLoss(fromBank, accts, m + '-01', lastDay(m)).totalIncome; // seen at the bank and marked as income by the owner; Stripe's own payouts never are
+    const income = E.r2(s.sales - s.refunds - s.disputes + bankIncome), expenses = E.r2(p.totalExpenses + s.fees);
     const put_in = E.r2(entries.filter(e => e.date.startsWith(m)).reduce((t, e) => t + e.lines.reduce((u, l) => u + (contrib.has(l.account) ? l.credit - l.debit : 0), 0), 0));
-    out.push({ month: m, stripe: s, categories: p.expenses.map(a => ({ code: a.code, name: a.name, amount: a.balance })), income, expenses, net: E.r2(income - expenses), contributions: put_in, otherIncome: p.totalIncome });
+    out.push({ month: m, stripe: s, categories: p.expenses.map(a => ({ code: a.code, name: a.name, amount: a.balance })), income, expenses, net: E.r2(income - expenses), contributions: put_in, bankIncome, otherIncome: E.r2(p.totalIncome - bankIncome) });
   }
   return { months: out, tz, mode, otherCurrencies: [...others] };
 }
@@ -174,20 +177,24 @@ export async function journalCsv(userId, from, to) {
   const d = await monthly(userId, from, to), accts = await accounts(userId), kind = Object.fromEntries(accts.map(a => [a.code, a])), today = dayIn(d.tz), rows = [JOURNAL_HEAD], names = new Set();
   const push = (no, date, account, dr, cr, about, name = '') => { names.add(account); rows.push([no, us(date), account, dr || '', cr || '', about, name]); };
   for (const m of d.months) for (const [a, dr, cr, t] of stripeLines(m.stripe, m.month)) push(`ST-${m.month}`, lastDay(m.month) < today ? lastDay(m.month) : today, a, dr, cr, t, 'Stripe');
-  const mine = (await entriesOf(userId)).filter(e => e.date >= from + '-01' && e.date <= lastDay(to) && e.qbo?.env !== 'production' && (e.source === 'contribution' || e.lines.some(l => kind[l.account]?.type === 'expense'))).sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
+  const mine = (await entriesOf(userId)).filter(e => e.date >= from + '-01' && e.date <= lastDay(to) && e.qbo?.env !== 'production' && (['contribution', 'draw', 'bankincome'].includes(e.source) || e.lines.some(l => kind[l.account]?.type === 'expense'))).sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
   for (const e of mine) for (const l of e.lines) push(`BF-${e.id}`, e.date, kind[l.account]?.name || l.account, l.debit, l.credit, [e.memo, e.note].filter(Boolean).join(' · '), e.vendor || '');
   return { csv: csv(rows), accounts: [...names] };
 }
 export async function profitCsv(userId, from, to) {
   const { months } = await monthly(userId, from, to), cats = [...new Map(months.flatMap(m => m.categories.map(c => [c.code, c.name]))).entries()].sort(), sum = f => E.r2(months.reduce((t, m) => t + f(m), 0));
   const line = (t, f) => [t, ...months.map(f), sum(f)], of = (m, c) => m.categories.find(x => x.code === c)?.amount || 0;
-  return csv([['Profit and loss', ...months.map(m => m.month), 'Total'], line('Stripe sales', m => m.stripe.sales), line('Refunds', m => E.r2(-m.stripe.refunds)), line('Disputes', m => E.r2(-m.stripe.disputes)), line('Income', m => m.income),
+  return csv([['Profit and loss', ...months.map(m => m.month), 'Total'], line('Stripe sales', m => m.stripe.sales), line('Refunds', m => E.r2(-m.stripe.refunds)), line('Disputes', m => E.r2(-m.stripe.disputes)), ...(months.some(m => m.bankIncome) ? [line('Other income from the bank', m => m.bankIncome)] : []), line('Income', m => m.income),
     line('Stripe fees', m => m.stripe.fees), ...cats.map(([c, n]) => line(n, m => of(m, c))), line('Total expenses', m => m.expenses), line('Net profit', m => m.net), ['Not part of profit'], line('Owner contributions', m => m.contributions), line('Stripe payouts to the bank', m => m.stripe.payouts)]);
 }
 
 // ---------- routes ----------
 /** Only the owner: another admin is refused here too, on the server. */
 export const requireOwner = (req, res, next) => (isOwner(canonicalEmail(req.user?.email || '')) || (req.user?.phone_verified && isOwner(normalizePhone(req.user.phone || ''))) ? next() : res.status(403).json({ error: 'Only the owner can open Business Books.' }));
+export async function sendReceipt(res, userId, id) {
+  const x = await get(userId, 'receipt', id), m = /^data:([a-z/]+);base64,(.*)$/.exec(x?.image || ''); if (!m || !SIGNS[m[1]]) throw bad('No receipt', 404);
+  res.set({ 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; sandbox" }).type(m[1]); if (m[1] === 'application/pdf') res.attachment(`receipt-${x.id}.pdf`); res.send(Buffer.from(m[2], 'base64'));
+}
 const range = q => { const from = MONTH.test(q.from || '') ? q.from : null, to = MONTH.test(q.to || '') ? q.to : from; if (!from || to < from || monthsBack(to, 60) > from) throw bad('Pick the months, up to 5 years.'); return [from, to]; };
 export const ownerBooksRouter = (() => {
   const r = express.Router(); r.use(requireUser, requireAdmin, requireOwner);
@@ -209,10 +216,7 @@ export const ownerBooksRouter = (() => {
   r.delete('/expenses/:id', async (req, res) => { const e = await removeEntry(U(req), +req.params.id, 'expense'); await audit(U(req), 'books_expense_deleted', { id: e.id, amount: e.total }, req.ip); res.json({ ok: true }); });
   r.post('/contributions', async (req, res) => { const e = await saveContribution(U(req), req.body || {}); await audit(U(req), 'books_contribution', { id: e.id, amount: e.total }, req.ip); res.json({ id: e.id }); });
   r.delete('/contributions/:id', async (req, res) => { const e = await removeEntry(U(req), +req.params.id, 'contribution'); await audit(U(req), 'books_contribution_deleted', { id: e.id, amount: e.total }, req.ip); res.json({ ok: true }); });
-  r.get('/receipts/:id', async (req, res) => {
-    const x = await get(U(req), 'receipt', req.params.id), m = /^data:([a-z/]+);base64,(.*)$/.exec(x?.image || ''); if (!m || !SIGNS[m[1]]) throw bad('No receipt', 404);
-    res.set({ 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; sandbox" }).type(m[1]); if (m[1] === 'application/pdf') res.attachment(`receipt-${x.id}.pdf`); res.send(Buffer.from(m[2], 'base64'));
-  });
+  r.get('/receipts/:id', (req, res) => sendReceipt(res, U(req), req.params.id));
   const file = make => async (req, res) => { const [from, to] = range(req.query), d = await make(U(req), from, to); await audit(U(req), 'books_export', { from, to }, req.ip); return [d, from === to ? from : `${from}-to-${to}`]; };
   r.get('/quickbooks.csv', async (req, res) => { const [d, n] = await file(journalCsv)(req); res.type('text/csv').attachment(`brightolio-journal-${n}.csv`).send(d.csv); });
   r.get('/accounts-needed', async (req, res) => { const [from, to] = range(req.query); res.json({ accounts: (await journalCsv(U(req), from, to)).accounts }); });

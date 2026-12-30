@@ -603,6 +603,17 @@ CREATE TABLE IF NOT EXISTS biz_docs (
   updated_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS biz_docs_user_kind ON biz_docs(user_id, kind);
+-- BOOKS-02: the bank side of Business Books (src/business/bankbooks.js). Amounts are cents; money in is above 0.
+CREATE TABLE IF NOT EXISTS bk_items (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, institution TEXT NOT NULL, token TEXT NOT NULL, cursor TEXT, status TEXT NOT NULL DEFAULT '', synced_at INTEGER, created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS bk_accounts (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, name TEXT NOT NULL, kind TEXT NOT NULL, use TEXT NOT NULL, last4 TEXT, item_id INTEGER, plaid_id TEXT, balance INTEGER, balance_at INTEGER, created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS bk_tx (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, account_id INTEGER NOT NULL, ext TEXT NOT NULL, day TEXT NOT NULL, name TEXT NOT NULL, vendor TEXT, cents INTEGER NOT NULL, source TEXT NOT NULL, tag TEXT NOT NULL DEFAULT '', category TEXT NOT NULL DEFAULT '', entry_id INTEGER, how TEXT NOT NULL DEFAULT '', decided_by TEXT NOT NULL DEFAULT '', dup_ok INTEGER NOT NULL DEFAULT 0, recurring_id INTEGER, recon_id INTEGER, created_at INTEGER NOT NULL);
+CREATE UNIQUE INDEX IF NOT EXISTS bk_tx_ext ON bk_tx(account_id, ext);
+CREATE INDEX IF NOT EXISTS bk_tx_user ON bk_tx(user_id, day);
+CREATE TABLE IF NOT EXISTS bk_rules (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, text TEXT NOT NULL, dir TEXT NOT NULL DEFAULT 'any', cents INTEGER, tag TEXT NOT NULL, category TEXT NOT NULL DEFAULT '', vendor TEXT, created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS bk_recurring (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, name TEXT NOT NULL, cents INTEGER NOT NULL, every TEXT NOT NULL, first_day TEXT NOT NULL, category TEXT NOT NULL, paid_from TEXT NOT NULL, enter INTEGER NOT NULL DEFAULT 1, active INTEGER NOT NULL DEFAULT 1, next_day TEXT, created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS bk_recons (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, account_id INTEGER NOT NULL, from_day TEXT NOT NULL, to_day TEXT NOT NULL, opening INTEGER NOT NULL, closing INTEGER NOT NULL, rows INTEGER NOT NULL, created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS bk_access (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, email TEXT NOT NULL, shown TEXT NOT NULL, role TEXT NOT NULL, until INTEGER, created_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS bk_access_email ON bk_access(email);
 -- Groups of the user's Alpaca accounts with their own portfolio view (src/trading/consolidate.js).
 CREATE TABLE IF NOT EXISTS account_groups (
   id INTEGER PRIMARY KEY,

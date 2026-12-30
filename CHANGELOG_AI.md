@@ -4,6 +4,17 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-30 · Claude · BOOKS-02: Brightolio's own bookkeeping, part 1 (core)
+
+- New page Transactions & tax year (#/bizbank, My business) on top of Business Books. The journal of Business Books stays the only place an expense lives; a bank row points to its entry.
+- Bank rows come from a CSV file (shown before it is saved; overlapping files add nothing) or from a bank linked through Plaid. The link needs its keys in Admin → Keys and the owner's switch, off at the start, and asks for the Transactions product only.
+- Each row is business or personal, with payee rules for new and waiting rows. Personal rows never reach profit. Rows are matched with expenses typed or texted before; possible duplicates are shown and wait for a person.
+- Recurring expenses are added on their day, found in the bank rows, and corrected by the real amount. The statement check closes a period only when it adds up to the cent.
+- Tax year: totals by category with the usual Schedule C line, what is still missing, one Excel file (src/core/xlsx.js, no library) and four CSV files. QuickBooks stays export only.
+- Accountant access: the owner names an email address as accountant (reads and downloads) or bookkeeper (also sorts), for a time or until taken back. They never see personal rows or a personal account. A log shows who did what.
+- Income seen at the bank and marked as income now counts in Business Books' profit (source `bankincome`); Stripe payouts never do.
+- Tables bk_* are new and only added. Tests: test/bankbooks.test.js (13). Not tried with a real bank. Rollback: revert the commit; the tables can stay.
+
 ## 2026-12-30 · Claude · Support inbox: finished messages stay readable
 
 - Admin → Support inbox: a message marked Done moves to a "Done" list under the open ones, with its full text and an "Open again" button. Before, it disappeared from the page (it was always kept in the database).

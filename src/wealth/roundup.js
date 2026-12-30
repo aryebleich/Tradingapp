@@ -62,7 +62,7 @@ export async function plaid(path, body) {
   const base = process.env.PLAID_BASE_URL || PLAID();
   const r = await fetch(base + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ client_id: process.env.PLAID_CLIENT_ID, secret: process.env.PLAID_SECRET, ...body }), signal: AbortSignal.timeout(20000) });
   const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw Object.assign(new Error(`Plaid: ${d.error_message || d.error_code || r.status}`), { status: 502 });
+  if (!r.ok) throw Object.assign(new Error(`Plaid: ${d.error_message || d.error_code || r.status}`), { status: 502, code: d.error_code });
   return d;
 }
 // New card purchases since the last sync (Plaid amounts are positive for money spent).

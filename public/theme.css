@@ -890,6 +890,12 @@ dialog.search #sq { width: 100%; font-size: var(--t-in); padding: 12px 14px; }
 .bp-item { margin-bottom: 14px; } .bp-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; } .bp-head h3 { margin: 0; }
 .bp-body { display: flex; flex-wrap: wrap; gap: 16px; } .bp-body img { width: 130px; max-height: 190px; object-fit: cover; object-position: top; border: 1px solid var(--bd); border-radius: 10px; } .bp-form { flex: 1 1 260px; min-width: 0; }
 .bp-btns { flex-wrap: wrap; margin: 12px 0; } .bp-log { max-height: 320px; overflow: auto; } .bp-check { list-style: none; margin: 0; padding: 0; } .bp-check li { margin: 8px 0; }
+/* BOOKS-02 */
+.bkt-list { list-style: none; margin: 0; padding: 0; } .bkt-list > li { border-top: 1px solid var(--bd); padding: 12px 0; } .bkt-list > li:first-child { border-top: 0; }
+.bkt-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; } .bkt-who { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; } .bkt-amt { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bkt-row form { margin-top: 8px; } .bkt-btns { flex-wrap: wrap; align-items: center; margin-top: 8px; } .bkt-dup { margin: 8px 0 0; } .bkt-files { padding-inline-start: 18px; } .bkt-files li { margin: 10px 0; } .bkt-year { margin: 0; }
+#bkPart label.check { display: flex; gap: 10px; align-items: center; margin: 8px 0; } #bkPart label.check input { width: auto; margin: 0; flex: none; }
+.bkt-filter { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px 12px; margin-bottom: 12px; } .bkt-row form .row label { max-width: 340px; } .bkt-row details { margin: 6px 0; }
 /* LINK-01: the open section's own tools under its menu entry, and the next steps for a symbol under a page's title */
 #nav .navtools { margin: 0 6px 6px; padding-inline-start: 34px; }
 #nav .navtools a { display: flex; align-items: center; min-height: 32px; padding: 4px 10px; font-size: var(--t-sm); font-weight: 500; color: var(--mu); border-radius: var(--r-sm); }

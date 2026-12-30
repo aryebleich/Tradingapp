@@ -23,7 +23,7 @@ export async function bizBooks(H, el, shrink) {
       <p class="small-print bb-check" role="status">${stripeLine()} ${d.stripe.ready ? '<button type="button" class="small ghost" id="bbSync">Read Stripe again</button>' : ''}</p>${d.otherCurrencies.length ? `<p class="mu small-print">Not in these totals: movements in ${esc(d.otherCurrencies.join(', '))}.</p>` : ''}<p class="err" id="bbErr" role="alert"></p></div>
     <div class="grid">
       <div class="card"><h2>Profit and loss, ${nameOf(month)}</h2><table class="slim nostack">
-        ${row('Stripe sales', s.sales)}${s.refunds ? row('Refunds', -s.refunds) : ''}${s.disputes ? row('Disputes', -s.disputes) : ''}${row('<b>Income</b>', m.income)}
+        ${row('Stripe sales', s.sales)}${m.bankIncome ? row('Other income from the bank', m.bankIncome) : ''}${s.refunds ? row('Refunds', -s.refunds) : ''}${s.disputes ? row('Disputes', -s.disputes) : ''}${row('<b>Income</b>', m.income)}
         ${row('Stripe fees', -s.fees)}${m.categories.map(c => row(esc(c.name), -c.amount)).join('')}${row('<b>Expenses</b>', -m.expenses)}${row(`<b>${m.net < 0 ? 'Loss' : 'Profit'}</b>`, m.net)}</table>
         <h3>Not part of profit</h3><table class="slim nostack">${row('Your own money put in', m.contributions)}${row('Payouts to your bank', s.payouts)}${s.deposits ? row('Deposits that belong to members', s.deposits) : ''}${s.other ? row('Other Stripe movements', s.other) : ''}</table>
         ${m.otherIncome ? `<p class="mu small-print">Bookkeeping also has ${usd(m.otherIncome)} of income this month (invoices or bank lines). It is not added here, because it can be the same money as the Stripe sales.</p>` : ''}</div>
