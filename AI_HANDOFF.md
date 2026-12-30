@@ -68,7 +68,6 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | PRO-14 | ready | P3 | Claude | — | 2026-12-29 02:53 | Owner request (2026-12-29), docs/PRO_SPEC.md. Options depth: O-18 to O-20. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
 | PRO-15 | ready | P3 | Claude | — | 2026-12-29 02:53 | Owner request (2026-12-29), docs/PRO_SPEC.md. Beginner mode and feature parity: U-03, U-10, MB-05, MB-10. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
 | PRO-16 | ready | P3 | Claude | — | 2026-12-29 02:53 | Owner request (2026-12-29), docs/PRO_SPEC.md. Licensed data features, built switched off: M-06 to M-10, S-05, S-07, S-08, S-17. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
-| WS-02 | ready | P1 | Claude | — | 2026-12-28 23:46 | Workspace round two: the member's saved panels (TREND-05) as a Workspace panel, their open orders and average entry price as lines on the Workspace charts, and sharing a board as a link that copies only its layout (no notes, no accounts). Lines only show; nothing is sent from a chart. Done when all three work at 390 and 1280 px with tests. |
 | TREND-08 | ready | P3 | Codex | — | 2026-12-28 18:53 | Speak a panel: a microphone button beside the sentence box on the Scanner, using the browser's own speech input, hidden where it is missing; the text is shown to edit first. Done when it works at 390 and 1280 px and nothing is sent without a tap. |
 | MB-08 | ready | P3 | Codex | — | — | Yiddish for the momentum breakout page (#/breakout): titles, tabs, settings labels, the reality note and the journal lines, in the yi- dictionary files. Done when the page reads in Yiddish with no English left except symbols and numbers, and the i18n tests pass. |
 | GOAL-01 | ready | P2 | Codex | — | 2026-12-28 23:46 | Item 42. Goals (home, education, retirement) tied to the S&P 500 plan, with the range of outcomes and no promised return. Done when a goal shows its monthly amount and range. |
@@ -96,6 +95,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| WS-02 | done | P1 | Claude | Claude | 2026-12-30 13:43 | Workspace round two: the member's saved panels (TREND-05) as a Workspace panel, their open orders and average entry price as lines on the Workspace charts, and sharing a board as a link that copies only its layout (no notes, no accounts). Lines only show; nothing is sent from a chart. Done when all three work at 390 and 1280 px with tests. |
 | SUP-02 | done | P2 | Claude | — | 2026-12-30 13:39 | Owner yes (2026-12-30): each contact message keeps the kind of device and the page it came from (path only), shown in Admin → Support inbox, and the form says so. Done when a new message shows both. |
 | LOOP-03 | done | P2 | Claude | — | 2026-12-30 13:39 | Owner yes (2026-12-30): the hourly AI loop starts nothing on the owner's rest days, or so late that it would run into one. Done when scripts/ai-loop.mjs resting is asked before each pick and review. |
 | BOOKS-05 | done | P1 | Claude | — | 2026-12-30 02:06 | Owner request (2026-12-30): their full brokerage bookkeeping list, compared line by line with what is live, and the gaps built: documents on transactions, approval, settlement and confirmation checks, account comparison, missing cost, holding-period view, corporate action help, sharing and record keeping. Done when every line is live, or named with what it waits for. |
@@ -421,9 +421,16 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-30 02:06 UTC | QBO-02 and BOOKS-05 done | WS-02 |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-30 13:43 UTC | SUP-02, LOOP-03 and WS-02 done | PRO-12 |
 
 ## Hand-offs
+
+### 2026-12-30 13:43 UTC · Claude · WS-02 · done
+- **Last SHA:** see `git log` (the WS-02 commit on main).
+- **Changed:** Workspace charts show the member's average price and working orders (GET /api/orders/chart, the source of the full chart; a setting per chart turns them off); "My scanner panel" as a Workspace panel; a board shared by a link that holds only its layout and symbols (public/ws-core.js `shareCode`, `fromShare`, `linesOf`).
+- **Checks:** npm test, clean-check, Workspace at 320, 390 and 1280 px and dark. Prices were sample prices; a real Alpaca account was not tried.
+- **Blockers:** none.
+- **Next action:** PRO-12 (docs/PRO_SPEC.md): read its IDs, compare each with what is live, and build the first missing one.
 
 ### 2026-12-30 13:39 UTC · Claude · SUP-02, LOOP-03 · done
 - **Last SHA:** see `git log`.

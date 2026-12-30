@@ -135,15 +135,6 @@
         "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Licensed data features, built switched off: M-06 to M-10, S-05, S-07, S-08, S-17. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
       },
       {
-        "id": "WS-02",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": "2026-12-28 23:46",
-        "task": "Workspace round two: the member's saved panels (TREND-05) as a Workspace panel, their open orders and average entry price as lines on the Workspace charts, and sharing a board as a link that copies only its layout (no notes, no accounts). Lines only show; nothing is sent from a chart. Done when all three work at 390 and 1280 px with tests."
-      },
-      {
         "id": "TREND-08",
         "state": "ready",
         "priority": null,
@@ -392,6 +383,15 @@
       }
     ],
     "done": [
+      {
+        "id": "WS-02",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-30 13:43",
+        "task": "Workspace round two: the member's saved panels (TREND-05) as a Workspace panel, their open orders and average entry price as lines on the Workspace charts, and sharing a board as a link that copies only its layout (no notes, no accounts). Lines only show; nothing is sent from a chart. Done when all three work at 390 and 1280 px with tests."
+      },
       {
         "id": "SUP-02",
         "state": "done",
@@ -3092,6 +3092,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-30 13:43 UTC",
+      "assistant": "Claude",
+      "task": "WS-02",
+      "state": "done",
+      "last_sha": "see git log (the WS-02 commit on main).",
+      "changed": "Workspace charts show the member's average price and working orders (GET /api/orders/chart, the source of the full chart; a setting per chart turns them off); \"My scanner panel\" as a Workspace panel; a board shared by a link that holds only its layout and symbols (public/ws-core.js shareCode, fromShare, linesOf).",
+      "checks": "npm test, clean-check, Workspace at 320, 390 and 1280 px and dark. Prices were sample prices; a real Alpaca account was not tried.",
+      "blockers": "none.",
+      "next_action": "PRO-12 (docs/PRO_SPEC.md): read its IDs, compare each with what is live, and build the first missing one."
+    },
+    {
       "at": "2026-12-30 13:39 UTC",
       "assistant": "Claude",
       "task": "SUP-02, LOOP-03",
@@ -3193,17 +3204,6 @@
       "checks": "Android unit tests (ChartKindsTest), 81 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
       "blockers": "none.",
       "next_action": "read LINK-01 (Charts, Options, Trade and Positions lead to each other) and PAY-05/06 (billing inside Brightolio) on main and bring what the app lacks; then the remaining chart types (compare, ratio, volume profile)."
-    },
-    {
-      "at": "2026-12-29 20:44 UTC",
-      "assistant": "Claude",
-      "task": "QBO-01",
-      "state": "done",
-      "last_sha": "see git log (the QBO-01 commit on main).",
-      "changed": "src/business/textbooks.js (the flow, codes, commands and page routes), receiptread.js (Tesseract), ownerqbo.js (the owner's own QuickBooks), src/messaging/vonage.js (hands the owner's messages over; the webhook address did not change), public/pages/bizpending.js, the book_texts table, Dockerfile (tesseract-ocr), four new key names.",
-      "checks": "npm test with stand-ins for Vonage and QuickBooks (good photo, blurry photo, duplicate, wrong sender, expired code), real Tesseract on made-up receipts, clean-check, npm audit, and the page at 320, 390 and 1280 px. Not run: the real Vonage number and Intuit's own sandbox, because their keys are not saved yet.",
-      "blockers": "OWN-22 (the owner's keys).",
-      "next_action": "PRO-11: compare C-03 to C-05 in docs/PRO_SPEC.md with public/chart.js and public/chart-core.js, then build what is missing."
     }
   ]
 }

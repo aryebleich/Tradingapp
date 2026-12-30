@@ -6,7 +6,7 @@ import * as OK from './orderkit.js';
 
 const n4 = x => (+(+x).toFixed(4)).toLocaleString('en-US', { maximumFractionDigits: 4 });
 const kept = new Map(), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const read = (api, account, sym, fresh) => { const k = account + ' ' + sym, h = kept.get(k); if (!fresh && h && Date.now() - h.at < 4000) return h.p; const p = api(`/orders/chart?account=${encodeURIComponent(account)}&symbol=${encodeURIComponent(sym)}`); kept.set(k, { at: Date.now(), p }); p.catch(() => kept.delete(k)); return p; };
+export const read = (api, account, sym, fresh) => { const k = account + ' ' + sym, h = kept.get(k); if (!fresh && h && Date.now() - h.at < 4000) return h.p; const p = api(`/orders/chart?account=${encodeURIComponent(account)}&symbol=${encodeURIComponent(sym)}`); kept.set(k, { at: Date.now(), p }); p.catch(() => kept.delete(k)); return p; };
 const NAME = { limit_price: 'Limit', stop_price: 'Stop' }, ROLE = { target: 'Target', stop: 'Stop', entry: 'Entry' };
 
 export class OrderLayer {
