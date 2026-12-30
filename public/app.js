@@ -1008,7 +1008,7 @@ async function render(opts) {
   if (ME) {
     // Signing in for the Android app: back to the app once signed in here.
     if (sessionStorage.getItem('qp_next') === 'handoff') { sessionStorage.removeItem('qp_next'); location.href = '/api/auth/app-handoff'; return; }
-    { const n = sessionStorage.getItem('qp_next_page'); if (n && (route === '' || route === 'dashboard' || route === 'start')) { sessionStorage.removeItem('qp_next_page'); if (NEXT_OK.test(n)) return void location.replace(n); } }
+    { const n = sessionStorage.getItem('qp_next_page'); if (n && (route === '' || route === 'dashboard' || route === 'start')) { sessionStorage.removeItem('qp_next_page'); if (nextOk(n)) return void location.replace(n); } }
     await Promise.all([accounts(), loadPrefs(), loadExtras()]); await defaultAccount();
     // Signed out meanwhile (another tab, an expired session): the 401 handler already went to sign-in.
     if (!ME) return;
@@ -2258,8 +2258,8 @@ lazyRoutes(() => import('./pages/signals.js'), 'registerSignals', { accounts, ac
 // app itself downloads much less, and nobody downloads pages they cannot open (owner pages, the
 // business books). Each area's file is cached by the browser after the first time.
 // The page to open after signing in: only these two, so a link can't choose another.
-const NEXT_OK = /^#\/((assist|open-account|brokers)(\?[\w=&-]{0,80})?|chart\?script=[\w-]{22})$/; // C-10: a shared indicator opens after signing in
-function keepNext() { if (NEXT_OK.test(location.hash)) sessionStorage.setItem('qp_next_page', location.hash); }
+const NEXT_OK = /^#\/(assist|open-account|brokers)(\?[\w=&-]{0,80})?$/, SHARED_OK = /^#\/chart\?script=[\w-]{22}$/, nextOk = h => NEXT_OK.test(h) || SHARED_OK.test(h); // C-10: a shared indicator opens after signing in
+function keepNext() { if (nextOk(location.hash)) sessionStorage.setItem('qp_next_page', location.hash); }
 function lazyRoutes(load, fn, helpers, keys) {
   let loading = null; const own = {};
   const ensure = () => (loading ||= load().then(m => {

@@ -41,15 +41,6 @@
         "claimedBy": "Claude",
         "updated": "2026-12-29 21:47",
         "task": "Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, \"Choose what this shows\" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native."
-      },
-      {
-        "id": "PRO-11",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-29 23:37",
-        "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Advanced charts: C-03 to C-05, C-09, C-10, C-15 to C-17, C-19, C-20, CH-08 to CH-10. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
       }
     ],
     "paused": [],
@@ -402,6 +393,15 @@
       }
     ],
     "done": [
+      {
+        "id": "PRO-11",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-30 00:05",
+        "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Advanced charts: C-03 to C-05, C-09, C-10, C-15 to C-17, C-19, C-20, CH-08 to CH-10. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
+      },
       {
         "id": "BROK-02",
         "state": "done",
@@ -3030,6 +3030,18 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-30 00:05 UTC",
+      "assistant": "Claude",
+      "task": "PRO-11",
+      "state": "done",
+      "last_sha": "see git log (the PRO-11 commits on main).",
+      "changed": "C-03, C-04, C-05, C-09, C-10, C-15, C-16, C-17, C-19, C-20, CH-08, CH-09 and CH-10 are done in docs/PRO_SPEC.md. New on the chart: Heikin-Ashi, Renko, range bars and point and figure; Fibonacci tools; scored support and resistance; chart patterns; volume by price; an indicator library; a no-code indicator builder with share links; compare; any date.",
+      "checks": "npm test, clean-check, the chart at 320, 390 and 1280 px and dark. Not tried: live market prices, and a real 20-year load from Alpaca.",
+      "choices_made": "a shared indicator is a copy as it was when shared; at most four own indicators and four comparisons; Buy and Sell labels of point and figure are off by default.",
+      "blockers": "second and tick bars need a feed of every trade (OWN-06).",
+      "next_action": "WS-02: start with the member's open orders and average entry price as lines on the Workspace charts (public/ws-charts.js), showing only, nothing sent from a chart."
+    },
+    {
       "at": "2026-12-29 22:42 UTC",
       "assistant": "Claude",
       "task": "BROK-02",
@@ -3127,17 +3139,6 @@
       "checks": "Android unit tests (HeldTest), 80 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
       "blockers": "none; the app waits for the server address and changes nothing until it is live.",
       "next_action": "when /api/positions/held is on main, check a close on the paper account in the app; then the Workspace (WS-01) as a native screen."
-    },
-    {
-      "at": "2026-12-29 18:52 UTC",
-      "assistant": "Codex",
-      "task": "MOBILE-28",
-      "state": "ready",
-      "last_sha": "f8d68d46",
-      "changed": "see the commits",
-      "checks": "see the run",
-      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take MOBILE-28 from ai/task-mobile-28"
     }
   ]
 }
