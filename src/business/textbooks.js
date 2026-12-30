@@ -232,7 +232,7 @@ function setupCard({ q, missing, otherAccount }) {
   const btn = (label, method, path, body, sure) => ({ label, method, path, body, sure });
   return { pills: [[isOn() && !missing.length, isOn() ? (missing.length ? 'Texts: not ready' : 'Texts: on') : 'Texts: off'], [q.connected, q.connected ? `QuickBooks: ${q.env === 'sandbox' ? 'sandbox (testing)' : q.real ? 'your real books' : 'connected, switched off'}` : 'QuickBooks: not connected'], [!q.real, `Real QuickBooks: ${q.real ? 'on' : 'off'}`]],
     todo: [...(missing.length ? [`Still to save in Admin → Keys: ${missing.join(', ')}.`] : []), ...(otherAccount ? ['The saved phone belongs to your other owner account, so texts go to the books there.'] : []),
-      ...(q.ready ? [] : [`For QuickBooks, save BOOKS_QBO_CLIENT_ID and BOOKS_QBO_CLIENT_SECRET in Admin → Keys. In the Intuit app, the redirect address is ${Q.redirectUri()}`])],
+      ...(q.ready ? [] : [`For QuickBooks, save QBO_CLIENT_ID and QBO_CLIENT_SECRET in Admin → Keys. In the Intuit app, the redirect address is ${Q.redirectUri()}`])],
     buttons: [btn('Check the number', 'POST', '/number'), ...(q.ready ? [q.connected ? btn('Disconnect QuickBooks', 'POST', '/quickbooks/disconnect', {}, 'Disconnect QuickBooks? What is saved there stays.') : btn('Connect QuickBooks', 'POST', '/quickbooks/connect')] : []),
       btn(q.real ? 'Turn real QuickBooks off' : 'Turn real QuickBooks on', 'PUT', '/', { real: !q.real }, q.real ? '' : 'Turn real QuickBooks on? Expenses you approve then go into your real company, once it is connected.'), btn(isOn() ? 'Turn texts off' : 'Turn texts on', 'PUT', '/', { on: !isOn() })] };
 }
@@ -261,6 +261,7 @@ textBooksRouter.post('/quickbooks/disconnect', async (req, res) => { await Q.dis
 textBooksRouter.get('/quickbooks/accounts', async (req, res) => res.json(await Q.accountsOf(req.user.id)));
 textBooksRouter.put('/quickbooks/map', async (req, res) => { await Q.setMap(req.user.id, req.body || {}); await log(req.user.id, 'quickbooks_accounts', {}, req.ip); res.json({ ok: true }); });
 export async function qboCallback(req, res) {
-  try { if (req.query.error) throw bad(req.query.error === 'access_denied' ? 'QuickBooks access was not allowed.' : 'QuickBooks did not finish the sign-in.'); await Q.finish(req.user.id, req.query); await log(req.user.id, 'quickbooks_connected', {}, req.ip); res.redirect('/app#/bizpending?qbo=connected'); }
-  catch (e) { res.redirect('/app#/bizpending?qbo=' + encodeURIComponent(e.status ? e.message : 'Something went wrong. Try again.')); }
+  const back = await Q.backTo(req.user.id);
+  try { if (req.query.error) throw bad(req.query.error === 'access_denied' ? 'QuickBooks access was not allowed.' : 'QuickBooks did not finish the sign-in.'); await Q.finish(req.user.id, req.query); await log(req.user.id, 'quickbooks_connected', {}, req.ip); res.redirect(back + 'connected'); }
+  catch (e) { res.redirect(back + encodeURIComponent(e.status ? e.message : 'Something went wrong. Try again.')); }
 }

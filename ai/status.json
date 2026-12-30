@@ -41,6 +41,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-29 21:47",
         "task": "Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, \"Choose what this shows\" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native."
+      },
+      {
+        "id": "BOOKS-05",
+        "state": "active",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-30 02:00",
+        "task": "Owner request (2026-12-30): their full brokerage bookkeeping list, compared line by line with what is live, and the gaps built: documents on transactions, approval, settlement and confirmation checks, account comparison, missing cost, holding-period view, corporate action help, sharing and record keeping. Done when every line is live, or named with what it waits for."
       }
     ],
     "paused": [],
@@ -410,6 +419,15 @@
         "claimedBy": null,
         "updated": "2026-12-30 01:45",
         "task": "Owner request (2026-12-30), part 2 (brokerage accounting), after BOOKS-02: broker accounts with cash and securities, deposits, withdrawals, transfers, fees and statements; trades with commissions, options, shorts, margin interest and currencies; corporate actions; tax lots (FIFO, LIFO, chosen shares), wash sales, 1099 checks, estimated tax; gain, dividend, fee, holdings, balance sheet, cash flow and household reports. Compare with src/wealth/tax.js, books.js and exports.js first. Done when each item works with tests or waits for a named provider."
+      },
+      {
+        "id": "QBO-02",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-30 02:00",
+        "task": "Owner request (2026-12-30): their Alpaca account into their own QuickBooks once a day (realized gains, dividends, interest, fees, today's value), practice mode first, off by default, plus the QuickBooks webhook and one sign-in address for both kinds of connection. Done when it runs against a stand-in for QuickBooks with tests, never adds twice, and the page works at 390 and 1280 px."
       },
       {
         "id": "BOOKS-04",
@@ -3057,6 +3075,18 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-30 02:00 UTC",
+      "assistant": "Claude",
+      "task": "QBO-02",
+      "state": "done",
+      "last_sha": "see git log (the QBO-02 commit on main).",
+      "changed": "src/business/qbosync.js, Investments → QuickBooks, the webhook, and one QuickBooks sign-in address for the owner and for members.",
+      "checks": "npm test with stand-ins for Alpaca and Intuit, clean-check, the page at 320, 390 and 1280 px and dark. Not tried: Intuit's own test company.",
+      "choices_made": "starts off; practice mode first; a change above $1,000 waits for a yes; realized gains and dividends accounts must exist by name in real books, the others may be added.",
+      "blockers": "the owner connects QuickBooks once and enters the webhook address in the Intuit app.",
+      "next_action": "BOOKS-05: list the owner's lines that have no page yet, and start with documents on investment transactions."
+    },
+    {
       "at": "2026-12-30 01:45 UTC",
       "assistant": "Claude",
       "task": "BOOKS-02, BOOKS-03, BOOKS-04",
@@ -3156,17 +3186,6 @@
       "checks": "npm test, clean-check, npm audit, the browser and phone suites, and the billing pages at 320, 390 and 1280 px with a stand-in for Stripe. Not tried with Stripe itself.",
       "blockers": "the form needs STRIPE_PUBLISHABLE_KEY in Admin → Keys (owner). Until then Stripe's page opens as before; card changes too. Switch, cancel, keep and invoices work without it.",
       "next_action": "LINK-01."
-    },
-    {
-      "at": "2026-12-29 19:25 UTC",
-      "assistant": "Claude",
-      "task": "POS-08",
-      "state": "done",
-      "last_sha": "see git log (the POS-08 merge on main).",
-      "changed": "src/trading/held.js (GET /api/positions/held), public/held-watch.js, watchPositions in public/app.js, and one call in each page with a positions list. A page that shows positions marks its rows with data-held and calls H.watchPositions(el, [accounts]).",
-      "checks": "npm test, clean-check, and a browser run of the lists at 390 and 1280 px.",
-      "blockers": "none.",
-      "next_action": "Android session: check a close on the paper account in 4.41 against the live address."
     }
   ]
 }

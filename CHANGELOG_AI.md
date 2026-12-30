@@ -4,6 +4,16 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## Claude: QBO-02: the owner's Alpaca account into QuickBooks once a day, and the QuickBooks webhook
+
+- Investments → QuickBooks (#/bizinvest?part=quickbooks, owner only): connect, pick the Alpaca account and the first day, then Off, Practice (shows the entries, sends nothing) or Send. It starts off.
+- Each run reads Alpaca into the books, then adds what QuickBooks is missing: realized gains from the books' tax lots, dividends, interest, fees, and one entry that brings the brokerage account to today's value. Transfers are left to the bank feed.
+- What was sent is read from QuickBooks itself by entry number (ALP-date-kind), so a second run adds nothing twice; a correction is a new entry and nothing is changed or deleted.
+- A change to today's value above the owner's limit waits for a yes. Failures try three times, then go to the owner's Telegram. Real books still need the Real QuickBooks switch, and a practice account can never go into them.
+- /api/qbo/webhook checks Intuit's signature, answers at once and keeps what changed for the connected company.
+- One sign-in address, /api/qbo/callback, for the owner's books and for members' own QuickBooks. QBO_ENVIRONMENT, QBO_REDIRECT_URI and QBO_WEBHOOK_VERIFIER are in Admin → Keys. While QuickBooks is set to sandbox, members don't see it.
+- Fixed: a member's QuickBooks sign-in could fail as "expired" when the answer reached the other server process.
+
 ## 2026-12-30 · Claude · BOOKS-04: analysis, targets, goals and budgets in the books
 
 - Investments has Analysis: time-weighted and money-weighted (IRR) returns next to the S&P 500, a 60/40 mix and bonds, and what the same money in SPY would be worth; volatility, worst fall, Sharpe, beta; allocation by kind, account, broker, sector, region, strategy and currency; warnings above the owner's own limits; what moves together; a market or one-holding what-if; options Greeks; a look back on any mix.

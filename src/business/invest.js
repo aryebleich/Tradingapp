@@ -94,6 +94,13 @@ async function readAlpaca(owner, ref) {
   for (let i = 0; i < 200; i++) { const l = await t.activities({ page_size: 100, direction: 'desc', ...(token ? { page_token: token } : {}) }); if (!Array.isArray(l) || !l.length) break; out.push(...l); if (l.length < 100) break; token = l.at(-1).id; } return fromAlpaca(out);
 }
 
+/** Brings a linked account's history into the books. Rows already there stay as they are. */
+export async function readLinked(owner, ref) {
+  const link = (await loadAccounts(owner).catch(() => [])).find(a => a.id === ref); if (!link) throw bad('No such linked account', 404); const { rows, left } = await readAlpaca(owner, ref);
+  let a = (await brokers(owner)).find(x => x.ref === ref); if (!a) a = { id: +(await run('INSERT INTO bk_brokers (user_id, name, broker, kind, person, method, use, ccy, ref, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)', owner, text(link.label, 50) + (link.live ? '' : ' (paper)'), 'Alpaca', 'taxable', '', 'fifo', 'personal', 'USD', ref, now())).lastInsertRowid };
+  return { id: a.id, added: await insert(owner, a.id, rows.map(({ source, ...x }) => Object.fromEntries(Object.entries(x).filter(([, v]) => v !== undefined)))), left };
+}
+
 // ---------- tax ----------
 /** An estimate: capital gains by the ordinary rules, income at the bracket, and the business's own profit when asked. */
 export async function taxEstimate(user, owner, s, year, withBusiness) {
@@ -124,6 +131,7 @@ async function files(user, owner, role, year) {
 
 // ---------- the routes ----------
 const YEAR = /^(19|20)\d{2}$/;
+let qbo = null;
 export const investRouter = ({ may, note }) => {
   const r = express.Router(), sorter = may('owner', 'bookkeeper'), owner = may('owner'), O = req => req.bk.owner;
   const acct = async (req, id) => { const a = (await brokers(O(req), req.bk.role)).find(x => x.id === +id); if (!a) throw bad('No such account', 404); return a; }, yearOf = y => { if (!YEAR.test(y || '') || y > today().slice(0, 4)) throw bad('Pick the year.'); return y; };
@@ -156,10 +164,10 @@ export const investRouter = ({ may, note }) => {
   });
   r.get('/linked', owner, async (req, res) => { const have = new Set((await brokers(O(req))).map(a => a.ref).filter(Boolean)); res.json((await loadAccounts(O(req)).catch(() => [])).filter(a => a.why !== 'duplicate').map(a => ({ ref: a.id, name: a.label, live: a.live, error: a.error || null, linked: have.has(a.id) }))); });
   r.post('/read', owner, async (req, res) => {
-    const ref = text(req.body?.ref, 60); if (!rateLimit('invest-read:' + O(req), 20, 3600e3)) throw bad('Too many tries, wait an hour.', 429); const link = (await loadAccounts(O(req)).catch(() => [])).find(a => a.id === ref); if (!link) throw bad('No such linked account', 404); const { rows, left } = await readAlpaca(O(req), ref);
-    let a = (await brokers(O(req))).find(x => x.ref === ref); if (!a) { const id = +(await run('INSERT INTO bk_brokers (user_id, name, broker, kind, person, method, use, ccy, ref, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)', O(req), text(link.label, 50) + (link.live ? '' : ' (paper)'), 'Alpaca', 'taxable', '', 'fifo', 'personal', 'USD', ref, now())).lastInsertRowid; a = { id }; }
-    const added = await insert(O(req), a.id, rows.map(({ source, ...x }) => Object.fromEntries(Object.entries(x).filter(([, v]) => v !== undefined)))); await note(req, 'invest_read', { account: a.id, added }); res.json({ id: a.id, added, left: left.slice(0, 50), leftCount: left.length });
+    if (!rateLimit('invest-read:' + O(req), 20, 3600e3)) throw bad('Too many tries, wait an hour.', 429);
+    const { id, added, left } = await readLinked(O(req), text(req.body?.ref, 60)); await note(req, 'invest_read', { account: id, added }); res.json({ id, added, left: left.slice(0, 50), leftCount: left.length });
   });
+  r.use('/quickbooks', owner, (req, res, next) => import('./qbosync.js').then(m => (qbo ||= m.qboSyncRouter({ note }))(req, res, next), next)); // QBO-02
   r.put('/price', sorter, async (req, res) => { const s = text(req.body?.symbol, 40).toUpperCase(), p = num(req.body?.price); if (!s || !(p >= 0) || p > 1e9) throw bad('Give the price.'); await run('DELETE FROM bk_quotes WHERE user_id = ? AND symbol = ?', O(req), s); await run('INSERT INTO bk_quotes (user_id, symbol, price, day) VALUES (?,?,?,?)', O(req), s, p, today()); await note(req, 'invest_price', { symbol: s }); res.json({ ok: true }); });
 
   // reports and tax

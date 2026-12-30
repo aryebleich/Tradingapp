@@ -12,7 +12,7 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 409 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 410 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
@@ -31,11 +31,11 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 409 features.
 | 13. Brightolio Academy | 2 | 9 | 2 |
 | 14. Professional trade journal | 10 | 2 | 1 |
 | 15. Advanced alerts and monitoring | 14 | 1 | 1 |
-| 16. Brightolio Enterprise | 33 | 16 | 5 |
+| 16. Brightolio Enterprise | 34 | 16 | 5 |
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 26 | 8 | 1 |
-| **All** | **262** | **107** | **40** |
+| **All** | **263** | **107** | **40** |
 
 ### The 20 biggest gaps
 
@@ -477,6 +477,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | E-51 | Brightolio's own bookkeeping, core (BOOKS-02): bank rows by CSV or a linked bank, business or personal with payee rules, matching, duplicates, statement check, recurring expenses, tax year, Excel and CSV, accountant access, log | done | src/business/bankbooks.js (/api/books), src/business/bankbooks-core.js, src/core/xlsx.js, public/pages/bizbank.js, test/bankbooks.test.js | The owner and the people they name; the bank link needs the owner's Plaid keys and switch (off at the start) | Enterprise | Free | — | 5/4 |
 | E-52 | Brokerage accounting (BOOKS-03): accounts at any broker, every kind of transaction, corporate actions, tax lots, wash sales, 1099 check, estimated tax, statement check, reports, Excel and CSV | done | src/business/invest.js (/api/books/invest), src/business/invest-core.js, public/pages/bizinvest.js, test/invest.test.js, test/invest-core.test.js | The owner and the people they name; personal accounts are hidden from others; estimates, not tax advice | Enterprise | Free | — | 5/5 |
 | E-53 | Books analysis (BOOKS-04): time- and money-weighted returns, benchmarks, risk, allocation, concentration limits, correlation, what-if, targets, goals, a look back, own reports, business budget and key figures | done | src/business/invest-stats.js (/api/books/invest/analysis), src/business/bankbooks.js (/api/books/budget), public/pages/bizstats.js, test/invest-stats.test.js | Targets and goals are the owner's alone; past prices only, no promises | Enterprise | Free | — | 5/5 |
+| E-54 | The owner's Alpaca account into QuickBooks once a day (QBO-02): preview, practice mode, entries added once, owner's limit, run list, webhook | done | src/business/qbosync.js (/api/books/invest/quickbooks, /api/qbo/webhook), src/business/ownerqbo.js, public/pages/bizqbo.js, test/qbosync.test.js | Owner only; starts off; adds journal entries only, real books behind the owner's switch | Enterprise | Free | — | 5/5 |
 | E-32 | Android releases upload themselves to Play internal testing (PLAY-01) | done | .github/workflows/android.yml, android/play/README.md; signs in to Google without a stored key | The owner's Play service account (OWN-15) | Enterprise | Free | — | 4/2 |
 | E-33 | Creator program (GROW-08): rules, draft check, approved creators' links, a record of posts | partial | src/billing/creators.js, public/creators.js, public/pages/creators-admin.js, /api/creators, /api/admin/creators, #/creators, #/admin-money, tables creators and creator_posts; test/creators.test.js | needs-legal-review, off by default (L-CRE1) | Enterprise | Free | legal | 4/2 |
 | E-34 | Website fixes (PRO-01): stand-alone sign-in pages, phone menu, About page, broker labels, company descriptions and search | done | src/admin/seo.js, src/market/stockpage.js, src/market/company-summaries.js, public/site.js, scripts/pages.py; test/website-fixes.test.js | Check the summaries against issuer pages; price chart needs OWN-06 | Enterprise | Free | — | 4/2 |
@@ -801,6 +802,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | bizbank.js | E-51 |
 | bizinvest.js | E-52 |
 | bizstats.js | E-53 |
+| bizqbo.js | E-54 |
 | bizpending.js | E-50 |
 | chatmd.js | A-01 |
 | clock.js | N-03 |

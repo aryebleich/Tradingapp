@@ -520,6 +520,7 @@ app.post('/api/webhooks/openai', express.raw({ type: '*/*', limit: '1mb' }), asy
   setImmediate(() => W.processEvent(ev).catch(() => {}));
 });
 app.post('/webhooks/telegram', express.raw({ type: '*/*', limit: '100kb' }), telegramHook); // BTOOL-01
+app.post('/api/qbo/webhook', express.raw({ type: '*/*', limit: '500kb' }), (req, res, next) => import('./src/business/qbosync.js').then(m => m.webhook(req, res)).catch(next)); // QBO-02
 app.post('/webhooks/snaptrade', express.raw({ type: '*/*', limit: '200kb' }), snapWebhook); // SNAP-01
 app.post('/webhooks/resend', express.raw({ type: '*/*', limit: '200kb' }), (req, res, next) => MAIL.resendWebhook(req, res).catch(next)); // MAIL-01
 app.use('/email/off', MAIL.unsubRouter); // the unsubscribe link in emails
@@ -789,19 +790,23 @@ app.get('/oauth/google-drive/callback', auth.sessionMiddleware, auth.requireUser
   } catch (e) { res.redirect('/app#/admin-readme?drive=' + encodeURIComponent(e.message)); }
 });
 
-app.get('/api/qbo/callback', auth.sessionMiddleware, auth.requireUser, auth.requireAdmin, async (req, res, next) => { // the owner's own books (QBO-01)
-  try { const { requireOwner } = await import('./src/business/ownerbooks.js'); await requireOwner(req, res, async () => (await import('./src/business/textbooks.js')).qboCallback(req, res)); } catch (e) { next(e); }
+app.get('/api/qbo/callback', auth.sessionMiddleware, auth.requireUser, async (req, res, next) => { // the owner's own books (QBO-01); a member's own QuickBooks has a state without dots
+  if (!String(req.query.state || '').includes('.')) return memberQuickBooks(req, res);
+  auth.requireAdmin(req, res, async () => {
+    try { const { requireOwner } = await import('./src/business/ownerbooks.js'); await requireOwner(req, res, async () => (await import('./src/business/textbooks.js')).qboCallback(req, res)); } catch (e) { next(e); }
+  });
 });
 app.get('/oauth/akoya/callback', auth.sessionMiddleware, akoyaCallback); // AKO-01
 // QuickBooks Online (Taxes → bookkeeping): connect, then come back to the tax page.
-app.get('/oauth/quickbooks/callback', auth.sessionMiddleware, auth.requireUser, async (req, res) => {
+app.get('/oauth/quickbooks/callback', auth.sessionMiddleware, auth.requireUser, (req, res) => memberQuickBooks(req, res));
+async function memberQuickBooks(req, res) {
   try {
     if (req.query.error) throw new Error(String(req.query.error) === 'access_denied' ? 'QuickBooks access was not allowed' : String(req.query.error));
     await qboFinish(req.user.id, { code: String(req.query.code || ''), state: String(req.query.state || ''), realmId: String(req.query.realmId || '') });
     await audit(req.user.id, 'quickbooks_connected', null, req.ip);
     res.redirect('/app#/tax?qbo=connected');
   } catch (e) { res.redirect('/app#/tax?qbo=' + encodeURIComponent(e.message)); }
-});
+}
 
 // A deposit's money has arrived: mark it (and the owner's service fee on it) received.
 async function depositReceived(ledgerId, ref) {

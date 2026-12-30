@@ -1,8 +1,10 @@
 // QBO-01: the owner's own QuickBooks company, for Brightolio's books. Separate from the QuickBooks that members connect
 // (src/wealth/quickbooks.js): its own keys, its own sign-in address and its own saved connection.
-//   What it can do is the list in ALLOWED: read accounts and vendors, add a vendor, add or delete an expense, attach a photo.
+//   What it can do is the list in ALLOWED: read accounts, vendors and entries, add a vendor, add or delete an expense, attach a
+//   photo, and for the daily Alpaca run (qbosync.js) add an account and a journal entry.
 //   There is no code here that pays, transfers or changes bank, payroll or tax settings, and call() refuses anything else.
-//   It starts in Intuit's sandbox. Real books need BOOKS_QBO_ENV=production and the owner's switch, which starts off.
+//   It starts in Intuit's sandbox. Real books need the production setting and the owner's switch, which starts off.
+//   Its own keys (BOOKS_QBO_…) come first; without them it uses the site's one Intuit app (QBO_…).
 import crypto from 'node:crypto';
 import { now } from '../core/db.js';
 import { secret } from '../core/keystore.js';
@@ -12,8 +14,8 @@ import { siteGet, siteSet } from '../admin/site.js';
 import { publicUrl } from '../core/origin.js';
 
 const bad = (m, s = 400, x = {}) => Object.assign(new Error(m), { status: s, ...x }), KEY = 'qboOwner';
-const id = () => secret('BOOKS_QBO_CLIENT_ID').trim(), pass = () => secret('BOOKS_QBO_CLIENT_SECRET').trim();
-export const env = () => (secret('BOOKS_QBO_ENV').trim().toLowerCase() === 'production' ? 'production' : 'sandbox');
+const separate = () => !!secret('BOOKS_QBO_CLIENT_ID').trim(), id = () => secret(separate() ? 'BOOKS_QBO_CLIENT_ID' : 'QBO_CLIENT_ID').trim(), pass = () => secret(separate() ? 'BOOKS_QBO_CLIENT_SECRET' : 'QBO_CLIENT_SECRET').trim();
+export const env = () => ((separate() ? secret('BOOKS_QBO_ENV') : secret('QBO_ENVIRONMENT') || secret('QBO_ENV')).trim().toLowerCase() === 'production' ? 'production' : 'sandbox');
 export const ready = () => !!(id() && pass());
 export const realOn = () => siteGet('booksReal', false) === true;
 export const setReal = v => siteSet('booksReal', v === true);
@@ -24,11 +26,12 @@ const conn = userId => getSetting(userId, KEY, null);
 
 // ---------- connect ----------
 // The state is signed and single-use (its number is kept with the connection), so it works on every server process.
-export async function connectUrl(userId) {
+export async function connectUrl(userId, from = '') {
   if (!ready()) throw bad('Save the two QuickBooks keys first.', 409);
-  const n = crypto.randomBytes(12).toString('base64url'), at = now(), s = `${userId}.${at}.${n}`; await setSetting(userId, KEY + 'State', { n, at });
+  const n = crypto.randomBytes(12).toString('base64url'), at = now(), s = `${userId}.${at}.${n}`; await setSetting(userId, KEY + 'State', { n, at, from });
   return 'https://appcenter.intuit.com/connect/oauth2?' + new URLSearchParams({ client_id: id(), redirect_uri: redirectUri(), response_type: 'code', scope: 'com.intuit.quickbooks.accounting', state: `${s}.${hmac('qbo-owner:' + s)}` });
 }
+export const backTo = async userId => ((await getSetting(userId, KEY + 'State', null))?.from === 'invest' ? '/app#/bizinvest?part=quickbooks&qbo=' : '/app#/bizpending?qbo=');
 async function token(body) {
   let r, d; try { r = await fetch(TOKEN(), { method: 'POST', redirect: 'error', headers: { Authorization: 'Basic ' + Buffer.from(`${id()}:${pass()}`).toString('base64'), Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(body), signal: AbortSignal.timeout(15000) }); d = await r.json().catch(() => ({})); } catch { throw bad('QuickBooks did not answer. Try again.', 502); }
   if (!r.ok || !d.access_token) throw bad(d.error === 'invalid_grant' ? 'QuickBooks access ended. Connect it again.' : 'QuickBooks did not accept the sign-in.', 502, { ended: d.error === 'invalid_grant' }); return d;
@@ -52,8 +55,8 @@ async function access(userId) {
 }
 
 // ---------- the few calls it can make ----------
-const ALLOWED = [/^GET \/query$/, /^POST \/vendor$/, /^POST \/purchase$/, /^GET \/purchase\/\d+$/, /^POST \/upload$/];
-async function call(userId, method, path, { query = {}, body, form } = {}) {
+const ALLOWED = [/^GET \/query$/, /^POST \/vendor$/, /^POST \/purchase$/, /^GET \/purchase\/\d+$/, /^POST \/upload$/, /^POST \/account$/, /^POST \/journalentry$/];
+export async function call(userId, method, path, { query = {}, body, form } = {}) {
   if (!ALLOWED.some(r => r.test(`${method} ${path}`)) || (query.operation && !(path === '/purchase' && query.operation === 'delete'))) throw bad('Not allowed.', 403);
   const { token: t, c } = await access(userId); if (c.env === 'production' && !realOn()) throw bad('Real QuickBooks is switched off.', 409, { off: true });
   let r, d;
@@ -64,6 +67,7 @@ async function call(userId, method, path, { query = {}, body, form } = {}) {
   const f = d.Fault || d.fault || d.AttachableResponse?.[0]?.Fault; if (r.status === 401) live.delete(userId);
   if (!r.ok || f) throw bad(`QuickBooks refused it (${r.status}${f?.Error?.[0]?.Message ? ': ' + String(f.Error[0].Message).slice(0, 120) : ''}).`, 502, { code: f?.Error?.[0]?.code }); return d;
 }
+export const query = (userId, sql) => q(userId, sql);
 const q = (userId, sql) => call(userId, 'GET', '/query', { query: { query: sql } }).then(d => d.QueryResponse || {});
 const lit = s => String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
 export const accountsOf = async userId => ((await q(userId, 'select Id, Name, AccountType from Account where Active = true maxresults 1000')).Account || []).map(a => ({ id: String(a.Id), name: a.Name, type: a.AccountType }));

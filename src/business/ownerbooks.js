@@ -189,6 +189,7 @@ export async function profitCsv(userId, from, to) {
 }
 
 // ---------- routes ----------
+export async function ownsBooks(id) { const u = await one('SELECT email, phone, phone_verified, role FROM users WHERE id = ?', id); return u?.role === 'admin' && (isOwner(canonicalEmail(u.email || '')) || !!(u.phone_verified && isOwner(normalizePhone(u.phone || '')))); }
 /** Only the owner: another admin is refused here too, on the server. */
 export const requireOwner = (req, res, next) => (isOwner(canonicalEmail(req.user?.email || '')) || (req.user?.phone_verified && isOwner(normalizePhone(req.user.phone || ''))) ? next() : res.status(403).json({ error: 'Only the owner can open Business Books.' }));
 export async function sendReceipt(res, userId, id) {
