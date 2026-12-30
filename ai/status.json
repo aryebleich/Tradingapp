@@ -165,6 +165,15 @@
     ],
     "blocked": [
       {
+        "id": "PLAY-03",
+        "state": "blocked",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-30 20:02",
+        "task": "Google Play payments, server side (OWN-23, docs/PLAY_BILLING.md): built and tested on branch claude/apply-patches-push-uqawlf, switch off. Waits for the owner's yes to put it on the live site; don't merge it before. Done when it is on main with the switch off"
+      },
+      {
         "id": "FREEZE-03",
         "state": "blocked",
         "priority": null,
@@ -2998,6 +3007,10 @@
   },
   "blockers": [
     {
+      "id": "PLAY-03",
+      "task": "Google Play payments, server side (OWN-23, docs/PLAY_BILLING.md): built and tested on branch claude/apply-patches-push-uqawlf, switch off. Waits for the owner's yes to put it on the live site; don't merge it before. Done when it is on main with the switch off"
+    },
+    {
       "id": "FREEZE-03",
       "task": "From FREEZE-02: from 2026-12-28, read Admin → Hosting \"Last 7 days\" (or GET /api/client-perf/admin → week) and fix its \"Fix first\" page or route. Done when that page has no stuck loads in the next week. The server side is done (2026-12-28): the ticket price and the market lists no longer wait for a stalled source. What is left needs the week's figures, which only an admin can see: Owner: copy the \"Fix first\" line from Admin → Hosting → Last 7 days into Admin → AI team → Ask AI."
     },
@@ -3106,6 +3119,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-30 20:02 UTC",
+      "assistant": "Claude",
+      "task": "PLAY-03",
+      "state": "blocked",
+      "last_sha": "73cf212 on branch claude/apply-patches-push-uqawlf (not on main).",
+      "changed": "src/billing/play.js with GET /api/billing/play/config and POST /api/billing/play/verify, as docs/PLAY_BILLING.md describes, a job that reads renewals and endings from Google, and the switch \"Google Play payments in the Android app\" (Legal gates, off).",
+      "checks": "npm test, clean-check, Plans & billing at 320, 390 and 1280 px. Tried against a stand-in for Google, not the real service.",
+      "blockers": "the owner said a production release waits for a separate yes, and a push to main is one.",
+      "next_action": "after the yes, merge the branch into main, test and push. Until then PRO-12 goes on with E-08."
+    },
+    {
       "at": "2026-12-30 19:13 UTC",
       "assistant": "Claude",
       "task": "MOBILE-37",
@@ -3203,17 +3227,6 @@
       "checks": "Android unit tests (SymLinksTest), 81 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
       "blockers": "none.",
       "next_action": "read PAY-05/06 (billing inside Brightolio, f3fdefb) and bring the app's Plans screen in line, keeping Stripe in test mode and behind the Admin switches."
-    },
-    {
-      "at": "2026-12-30 13:39 UTC",
-      "assistant": "Claude",
-      "task": "SUP-02, LOOP-03",
-      "state": "done",
-      "last_sha": "see git log.",
-      "changed": "contact messages keep the kind of device and the page (server.js, public/site.js); the AI loop rests on the owner's rest days (scripts/ai-loop.mjs resting, .github/workflows/ai-loop.yml).",
-      "checks": "npm test, clean-check.",
-      "blockers": "none. autofix.yml (repairs a failed run) is not part of the loop and still runs at any time.",
-      "next_action": "WS-02: the member's open orders and average entry price as lines on the Workspace charts (public/ws-charts.js)."
     }
   ]
 }
