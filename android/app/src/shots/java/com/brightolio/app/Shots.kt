@@ -412,6 +412,8 @@ object Fake {
             .put("losers", JSONArray(listOf("META" to -2.9, "GOOGL" to -1.7, "AMZN" to -1.1).map { (s, p) -> JSONObject().put("symbol", s).put("price", price(s)).put("change", price(s) * p / 100).put("percent_change", p) }))
         path == "/alpaca/data/most-actives" -> JSONObject().put("most_actives", JSONArray(listOf("NVDA", "TSLA", "AAPL", "PLTR", "AMD").map { JSONObject().put("symbol", it) }))
         path == "/alpaca/data/news" -> news()
+        path.startsWith("/orders/chart") -> JSONObject().put("position", JSONObject().put("qty", 40).put("avgPrice", 141.2))
+            .put("orders", JSONArray().put(JSONObject().put("side", "sell").put("qty", 40).put("type", "limit").put("limitPrice", 142.3)))
         path.startsWith("/desk/quote/") -> path.removePrefix("/desk/quote/").let { s ->
             JSONObject().put("symbol", s).put("price", price(s)).put("bid", price(s) - 0.02).put("ask", price(s) + 0.02).put("source", "Example data")
                 .put("freshness", JSONObject().put("label", "Real-time")).put("session", JSONObject().put("open", true).put("label", "Market open · closes 4:00 PM ET"))

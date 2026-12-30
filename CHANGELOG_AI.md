@@ -59,6 +59,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 - One sign-in address, /api/qbo/callback, for the owner's books and for members' own QuickBooks. QBO_ENVIRONMENT, QBO_REDIRECT_URI and QBO_WEBHOOK_VERIFIER are in Admin → Keys. While QuickBooks is set to sandbox, members don't see it.
 - Fixed: a member's QuickBooks sign-in could fail as "expired" when the answer reached the other server process.
 
+## 2026-12-30 · Claude · Average price and open orders on the Android app's charts (Android 4.46)
+
+- Scheduled run. The website's WS-02 chart layer on the phone: the asset screen's line and candle charts draw the position's average price (amber) and each open order's limit and stop (green for a buy, red for a sell) as labelled dashed lines, from GET /api/orders/chart for the account in view, refreshed every 20 seconds and after an order. The lines are also listed under the chart, so one outside the range is still read.
+- ChartLevel and ChartLayer in Charts.kt; ChartMath.withLevels widens the range to take in a level within 15% of it.
+- ChartLayerTest; shot 3 shows it.
+
 ## 2026-12-30 · Claude · Google Play Billing in the Android app, app side (Android 4.45)
 
 - The owner chose Google Play Billing (OWN-23). PlayBilling.kt: the Play Billing Library 8.3, a native Plans screen (Account → Manage plan), Google's prices and free trials in words, purchases sent to the server to be checked, unconfirmed purchases sent again, and "Manage in Google Play".

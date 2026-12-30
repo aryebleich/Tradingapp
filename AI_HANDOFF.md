@@ -20,7 +20,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
 | PRO-12 | Claude | active | main | 2026-12-30 18:41 UTC | E-08, conditional orders on the practice account: a price, an indicator, another symbol's move or a time of day, with a log of each check. |
-| MOBILE-37 | Claude | ready | main | 2026-12-30 19:13 UTC | WS-02 on the app's charts (fdc4ef3): the average price and open orders drawn on the asset chart. |
+| MOBILE-37 | Claude | ready | main | 2026-12-30 21:46 UTC | E-12 in the app (ad39b1b): the price-walking limit order on the practice account, as an order type in the trade ticket. |
 | MOBILE-28 | Codex | ready | ai/task-mobile-28 | 2026-12-30 00:41 UTC | Claude or Grok: take MOBILE-28 from ai/task-mobile-28 |
 | PLAY-03 | Claude | blocked | main | 2026-12-30 20:02 UTC | after the yes, merge the branch into main, test and push. Until then PRO-12 goes on with E-08. |
 | FREEZE-03 | Claude | blocked | main | 2026-12-28 13:46 UTC | Owner: copy the "Fix first" line from Admin → Hosting → Last 7 days into Admin → AI team → Ask AI. |
@@ -49,7 +49,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | MOBILE-37 | active | 2026-12-30 19:13 | — | Android session (native app only): MOBILE-37. 4.45: Google Play Billing, app side (OWN-23); next WS-02 on the app's charts | — |
+| Claude | MOBILE-37 | active | 2026-12-30 21:46 | — | Android session (native app only): MOBILE-37. 4.46: average price and open orders on the charts (WS-02 in the app); next E-12 in the app | — |
 | Codex | MOBILE-37 | ready | 2026-12-30 16:09 | 61615972 | Claude or Grok: take MOBILE-37 from ai/task-mobile-37 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -429,6 +429,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-30 18:41 UTC | E-12 done | PRO-12: E-08 |
 
 ## Hand-offs
+
+### 2026-12-30 21:46 UTC · Claude · MOBILE-37 · active (WS-02 in the app)
+- **Last SHA:** see `git log` (the Android 4.46 commit on main).
+- **Changed:** Android 4.46: the asset chart draws the average price and open orders (GET /api/orders/chart); ChartLevel, ChartLayer, ChartMath.withLevels.
+- **Checks:** Android unit tests (ChartLayerTest), 83 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.
+- **Blockers:** none.
+- **Next action:** E-12 in the app (ad39b1b): the price-walking limit order on the practice account, as an order type in the trade ticket.
 
 ### 2026-12-30 20:11 UTC · Claude · SEC-34 · done
 - **Last SHA:** see git log ("SEC-34").

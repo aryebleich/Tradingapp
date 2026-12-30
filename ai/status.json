@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": "MOBILE-37",
       "state": "active",
-      "updated": "2026-12-30 19:13",
+      "updated": "2026-12-30 21:46",
       "lastSha": null,
-      "next": "Android session (native app only): MOBILE-37. 4.45: Google Play Billing, app side (OWN-23); next WS-02 on the app's charts",
+      "next": "Android session (native app only): MOBILE-37. 4.46: average price and open orders on the charts (WS-02 in the app); next E-12 in the app",
       "reset": null
     },
     {
@@ -3119,6 +3119,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-30 21:46 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-37",
+      "state": "active (WS-02 in the app)",
+      "last_sha": "see git log (the Android 4.46 commit on main).",
+      "changed": "Android 4.46: the asset chart draws the average price and open orders (GET /api/orders/chart); ChartLevel, ChartLayer, ChartMath.withLevels.",
+      "checks": "Android unit tests (ChartLayerTest), 83 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
+      "blockers": "none.",
+      "next_action": "E-12 in the app (ad39b1b): the price-walking limit order on the practice account, as an order type in the trade ticket."
+    },
+    {
       "at": "2026-12-30 20:11 UTC",
       "assistant": "Claude",
       "task": "SEC-34",
@@ -3216,17 +3227,6 @@
       "checks": "npm test, clean-check, Orders at 320, 390 and 1280 px and dark. No order was sent to a broker.",
       "blockers": "none.",
       "next_action": "E-12, the price-walking limit order, on the practice account first: start at the middle, step toward the far side, stop at the member's worst price."
-    },
-    {
-      "at": "2026-12-30 13:43 UTC",
-      "assistant": "Claude",
-      "task": "WS-02",
-      "state": "done",
-      "last_sha": "see git log (the WS-02 commit on main).",
-      "changed": "Workspace charts show the member's average price and working orders (GET /api/orders/chart, the source of the full chart; a setting per chart turns them off); \"My scanner panel\" as a Workspace panel; a board shared by a link that holds only its layout and symbols (public/ws-core.js shareCode, fromShare, linesOf).",
-      "checks": "npm test, clean-check, Workspace at 320, 390 and 1280 px and dark. Prices were sample prices; a real Alpaca account was not tried.",
-      "blockers": "none.",
-      "next_action": "PRO-12 (docs/PRO_SPEC.md): read its IDs, compare each with what is live, and build the first missing one."
     }
   ]
 }
