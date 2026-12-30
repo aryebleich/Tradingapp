@@ -1558,6 +1558,10 @@ const MIGRATIONS = [
   'ALTER TABLE scanners ADD COLUMN times TEXT',
   'ALTER TABLE scanners ADD COLUMN alert TEXT',
   'ALTER TABLE scanners ADD COLUMN state TEXT',
+  'ALTER TABLE scripts ADD COLUMN spec TEXT', // CH-08: made with the builder (public/builder-core.js)
+  'ALTER TABLE scripts ADD COLUMN share_code TEXT',
+  'ALTER TABLE scripts ADD COLUMN shared TEXT', // C-10: the copy a link shows; later changes don't reach it
+  'CREATE UNIQUE INDEX IF NOT EXISTS scripts_share ON scripts (share_code)',
   'ALTER TABLE scanners ADD COLUMN share_code TEXT',
   'CREATE UNIQUE INDEX IF NOT EXISTS scanners_share ON scanners (share_code)',
   // DEP-01: member deposits are written down as off (Admin → Security → Legal gates). Runs on every start but

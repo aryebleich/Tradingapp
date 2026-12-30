@@ -968,7 +968,7 @@ async function render(opts) {
     // A new page starts at the top instead of keeping the previous page's scroll position.
     scrollTo(0, 0);
   }
-  if (!ME && !['login', 'login-phone', 'register', 'mfa', 'forgot', 'reset', 'verify', 'open-account'].includes(route)) { if (route === 'assist' || (route === 'brokers' && sessionStorage.getItem('qp_snap'))) keepNext(); location.hash = '#/login'; return; }
+  if (!ME && !['login', 'login-phone', 'register', 'mfa', 'forgot', 'reset', 'verify', 'open-account'].includes(route)) { if (route === 'assist' || route === 'chart' || (route === 'brokers' && sessionStorage.getItem('qp_snap'))) keepNext(); location.hash = '#/login'; return; }
   // EMAIL-01: a new member enters the emailed code before anything else opens.
   if (ME?.confirmEmail && !['confirm', 'verify', 'reset'].includes(route)) { if (!PREFETCH) location.hash = '#/confirm'; return; }
   if (!ME && route === 'open-account') keepNext(); // a link from a text message: back here after signing in
@@ -2258,7 +2258,7 @@ lazyRoutes(() => import('./pages/signals.js'), 'registerSignals', { accounts, ac
 // app itself downloads much less, and nobody downloads pages they cannot open (owner pages, the
 // business books). Each area's file is cached by the browser after the first time.
 // The page to open after signing in: only these two, so a link can't choose another.
-const NEXT_OK = /^#\/(assist|open-account|brokers)(\?[\w=&-]{0,80})?$/;
+const NEXT_OK = /^#\/((assist|open-account|brokers)(\?[\w=&-]{0,80})?|chart\?script=[\w-]{22})$/; // C-10: a shared indicator opens after signing in
 function keepNext() { if (NEXT_OK.test(location.hash)) sessionStorage.setItem('qp_next_page', location.hash); }
 function lazyRoutes(load, fn, helpers, keys) {
   let loading = null; const own = {};

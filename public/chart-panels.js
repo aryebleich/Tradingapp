@@ -4,6 +4,7 @@
 import { INDICATORS, GROUPS, byId, limits, cleanParams } from './indicators.js';
 import * as K from './chart-core.js';
 import { NOTES, TOP } from './indicator-notes.js';
+import { builder } from './indicator-builder.js';
 import * as CS from './chartsync.js';
 import * as SH from './chart-shapes.js';
 
@@ -43,22 +44,35 @@ export function ask({ title, label, hint = '', value = '', max = 40, ok = 'Save'
 }
 /** The list of indicators, with a search. add(id) returns a message when it can't be added. */
 /** C-09: every indicator with a plain sentence, by category, with the member's favorites first in reach. */
-export function library({ H, cfg, add, remove, fav, setFav }) {
+export function library({ H, cfg, add, remove, fav, setFav, own }) {
   const dlg = document.createElement('dialog'), { esc } = H, stars = new Set(fav()); let cat = stars.size ? 'fav' : 'top'; dlg.className = 'secure indlib'; dlg.setAttribute('aria-labelledby', 'ilH');
-  const CATS = [['top', 'Most used'], ['fav', 'Favorites'], ['all', 'All'], ['on', 'On the chart'], ...GROUPS.map(g => [g, g])], find = Object.fromEntries(INDICATORS.map(x => [x.id, `${x.name} ${x.id} ${x.group} ${NOTES[x.id] || ''}`.toLowerCase()]));
+  const CATS = [...(own ? [['mine', 'My own']] : []), ['top', 'Most used'], ['fav', 'Favorites'], ['all', 'All'], ['on', 'On the chart'], ...GROUPS.map(g => [g, g])], find = Object.fromEntries(INDICATORS.map(x => [x.id, `${x.name} ${x.id} ${x.group} ${NOTES[x.id] || ''}`.toLowerCase()]));
   dlg.innerHTML = `<form method="dialog"><h2 id="ilH">Indicators <span class="mu">${INDICATORS.length}</span></h2><input name="q" type="search" placeholder="Search: RSI, bands, volume…" aria-label="Search indicators" autocomplete="off">
     <div class="chips indcats" role="group" aria-label="Categories">${CATS.map(([k, t]) => `<button type="button" class="chip" data-cat="${esc(k)}">${esc(t)}</button>`).join('')}</div>
-    <p class="mu small-print" role="status" data-n></p><ul class="indlist"></ul><div class="err" role="alert"></div><div class="row"><button value="close" class="ghost">Done</button></div></form>`;
+    <p class="mu small-print" role="status" data-n></p><ul class="indlist"></ul><div class="err" role="alert"></div><div class="row"><button value="close" class="ghost">Done</button>${own ? '<button type="button" data-build>Build your own</button>' : ''}</div></form>`;
+  if (own) dlg.querySelector('[data-build]').onclick = () => { dlg.close(); own.build(); };
   (document.fullscreenElement || document.body).append(dlg); dlg.showModal();
   const q = dlg.querySelector('[name=q]'), ul = dlg.querySelector('.indlist'), err = dlg.querySelector('.err'), has = id => cfg.studies.filter(s => s.id === id).length;
   const list = () => { const words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean); if (words.length) return INDICATORS.filter(x => words.every(w => find[x.id].includes(w))).sort((a, b) => (TOP.includes(b.id) - TOP.includes(a.id)) || (b.id === words[0]) - (a.id === words[0])); return cat === 'top' ? TOP.map(byId) : INDICATORS.filter(x => (cat === 'all' ? true : cat === 'fav' ? stars.has(x.id) : cat === 'on' ? has(x.id) : x.group === cat)); };
   const row = x => { const n = has(x.id), st = stars.has(x.id); return `<li data-id="${x.id}"><button type="button" class="ghost small star${st ? ' on' : ''}" data-star aria-pressed="${st}" aria-label="Favorite: ${esc(x.name)}">${st ? '★' : '☆'}</button><div><b>${esc(x.name)}</b> <span class="mu small-print">${x.pane === 'price' ? 'on price' : 'own pane'}</span><p class="mu">${esc(NOTES[x.id] || '')}</p></div><span class="acts">${n ? `<button type="button" class="ghost small" data-rm aria-label="Remove ${esc(x.name)}">Remove</button>` : ''}<button type="button" class="ghost small indadd" data-add aria-label="${n ? 'Add another' : 'Add'}: ${esc(x.name)}">${n ? 'Add another' : 'Add'}</button></span></li>`; };
-  const draw = () => { const l = list(); ul.innerHTML = l.map(row).join('') || `<li class="mu">${q.value.trim() ? 'No indicator matches. Try a shorter word, such as “trend” or “volume”.' : cat === 'fav' ? 'Tap a star to keep an indicator here.' : 'None yet.'}</li>`; dlg.querySelector('[data-n]').textContent = `${l.length} shown`; dlg.querySelectorAll('[data-cat]').forEach(b => { const on = !q.value.trim() && b.dataset.cat === cat; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); };
+  const mineRow = x => { const on = own.on(x.id); return `<li data-id="own${x.id}" data-own="${x.id}"><span aria-hidden="true">${x.spec ? '▦' : '{ }'}</span><div><b data-no-tr>${esc(x.name)}</b> <span class="mu small-print">${x.spec ? 'made with the builder' : 'script'}${x.alert ? `, alert on ${esc(x.symbol)}` : ''}</span>${x.share ? `<p class="mu">Shared by link. <button type="button" class="ghost small" data-unshare>Stop sharing</button></p>` : ''}</div><span class="acts"><button type="button" class="ghost small" data-tog>${on ? 'Remove' : 'Add'}</button><button type="button" class="ghost small" data-edit>Change</button><button type="button" class="ghost small" data-share>${x.share ? 'Copy link' : 'Share'}</button><button type="button" class="ghost small" data-del aria-label="Delete ${esc(x.name)}">Delete</button></span></li>`; };
+  const drawMine = () => { const l = own.list(); ul.innerHTML = l.map(mineRow).join('') || '<li class="mu">None yet. “Build your own” makes one without code; the Script button is for formulas.</li>'; dlg.querySelector('[data-n]').textContent = `${l.length} saved`; };
+  const mineClick = async (b, id) => {
+    const x = own.list().find(y => y.id === id), D = b.dataset; if (!x) return;
+    try {
+      if ('tog' in D) { err.textContent = own.toggle(id); drawMine(); ul.querySelector(`[data-own="${id}"] [data-tog]`)?.focus(); }
+      else if ('edit' in D) { dlg.close(); own.edit(x); }
+      else if ('share' in D) { const link = own.link(await own.share(x, true)); drawMine(); const ok = await navigator.clipboard?.writeText(link).then(() => true).catch(() => false); err.textContent = ''; dlg.querySelector('[data-n]').innerHTML = `${ok ? 'Link copied' : 'Copy this link'}: <input readonly data-no-tr aria-label="Link" value="${esc(link)}"> Anyone with it can see and copy this indicator as it is now, never your name or account.`; }
+      else if ('unshare' in D) { await own.share(x, false); drawMine(); }
+      else if ('del' in D && confirm(`Delete “${x.name}”? ${x.alert ? 'Its alert stops too. ' : ''}${x.share ? 'Its link stops working. ' : ''}Copies other people saved stay theirs.`)) { await own.del(x); drawMine(); }
+    } catch (e) { err.textContent = e.message; }
+  };
+  const draw = () => { const l = cat === 'mine' && !q.value.trim() ? [] : list(); ul.innerHTML = l.map(row).join('') || `<li class="mu">${q.value.trim() ? 'No indicator matches. Try a shorter word, such as “trend” or “volume”.' : cat === 'fav' ? 'Tap a star to keep an indicator here.' : 'None yet.'}</li>`; dlg.querySelector('[data-n]').textContent = `${l.length} shown`; dlg.querySelectorAll('[data-cat]').forEach(b => { const on = !q.value.trim() && b.dataset.cat === cat; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); if (cat === 'mine' && !q.value.trim()) drawMine(); };
   const again = (id, sel) => { const top = ul.scrollTop; draw(); ul.scrollTop = top; (ul.querySelector(`[data-id="${id}"] ${sel}`) || ul.querySelector(`[data-id="${id}"] [data-add]`) || q).focus(); };
   q.oninput = draw; q.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); ul.querySelector('[data-add]')?.click(); } };
   dlg.querySelectorAll('[data-cat]').forEach(b => (b.onclick = () => { q.value = ''; cat = b.dataset.cat; draw(); ul.scrollTop = 0; }));
   ul.onclick = async e => {
-    const b = e.target.closest('button'), id = b?.closest('li')?.dataset.id; if (!id) return; err.textContent = '';
+    const b = e.target.closest('button'), id = b?.closest('li')?.dataset.id; if (!id) return; err.textContent = ''; if (b.closest('[data-own]')) return mineClick(b, +b.closest('[data-own]').dataset.own);
     if ('add' in b.dataset) { const why = add(id); err.textContent = why || ''; again(id, '[data-add]'); } else if ('rm' in b.dataset) { remove(id); again(id, '[data-add]'); }
     else { const on = !stars.has(id); on ? stars.add(id) : stars.delete(id); again(id, '[data-star]'); try { await setFav([...stars]); } catch (x) { on ? stars.delete(id) : stars.add(id); draw(); err.textContent = `Your favorites were not saved: ${x.message}`; } }
   };
@@ -70,10 +84,10 @@ const CHOICE = { ...K.SOURCES, session: 'Every session', week: 'Every week', mon
 const local = t => { const d = new Date(t - new Date(t).getTimezoneOffset() * 60e3); return d.toISOString().slice(0, 16); };
 
 export function settings({ H, el, cfg, lib, applied, active, useTemplate, render, save, saveLib, maxLayout, reload }) {
-  const { esc, $, $$ } = H; let kind = null, who = null, from = null;
-  const close = only => { if (only && only !== kind) return; const had = el.contains(document.activeElement); kind = who = null; el.hidden = true; el.innerHTML = ''; el.parentElement.classList.remove('withset'); if (had) from?.focus?.(); };
+  const { esc, $, $$ } = H; let kind = null, who = null, from = null, off = null;
+  const close = only => { if (only && only !== kind) return; const had = el.contains(document.activeElement); kind = who = null; off?.(); off = null; el.hidden = true; el.innerHTML = ''; el.parentElement.classList.remove('withset'); if (had) from?.focus?.(); };
   const open = (k, title, html) => {
-    const again = kind === k; if (!again && el.hidden) from = document.activeElement; kind = k; el.hidden = false; el.parentElement.classList.add('withset');
+    const again = kind === k; off?.(); off = null; if (!again && el.hidden) from = document.activeElement; kind = k; el.hidden = false; el.parentElement.classList.add('withset');
     el.innerHTML = `<div class="csh"><h2 id="csetH" tabindex="-1">${title}</h2><button type="button" class="ghost small" data-x aria-label="Close">✕</button></div>${html}`;
     $('[data-x]', el).onclick = () => close(); if (!again) $('#csetH', el).focus({ preventScroll: true });
   };
@@ -140,9 +154,12 @@ export function settings({ H, el, cfg, lib, applied, active, useTemplate, render
     $$('[data-al]', box).forEach(b => (b.onclick = async () => { b.disabled = true; $('.err', el).textContent = ''; try { if (b.dataset.id) await H.api('/alerts/' + b.dataset.id, { method: 'DELETE' }); else await H.api('/alerts', { method: 'POST', body: { symbol: p.sym, kind: 'ind', cond: list[+b.dataset.al].cond, repeat: rep.checked } }); reload(); await alertsNow(st); $(`[data-al="${b.dataset.al}"]`, box)?.focus(); } catch (e) { $('.err', el).textContent = e.message; b.disabled = false; } }));
   }
 
+  // CH-08: the no-code builder. Closing it takes the preview off the chart.
+  function build(item, { done, ...o }) { open('build', item.id ? 'Change your indicator' : 'Build an indicator', ''); const end = builder({ H, el, item, ...o }); off = () => { end(); done(); }; }
+
   // ---------- templates and layouts (CH-01, C-07) ----------
   const put = async (f, ok) => { const was = structuredClone(lib.v); f(lib.v); lib.v = K.cleanCharts(lib.v); try { await saveLib(); saved(ok); } catch (e) { lib.v = was; saved(''); $('.err', el).textContent = e.message; } };
-  const now = () => ({ look: cfg.look, ind: cfg.ov, studies: cfg.studies.map(s => ({ ...s })) });
+  const now = () => ({ look: cfg.look, ind: cfg.ov, studies: cfg.studies.map(s => ({ ...s })), own: cfg.own });
   async function newTemplate() { const name = await ask({ title: 'Save as template', label: 'Name', hint: 'Keeps the chart type, colors, indicators and timeframe. Not the symbol.' }, H); if (name) put(v => { const old = v.tpl.find(t => t.name.toLowerCase() === name.toLowerCase()), t = { id: old?.id || K.uid(), name, tf: active().tf, ...now() }; if (old) v.tpl[v.tpl.indexOf(old)] = t; else if (v.tpl.length >= K.MAX_SAVED) v.tpl[0] = t; else v.tpl.push(t); }, `Saved “${name}”.`); }
   function saved(note = '') {
     const V = lib.v, row = (x, kind2, info) => `<li><button type="button" class="ghost cpick" data-use="${kind2}:${x.id}"><b>${esc(x.name)}</b> <span class="mu">${esc(info)}</span></button><button type="button" class="ghost small" data-del="${kind2}:${x.id}" aria-label="Delete ${esc(x.name)}" title="Delete">×</button></li>`;
@@ -159,5 +176,5 @@ export function settings({ H, el, cfg, lib, applied, active, useTemplate, render
       Object.assign(cfg, { layout: t.layout, tf: t.tf, tfs: [...t.tfs], groups: [...t.groups], link: { ...cfg.link, ...t.link }, symbols: cfg.symbols.map((s, i) => t.symbols[i] || s) }); save(); render();
     }));
   }
-  return { look, study, saved, close, refresh: () => kind === 'look' && look() };
+  return { look, study, saved, build, close, refresh: () => kind === 'look' && look() };
 }

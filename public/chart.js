@@ -88,15 +88,15 @@ async function chartPage(view, q) {
   cfg.look = K.cleanLook(cfg.look); cfg.ov = K.cleanOverlays(cfg.ov || cfg.ind);
   // Before PRO-04 the averages, bands, RSI and MACD were fixed check boxes; they become indicators that can be edited.
   cfg.studies = saved0 ? K.cleanStudies([...(cfg.ov && saved0.ov ? [] : K.fromOldInd({ sma20: true, sma50: true, rsi: true, ...saved0.ind })), ...(saved0.studies || [])]) : START();
-  cfg.link = CS.links(cfg); cfg.tf = K.tfOk(cfg.tf) ? cfg.tf : '1Day'; cfg.tfs = Array.isArray(cfg.tfs) ? cfg.tfs.map(t => (K.tfOk(t) ? t : cfg.tf)) : [];
+  cfg.own = K.cleanOwn(cfg.own); cfg.link = CS.links(cfg); cfg.tf = K.tfOk(cfg.tf) ? cfg.tf : '1Day'; cfg.tfs = Array.isArray(cfg.tfs) ? cfg.tfs.map(t => (K.tfOk(t) ? t : cfg.tf)) : [];
   cfg.symbols = DEF.symbols.map((s, i) => (CS.symOk(cfg.symbols?.[i]) ? cfg.symbols[i] : s)); 
   // MB-02: with a finger, points snap to the candles unless the member turned the magnet off.
   cfg.magSet = cfg.magSet === true; cfg.magnet = cfg.magSet || !COARSE.matches ? cfg.magnet === true : true;
   const lib = { v: K.cleanCharts(signedIn ? (await H.api('/prefs/charts').catch(() => null))?.value : load('qp_charts', null)) };
-  const useTemplate = t => { cfg.look = K.cleanLook(t.look); cfg.ov = K.cleanOverlays(t.ind); cfg.studies = K.cleanStudies(t.studies); if (t.tf) { cfg.tf = t.tf; cfg.tfs = cfg.tfs.map(() => t.tf); } };
+  const useTemplate = t => { cfg.look = K.cleanLook(t.look); cfg.ov = K.cleanOverlays(t.ind); cfg.studies = K.cleanStudies(t.studies); cfg.own = K.cleanOwn(t.own); if (t.tf) { cfg.tf = t.tf; cfg.tfs = cfg.tfs.map(() => t.tf); } };
   // A-10: the settings used last on any device, unless this device keeps its own (Settings, The same on all your devices).
-  let fromOther = null; const ownOnly = () => { try { return localStorage.getItem('qp_chart_own') === '1'; } catch { return false; } }, takeLast = l => { cfg.look = K.cleanLook(l.look); cfg.ov = K.cleanOverlays(l.ind); cfg.studies = K.cleanStudies(l.studies); cfg.lastAt = l.at; };
-  if (signedIn && !ownOnly() && lib.v.last && lib.v.last.at > (saved0?.lastAt || 0)) { if (saved0) { const n = structuredClone({ look: cfg.look, ov: cfg.ov, studies: cfg.studies }); takeLast(lib.v.last); if (JSON.stringify([n.look, n.ov, n.studies]) !== JSON.stringify([cfg.look, cfg.ov, cfg.studies])) fromOther = n; } else takeLast(lib.v.last); }
+  let fromOther = null; const ownOnly = () => { try { return localStorage.getItem('qp_chart_own') === '1'; } catch { return false; } }, takeLast = l => { cfg.look = K.cleanLook(l.look); cfg.ov = K.cleanOverlays(l.ind); cfg.studies = K.cleanStudies(l.studies); cfg.own = K.cleanOwn(l.own); cfg.lastAt = l.at; };
+  if (signedIn && !ownOnly() && lib.v.last && lib.v.last.at > (saved0?.lastAt || 0)) { if (saved0) { const n = structuredClone({ look: cfg.look, ov: cfg.ov, studies: cfg.studies, own: cfg.own }); takeLast(lib.v.last); if (JSON.stringify([n.look, n.ov, n.studies]) !== JSON.stringify([cfg.look, cfg.ov, cfg.studies])) fromOther = n; } else takeLast(lib.v.last); }
   else if (!saved0) { const t = lib.v.tpl.find(x => x.id === lib.v.def.all); if (t) useTemplate(t); }
   // A symbol that is already in one of the charts opens that chart; the others stay as they are.
   let active = 0; if (q.get('symbol') && CS.symOk(q.get('symbol').toUpperCase())) { const s = q.get('symbol').toUpperCase(), k = K.LAYOUTS.includes(cfg.layout) ? cfg.symbols.slice(0, cfg.layout).indexOf(s) : -1; if (k >= 0) active = k; else CS.setSymbol(cfg, 0, s); }
@@ -143,16 +143,16 @@ async function chartPage(view, q) {
       <textarea id="scSrc" spellcheck="false" rows="14" data-no-tr></textarea>
       <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><button type="button" id="scRun">Run on the chart</button><input id="scName" placeholder="Name" style="max-width:180px"><label class="chk"><input type="checkbox" id="scAlert"> Alert me after each close when an alertcondition() is true</label><button type="button" class="ghost" id="scSave">Save</button><button type="button" class="ghost small" id="scEx">Example</button><button type="button" class="ghost small" id="scClear">Remove from chart</button></div>
       <div class="err" id="scErr"></div><div id="scOut"></div>
-      <details class="mu small-print"><summary>What you can write</summary><p>indicator("Name", overlay=false) or strategy("Name") · len = input(14, "Length") · ta.sma / ema / wma / rma / rsi / macd / bb / stoch / atr / tr / stdev / highest / lowest / change / roc / mom / sum / crossover / crossunder / cci / mfi / obv / vwap / adx / dmi / supertrend / psar · ind("keltner", "Upper", length=20) for any of the ${INDICATORS.length} indicators · open high low close volume hl2 hlc3 ohlc4 bar_index · close[1] = the bar before · a ? b : c · and or not · plot(series, "Title", color=color.blue) · hline(70) · strategy.entry("Long", strategy.long, when=cond) · strategy.close("Long", when=cond) · alertcondition(cond, "Message"). Backtests enter and exit at the next bar's open, all money in, no fees. Brightolio Script is its own language with a familiar style; it is not TradingView's Pine Script.</p></details></div>
+      <details class="mu small-print"><summary>What you can write</summary><p>indicator("Name", overlay=false) or strategy("Name") · len = input(14, "Length") · ta.sma / ema / wma / rma / rsi / macd / bb / stoch / atr / tr / stdev / highest / lowest / change / roc / mom / sum / crossover / crossunder / cci / mfi / obv / vwap / adx / dmi / supertrend / psar · plotshape(cond, "Name") marks bars · ind("keltner", "Upper", length=20) for any of the ${INDICATORS.length} indicators · open high low close volume hl2 hlc3 ohlc4 bar_index · close[1] = the bar before · a ? b : c · and or not · plot(series, "Title", color=color.blue) · hline(70) · strategy.entry("Long", strategy.long, when=cond) · strategy.close("Long", when=cond) · alertcondition(cond, "Message"). Backtests enter and exit at the next bar's open, all money in, no fees. Brightolio Script is its own language with a familiar style; it is not TradingView's Pine Script.</p></details></div>
     <div class="chartside" id="side"></div>`;
   let tool = 'none', gone = false;
   const panels = [], root = H.$('#chartRoot', view), phone = matchMedia('(max-width: 640px), (max-height: 520px) and (pointer: coarse)'), esc = H.esc;
-  const save = () => { const { tf, tfs, link, layout, symbols, ov, studies, look, groups, magnet, magSet, ownTf } = cfg; keep('qp_chart', { tf, tfs, link, layout, symbols, ov, studies, look, groups, magnet, magSet, ownTf, lastAt: cfg.lastAt }); follow2(); };
-  const setKey = () => JSON.stringify([cfg.look, cfg.ov, cfg.studies]); let sentKey = setKey(), lastT = 0;
+  const save = () => { const { tf, tfs, link, layout, symbols, ov, studies, own, look, groups, magnet, magSet, ownTf } = cfg; keep('qp_chart', { tf, tfs, link, layout, symbols, ov, studies, own, look, groups, magnet, magSet, ownTf, lastAt: cfg.lastAt }); follow2(); };
+  const setKey = () => JSON.stringify([cfg.look, cfg.ov, cfg.studies, cfg.own]); let sentKey = setKey(), lastT = 0;
   const putCharts = async () => { const r = await H.api('/prefs/charts', { method: 'PUT', body: { value: lib.v } }); lib.v = K.cleanCharts(r.value); return r; };
   /** A change of the look or the indicators goes to the account a moment later, so the next device opens with it. */
   function follow2() { if (!signedIn || popout || ownOnly() || setKey() === sentKey) return; clearTimeout(lastT); lastT = setTimeout(sendLast, 1500); }
-  async function sendLast() { clearTimeout(lastT); lastT = 0; sentKey = setKey(); cfg.lastAt = Date.now(); lib.v.last = { at: cfg.lastAt, look: cfg.look, ind: cfg.ov, studies: cfg.studies }; try { await putCharts(); } catch { sentKey = ''; } }
+  async function sendLast() { clearTimeout(lastT); lastT = 0; sentKey = setKey(); cfg.lastAt = Date.now(); lib.v.last = { at: cfg.lastAt, look: cfg.look, ind: cfg.ov, studies: cfg.studies, own: cfg.own }; try { await putCharts(); } catch { sentKey = ''; } }
   const redraw = () => panels.forEach(p => p.draw());
   // ---------- drawings, one store per symbol and timeframe ----------
   const stores = new Map();
@@ -167,7 +167,8 @@ async function chartPage(view, q) {
   const undoState = () => { const s = panels[active]?.store?.steps; const u = H.$('#undo', view); if (!u) return; u.disabled = !s?.canUndo; H.$('#redo', view).disabled = !s?.canRedo; };
   const setTool = t => { tool = t; H.$$('[data-tool]', view).forEach(x => { x.classList.toggle('on', x.dataset.tool === t); x.setAttribute('aria-pressed', String(x.dataset.tool === t)); }); panels.forEach(p => { p.temp = null; if (t !== 'none') p.pick(null); p.cursor(); p.draw(); }); };
   const grid = H.$('#grid', view), sees = typeof IntersectionObserver === 'function' ? new IntersectionObserver(l => { for (const e of l) { const p = panels.find(x => x.el === e.target); if (p) { p.seen = e.isIntersecting; if (p.seen && p.want) p.load(); follow(); } } }, { rootMargin: '200px' }) : null;
-  const page = { cfg, save, tool: () => tool, focus: i => setActive(i), storeOf, done: () => { if (tool !== 'none') setTool('none'); undoState(); }, magnet: () => cfg.magnet, style: load('qp_drawstyle', {}), root, panels,
+  const mine = new Map(); // C-10: the member's own indicators, by id
+  const page = { cfg, save, mine, tool: () => tool, focus: i => setActive(i), storeOf, done: () => { if (tool !== 'none') setTool('none'); undoState(); }, magnet: () => cfg.magnet, style: load('qp_drawstyle', {}), root, panels,
     active: () => active, press: id => H.$('#' + id, view).click(), stop: () => setTool('none') };
   for (let i = 0; i < cfg.layout; i++) {
     const el = document.createElement('div'); el.className = 'card cpanel';
@@ -262,12 +263,12 @@ async function chartPage(view, q) {
   addEventListener('keydown', onKey); H.onLeave(() => { gone = true; if (lastT) sendLast(); removeEventListener('keydown', onKey); stores.forEach(s => s.stop()); });
   const retry = () => stores.forEach(s => { if (s.dirty && s.fails < 99) s.send(); }); addEventListener('online', retry); H.onLeave(() => removeEventListener('online', retry));
   // A-10: what another screen of this member changed shows here too: drawings, alerts, saved layouts and the last settings.
-  const useLast = (l, d) => { const was = structuredClone({ look: cfg.look, ind: cfg.ov, studies: cfg.studies, at: cfg.lastAt || 0 }), had = setKey(); takeLast(l); sentKey = setKey(); if (sentKey === had) return save(); applied(); sayChanged(d, 'Chart settings', () => { takeLast({ ...was, at: Date.now() }); applied(); }); };
+  const useLast = (l, d) => { const was = structuredClone({ look: cfg.look, ind: cfg.ov, studies: cfg.studies, own: cfg.own, at: cfg.lastAt || 0 }), had = setKey(); takeLast(l); sentKey = setKey(); if (sentKey === had) return save(); applied(); sayChanged(d, 'Chart settings', () => { takeLast({ ...was, at: Date.now() }); applied(); }); };
   if (signedIn) H.onLeave(onSync(['drawings', 'alerts', 'prefs:charts'], async d => {
     if (gone) return; if (d.topic === 'alerts') return panels.forEach(p => p.bars.length && p.loadAlerts()); if (d.topic === 'drawings') return stores.forEach(s => { if ((!d.about || d.about === s.sym) && !s.dirty) s.load(); });
     const r = await H.api('/prefs/charts').catch(() => null); if (!r || gone || lastT) return; lib.v = K.cleanCharts(r.value); const l = lib.v.last; if (l && !ownOnly() && !popout && l.at > (cfg.lastAt || 0) && !panels.some(p => p.full)) useLast(l, d);
   }));
-  if (fromOther) setTimeout(() => { if (!gone) sayChanged({ device: 'another device' }, 'Chart settings', () => { takeLast({ look: fromOther.look, ind: fromOther.ov, studies: fromOther.studies, at: Date.now() }); applied(); }); }, 800);
+  if (fromOther) setTimeout(() => { if (!gone) sayChanged({ device: 'another device' }, 'Chart settings', () => { takeLast({ look: fromOther.look, ind: fromOther.ov, studies: fromOther.studies, own: fromOther.own, at: Date.now() }); applied(); }); }, 800);
   H.$$('[data-l]', view).forEach(b => (b.onclick = () => { if (b.dataset.locked) { location.hash = '#/funding'; return; } cfg.layout = +b.dataset.l; save(); H.render(); }));
   H.$$('[data-ind]', view).forEach(c => (c.onchange = () => { cfg.ov[c.dataset.ind] = c.checked; save(); redraw(); panels.forEach(p => p.listAuto()); panel.refresh(); if (c.dataset.ind === 'ev') panels.forEach(p => p.loadDates()); }));
 
@@ -289,10 +290,11 @@ async function chartPage(view, q) {
   const onFull = () => { if (!document.fullscreenElement && root.classList.contains('cfull')) full(false); }; document.addEventListener('fullscreenchange', onFull); H.onLeave(() => { document.removeEventListener('fullscreenchange', onFull); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); document.body.classList.remove('haschartfull'); });
 
   // ---------- indicators, looks, templates: the panel beside the chart ----------
-  const studiesEl = H.$('#studies', view);
+  const studiesEl = H.$('#studies', view), scCard = H.$('#scCard', view), src = H.$('#scSrc', view), scOut = H.$('#scOut', view), scErr = H.$('#scErr', view); let saved = [], savedId = null;
   const drawStudies = () => {
     studiesEl.innerHTML = cfg.studies.map((st, k) => { const d = byId(st.id), nums = Object.entries(st.params).filter(([n]) => ['length', 'fast', 'slow', 'signal', 'k', 'd', 'mult'].includes(n)).map(x => x[1]).join(', ');
-      return `<span class="chip study${st.hide ? ' off' : ''}"><i class="sw" style="background:${P.colorOf(st, k, 0)}" aria-hidden="true"></i><b>${H.esc(d.name.replace(/^.*\(([A-Z]{2,5})\)$/, '$1'))}</b>${nums ? ` <span class="mu">${H.esc(nums)}</span>` : ''}${st.tf ? ` <span class="mu">${K.tfInfo(st.tf).label}</span>` : ''} <button type="button" class="small ghost" data-eye="${k}" aria-pressed="${!st.hide}" aria-label="${st.hide ? 'Show' : 'Hide'} ${H.esc(d.name)}" title="${st.hide ? 'Show' : 'Hide'}">${st.hide ? '◌' : '◉'}</button><button type="button" class="small ghost" data-edit="${k}" aria-label="Settings of ${H.esc(d.name)}" title="Settings and alerts">⚙</button><button type="button" class="small ghost" data-rm="${k}" aria-label="Remove ${H.esc(d.name)}" title="Remove">×</button></span>`; }).join('');
+      return `<span class="chip study${st.hide ? ' off' : ''}"><i class="sw" style="background:${P.colorOf(st, k, 0)}" aria-hidden="true"></i><b>${H.esc(d.name.replace(/^.*\(([A-Z]{2,5})\)$/, '$1'))}</b>${nums ? ` <span class="mu">${H.esc(nums)}</span>` : ''}${st.tf ? ` <span class="mu">${K.tfInfo(st.tf).label}</span>` : ''} <button type="button" class="small ghost" data-eye="${k}" aria-pressed="${!st.hide}" aria-label="${st.hide ? 'Show' : 'Hide'} ${H.esc(d.name)}" title="${st.hide ? 'Show' : 'Hide'}">${st.hide ? '◌' : '◉'}</button><button type="button" class="small ghost" data-edit="${k}" aria-label="Settings of ${H.esc(d.name)}" title="Settings and alerts">⚙</button><button type="button" class="small ghost" data-rm="${k}" aria-label="Remove ${H.esc(d.name)}" title="Remove">×</button></span>`; }).join('') + cfg.own.map(id => { const x = mine.get(id); return x ? `<span class="chip study"><b>${H.esc(x.name)}</b> <span class="mu">yours</span> <button type="button" class="small ghost" data-oed="${id}" aria-label="Change ${H.esc(x.name)}" title="Change">⚙</button><button type="button" class="small ghost" data-orm="${id}" aria-label="Take ${H.esc(x.name)} off the chart" title="Take off the chart">×</button></span>` : ''; }).join('');
+    H.$$('[data-orm]', studiesEl).forEach(b => (b.onclick = () => { cfg.own = cfg.own.filter(i => i !== +b.dataset.orm); applied(false); })); H.$$('[data-oed]', studiesEl).forEach(b => (b.onclick = () => ownEdit(mine.get(+b.dataset.oed))));
     H.$$('[data-rm]', studiesEl).forEach(b => (b.onclick = () => { cfg.studies.splice(+b.dataset.rm, 1); panel.close('study'); applied(false); }));
     H.$$('[data-eye]', studiesEl).forEach(b => (b.onclick = () => { const s = cfg.studies[+b.dataset.eye]; if (s.hide) delete s.hide; else s.hide = true; applied(false); }));
     H.$$('[data-edit]', studiesEl).forEach(b => (b.onclick = () => panel.study(cfg.studies[+b.dataset.edit])));
@@ -301,8 +303,27 @@ async function chartPage(view, q) {
   const applied = (sync = true) => { save(); drawStudies(); panels.forEach(p => p.restyle()); if (sync) { H.$('#ctype', view).value = cfg.look.type; H.$$('[data-ind]', view).forEach(c => (c.checked = cfg.ov[c.dataset.ind])); tfButtons(); panels.forEach(p => p.loadedTf && p.loadedTf !== p.tf && p.load({ keep: true })); } };
   const panel = P.settings({ H, el: H.$('#cset', view), cfg, lib, applied, active: () => panels[active], setTool, useTemplate, render: () => H.render(), save, saveLib: async () => { if (!signedIn) return keep('qp_charts', lib.v); sayReplaced((await putCharts()).replaced, 'your chart layouts', async () => { lib.v = K.cleanCharts((await H.api('/prefs/charts')).value); }); }, maxLayout, reload: () => { panels.forEach(p => { p.loadAlerts(); }); } });
   drawStudies();
+  // ---------- C-10, CH-08: the member's own indicators, made without code or as a script ----------
+  const loadMine = async () => { if (!signedIn) return; const l = await H.api('/scripts').catch(() => null); if (!l || gone) return; saved = l; mine.clear(); l.forEach(x => mine.set(x.id, x)); drawStudies(); redraw(); };
+  /** Draws a script on the active chart without keeping it. null takes it away. */
+  const tryIt = source => { const p = panels[active]; if (source == null) { panels.forEach(x => { x.script = null; x.draw(); }); return null; } if (!p.bars.length) throw new Error('The chart has no prices yet.'); const r = runScript(source, p.bars); panels.forEach(x => { if (x !== p && x.script) { x.script = null; x.draw(); } }); p.script = { r, bt: null, src: source, len: p.barKey() }; p.draw(); return { r, bars: p.bars.length, when: i => tlabel(p.bars[i].t, p.tf, true) }; };
+  const build = (item = {}) => { if (!signedIn) { location.hash = '#/login'; return; } scCard.hidden = true; panel.build(item, { sym: panels[active].sym, preview: tryIt, done: () => tryIt(null), asScript: (text, name) => openScript({ source: text, name }), save: async x => { const { id } = await H.api('/scripts', { body: { ...x, symbol: panels[active].sym } }); if (!cfg.own.includes(id) && cfg.own.length < K.MAX_OWN) cfg.own.push(id); await loadMine(); panel.close('build'); applied(false); panels[active].say(cfg.own.includes(id) ? `Saved “${x.name}”.` : `Saved “${x.name}”. The chart already has ${K.MAX_OWN} of your indicators; take one off to show it.`); } }); };
+  const openScript = x => { panel.close('build'); if (root.classList.contains('cfull')) full(false); scCard.hidden = false; savedId = x.id || null; src.value = x.source; H.$('#scName', view).value = x.name || ''; H.$('#scAlert', view).checked = !!x.alert; loadSaved(); runIt(); scCard.scrollIntoView({ block: 'nearest' }); src.focus({ preventScroll: true }); };
+  const ownEdit = x => (x.spec ? build(x) : openScript(x));
+  /** A shared indicator: shown to read and to try; saving makes the member's own copy. */
+  async function sharedOne(code) {
+    if (!code) return; let x; try { x = await H.api('/scripts/shared/' + encodeURIComponent(code)); } catch (e) { return panels[active].say(e.message); } if (gone) return;
+    const d = document.createElement('dialog'); d.className = 'secure'; d.setAttribute('aria-labelledby', 'shH');
+    d.innerHTML = `<form method="dialog"><h2 id="shH">Shared indicator</h2><p><b data-no-tr>${H.esc(x.name)}</b></p><p class="mu">Made by another person, not checked by Brightolio. It can only draw on your chart: it can't see your account or place an order. What it marked in the past is not a forecast.</p><details><summary>What it does</summary><pre class="small-print" data-no-tr style="white-space:pre-wrap;max-height:40vh;overflow:auto">${H.esc(x.source)}</pre></details><div class="err" role="alert"></div><div class="row"><button type="button" data-try>Try it on the chart</button>${signedIn ? '<button type="button" class="ghost" data-copy>Save my own copy</button>' : ''}<button value="no" class="ghost">Close</button></div></form>`;
+    document.body.append(d); d.onclose = () => { d.remove(); if (!gone) globalThis.history.replaceState(globalThis.history.state, '', '#/chart'); }; H.onLeave(() => d.remove()); d.showModal(); const err = H.$('.err', d);
+    H.$('[data-try]', d).onclick = async () => { try { for (let i = 0; i < 40 && !panels[active].bars.length; i++) await new Promise(r => setTimeout(r, 200)); tryIt(x.source); d.close(); panels[active].say(`Trying “${x.name}”. It goes away when you leave this page.`); } catch (e) { err.textContent = e.message; } };
+    const c = H.$('[data-copy]', d); if (c) c.onclick = async () => { c.disabled = true; try { const r = await H.api('/scripts', { body: { name: x.name, symbol: panels[active].sym, source: x.source, spec: x.spec } }); if (cfg.own.length < K.MAX_OWN) cfg.own.push(r.id); await loadMine(); applied(false); d.close(); panels[active].say(`Saved your copy of “${x.name}”.`); } catch (e) { err.textContent = e.message; c.disabled = false; } };
+  }
+  const shareLink = code => `${location.origin}${location.pathname}#/chart?script=${code}`;
   H.$('#setBtn', view).onclick = () => panel.look(); H.$('#savBtn', view).onclick = () => panel.saved();
-  H.$('#indBtn', view).onclick = () => P.library({ H, cfg, root, fav: () => lib.v.fav || [], setFav: list => { lib.v.fav = list; return signedIn ? putCharts() : keep('qp_charts', lib.v); }, remove: id => { cfg.studies = cfg.studies.filter(s => s.id !== id); panel.close('study'); applied(false); }, add: id => { if (cfg.studies.length >= K.MAX_STUDIES) return `Up to ${K.MAX_STUDIES} indicators at a time. Remove one first.`; cfg.studies.push(K.cleanStudy({ id })); applied(false); return ''; } });
+  H.$('#indBtn', view).onclick = () => P.library({ H, cfg, root, fav: () => lib.v.fav || [], setFav: list => { lib.v.fav = list; return signedIn ? putCharts() : keep('qp_charts', lib.v); }, remove: id => { cfg.studies = cfg.studies.filter(s => s.id !== id); panel.close('study'); applied(false); },
+    own: signedIn ? { list: () => [...mine.values()], on: id => cfg.own.includes(id), toggle: id => { if (cfg.own.includes(id)) cfg.own = cfg.own.filter(i => i !== id); else if (cfg.own.length >= K.MAX_OWN) return `Up to ${K.MAX_OWN} of your own at a time. Remove one first.`; else cfg.own.push(id); applied(false); return ''; }, edit: x => ownEdit(x), build: () => build(), link: shareLink, share: async (x, on) => { const r = await H.api(`/scripts/${x.id}/share`, { method: 'POST', body: { on } }); x.share = r.code; return r.code; }, del: async x => { await H.api('/scripts/' + x.id, { method: 'DELETE' }); cfg.own = cfg.own.filter(i => i !== x.id); await loadMine(); applied(false); } } : null,
+    add: id => { if (cfg.studies.length >= K.MAX_STUDIES) return `Up to ${K.MAX_STUDIES} indicators at a time. Remove one first.`; cfg.studies.push(K.cleanStudy({ id })); applied(false); return ''; } });
   // Replay: the active chart is cut back to a point in its history, then plays forward bar by bar.
   const rpBar = H.$('#rpBar', view); let rpTimer = null;
   const rpPanel = () => panels[active];
@@ -317,10 +338,9 @@ async function chartPage(view, q) {
   H.$('#rpExit', view).onclick = () => { rpStop(); panels.forEach(p => p.endReplay()); rpBar.hidden = true; };
   H.onLeave(() => clearInterval(rpTimer));
   // Script: runs on the active chart's bars; plots and buy/sell points are drawn on it.
-  const scCard = H.$('#scCard', view), src = H.$('#scSrc', view), scOut = H.$('#scOut', view), scErr = H.$('#scErr', view);
   src.value = load('qp_script', SCRIPT_EXAMPLE);
-  let saved = [], savedId = null;
-  const loadSaved = async () => { saved = await H.api('/scripts').catch(() => []); H.$('#scSaved', view).innerHTML = '<option value="">Saved scripts…</option>' + saved.map(x => `<option value="${x.id}">${H.esc(x.name)} · ${H.esc(x.symbol)}${x.alert ? ' · alert' : ''}</option>`).join(''); };
+  loadMine(); sharedOne(q.get('script'));
+  const loadSaved = async () => { await loadMine(); H.$('#scSaved', view).innerHTML = '<option value="">Saved scripts…</option>' + saved.map(x => `<option value="${x.id}">${H.esc(x.name)} · ${H.esc(x.symbol)}${x.alert ? ' · alert' : ''}</option>`).join(''); };
   H.$('#scBtn', view).onclick = () => { if (root.classList.contains('cfull')) full(false); scCard.hidden = !scCard.hidden; if (!scCard.hidden) { loadSaved(); src.focus(); } };
   const runIt = () => {
     scErr.textContent = ''; keep('qp_script', src.value);
@@ -337,7 +357,7 @@ async function chartPage(view, q) {
   H.$('#scEx', view).onclick = () => { src.value = SCRIPT_EXAMPLE; runIt(); };
   H.$('#scClear', view).onclick = () => { panels[active].script = null; panels[active].draw(); scOut.innerHTML = ''; };
   H.$('#scSaved', view).onchange = e => { const x = saved.find(y => String(y.id) === e.target.value); if (!x) return; savedId = x.id; src.value = x.source; H.$('#scName', view).value = x.name; H.$('#scAlert', view).checked = x.alert; };
-  H.$('#scSave', view).onclick = async () => { scErr.textContent = ''; try { const r = await H.api('/scripts', { body: { id: savedId, name: H.$('#scName', view).value, symbol: panels[active].sym, source: src.value, alert: H.$('#scAlert', view).checked } }); savedId = r.id; await loadSaved(); scOut.insertAdjacentHTML('afterbegin', '<p class="ok">Saved</p>'); } catch (e) { scErr.textContent = e.message; } };
+  H.$('#scSave', view).onclick = async () => { scErr.textContent = ''; try { const r = await H.api('/scripts', { body: { id: savedId, name: H.$('#scName', view).value, symbol: panels[active].sym, source: src.value, alert: H.$('#scAlert', view).checked } }); savedId = r.id; await loadSaved(); if (cfg.own.includes(r.id)) redraw(); scOut.insertAdjacentHTML('afterbegin', '<p class="ok">Saved</p>'); } catch (e) { scErr.textContent = e.message; } };
   if (H.$('#pop', view)) H.$('#pop', view).onclick = () => window.open(`${location.pathname}#/chart?symbol=${encodeURIComponent(cfg.symbols[active])}&layout=${cfg.layout}&popout=1`, '_blank', 'width=1200,height=760');
   const ro = new ResizeObserver(redraw); ro.observe(grid); H.onLeave(() => ro.disconnect());
 
@@ -514,6 +534,12 @@ class Panel {
   lay(b) {
     const L = this.cfg.look; if (b !== this.real) this.auto = this.mk = null; this.real = b; this.vps = null; this.brick = T.BRICKS.has(L.type) && b.length ? T.shape(L.type, b, L) : null; this.bars = this.brick ? this.brick.rows : b;
     this.ha = L.type === 'heikin' && this.ohlc ? T.heikin(b) : null; this.sl = this.brick ? null : K.slots(b, this.info, L.gaps); this.ses = null;
+  }
+  /** C-10: the member's own indicators that are on the chart, and the script being tried. Each runs again only when its text or the last bar changes. */
+  scripts() {
+    const z = this.bars.at(-1), key = z ? `${this.barKey()}:${this.bars[0].t}:${z.t}:${z.c}` : '', kept = (this.ownRuns ||= new Map());
+    const own = z ? this.cfg.own.map(id => { const x = this.page.mine.get(id); if (!x) return null; let e = kept.get(id); if (!e || e.key !== key || e.src !== x.source) { let r = null; try { r = runScript(x.source, this.bars); } catch { /* a script that does not fit these bars is left out */ } kept.set(id, e = { key, src: x.source, r }); } return e.r && { r: e.r, name: x.name }; }).filter(Boolean) : [];
+    return this.script ? [...own, this.script] : own;
   }
   /** Changes when the bars a script was run on are not the ones on screen anymore. */
   barKey() { return `${this.brick ? this.cfg.look.type : ''}:${this.bars.length}`; }
@@ -700,7 +726,7 @@ class Panel {
   }
   // Layout: price pane on top, one pane below for each indicator with its own scale.
   geom() {
-    const w = this.cv.clientWidth, h = this.cv.clientHeight, L = this.cfg.look, subs = this.cfg.studies.filter(x => K.shown(x, this.tf) && byId(x.id)?.pane === 'sub').slice(0, 6).length + (this.script && !this.script.r.overlay && this.script.r.plots.length ? 1 : 0), sub = subs ? Math.min(90, h * (subs > 2 ? 0.52 : 0.4) / subs) : 0;
+    const w = this.cv.clientWidth, h = this.cv.clientHeight, L = this.cfg.look, subs = this.cfg.studies.filter(x => K.shown(x, this.tf) && byId(x.id)?.pane === 'sub').slice(0, 6).length + this.scripts().filter(x => !x.r.overlay && x.r.plots.length).length, sub = subs ? Math.min(90, h * (subs > 2 ? 0.52 : 0.4) / subs) : 0;
     // Price scale on both sides (left one dropped on narrow screens to keep room for the candles).
     const axis = 58 + Math.max(0, L.font) * 4, axisL = L.left && w >= 520 ? axis : 0, top = 6, priceH = h - subs * sub - 22;
     const V = this.view, s0 = V.end - V.n, bw = (w - axis - axisL) / Math.max(V.n, 1);
@@ -805,7 +831,10 @@ class Panel {
     // open-interest levels from the options desk (O-08C), fetched once per symbol when the toggle is on
     if (ind.oil) drawOiLines(g, G, this.oiLines(), C);
     // script lines on the price, and its backtest's buys and sells
-    if (this.script && this.script.r.overlay) this.script.r.plots.forEach((pl, k) => line(g, G, pl.values, pl.color || ['#7c3aed', '#0891b2', '#ea580c', '#16a34a'][k % 4], 1.6));
+    for (const { r } of this.scripts()) {
+      if (r.overlay) r.plots.forEach((pl, k) => line(g, G, pl.values, pl.color || ['#7c3aed', '#0891b2', '#ea580c', '#16a34a'][k % 4], 1.6));
+      for (const m of r.shapes) for (let i = G.from; i < G.to; i++) if (m.when[i]) { const X = G.X(i), y = Math.min(G.priceH - 8, G.Y(b[i].l) + 16); g.fillStyle = m.color || C('--ac'); g.beginPath(); g.moveTo(X, y - 5); g.lineTo(X + 5, y); g.lineTo(X, y + 5); g.lineTo(X - 5, y); g.fill(); }
+    }
     if (this.script?.bt) for (const t of this.script.bt.trades) for (const [tt, kind] of [[t.entryT, 'in'], [t.exitT, 'out']]) {
       const i = idx(b, tt); if (i < G.from || i >= G.to) continue;
       const X = G.X(i), up = (kind === 'in') === (t.dir === 'long'), y = up ? G.Y(b[i].l) + 14 : G.Y(b[i].h) - 14;
@@ -835,7 +864,7 @@ class Panel {
     // panes below the price
     let y0 = G.priceH;
     ST.filter(x => x.r.def.pane === 'sub').slice(0, 6).forEach(({ st, k, r }) => { studyPane(g, G, y0, r, C, { col: j => P.colorOf(st, k, j), w: st.w, at, muted, F }); y0 += G.sub; });
-    if (this.script && !this.script.r.overlay && this.script.r.plots.length) { const R = this.script.r; studyPane(g, G, y0, { def: {}, levels: R.hlines.map(h => h.price), lines: R.plots.map(pl => ({ name: pl.title, values: pl.values })) }, C, { at, muted, F }); y0 += G.sub; }
+    for (const { r: R } of this.scripts()) if (!R.overlay && R.plots.length) { studyPane(g, G, y0, { def: {}, levels: R.hlines.map(h => h.price), lines: R.plots.map(pl => ({ name: pl.title, values: pl.values })) }, C, { at, muted, F }); y0 += G.sub; }
     // crosshair + readout
     const ro = H.$('.ohlc', this.el), x0 = b[at < 0 ? b.length - 1 : at];
     if (at >= 0) {

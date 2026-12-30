@@ -46,7 +46,7 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 | C-07 | Multiple chart layouts | done | 8 charts on the paid plan, 1 on Starter |
 | C-08 | Multi-timeframe analysis | partly | 1 minute to 1 month and any own minutes or hours. Seconds wait for the data switch |
 | C-09 | Indicator library | done | 129 indicators; the way to 400+ is member-made ones (C-10) |
-| C-10 | Custom indicator creation | to check | |
+| C-10 | Custom indicator creation | done | Links can be stopped; copies others saved stay theirs |
 | C-11 | Moving averages | done | Alerts on bars of 5 minutes or longer |
 | C-12 | RSI | done |  |
 | C-13 | MACD | done |  |
@@ -204,7 +204,7 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 | CH-05 | Instant chart rendering | done |  |
 | CH-06 | Synchronized charts | done | Charts of the same symbol share their drawings |
 | CH-07 | Easy indicator configuration | done |  |
-| CH-08 | No-code indicator builder | to check | |
+| CH-08 | No-code indicator builder | done | Up to 4 lines and 6 conditions; more in a script |
 | CH-09 | Advanced time intervals | to check | |
 | CH-10 | Historical analysis and replay | to check | |
 

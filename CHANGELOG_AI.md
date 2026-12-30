@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-30 · Claude · PRO-11, part 4: build an indicator without code, keep it on the chart, share it (C-10, CH-08)
+
+- **Indicators → Build your own.** Drag parts (price, volume, numbers, any of the 129 indicators) into boxes, or tap a box and then a part; join them with plus, minus, times and divided by; mark the bars where all or any of the conditions are true, such as "EMA 9 is above EMA 21 and volume is above 2 × average volume". The chart shows it while it is being built, with how many times it was true and a note that the past is not a forecast.
+- **"Open as a script"** turns it into Brightolio Script for editing by hand. There is one engine for both, so the chart, the script and the alert give the same answer. Scripts can now mark bars too: `plotshape(cond, "Name")`.
+- **Your own indicators stay on the chart** (up to four, on every device and in templates), with an alert after the close.
+- **Share by link:** a read-only copy as it was when shared, without a name or account; "Stop sharing" ends the link. Opening one first shows what it does; a signed-out person gets to it after signing in.
+- New: public/indicator-builder.js, public/builder-core.js, `GET /api/scripts/shared/:code`, `POST /api/scripts/:id/share`; columns spec, share_code and shared on scripts (added at start, nothing to run). Rollback: revert the commit; the columns can stay.
+
 ## 2026-12-30 · Claude · PRO-11, part 3: the indicator library (C-09)
 
 - **Every one of the 129 indicators now says in one plain sentence what it shows.** Search looks in the names and the sentences; categories, "Most used", "On the chart" and starred favorites (kept on the account) make the list short. Add and Remove are on each row.

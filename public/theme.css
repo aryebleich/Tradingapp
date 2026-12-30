@@ -1050,7 +1050,7 @@ header#top .closeall:hover:not(:disabled) { background: color-mix(in srgb, var(-
 .chip.study button { min-height: 26px; padding: 0 6px; }
 dialog.indlib { width: min(720px, 94vw); max-width: none; box-sizing: border-box; }
 dialog.indlib form { width: 100%; }
-dialog.indlib .indlist { height: min(56vh, 520px); overflow-y: auto; list-style: none; margin: 0; padding: 0; }
+dialog.indlib .indlist { height: min(48vh, 520px); overflow-y: auto; list-style: none; margin: 0; padding: 0; }
 dialog.indlib .indlist li { display: grid; grid-template-columns: auto 1fr auto; gap: 8px 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--bd); }
 dialog.indlib .indlist li.mu { display: block; }
 dialog.indlib .indlist p { margin: 2px 0 0; font-size: var(--t-sm); }
@@ -2743,3 +2743,13 @@ body.ws-pop .ws-board .wpanel { position: fixed; inset: 0; width: auto; height: 
   .nf summary { grid-template-columns: 1fr; } .nf-m { grid-column: 1; } .nf-b { padding-left: 4px; } .nf-bar > label, .ec-bar > label { flex: 1 1 100%; } .nf-k .chk { min-height: 44px; }
   .ec summary { grid-template-columns: minmax(0, 1fr) auto; } .ec-t { grid-column: 1 / -1; } .ec-t small { display: inline; margin-left: 6px; } .ec-f { grid-column: 1 / -1; justify-content: space-between; gap: 8px; } .er summary { grid-template-columns: minmax(0, 1fr) auto auto; }
 }
+/* CH-08: the no-code indicator builder */
+.ibuild ul { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 8px; }
+.ibuild li { border: 1px solid var(--bd); border-radius: 10px; padding: 8px; min-width: 0; } .ibuild li.mu { border-style: dashed; }
+.ibuild .brow, .ibuild .bparts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .ibuild .bparts { margin-top: 6px; } .ibuild .brow input { flex: 1 1 100px; min-width: 0; width: auto; }
+.ibuild .bparts select { width: auto; min-width: 0; max-width: 100%; } .ibuild .bslot { border-style: dashed; border-color: var(--ac); max-width: 100%; white-space: normal; text-align: left; } .ibuild .bslot.on { border-style: solid; outline: 2px solid var(--ac); }
+.ibuild .drop { outline: 2px dashed var(--ac); outline-offset: 2px; } .ibuild .btools { display: inline-flex; gap: 4px; align-items: center; margin-left: auto; } .ibuild .bgrip { cursor: grab; color: var(--mu); padding: 0 4px; }
+@media (hover: none) { .ibuild .bgrip { display: none; } }
+.ibuild .bedit { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 6px 10px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--bd); } .ibuild .bedit label:first-child { grid-column: 1 / -1; } .ibuild .bedit select, .ibuild .bedit input { width: 100%; min-width: 0; box-sizing: border-box; }
+.ibuild .bpal .chip { cursor: grab; }
+dialog.indlib [data-n] input { width: 100%; box-sizing: border-box; margin: 4px 0; }

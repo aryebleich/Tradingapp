@@ -133,16 +133,19 @@ export function onLower(bars, high, values) {
 }
 
 // ---------- templates and saved layouts (CH-01, C-07) ----------
-export const LAYOUTS = [1, 2, 3, 4, 6, 8], MAX_SAVED = 40;
+export const LAYOUTS = [1, 2, 3, 4, 6, 8], MAX_SAVED = 40, MAX_OWN = 4;
+/** C-10: the member's own indicators on the chart, by the id they were saved with. */
+export const cleanOwn = l => [...new Set((Array.isArray(l) ? l : []).filter(n => Number.isSafeInteger(n) && n > 0))].slice(0, MAX_OWN);
+const withOwn = v => { const own = cleanOwn(v?.own); return own.length ? { own } : {}; };
 const symOk = s => typeof s === 'string' && /^[A-Z0-9][A-Z0-9.\-/]{0,14}$/.test(s), name = v => String(v || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 40), idOf = v => (/^[a-z0-9]{6,12}$/.test(v || '') ? v : uid());
 export const SYM_TYPES = { all: 'Every chart', stock: 'Stocks', etf: 'ETFs', crypto: 'Crypto' };
 export function cleanCharts(v) {
-  const base = x => ({ id: idOf(x?.id), name: name(x?.name), look: cleanLook(x?.look), ind: cleanOverlays(x?.ind), studies: cleanStudies(x?.studies) }), list = (l, f) => (Array.isArray(l) ? l : []).slice(0, MAX_SAVED).map(f).filter(x => x.name);
+  const base = x => ({ id: idOf(x?.id), name: name(x?.name), look: cleanLook(x?.look), ind: cleanOverlays(x?.ind), studies: cleanStudies(x?.studies), ...withOwn(x) }), list = (l, f) => (Array.isArray(l) ? l : []).slice(0, MAX_SAVED).map(f).filter(x => x.name);
   const fav = [...new Set((Array.isArray(v?.fav) ? v.fav : []).filter(id => typeof id === 'string' && byId(id)))].slice(0, 200); // C-09: starred indicators
   const tpl = list(v?.tpl, x => ({ ...base(x), ...(tfOk(x?.tf) ? { tf: x.tf } : {}) }));
   const lay = list(v?.lay, x => { const n = LAYOUTS.includes(+x?.layout) ? +x.layout : 1, pad = (l, ok, d) => Array.from({ length: n }, (_, i) => (ok(l?.[i]) ? l[i] : d)); return { ...base(x), layout: n, tf: tfOk(x?.tf) ? x.tf : '1Day', symbols: pad(x?.symbols, symOk, 'SPY'), tfs: pad(x?.tfs, tfOk, tfOk(x?.tf) ? x.tf : '1Day'), groups: pad(x?.groups, g => [0, 1, 2, 3, 4].includes(g), 1), link: Object.fromEntries(['symbol', 'tf', 'crosshair', 'range'].map(k => [k, x?.link?.[k] === true])) }; });
   const def = {}; for (const k of Object.keys(SYM_TYPES)) if (tpl.some(t => t.id === v?.def?.[k])) def[k] = v.def[k];
-  const l = v?.last, last = Number.isFinite(+l?.at) && +l.at > 0 ? { at: +l.at, look: cleanLook(l.look), ind: cleanOverlays(l.ind), studies: cleanStudies(l.studies) } : null; // A-10: what was used last, on any device
+  const l = v?.last, last = Number.isFinite(+l?.at) && +l.at > 0 ? { at: +l.at, look: cleanLook(l.look), ind: cleanOverlays(l.ind), studies: cleanStudies(l.studies), ...withOwn(l) } : null; // A-10: what was used last, on any device
   return { tpl, lay, def, ...(fav.length ? { fav } : {}), ...(last ? { last } : {}) };
 }
 
