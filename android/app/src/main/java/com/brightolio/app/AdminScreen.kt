@@ -63,7 +63,7 @@ object Admin {
         Group("Site & content", listOf(Page("admin-readme", "Overview"), Page("admin-sections", "Sections"), Page("admin-seo", "SEO"), Page("admin-strategies", "Original strategies"), Page("admin-trust", "Trust"))),
         Group("Technical", listOf(Page("admin-agents", "AI team"), Page("admin-ai", "AI & privacy"), Page("admin-routing", "Routing"), Page("admin-keys", "Keys"), Page("admin-security", "Security (and security questions)"),
             Page("admin-data", "Market data"), Page("admin-hosting", "Hosting"), Page("admin-database", "Database"), Page("admin-analytics", "Analytics"), Page("admin-setup", "Setup"))),
-        Group("My business", listOf(Page("business", "Business dashboard"), Page("invoices", "Invoices & payments"), Page("books", "Bookkeeping"), Page("bank", "Bank & receipts"),
+        Group("My business", listOf(Page("business", "Business dashboard"), Page("bizbooks", "Business Books"), Page("bizpending", "Pending receipts"), Page("invoices", "Invoices & payments"), Page("books", "Bookkeeping"), Page("bank", "Bank & receipts"),
             Page("inventory", "Inventory"), Page("payroll", "Payroll"), Page("bizreports", "Financial reports"))),
     )
 

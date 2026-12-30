@@ -16,6 +16,7 @@ import { registerAddons } from './pages/addons.js';
 import * as OD from './pages/orderdesk.js';
 import { riskSlot, liveChecks } from './riskpreview.js';
 import * as OK from './orderkit.js';
+import { canTap } from './orderprefs.js';
 import { isFinal, stateKey, stateName, trailStop } from './order-core.js';
 import { stageButton, stageSlot, wireStage } from './pages/staging.js';
 import { bracketHtml, wireBracket } from './pages/brackets.js';
@@ -28,8 +29,10 @@ import * as SYNC from './sync.js'; // A-10
 import { wireQuickAdd } from './quickadd.js'; // A-08
 import * as HC from './home-cards.js'; // MB-07
 import * as TB from './tabbar.js'; // MB-08: the bar at the bottom of a phone
+import { addSteps, drawTools } from './symlinks.js'; // LINK-01: the next step for the same symbol
 import * as DP from './display.js'; // U-09: text size, spacing, contrast, motion
 import * as CMD from './pages/commands.js';
+import * as HELD from './held-watch.js';
 import * as FX from './fx.js';
 import * as HK from './pages/hotkeys.js';
 import { attachGlossary } from './pages/glossary.js';
@@ -58,7 +61,7 @@ const date = t => new Date(t).toLocaleString();
 // only reads, and hands every answer to the visible app.
 const PREFETCH = window.parent !== window && new URLSearchParams(location.search).has('prefetch');
 if (PREFETCH) Object.assign(window, { alert: () => {}, confirm: () => false, prompt: () => null });
-const SWR = new Map(), SWR_SKIP = /^\/(auth|alpaca\/stream|notifications|admin\/agents|sponsored|alpaca\/data\/bars|chart\/drawings|sync|newsfeed)/; // charts keep their own copy (chart-data.js)
+const SWR = new Map(), SWR_SKIP = /^\/(auth|positions\/held|alpaca\/stream|notifications|admin\/agents|sponsored|alpaca\/data\/bars|chart\/drawings|sync|newsfeed)/; // charts keep their own copy (chart-data.js)
 const KEEP_KEY = 'qp_keep', LAST_KEY = 'qp_last';
 // P-01: the app opens on the page used last on this device (within 12 hours; Settings can turn it off).
 // Only the page's name is kept, never an admin page, and signing out forgets it.
@@ -89,7 +92,7 @@ const TOPIC_PATHS = { watchlists: /^\/(watchlists|market\/overview)/, alerts: /^
 const forgetTopic = t => { const re = TOPIC_PATHS[t] || (t.startsWith('prefs:') ? new RegExp(`^/prefs/${t.slice(6)}`) : null); if (re) for (const k of [...SWR.keys()]) if (re.test(k)) SWR.delete(k); };
 const keepLoad = uid => { try { const k = JSON.parse(sessionStorage.getItem(KEEP_KEY) || 'null'); if (!k || k.uid !== uid || Date.now() - k.at > 864e5) return; for (const [p, d, at = k.at, used = 0] of k.e) if (Date.now() - at < 864e5) SWR.set(p, { at, used, data: d, json: JSON.stringify(d), ok: true, p: Promise.resolve(d), kept: true }); } catch {} };
 const keepSave = () => { if (keepTimer || PREFETCH) return; /* not put off again and again while the background loader works */ keepTimer = setTimeout(() => { keepTimer = null; if (!ME) return; try { const e = [...SWR].filter(([, v]) => v.ok && v.json.length < 60000).sort((a, b) => (a[1].used || 0) - (b[1].used || 0)).slice(-60).map(([k, v]) => [k, v.data, v.at, v.used || 0]); sessionStorage.setItem(KEEP_KEY, JSON.stringify({ uid: ME.email || ME.phone, at: Date.now(), e })); } catch {} }, 1500); };
-const keepClear = () => { SWR.clear(); commsFor = null; document.dispatchEvent(new Event('qp:signout')); try { navigator.serviceWorker?.controller?.postMessage('qp-clear-user'); } catch {} try { sessionStorage.removeItem(KEEP_KEY); localStorage.removeItem('qp_me'); localStorage.removeItem(LAST_KEY); localStorage.removeItem('qp_hdr_scope'); } catch {} };
+const keepClear = () => { SWR.clear(); OK.forgetMine(); try { localStorage.removeItem('qp_pos_start'); } catch { /* private window */ } commsFor = null; document.dispatchEvent(new Event('qp:signout')); try { navigator.serviceWorker?.controller?.postMessage('qp-clear-user'); } catch {} try { sessionStorage.removeItem(KEEP_KEY); localStorage.removeItem('qp_me'); localStorage.removeItem(LAST_KEY); localStorage.removeItem('qp_hdr_scope'); } catch {} };
 // Orders sent from any ticket: a toast when they fill, wait or are rejected (public/fx.js).
 const ORDER_PATH = /^\/(orders|alpaca\/orders|paper\/orders)$/;
 async function api(path, opts = {}, retried) {
@@ -137,11 +140,11 @@ async function apiOnce(path, opts = {}, retried) {
       const route = location.hash;
       // Refreshed once in the background; the remembered copy stays until the fresh one arrives.
       if (!hit.refreshing) {
-        hit.refreshing = true; savedStart(hit.at);
+        hit.refreshing = true; savedStart(hit.at); const asked = Date.now();
         apiCall(path, {}).then(d => {
           savedEnd(true);
           const json = JSON.stringify(d);
-          SWR.set(path, { at: Date.now(), used: Date.now(), data: d, json, ok: true, p: Promise.resolve(d) }); keepSave();
+          if (asked > changedAt) SWR.set(path, { at: Date.now(), used: Date.now(), data: d, json, ok: true, p: Promise.resolve(d) }); keepSave();
           if (json !== hit.json && location.hash === route) { clearTimeout(swrRedraw); swrRedraw = setTimeout(() => location.hash === route && !userBusySince(render.startedAt) && render({ quiet: true }), 150); }
         }).catch(() => { hit.refreshing = false; savedEnd(false); });
       }
@@ -149,12 +152,15 @@ async function apiOnce(path, opts = {}, retried) {
     }
     const got = structuredClone(await fetchJson(path)); used(); return got;
   }
-  return apiCall(path, opts, retried);
+  if (get || LIGHT.test(path)) return apiCall(path, opts, retried);
+  // POS-08: what was read while an order was on its way can still hold the position it closed, so it is forgotten too.
+  try { return await apiCall(path, opts, retried); } finally { SWR.clear(); changedAt = Date.now(); }
 }
+let changedAt = 0; // when the last change finished: an answer asked for before it is never remembered
 // A read that is remembered (see above); failures are not remembered.
 function fetchJson(path) {
   const e = { at: Date.now(), ok: false };
-  e.p = apiCall(path, {}).then(d => { Object.assign(e, { data: d, json: JSON.stringify(d), ok: true }); if (PREFETCH) parent.postMessage({ qpData: [path, d] }, location.origin); else keepSave(); return d; }, err => { SWR.delete(path); throw err; });
+  e.p = apiCall(path, {}).then(d => { Object.assign(e, { data: d, json: JSON.stringify(d), ok: true }); if (PREFETCH) parent.postMessage({ qpData: [path, d, e.at] }, location.origin); else keepSave(); return d; }, err => { SWR.delete(path); throw err; });
   SWR.set(path, e);
   if (SWR.size > 300) SWR.delete(SWR.keys().next().value);
   return Promise.resolve(e.p);
@@ -214,7 +220,7 @@ function trialBanner() {
   const b = document.createElement('div'); b.id = 'trial-banner'; b.dataset.stage = n.stage; b.className = 'maint-banner notice-banner'; b.setAttribute('role', 'status');
   const t = document.createElement('span'); t.textContent = n.text;
   const go = document.createElement('button'); go.type = 'button'; go.className = 'small'; go.textContent = 'Manage or cancel';
-  go.onclick = async () => { try { location.href = (await api('/billing/portal', { body: {} })).url; } catch (e) { alert(e.message); } };
+  go.onclick = () => { location.hash = '#/funding?manage=1'; };
   const x = document.createElement('button'); x.type = 'button'; x.className = 'small ghost'; x.textContent = '×'; x.setAttribute('aria-label', 'Close');
   x.onclick = () => { b.remove(); try { sessionStorage.setItem('qp_trial_hidden', n.stage); } catch {} };
   b.append(t, ' ', go, ' ', x); document.body.prepend(b);
@@ -264,7 +270,7 @@ async function apiCall(path, opts = {}, retried) {
   // Speed bump: read the risk notice (a 10-second wait), then the order is sent again once.
   // SNAP-01: this account's orders are sent only after the member confirms the broker's review of that exact order.
   if (r.status === 409 && d.needsConfirm === 'price' && !retried && !PREFETCH) { // X-07: a limit far through the market
-    sentEnd(); if (!await OK.confirmPrice(d.error)) throw new Error('The order was not sent.');
+    sentEnd(); if (!await OK.confirmPrice(api, d.error)) throw new Error('The order was not sent.');
     return apiCall(path, { ...opts, body: { ...opts.body, confirmPrice: true } }, true);
   }
   if (r.status === 409 && d.snapReview && !PREFETCH) {
@@ -591,14 +597,14 @@ async function showUpgrade(feature) {
         <div class="seg up-int" role="group" aria-label="Billing" ${p.yearly > 0 ? '' : 'hidden'}><button type="button" data-i="month" class="${yearly ? '' : 'on'}" aria-pressed="${!yearly}">Monthly</button><button type="button" data-i="year" class="${yearly ? 'on' : ''}" aria-pressed="${yearly}">Yearly <span class="save">2 months free</span></button></div>
         <p class="up-price"><b>${price}</b></p>
         ${mine === 'free' ? '<p class="mu small-print" style="margin:0 0 10px"><b>What stays free:</b> your $100,000 paper account, backtests, the strategy library and everything you use now.</p>' : ''}
-        <p class="mu small-print" style="margin:0 0 14px">${trial ? "You won't be charged until the trial ends. Cancel anytime from Manage billing." : subscribed() ? 'Your plan changes in Manage billing; Stripe works out the difference for the rest of this period.' : 'Cancel anytime from Manage billing.'} <a href="#/funding" data-close>See all plans</a></p>
+        <p class="mu small-print" style="margin:0 0 14px">${trial ? "You won't be charged until the trial ends. Cancel anytime from Manage billing." : subscribed() ? 'Your plan changes in Manage billing; you see the difference for the rest of this period first.' : 'Cancel anytime from Manage billing.'} <a href="#/funding" data-close>See all plans</a></p>
         <div class="row" style="justify-content:flex-end"><button class="ghost" value="no">Not now</button><button value="yes">${trial ? `Start ${days}-day free trial of ${esc(p.name)}` : subscribed() ? `Unlock with ${esc(p.name)}` : `Choose ${esc(p.name)}`}</button></div><div class="err"></div></div>`;
       d.querySelector('[value=no]').onclick = () => d.close();
       d.querySelector('[data-close]').onclick = () => d.close();
       d.querySelectorAll('.up-int [data-i]').forEach(b => (b.onclick = () => { yearly = b.dataset.i === 'year'; draw(); }));
       act(d.querySelector('[value=yes]'), async () => {
         if (!CFG?.stripe) { d.close(); location.hash = '#/funding'; return; }
-        location.href = subscribed() ? (await api('/billing/portal', { body: {} })).url : (await api('/billing/checkout', { body: { plan: nextKey, interval: yearly ? 'year' : 'month' } })).url;
+        d.close(); location.hash = subscribed() ? '#/funding?manage=1' : `#/funding?pay=${nextKey}&interval=${yearly ? 'year' : 'month'}`; // PAY-05
       });
     };
     draw();
@@ -616,7 +622,7 @@ const ADDON_PAGES = { brief: 'brief', taxpilot: 'taxPilot' };
 const EVERYDAY = ['dashboard', 'trade', 'positions', 'orders', 'workspace']; // loaded first in the background
 const CORE = [['dashboard', 'Home'], ['start', 'Get started'], ['trade', 'Trade'], ['positions', 'Positions'], ['workspace', 'Workspace'], ['brokers', 'Brokers'], ['chart', 'Charts'], ['options', 'Options'], ['funding', 'Plans & billing']]; // always shown, never in a folded group (owner requests, NAV-01); every single page stands here, so only groups follow (NAV-02)
 // The owner's own business books (Admin only): payroll, invoices, bookkeeping and the rest.
-const BIZ_NAV = ['My business', [['business', 'Business dashboard'], ['invoices', 'Invoices & payments'], ['books', 'Bookkeeping'], ['bank', 'Bank & receipts'], ['inventory', 'Inventory'], ['payroll', 'Payroll'], ['bizreports', 'Financial reports']]];
+const BIZ_NAV = ['My business', [['business', 'Business dashboard'], ['bizbooks', 'Business Books'], ['bizpending', 'Pending receipts'], ['invoices', 'Invoices & payments'], ['books', 'Bookkeeping'], ['bank', 'Bank & receipts'], ['inventory', 'Inventory'], ['payroll', 'Payroll'], ['bizreports', 'Financial reports']]];
 // The menu is organized by what members want to do (docs/archive/STRUCTURE_AUDIT.md). Pages that do one job
 // together are merged into one entry with tabs (HUBS below); every old address still works.
 const NAV = [
@@ -788,6 +794,8 @@ const ICONS = {
   earnings: '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/><path d="M14 6l3-3 3 3"/>', leaders: '<path d="M3 20h18M6 20V12M11 20V8M16 20V4"/><path d="M14 4h4v4"/>',
   short: '<path d="M3 6l6 6 4-4 8 8"/><path d="M21 10v6h-6"/>', margin: '<path d="M3 12h18M12 3v18"/><circle cx="12" cy="12" r="9"/>', aifunds: '<path d="M4 18l5-6 4 3 7-9"/><circle cx="18" cy="17" r="3"/><path d="M18 15.5v3M16.5 17h3"/>',
   currencies: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+  bizpending: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+  bizbooks: '<path d="M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
   bizreports: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   riskview: '<path d="M12 3v9l7 4"/><circle cx="12" cy="12" r="9"/>',
   retirement: '<path d="M3 21h18M5 21V10l7-6 7 6v11"/><path d="M10 21v-6h4v6"/>',
@@ -960,7 +968,7 @@ async function render(opts) {
     // A new page starts at the top instead of keeping the previous page's scroll position.
     scrollTo(0, 0);
   }
-  if (!ME && !['login', 'login-phone', 'register', 'mfa', 'forgot', 'reset', 'verify', 'open-account'].includes(route)) { if (route === 'assist' || (route === 'brokers' && sessionStorage.getItem('qp_snap'))) keepNext(); location.hash = '#/login'; return; }
+  if (!ME && !['login', 'login-phone', 'register', 'mfa', 'forgot', 'reset', 'verify', 'open-account'].includes(route)) { if (route === 'assist' || route === 'chart' || (route === 'brokers' && sessionStorage.getItem('qp_snap'))) keepNext(); location.hash = '#/login'; return; }
   // EMAIL-01: a new member enters the emailed code before anything else opens.
   if (ME?.confirmEmail && !['confirm', 'verify', 'reset'].includes(route)) { if (!PREFETCH) location.hash = '#/confirm'; return; }
   if (!ME && route === 'open-account') keepNext(); // a link from a text message: back here after signing in
@@ -1000,7 +1008,7 @@ async function render(opts) {
   if (ME) {
     // Signing in for the Android app: back to the app once signed in here.
     if (sessionStorage.getItem('qp_next') === 'handoff') { sessionStorage.removeItem('qp_next'); location.href = '/api/auth/app-handoff'; return; }
-    { const n = sessionStorage.getItem('qp_next_page'); if (n && (route === '' || route === 'dashboard' || route === 'start')) { sessionStorage.removeItem('qp_next_page'); if (NEXT_OK.test(n)) return void location.replace(n); } }
+    { const n = sessionStorage.getItem('qp_next_page'); if (n && (route === '' || route === 'dashboard' || route === 'start')) { sessionStorage.removeItem('qp_next_page'); if (nextOk(n)) return void location.replace(n); } }
     await Promise.all([accounts(), loadPrefs(), loadExtras()]); await defaultAccount();
     // Signed out meanwhile (another tab, an expired session): the 401 handler already went to sign-in.
     if (!ME) return;
@@ -1029,6 +1037,7 @@ async function render(opts) {
     }
     // Moving to another page only moves the highlight and opens its group: the menu is not rebuilt (PERF-03).
     for (const a of $$('#nav a[href^="#/"]:not(.upsell)')) a.classList.toggle('on', a.dataset.e === entry);
+    drawTools($('#nav'), entry, route, new URLSearchParams(q), { esc, off: hrefOff });
     const curBody = $('#nav a.on')?.closest('.grpbody');
     if (curBody?.hidden) { curBody.hidden = false; curBody.previousElementSibling?.setAttribute('aria-expanded', 'true'); }
     updateBadge(); refreshTopPnl();
@@ -1043,7 +1052,7 @@ async function render(opts) {
     // A section that is off: a short page instead. Admins can still open it by its address.
     if (ME && ME.role !== 'admin' && pageOff(page)) { view.innerHTML = OFF_PAGE; document.title = 'Brightolio'; if (swap) show(); return; }
     // Owner pages open only for admins (the server refuses their data to anyone else too).
-    try { await (routes[ownerOnly(page) ? 'dashboard' : page] || routes.dashboard)(view, new URLSearchParams(q)); if (render.seq === mine && view.isConnected) { if (page === 'trade') CMD.prefillTicket(view, new URLSearchParams(q)); addHubTabs(view, page); addRelated(view, page); addDayChip(view, page); addGear(view, page); TB.point(view, page); { const t = pageTitle(view, page); document.title = t ? `${t} · Brightolio` : 'Brightolio'; } if (render.tracked !== page) { render.tracked = page; api('/a/track', { body: { route: page } }).catch(() => {}); } } } finally { if (render.seq === mine) swrOn = false; }
+    try { await (routes[ownerOnly(page) ? 'dashboard' : page] || routes.dashboard)(view, new URLSearchParams(q)); if (render.seq === mine && view.isConnected) { if (page === 'trade') CMD.prefillTicket(view, new URLSearchParams(q)); addHubTabs(view, page); addSteps(view, page, new URLSearchParams(q), { esc, off: hrefOff }); addRelated(view, page); addDayChip(view, page); addGear(view, page); TB.point(view, page); { const t = pageTitle(view, page); document.title = t ? `${t} · Brightolio` : 'Brightolio'; } if (render.tracked !== page) { render.tracked = page; api('/a/track', { body: { route: page } }).catch(() => {}); } } } finally { if (render.seq === mine) swrOn = false; }
     if (!PREFETCH && !quiet && ME?.role === 'admin' && /^admin/.test(page)) import('./pages/admin-ask.js').then(m => m.questionCard(view, api, page === 'admin-security')).catch(() => {});
     if (!PREFETCH && ME) addGuide(view, ownerOnly(page) || !routes[page] ? 'dashboard' : page);
     if (swap) {
@@ -1107,7 +1116,7 @@ const PF_SKIP = new Set(['start', 'code', 'quantconnect', 'android', 'leaders', 
 addEventListener('message', e => {
   if (e.origin !== location.origin || PREFETCH) return;
   const d = e.data?.qpData; if (!d) return;
-  const [path, data] = d, json = JSON.stringify(data);
+  const [path, data, asked = Date.now()] = d, json = JSON.stringify(data); if (asked <= changedAt) return;
   SWR.set(path, { at: Date.now(), used: SWR.get(path)?.used, data, json, ok: true, p: Promise.resolve(data) }); keepSave();
 });
 let pfQuietUntil = 0;
@@ -1191,12 +1200,36 @@ for (const ev of ['pointerdown', 'keydown', 'wheel', 'touchstart', 'input']) add
 // A page where the user typed or picked something is never redrawn under them (it would lose it).
 addEventListener('input', e => { const v = e.target?.closest?.('#view > div'); if (v) v.dataset.dirty = '1'; }, true);
 addEventListener('change', e => { const v = e.target?.closest?.('#view > div'); if (v) v.dataset.dirty = '1'; }, true);
+// Nothing a redraw could wipe: no typing, no open box, no touch for a moment. The sections of the positions list
+// (details.pg-sec) remember by themselves whether they are open, so they never hold a refresh back.
+function pageIdle(ms) {
+  if (liveBusy || Date.now() - lastTouch < ms || document.querySelector('#view > div[data-dirty], dialog[open], #view details[open]:not(.pg-sec), #view .userMore:not([hidden])')) return false;
+  const a = document.activeElement; return !(a && a.matches('input, textarea, select, [contenteditable="true"]'));
+}
+// POS-08: the row of a closed position goes at once (held-watch.js); the page's other figures follow with a quiet redraw
+// as soon as the person is not in the middle of something.
+let settleT = null;
+function redrawWhenIdle() {
+  const at = location.hash; clearInterval(settleT); refreshTopPnl(true);
+  settleT = setInterval(() => {
+    if (location.hash !== at) return clearInterval(settleT);
+    if (document.hidden || !pageIdle(1500)) return;
+    clearInterval(settleT); liveBusy = true; render({ quiet: true }).finally(() => { liveBusy = false; });
+  }, 400);
+}
+/** Takes closed positions out of the list in `el` right away. o: { shown, onGone, onChange } (held-watch.js); before() runs
+ *  ahead of the quiet redraw. */
+function watchPositions(el, accounts, o = {}) {
+  if (PREFETCH) return;
+  HELD.watchHeld({ api, el, accounts, ...o, onChange: gone => {
+    SWR.clear(); // the remembered lists still hold it
+    o.before?.(); if (o.onChange) o.onChange(gone); else if (gone.length || PREFS.live !== false) redrawWhenIdle();
+  } });
+}
 async function liveRefresh() {
   const route = pageOf((location.hash.slice(2) || 'dashboard').split('?')[0]);
   if (liveBusy || !ME || document.hidden || !LIVE_PAGES.has(route) || PREFS.live === false) return;
-  if (Date.now() - lastTouch < 8000 || document.querySelector('#view > div[data-dirty]') || document.querySelector('dialog[open]') || document.querySelector('#view details[open], #view .userMore:not([hidden])')) return;
-  const a = document.activeElement;
-  if (a && a.matches('input, textarea, select, [contenteditable="true"]')) return;
+  if (!pageIdle(8000)) return;
   liveBusy = true;
   try { await render({ quiet: true }); } finally { liveBusy = false; }
 }
@@ -1674,7 +1707,9 @@ routes.mfa = view => {
 // onOpen({ dialog, ok }) lets a caller keep its part of the dialog up to date (Equalize positions);
 // the password, the tick box and the buttons stay the same for every caller.
 // risk: { symbol, side, qty | notional, price?, stop?, target? } adds the costs, buying power, risk and checks (U-06).
-function reviewOrder({ account, title, rows = [], note = '', okText = 'Send the order', html = '', risk = null, look = [] }) {
+// tap: a ticket that may skip this review on practice money, when the member turned that on (EXEC-01).
+async function reviewOrder({ account, title, rows = [], note = '', okText = 'Send the order', html = '', risk = null, look = [], tap = false }) {
+  if (tap && canTap(await OK.loadMine(api), (await accounts(false, true).catch(() => [])).find(a => a.id === account), look)) return true;
   // P-07: the connection to the brokerage is opened while the member reads.
   if (/^alpaca/.test(account || '')) api('/orders/warm?account=' + encodeURIComponent(account)).catch(() => {});
   if (risk) html += riskSlot(api, { account, ...risk });
@@ -1688,13 +1723,13 @@ function reviewOrder({ account, title, rows = [], note = '', okText = 'Send the 
       <div class="tablewrap"><table>${rows.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td data-no-tr>${esc(v)}</td></tr>`).join('')}
         <tr><th scope="row">Account</th><td data-no-tr>${esc(acct?.name || account || '')}</td></tr></table></div>
       ${html}
-      ${OK.lookHtml(look, { ticks: true })}
+      ${OK.lookHtml(look, { offer: true })}
       ${note ? `<p class="mu small-print">${esc(note)}</p>` : ''}
       <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="ghost" value="no" formnovalidate>Cancel</button><button value="yes"${/place|send/i.test(okText) ? ' class="fx-beam fx-big fx-on"' : ''}>${esc(okText)}</button></div></form>`;
     document.body.append(d);
-    d.onclose = () => { resolve(d.returnValue === 'yes'); d.remove(); };
-    d.showModal();
-    d.querySelector('button[value=no]').focus();
+    d.onclose = () => { const yes = d.returnValue === 'yes', m = d.querySelector('[name=mute]:checked'); if (yes && m) OK.keepMute(api, m.value); resolve(yes); d.remove(); };
+    OK.reviewKeys(d); d.showModal();
+    d.querySelector(`button[value=${live || look.some(w => w.level === 'stop') ? 'no' : 'yes'}]`).focus(); // practice money: Enter sends
   });
 }
 // admin: an admin action, where being signed in as the admin is enough.
@@ -1987,6 +2022,11 @@ routes.dashboard = async (view, q) => {
     $('#posBox', view).innerHTML = positionsTable(src.positions, n.equity, sort); wireSort(); $(`[data-sort="${k}"]`, view)?.focus();
   }));
   wireSort();
+  watchPositions($('#posBox', view), [src.acct], { shown: () => src.positions, onGone: rows => {
+    src.positions = src.positions.filter(p => !rows.includes(p));
+    $('#posBox', view).innerHTML = positionsTable(src.positions, n.equity, sort); wireSort();
+    const c = $('.dash-positions .count', view); c.textContent = src.positions.length; c.setAttribute('aria-label', `${src.positions.length} open positions`);
+  } });
   // Live mode: the numbers update quietly every minute (never the whole page), and the chart redraws
   // only when its data changed. Nothing updates while a finger or the mouse is on the chart.
   if (P.mode !== 'since') {
@@ -2055,6 +2095,7 @@ const ticketHtml = (a, symbol = 'SPY', { tools = false } = {}) => a.viewOnly ? v
       <div class="row"><label>Symbol<input name="symbol" value="${esc(symbol)}" required autocomplete="off" dir="ltr"></label>
         <label>Order type<select name="type">${['market', 'limit', 'stop', 'stop_limit', ...(OK.canEdit(state.account) ? ['trailing_stop'] : [])].map(t => `<option value="${t}">${OD.ORDER_TYPES[t].name}</option>`).join('')}</select></label></div>
       <div class="seg" id="qSide"><button type="button" class="buy on" data-s="buy">Buy</button><button type="button" class="sell" data-s="sell">Sell</button></div><input type="hidden" name="side" value="buy">
+      ${OK.presetSlot()}
       <p class="tkovn" id="qOvn" aria-live="polite"></p><div id="qHold"></div>
       <div class="row"><label>Shares<input name="qty" type="number" step="any" min="0"></label><label class="qnot">or Dollars${OD.amountField('step="any" min="0"')}</label></div>${OD.fracChips()}<p class="mu small-print amtnote" id="qMaxNote" aria-live="polite"></p>${OK.sizeHtml()}
       <div class="row qpx"><label class="qlim" hidden>Limit price<input name="limit_price" type="number" step="any" min="0"></label><label class="qstp" hidden>Stop price<input name="stop_price" type="number" step="any" min="0"></label><label class="qtrl" hidden>Trail %<input name="trail_percent" type="number" step="any" min="0" placeholder="5"></label><label class="qtrl" hidden>or Trail $<input name="trail_price" type="number" step="any" min="0"></label><label class="qtif" hidden>Good for<select name="time_in_force"><option value="day">Today (Day)</option><option value="gtc">Until cancelled (GTC)</option></select></label></div>
@@ -2127,6 +2168,12 @@ function wireQuickTicket(t, view, a) {
   t.oninput = e => { if (e.target.name === 'limit_price') st.auto = null; if (e.target.name === 'trail_percent' && e.target.value) t.trail_price.value = ''; if (e.target.name === 'trail_price' && e.target.value) t.trail_percent.value = ''; if (e.target.name !== 'type') schedule(); if (e.target.name === 'notional' || e.target.name === 'qty') $('#qMaxNote', t).textContent = ''; B.refresh(); };
   OD.wireMax(t, { api, account: () => state.account, side: () => st.side, hold: () => st.hold, price: () => st.last, note: $('#qMaxNote', t),
     onFill: v => { t.qty.value = ''; t.notional.value = v.toFixed(2); schedule(); } });
+  OK.wirePresets($('.okpre', t), api, () => { const f = form(t); return { side: st.side, type: st.type, qty: f.qty, notional: f.notional, trail: f.trail_percent, tif: f.time_in_force }; }, p => {
+    $(`#qSide [data-s="${p.side}"]`, t).click(); if (![...t.type.options].some(o => o.value === p.type)) return; t.type.value = st.type = p.type; layout();
+    t.qty.value = p.qty || ''; t.notional.value = p.notional || ''; if (p.trail) t.trail_percent.value = p.trail; if (p.tif) t.time_in_force.value = p.tif; schedule();
+  });
+  const word = () => { if (t.isConnected) $('#qPlace', t).textContent = W.isNow() && canTap(OK.mine(), { live: !!a.live }) ? `${st.side === 'sell' ? 'Sell' : 'Buy'} now` : 'Review order'; else document.removeEventListener('qp:orderprefs', word); };
+  OK.loadMine(api).then(word); document.addEventListener('qp:orderprefs', word); t.addEventListener('click', () => setTimeout(word)); t.addEventListener('change', () => setTimeout(word));
   layout(); refresh();
   // When: now, or scheduled (at a time, before the close, at the next open, after a delay).
   const W = wireWhen(t, { api, order: () => { const f = form(t); return { account: state.account, symbol: f.symbol.trim().toUpperCase(), side: st.side, qty: +f.qty || undefined, notional: +f.notional || undefined, orderType: st.type, limitPrice: +f.limit_price || undefined }; } });
@@ -2149,15 +2196,15 @@ function wireQuickTicket(t, view, a) {
     if (!W.isNow()) {
       if (br) throw new Error('To schedule a bracket, use the Scheduled trades page.');
       if (!['market', 'limit'].includes(st.type)) throw new Error('Only market and limit orders can be scheduled from here.');
-      const what = `${f.side.toUpperCase()} ${f.qty ? f.qty + ' shares of' : money(+f.notional) + ' of'} ${f.symbol} · ${OD.ORDER_TYPES[st.type].name}${f.limit_price ? ' limit ' + money(+f.limit_price) : ''}`;
+      const what = `${f.side.toUpperCase()} ${f.qty ? f.qty + ' shares of' : money(+f.notional) + ' of'} ${f.symbol} · ${OD.ORDER_TYPES[st.type].name}${f.limit_price ? (st.type === 'limit' ? ' ' : ' limit ') + money(+f.limit_price) : ''}`;
       const msg = await reviewAndSchedule(api, W, { account: state.account, symbol: f.symbol, side: st.side, qty: +f.qty || undefined, notional: +f.notional || undefined, orderType: st.type, limitPrice: +f.limit_price || undefined }, { what, live: a.live });
       return msg;
     }
     if (st.side === 'sell' && !f.allow_short && st.hold && +f.qty > (st.hold.available ?? st.hold.qty) + 1e-9) throw new Error(st.hold.qty > 0 ? `You can sell up to ${st.hold.available ?? st.hold.qty} ${f.symbol}` : `You do not own ${f.symbol} in this account`);
-    const what = `${f.side.toUpperCase()} ${f.qty ? f.qty + ' shares of' : money(+f.notional) + ' of'} ${f.symbol} · ${OD.ORDER_TYPES[st.type].name}${f.limit_price ? ' limit ' + money(+f.limit_price) : ''}${f.stop_price ? ' stop ' + money(+f.stop_price) : ''}${f.trail_percent ? ` trail ${+f.trail_percent}%` : f.trail_price ? ' trail ' + money(+f.trail_price) : ''}${st.type !== 'market' || br ? ' · ' + (f.time_in_force === 'gtc' ? 'GTC' : 'Day') : ''}`;
+    const what = `${f.side.toUpperCase()} ${f.qty ? f.qty + ' shares of' : money(+f.notional) + ' of'} ${f.symbol} · ${OD.ORDER_TYPES[st.type].name}${f.limit_price ? (st.type === 'limit' ? ' ' : ' limit ') + money(+f.limit_price) : ''}${f.stop_price ? ' stop ' + money(+f.stop_price) : ''}${f.trail_percent ? ` trail ${+f.trail_percent}%` : f.trail_price ? ' trail ' + money(+f.trail_price) : ''}${st.type !== 'market' || br ? ' · ' + (f.time_in_force === 'gtc' ? 'GTC' : 'Day') : ''}`;
     // A dialog of ours, not the browser's confirm, so the costs, fees and price source sit next to the button.
     const look = lookNow();
-    if (!(await reviewOrder({ account: state.account, title: 'Review order', rows: [['Order', what], ...(br ? [['Target', money(br.take_profit.limit_price)], ['Stop', money(br.stop_loss.stop_price)]] : []), ['Mode', a.live ? 'Live: real money' : state.account === 'paper' ? 'Paper: practice money' : 'Test money at your brokerage']], html: OD.reviewCosts(st.desk?.sym === f.symbol ? st.desk : null, st.side) + riskSlot(api, { account: state.account, symbol: f.symbol, side: st.side, qty: +f.qty || undefined, notional: +f.qty ? undefined : +f.notional || undefined, price: +f.limit_price || +f.stop_price || undefined, ...(br ? { stop: br.stop_loss.stop_price, target: br.take_profit.limit_price } : {}) }), okText: 'Place order', look }))) return '';
+    if (!(await reviewOrder({ account: state.account, title: 'Review order', rows: [['Order', what], ...(br ? [['Target', money(br.take_profit.limit_price)], ['Stop', money(br.stop_loss.stop_price)]] : []), ['Mode', a.live ? 'Live: real money' : state.account === 'paper' ? 'Paper: practice money' : 'Test money at your brokerage']], html: OD.reviewCosts(st.desk?.sym === f.symbol ? st.desk : null, st.side) + riskSlot(api, { account: state.account, symbol: f.symbol, side: st.side, qty: +f.qty || undefined, notional: +f.qty ? undefined : +f.notional || undefined, price: +f.limit_price || +f.stop_price || undefined, ...(br ? { stop: br.stop_loss.stop_price, target: br.take_profit.limit_price } : {}) }), okText: 'Place order', look, tap: true }))) return '';
     Object.assign(f, OK.ticked(look));
     if (f.allow_short) { f.allowShort = true; f.allow_short = true; }
     let r;
@@ -2165,11 +2212,24 @@ function wireQuickTicket(t, view, a) {
     // Limit orders go to every brokerage; stop orders only where they are supported here.
     else if (!['market', 'limit'].includes(st.type) && state.account !== 'paper' && !a.stops) throw new Error('Stop orders on this account: use the brokerage\'s own app for now. Market and limit orders work here.');
     else r = await api('/orders', { body: { ...f, account: state.account } });
-    render.soon(900);
+    t.dispatchEvent(new CustomEvent('qp:placed')); render.soon(900);
     return `${(r.side || f.side) === 'sell' ? 'Sell' : 'Buy'} ${r.symbol || f.symbol}: ${r.status}${r.price ? ' @ ' + money(r.price) : r.fillPrice ? ' @ ' + money(r.fillPrice) : ''}`;
   });
   act($('#quote', t), async () => { await refresh(); return st.last ? `${form(t).symbol.toUpperCase()} ${money(st.last)}` : ''; });
 }
+
+// EXEC-01: a small ticket over any page, for the account in use: #qSheet. Any button with data-qo="SYMBOL" opens it.
+async function quickOrder(symbol, side = 'buy') {
+  if (document.querySelector('dialog[open]')) return; const d = document.createElement('dialog'), done = () => { if (d.open) d.close(); }; d.className = 'secure qsheet'; d.id = 'qSheet'; d.setAttribute('aria-label', 'Quick order');
+  d.innerHTML = `<div class="qs-head"><b class="mu" id="qsAcct"></b><button type="button" class="ghost small" id="qsX">Close</button></div><div id="qsBody"><p class="mu">Loading…</p></div>`;
+  document.body.append(d); d.onclose = () => { removeEventListener('hashchange', done); d.remove(); }; $('#qsX', d).onclick = done; addEventListener('hashchange', done); d.showModal();
+  try {
+    const [a, list] = await Promise.all([api('/account?account=' + encodeURIComponent(state.account)), accounts(false, true)]), acct = list.find(x => x.id === state.account); if (!d.open) return;
+    $('#qsAcct', d).textContent = `${acct ? acctLabel(acct) : 'Paper account'}`; $('#qsBody', d).innerHTML = ticketHtml(a, symbol); const t = $('#ticket', d); wireQuickTicket(t, d, a);
+    if (t.elements) { if (side === 'sell') $('#qSide [data-s="sell"]', t).click(); t.qty.focus(); t.addEventListener('qp:placed', () => setTimeout(done, 60)); }
+  } catch (e) { const b = $('#qsBody', d); if (b) b.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
+if (!PREFETCH) document.addEventListener('click', e => { const b = e.target.closest?.('[data-qo]'); if (b) { e.preventDefault(); quickOrder(b.dataset.qo, b.dataset.qs); } });
 
 // ---------- admin ----------
 // Owner pages: one route per section so each has its own place in the menu.
@@ -2198,8 +2258,8 @@ lazyRoutes(() => import('./pages/signals.js'), 'registerSignals', { accounts, ac
 // app itself downloads much less, and nobody downloads pages they cannot open (owner pages, the
 // business books). Each area's file is cached by the browser after the first time.
 // The page to open after signing in: only these two, so a link can't choose another.
-const NEXT_OK = /^#\/(assist|open-account|brokers)(\?[\w=&-]{0,80})?$/;
-function keepNext() { if (NEXT_OK.test(location.hash)) sessionStorage.setItem('qp_next_page', location.hash); }
+const NEXT_OK = /^#\/(assist|open-account|brokers)(\?[\w=&-]{0,80})?$/, SHARED_OK = /^#\/chart\?script=[\w-]{22}$/, nextOk = h => NEXT_OK.test(h) || SHARED_OK.test(h); // C-10: a shared indicator opens after signing in
+function keepNext() { if (nextOk(location.hash)) sessionStorage.setItem('qp_next_page', location.hash); }
 function lazyRoutes(load, fn, helpers, keys) {
   let loading = null; const own = {};
   const ensure = () => (loading ||= load().then(m => {
@@ -2213,7 +2273,7 @@ function lazyRoutes(load, fn, helpers, keys) {
 }
 // Trading pages (pages/trading.js, 120 KB) load the first time one opens (APP-01). Home asks it whether
 // Alpaca is connected through alpacaReady below, which loads it and gives it the same helpers first.
-const TRADING_KIT = { paid: () => isPaid(ME), safeUrl, evidenceHtml, reviewOrder, pnlTotals, accountBoxes, preBuyCard, secureConfirm, accounts, $, $$, esc, money, pct, num, cls, date, api, form, act, drawChart, approvalsBanner, statementRow, wireStatement, prefs: () => PREFS.portfolio, sinceLastLook, sinceStat, onLeave, render, updateBadge, me: () => ME, refreshMe, state };
+const TRADING_KIT = { paid: () => isPaid(ME), safeUrl, evidenceHtml, reviewOrder, pnlTotals, accountBoxes, preBuyCard, secureConfirm, accounts, $, $$, esc, money, pct, num, cls, date, api, form, act, drawChart, approvalsBanner, statementRow, wireStatement, prefs: () => PREFS.portfolio, sinceLastLook, sinceStat, onLeave, render, updateBadge, me: () => ME, refreshMe, state, watchPositions, followOrder: followSent };
 lazyRoutes(() => import('./creators.js'), 'registerCreators', TRADING_KIT, ['creators']); // GROW-08
 lazyRoutes(() => import('./assist.js'), 'registerAssist', TRADING_KIT, ['assist']); // ASSIST-01
 lazyRoutes(() => import('./pages/trading.js'), 'registerTrading', TRADING_KIT, ["account", "open-account", "portfolio", "trade", "orders", "positions", "markets", "options", "optionschain", "calendar"]);
@@ -2224,7 +2284,7 @@ async function alpacaReady(view) { const m = await import('./pages/trading.js');
 for (const k of ['trade', 'positions', 'orders']) {
   const full = routes[k];
   routes[k] = async (view, q) => {
-    await accounts(); const bar = import('./pages/brokerbar.js'), all = k !== 'trade' && q.get('broker') === 'all'; // BROK-01: the broker picker, and all brokers in one list
+    await accounts(); const bar = import('./pages/brokerbar.js'), all = k !== 'trade' && (q.get('broker') === 'all' || (k === 'positions' && !q.has('broker') && (ACCTS?.list || []).filter(a => a.connected && a.id !== 'paper').length > 1 && await (await import('./pages/posgroup.js')).startsWithAll(shared))); // BROK-01: the broker picker, and all brokers in one list
     if (all) await (await bar)[k === 'orders' ? 'allOrders' : 'allPositions'](view, q, shared);
     else await (/^alpaca/.test(state.account) ? full(view, q) : (await import('./pages/simple.js'))[k](view, q, { ...shared, ticketHtml, wireQuickTicket }));
     await (await bar).brokerBar(view, k, shared, all).catch(() => {});
@@ -2235,7 +2295,7 @@ const marketTabs = on => hubTabs(on); // the Marketplace tabs are a merged page'
 // The line under every AI answer: how sure it is, what it was built on, and that it promises nothing
 // (src/ai/ai-evidence.js, registry A-19).
 const evidenceHtml = ev => (ev ? `<p class="mu small-print evidence">${esc(ev.confidenceText)}${ev.basis?.length ? ` Based on: ${esc(ev.basis.join(', '))}.` : ''} ${esc(ev.notAdvice)}</p>` : '');
-const shared = { reviewOrder, setTheme: t => setTheme(t), pnlTotals, evidenceHtml, adminUnlocked, safeUrl, preBuyCard, upgrade: feature => showUpgrade(feature), related: (items, here) => relatedHtml(items, here || ''), extras: () => EXTRAS, setExtras: on => { EXTRAS = on; render.navKey = null; }, marketTabs, $, $$, esc, money, pct, num, cls, date, api, form, act, drawChart, onLeave, render, refreshMe, accounts, accountOptions, acctLabel, state, adminTabs, adminPage, secureConfirm, me: () => ME, paid: () => isPaid(ME), showRecoveryCodes };
+const shared = { reviewOrder, quickOrder, setTheme: t => setTheme(t), pnlTotals, evidenceHtml, adminUnlocked, safeUrl, preBuyCard, upgrade: feature => showUpgrade(feature), related: (items, here) => relatedHtml(items, here || ''), extras: () => EXTRAS, setExtras: on => { EXTRAS = on; render.navKey = null; }, marketTabs, $, $$, esc, money, pct, num, cls, date, api, form, act, drawChart, onLeave, render, refreshMe, accounts, accountOptions, acctLabel, state, adminTabs, adminPage, secureConfirm, me: () => ME, paid: () => isPaid(ME), showRecoveryCodes, watchPositions };
 // APP-01: pages moved out of this file, loaded the first time they open. KIT is what they use from here;
 // ME, CFG and the theme change while the app runs, so they are read through functions.
 const KIT = { routes, shared, me: () => ME, cfg: () => CFG, setCfg: v => (CFG = v), theme: () => theme, $, $$, EVENT_LABELS, LANGS, PREFS, R, RICH_STATES, accountOptions, accounts, act, adminGroup, api, chartSeen, cls, currentLang, date, drawChart, esc, form, helpOn, isPaid, money, money0, num, pct, preBuyCard, refreshMe, render, reviewAndSchedule, secureConfirm, setCalm, setLang, setTheme, showRecoveryCodes, state, subscribed, toastsOn, unlockLabel, whenHtml, wireWhen };
@@ -2290,7 +2350,7 @@ routes.extras = async (view, q) => (await import('./pages/extras.js')).page(view
 // and security, connections, your data. Each card keeps its form and its buttons; only its place changes.
 const SET_SECTIONS = [
   ['look', 'Display and language', ['Settings in their own pages', 'Theme', 'Text size, spacing and contrast', 'Help for beginners', 'Page guides', 'News pop-ups', 'Portfolio numbers', 'Chart colors', 'Calm mode', 'Language', 'The same on all your devices']],
-  ['trade', 'Trading and taxes', ['Taxes', 'Add-ons']],
+  ['trade', 'Trading and taxes', ['Order entry', 'Taxes', 'Add-ons']],
   ['signin', 'Sign-in and security', ['Password', 'Add a password', 'Two-factor authentication', 'Passkeys', 'Phone for SMS & hotline']],
   ['history', 'Sessions and security log', ['Active sessions', 'Security log']],
   ['links', 'Connections', ['Your brokerage', 'QuantConnect']],
@@ -2347,7 +2407,7 @@ function addGear(view, route) {
     view.prepend(note);
   }
   // U-09: the whole app's text size, spacing, contrast and motion, next to the theme.
-  if (!$('#displayCard', view)) { const dc = DP.displayCard({ esc, onChange: v => api('/prefs/display', { method: 'PUT', body: { value: v } }).catch(() => {}) }), th = $('#themeCard', view); th ? th.after(dc) : view.prepend(dc); if (!$('#syncCard', view)) dc.after(SYNC.syncCard({ esc, api, act })); }
+  if (!$('#displayCard', view)) { const dc = DP.displayCard({ esc, onChange: v => api('/prefs/display', { method: 'PUT', body: { value: v } }).catch(() => {}) }), th = $('#themeCard', view); th ? th.after(dc) : view.prepend(dc); dc.insertAdjacentHTML('afterend', '<div class="card" id="orderCard"><h2>Order entry</h2><p class="mu" style="margin-top:0">One-tap orders on practice money, the notices you see before an order, and your saved orders.</p><button type="button" class="small ghost">Order settings</button></div>'); $('#orderCard button', view).onclick = () => OK.settings(api); if (!$('#syncCard', view)) dc.after(SYNC.syncCard({ esc, api, act })); }
   const cards = $$('.card', view).filter(c => !c.classList.contains('pguide') && (c.parentElement === view || (c.parentElement.classList.contains('grid') && c.parentElement.parentElement === view)));
   const title = c => (c.querySelector('h2')?.textContent || '').trim();
   const secs = [['extras', 'Optional features', []], ...SET_SECTIONS.map(([id, t, names]) => [id, t, cards.filter(c => names.includes(title(c)))])];
@@ -2427,7 +2487,7 @@ lazyRoutes(() => import('./pages/insiders.js'), 'registerInsiders', shared, ["in
 lazyRoutes(() => import('./pages/categories.js'), 'registerCategories', shared, ["categories"]);
 lazyRoutes(() => import('./pages/earn.js'), 'registerEarn', shared, ["earn"]);
 lazyRoutes(() => import('./pages/combined.js'), 'registerCombined', shared, ["accounts"]);
-lazyRoutes(() => import('./pages/business.js'), 'registerBusiness', shared, ["currencies", "business", "invoices", "books", "bank", "inventory", "payroll", "bizreports"]);
+lazyRoutes(() => import('./pages/business.js'), 'registerBusiness', shared, ["currencies", "business", "invoices", "books", "bank", "inventory", "payroll", "bizreports", "bizbooks", "bizpending"]);
 lazyRoutes(() => import('./pages/social.js'), 'registerSocial', shared, ["traders", "robo"]);
 lazyRoutes(() => import('./pages/sponsored.js'), 'registerSponsored', shared, ["admin-sponsored"]);
 lazyRoutes(() => import('./pages/aitrade.js'), 'registerAiTrade', shared, ["agenthub", "aibots", "aisignals", "intel"]);

@@ -2,8 +2,8 @@
 # that Node.js is older than the patched release in security/node-floor.json.
 FROM node:26-slim
 # Fresh system certificate store (drops distrusted certificate authorities such as the eMudhra
-# intermediates revoked in October 2026) and the latest OS security patches.
-RUN apt-get update && apt-get upgrade -y --no-install-recommends && apt-get install -y --no-install-recommends ca-certificates \
+# intermediates revoked in October 2026) and the latest OS security patches. Tesseract reads receipt photos (QBO-01).
+RUN apt-get update && apt-get upgrade -y --no-install-recommends && apt-get install -y --no-install-recommends ca-certificates tesseract-ocr tesseract-ocr-eng \
   && update-ca-certificates && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY package*.json .npmrc ./

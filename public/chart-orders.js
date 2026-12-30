@@ -32,10 +32,10 @@ export class OrderLayer {
   async end() {
     const d = this.drag; if (!d) return; const { o, f } = d;
     if (!d.moved || d.price === d.was) { this.drag = null; if (d.tag) await this.edit(o); return this.p.draw(); }
-    d.wait = true; const last = this.p.bars.at(-1)?.c, next = { ...o, [f === 'limit_price' ? 'limitPrice' : 'stopPrice']: d.price };
+    d.wait = true; const last = this.p.real.at(-1)?.c, next = { ...o, [f === 'limit_price' ? 'limitPrice' : 'stopPrice']: d.price };
     const look = warningsOf({ symbol: this.p.sym, side: o.side, type: o.type, limit: next.limitPrice, stop: next.stopPrice }, { price: last }).filter(w => w.level === 'stop');
     let done = false;
-    const yes = await OK.ask({ title: `Move the ${o.role === 'target' ? 'target' : NAME[f].toLowerCase()} to ${usd(d.price)}?`, ok: 'Move it', html: `<p><b>${o.side === 'sell' ? 'Sell' : 'Buy'} ${n4(o.qty)} ${esc(this.p.sym)}</b></p><div class="kv"><span>From</span><span>${usd(d.was)}</span><span>To</span><span><b>${usd(d.price)}</b></span>${last ? `<span>From the last price</span><span>${((d.price / last - 1) * 100).toFixed(2)}%</span>` : ''}</div>${OK.lookHtml(look, { ticks: true })}${o.role === 'entry' ? '<p class="mu small-print">The target and the stop move by the same amount.</p>' : ''}` });
+    const yes = await OK.ask({ title: `Move the ${o.role === 'target' ? 'target' : NAME[f].toLowerCase()} to ${usd(d.price)}?`, ok: 'Move it', html: `<p><b>${o.side === 'sell' ? 'Sell' : 'Buy'} ${n4(o.qty)} ${esc(this.p.sym)}</b></p><div class="kv"><span>From</span><span>${usd(d.was)}</span><span>To</span><span><b>${usd(d.price)}</b></span>${last ? `<span>From the last price</span><span>${((d.price / last - 1) * 100).toFixed(2)}%</span>` : ''}</div>${OK.lookHtml(look, { offer: true })}${o.role === 'entry' ? '<p class="mu small-print">The target and the stop move by the same amount.</p>' : ''}` });
     if (yes) { try { await OK.changeOrder(this.H.api, this.account, o.id, { [f]: d.price, ...OK.ticked(look) }); done = true; } catch (e) { this.p.say(e.message); } }
     this.drag = null; if (done) await this.load(true); else this.p.draw();
   }
@@ -44,7 +44,7 @@ export class OrderLayer {
 
   draw(g, G, C, right) {
     this.tags = []; const d = this.d, b = this.p.bars; if (!d || !b.length) return;
-    const F = (n, w = '') => { g.font = `${w} ${fontPx(n)}px Inter, system-ui, sans-serif`; }, up = C('--gr'), dn = C('--rd'), ink = C('--tx'), card = C('--card'), last = b.at(-1).c;
+    const F = (n, w = '') => { g.font = `${w} ${fontPx(n)}px Inter, system-ui, sans-serif`; }, up = C('--gr'), dn = C('--rd'), ink = C('--tx'), card = C('--card'), last = this.p.real.at(-1).c;
     g.save();
     // fills, one mark for each bar and side
     const key = `${b.length}:${b[0].t}:${b.at(-1).t}`; if (this.bins?.key !== key) { const m = new Map(); for (const f of d.fills) { if (f.at < b[0].t) continue; let lo = 0, hi = b.length - 1; while (lo < hi) { const x = (lo + hi + 1) >> 1; if (b[x].t <= f.at) lo = x; else hi = x - 1; } const k = lo + f.side, e = m.get(k) || { i: lo, side: f.side, qty: 0, cost: 0 }; e.qty += f.qty; e.cost += f.qty * f.price; m.set(k, e); } this.bins = { key, list: [...m.values()] }; }

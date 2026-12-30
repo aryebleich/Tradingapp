@@ -12,14 +12,17 @@ export function registerOptionsLab(routes, helpers) {
   routes.optionslab = lab;
 }
 const STRAT = { covered_call: 'Covered call', cash_secured_put: 'Cash-secured put', bull_put: 'Bull put spread', bear_call: 'Bear call spread', iron_condor: 'Iron condor' };
+// The symbol goes along to the other tabs (LINK-01).
+const wireTabs = view => H.$$('[data-tab]', view).forEach(b => (b.onclick = () => { const s = H.$('#und', view)?.value.trim().toUpperCase() || new URLSearchParams(location.hash.split('?')[1] || '').get('symbol') || ''; location.hash = `#/optionslab?tab=${b.dataset.tab}${s ? '&symbol=' + encodeURIComponent(s) : ''}`; }));
 async function lab(view, q) {
   const tab = q.get('tab') || 'build';
   const tabs = `<div class="seg pagetabs">${[['build', 'Strategy builder'], ['scan', 'Income scanner'], ['bots', 'Income bots']].map(([k, t]) => `<button type="button" data-tab="${k}" class="${k === tab ? 'on' : ''}">${t}</button>`).join('')}</div>`;
   const head = `<div class="pagehead"><h1>Options lab</h1><p class="mu">Build multi-leg strategies in one tap, see exactly what you can make or lose, scan for income trades, and let an income bot run covered calls and cash-secured puts for you.</p></div>${tabs}`;
-  if (tab === 'scan') return scan(view, head);
-  if (tab === 'bots') return bots(view, head);
+  const from = String(q.get('symbol') || '').toUpperCase(), sym = /^[A-Z][A-Z0-9.]{0,7}$/.test(from) ? from : '';
+  if (tab === 'scan') return scan(view, head, sym);
+  if (tab === 'bots') return bots(view, head, sym);
   await buildTab(view, head, q, H, send);
-  H.$$('[data-tab]', view).forEach(b => (b.onclick = () => (location.hash = '#/optionslab?tab=' + b.dataset.tab)));
+  wireTabs(view);
 }
 /** One order for all option legs, after the earnings check and a review of what it can lose. */
 async function send({ legs, qty, limit, body, rows, warn }) {
@@ -28,9 +31,9 @@ async function send({ legs, qty, limit, body, rows, warn }) {
   const r = await H.api('/alpaca/orders', { body }); return `Order ${r.status}`;
 }
 
-async function scan(view, head) {
-  view.innerHTML = `${head}<form class="card" id="sc"><div class="row"><label style="flex:3">Underlyings<input name="underlyings" value="SPY, QQQ, AAPL, MSFT, AMD" data-no-tr></label><label>Days to expiry<input name="dteMin" type="number" value="20" style="width:80px"> to <input name="dteMax" type="number" value="50" style="width:80px"></label><button>Find income trades</button></div><div class="err"></div></form><div id="scOut"></div>`;
-  H.$$('[data-tab]', view).forEach(b => (b.onclick = () => (location.hash = '#/optionslab?tab=' + b.dataset.tab)));
+async function scan(view, head, sym) {
+  view.innerHTML = `${head}<form class="card" id="sc"><div class="row"><label style="flex:3">Underlyings<input name="underlyings" value="${H.esc(sym || 'SPY, QQQ, AAPL, MSFT, AMD')}" data-no-tr></label><label>Days to expiry<input name="dteMin" type="number" value="20" style="width:80px"> to <input name="dteMax" type="number" value="50" style="width:80px"></label><button>Find income trades</button></div><div class="err"></div></form><div id="scOut"></div>`;
+  wireTabs(view);
   const f = H.$('#sc', view);
   H.act(H.$('button', f), async () => {
     const rows = await H.api('/options/scan', { body: H.form(f) });
@@ -42,19 +45,19 @@ async function scan(view, head) {
   });
 }
 
-async function bots(view, head) {
+async function bots(view, head, sym) {
   const list = await H.api('/options/bots');
   view.innerHTML = `${head}<div class="card"><h2>My income bots</h2><div class="tablewrap"><table><tr><th>Underlying</th><th>Strategy</th><th>Rules</th><th>Status</th><th>Last action</th><th></th></tr>
     ${list.map(b => `<tr data-id="${b.id}"><td><b>${H.esc(b.underlying)}</b></td><td>${H.esc({ wheel: 'The wheel', ...STRAT }[b.kind] || b.kind)}</td><td class="mu small-print">delta ${b.config.targetDelta}, ${b.config.dteMin}-${b.config.dteMax} days, take profit ${b.config.takeProfitPct}%, stop at ${b.config.stopMultiple}× credit, close ${b.config.closeDte} days before expiry, ${b.config.contracts} contract(s)</td>
       <td>${b.active ? '<span class="pill ok">running</span>' : '<span class="pill">paused</span>'}${b.state.open ? `<div class="small-print">open: ${H.esc(b.state.open.symbol)}</div>` : ''}</td><td class="small-print">${H.esc(b.last_action || '-')}</td>
       <td class="nowrap"><button class="small ghost" data-a="${b.active ? 'pause' : 'resume'}">${b.active ? 'Pause' : 'Resume'}</button> <button class="small ghost" data-a="del">Delete</button></td></tr>`).join('') || '<tr><td colspan="6" class="mu">No income bots yet</td></tr>'}</table></div></div>
   <form class="card" id="nb"><h2>New income bot</h2><div class="row">
-    <label>Underlying<input name="underlying" value="SPY" data-no-tr></label><label>Strategy<select name="kind"><option value="cash_secured_put">Cash-secured puts</option><option value="covered_call">Covered calls (on shares you own)</option><option value="wheel">The wheel (puts, then calls if assigned)</option></select></label>
+    <label>Underlying<input name="underlying" value="${H.esc(sym || 'SPY')}" data-no-tr></label><label>Strategy<select name="kind"><option value="cash_secured_put">Cash-secured puts</option><option value="covered_call">Covered calls (on shares you own)</option><option value="wheel">The wheel (puts, then calls if assigned)</option></select></label>
     <label>Target delta<input name="targetDelta" type="number" step="0.05" min="0.05" max="0.5" value="0.25"></label><label>Contracts<input name="contracts" type="number" min="1" max="10" value="1"></label></div>
     <div class="row"><label>Days to expiry from<input name="dteMin" type="number" value="25"></label><label>to<input name="dteMax" type="number" value="45"></label><label>Take profit at % of credit<input name="takeProfitPct" type="number" value="50"></label><label>Stop when loss is × credit<input name="stopMultiple" type="number" step="0.5" value="2"></label><label>Close days before expiry<input name="closeDte" type="number" value="7"></label></div>
     <button>Start bot</button><div class="err"></div>
     <p class="mu small-print">Income bots trade options on your Alpaca account (every plan; options approval needed). They check after 10:30 New York time each trading day, open one position at a time, and respect your risk limits and kill switch.</p></form>`;
-  H.$$('[data-tab]', view).forEach(b => (b.onclick = () => (location.hash = '#/optionslab?tab=' + b.dataset.tab)));
+  wireTabs(view);
   H.$$('[data-a]', view).forEach(b => (b.onclick = async () => {
     const id = b.closest('tr').dataset.id;
     if (b.dataset.a === 'del') { if (!confirm('Delete this bot? An open position stays in your account.')) return; await H.api('/options/bots/' + id, { method: 'DELETE' }); }

@@ -9,8 +9,8 @@
 import * as FX from '../fx.js';
 
 const KEY = 'qp_hotkeys';
-export const ACTIONS = [['buy', 'Buy'], ['sell', 'Sell'], ['cancel', 'Cancel all open orders'], ['flatten', 'Close all positions']];
-export const DEFAULTS = { on: false, live: false, qty: 1, keys: { buy: 'Shift+B', sell: 'Shift+S', cancel: 'Shift+X', flatten: 'Shift+F' } };
+export const ACTIONS = [['buy', 'Buy'], ['sell', 'Sell'], ['cancel', 'Cancel all open orders'], ['flatten', 'Close all positions'], ['ticket', 'Open a quick ticket']];
+export const DEFAULTS = { on: false, live: false, qty: 1, keys: { buy: 'Shift+B', sell: 'Shift+S', cancel: 'Shift+X', flatten: 'Shift+F', ticket: 'Shift+T' } };
 const MAX_QTY = 100000;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -53,7 +53,7 @@ export function currentSymbol(doc = document, hash = location.hash) {
 // The short line on the tickets while hotkeys are on.
 export function hintHtml(cfg = load()) {
   if (!cfg.on) return '';
-  return `<p class="mu small-print hk-hint" data-hk>Hotkeys on: ${ACTIONS.map(([a, n]) => `<kbd>${esc(cfg.keys[a])}</kbd> ${a === 'buy' || a === 'sell' ? `${n.toLowerCase()} ${cfg.qty}` : a === 'cancel' ? 'cancel all' : 'close all'}`).join(' · ')}. <a href="#/active">Change</a></p>`;
+  return `<p class="mu small-print hk-hint" data-hk>Hotkeys on: ${ACTIONS.map(([a, n]) => `<kbd>${esc(cfg.keys[a])}</kbd> ${a === 'buy' || a === 'sell' ? `${n.toLowerCase()} ${cfg.qty}` : a === 'cancel' ? 'cancel all' : a === 'ticket' ? 'quick ticket' : 'close all'}`).join(' · ')}. <a href="#/active">Change</a></p>`;
 }
 
 let H = null, busy = false;
@@ -77,6 +77,7 @@ export const runHotkey = (act, cfg, helpers) => { H = helpers; return run(act, c
 async function run(act, cfg) {
   const account = H.state.account;
   const acct = (await H.accounts(false, true)).find(a => a.id === account) || { id: account };
+  if (act === 'ticket') { const s = currentSymbol(); return s ? H.quickOrder(s) : FX.toast({ kind: 'info', title: 'Open a stock first', body: 'The quick ticket opens for the stock on screen.' }); } // sends nothing by itself
   if (acct.live && !cfg.live) { FX.toast({ kind: 'info', title: 'Hotkeys are for practice money', body: 'Turn on "Also on real-money accounts" on the Active trading desk to use them here.', href: '#/active' }); return; }
   if (act === 'flatten') { document.getElementById('closeAllBtn')?.click(); return; } // the header's own typed confirmation
   if (act === 'cancel') return cancelAll(account, acct);

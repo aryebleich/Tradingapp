@@ -8,9 +8,10 @@
 // No DOM here: the page (public/chart.js) and the tests use the same functions.
 
 import { tfOk } from './chart-core.js';
+import { cleanLevels, isFib } from './chart-shapes.js';
 export { tfOk };
-export const SHAPES = ['trend', 'hline', 'rect', 'fib', 'ray', 'ext', 'vline', 'channel', 'arrow', 'text'];
-const ONE = new Set(['hline', 'vline', 'text']);
+export const SHAPES = ['trend', 'hline', 'rect', 'fib', 'ray', 'ext', 'vline', 'channel', 'arrow', 'text', 'fibx', 'vpr'];
+const ONE = new Set(['hline', 'vline', 'text']), THREE = new Set(['channel', 'fibx']);
 export const MAX_DRAWINGS = 200; // per symbol and timeframe
 export const LINK_DEFAULT = { symbol: false, tf: true, crosshair: true, range: false };
 
@@ -25,10 +26,10 @@ export function cleanDrawings(list) {
     if (out.length >= MAX_DRAWINGS) break;
     if (!SHAPES.includes(d?.type)) continue;
     const a = point(d.a); if (!a) continue;
-    const txt = d.type === 'text' ? String(d.txt || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 120) : '', b = ONE.has(d.type) ? null : point(d.b), c = d.type === 'channel' ? point(d.c) : null;
-    if ((!ONE.has(d.type) && !b) || (d.type === 'channel' && !c) || (d.type === 'text' && !txt)) continue;
+    const txt = d.type === 'text' ? String(d.txt || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 120) : '', b = ONE.has(d.type) ? null : point(d.b), c = THREE.has(d.type) ? point(d.c) : null, lv = isFib(d.type) && d.lv ? cleanLevels(d.lv) : null;
+    if ((!ONE.has(d.type) && !b) || (THREE.has(d.type) && !c) || (d.type === 'text' && !txt)) continue;
     // C-18, CH-02, CH-03: an id (so two devices can merge), color, width, dashes, lock, and "only on the timeframe it was drawn on".
-    out.push({ ...(/^[a-z0-9]{6,12}$/.test(d.id || '') ? { id: d.id } : {}), type: d.type, a, ...(b ? { b } : {}), ...(c ? { c } : {}), ...(txt ? { txt } : {}), ...(/^#[0-9a-f]{6}$/i.test(d.col || '') ? { col: d.col.toLowerCase() } : {}), ...([1, 2, 3, 4].includes(d.w) ? { w: d.w } : {}), ...(d.dash === true ? { dash: true } : {}), ...(d.lock === true ? { lock: true } : {}), ...(d.only === true ? { only: true } : {}) });
+    out.push({ ...(/^[a-z0-9]{6,12}$/.test(d.id || '') ? { id: d.id } : {}), type: d.type, a, ...(b ? { b } : {}), ...(c ? { c } : {}), ...(txt ? { txt } : {}), ...(lv ? { lv } : {}), ...(/^#[0-9a-f]{6}$/i.test(d.col || '') ? { col: d.col.toLowerCase() } : {}), ...([1, 2, 3, 4].includes(d.w) ? { w: d.w } : {}), ...(d.dash === true ? { dash: true } : {}), ...(d.lock === true ? { lock: true } : {}), ...(d.only === true ? { only: true } : {}) });
   }
   return out;
 }

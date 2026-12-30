@@ -62,8 +62,12 @@ export async function adminPage(view, tab) {
   <div class="card tablewrap"><h2>Payment processors</h2><p class="mu" style="margin-top:0">What each way of taking a $500 deposit costs you. Your service fee: <b>${s.depositFee.percent}%${s.depositFee.fixed ? ' + ' + money(s.depositFee.fixed) : ''}</b> (DEPOSIT_FEE_PERCENT / DEPOSIT_FEE_FIXED) · collected so far ${money(s.depositFee.collected)}.</p>
     <table><tr><th>Method</th><th>Processor</th><th>Their price</th><th>Cost on $500</th><th>Status</th></tr>${s.payments.map(p => `<tr><td>${esc(p.name)}</td><td>${esc(p.via)}</td><td>${esc(p.cost)}</td><td>${money(p.on500)}</td><td>${p.enabled ? '<span class="pill pos">On</span>' : '<span class="pill">Not set up</span>'}</td></tr>`).join('')}</table>
     <p class="mu" style="font-size:var(--t-xs)">Helcim's figure assumes a regulated (big-bank) debit card; cards from small banks and credit cards cost more. Card-network rules and some states limit surcharges on cards, so the service fee is shown up front and charged for the deposit service.</p></div><div id="treasuryBox"></div>`,
-    'admin-support': () => `
-  <div class="card tablewrap"><h2>Support inbox</h2><table>${open.map(m => `<tr><td>${date(m.at)}</td><td data-no-tr>${esc(m.name)} &lt;<a href="mailto:${esc(m.email)}">${esc(m.email)}</a>&gt;</td><td data-no-tr><b>${esc(m.subject)}</b><br><span class="mu" style="white-space:pre-wrap">${esc(m.body)}</span></td><td><button class="small ghost" data-m="${m.id}">Done</button></td></tr>`).join('') || '<tr><td class="mu">Inbox zero</td></tr>'}</table></div>`,
+    'admin-support': () => {
+      const done = msgs.filter(m => m.status !== 'open'), rows = (l, btn) => l.map(m => `<li style="padding:12px 0;border-top:1px solid var(--bd)"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div style="min-width:0;overflow-wrap:anywhere"><b data-no-tr>${esc(m.subject || 'No subject')}</b><div class="mu small-print"><span data-no-tr>${esc(m.name)} &lt;<a href="mailto:${esc(m.email)}">${esc(m.email)}</a>&gt;</span> · ${date(m.at)}</div></div>${btn(m)}</div><p data-no-tr style="white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0">${esc(m.body)}</p></li>`).join(''), list = h => `<ul style="list-style:none;margin:0;padding:0">${h}</ul>`;
+      return `
+  <div class="card"><h2>Support inbox</h2>${open.length ? list(rows(open, m => `<button class="small ghost" data-m="${m.id}">Done</button>`)) : `<p class="mu">No open messages.${done.length ? ' The ones you finished are below.' : ''}</p>`}</div>
+  ${done.length ? `<details class="card" id="supDone"${open.length ? '' : ' open'}><summary><b>Done (${done.length})</b></summary>${list(rows(done, m => `<button class="small ghost" data-m="${m.id}" data-open="1">Open again</button>`))}</details>` : ''}`;
+    },
     'admin-routing': () => routingCard(routing),
     'admin-setup': () => `
   <div class="card"><h2>Setup</h2><p class="mu" style="margin-top:0">The setup list, most important first. Values are kept encrypted on this server (Admin → Keys) and are never shown here. Admins: <b data-no-tr>${esc(setup.admins.join(', ') || 'none')}</b></p>
@@ -79,7 +83,7 @@ export async function adminPage(view, tab) {
   if ($('#testEmail', view)) act($('#testEmail', view), async () => `Sent to ${(await api('/admin/test-email', { body: {} })).to}. Check the inbox (and spam).`, $('#testEmail', view).nextElementSibling);
   if ($('#assess', view)) act($('#assess', view), async () => { const r = await api('/admin/assess-fees', { body: {} }); render.soon(1200); return `Assessed ${r.length} accounts, ${money(r.reduce((a, x) => a + (x.fee || 0), 0))} in new fees`; });
   $$('[data-l]', view).forEach(b => (b.onclick = async () => { await api('/admin/ledger/' + b.dataset.l, { body: { status: b.dataset.s } }); render(); }));
-  $$('[data-m]', view).forEach(b => (b.onclick = async () => { await api('/admin/messages/' + b.dataset.m, { body: {} }); render(); }));
+  $$('[data-m]', view).forEach(b => (b.onclick = async () => { await api('/admin/messages/' + b.dataset.m, { body: b.dataset.open ? { open: true } : {} }); render(); }));
   if ($('#emailConfirm', view)) import('./confirm-email.js').then(m => m.switchCard($('#emailConfirm', view), { $, api, esc })).catch(() => {});
   if ($('#userSplit', view)) import('./accountcheck.js').then(m => m.splitCard($('#userSplit', view), { esc, api })).catch(() => { $('#userSplit', view)?.remove(); });
   if ($('#acctCheck', view)) import('./accountcheck.js').then(m => { m.accountCheckCard($('#acctCheck', view), { $, $$, esc, api, act, date }); return m.markUsers(view, { $$, esc, api }); }).catch(() => {});

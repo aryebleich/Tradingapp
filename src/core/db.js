@@ -1295,6 +1295,10 @@ const MIGRATIONS = [
   // them late or out of order); per-object state lets a late "subscription updated" be ignored after
   // the subscription was deleted; ledger.livemode keeps test-mode payments out of revenue reports
   // (NULL = written before this column existed, counted as live).
+  'CREATE TABLE IF NOT EXISTS stripe_ledger (id TEXT PRIMARY KEY, mode TEXT NOT NULL, created INTEGER NOT NULL, cat TEXT NOT NULL, currency TEXT NOT NULL, amount INTEGER NOT NULL, fee INTEGER NOT NULL, net INTEGER NOT NULL, source TEXT, deposit INTEGER NOT NULL DEFAULT 0)', // BOOKS-01
+  'CREATE INDEX IF NOT EXISTS ix_stripe_ledger_mode ON stripe_ledger (mode, created)',
+  'CREATE TABLE IF NOT EXISTS book_texts (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, uuid TEXT NOT NULL UNIQUE, kind TEXT NOT NULL, status TEXT NOT NULL, media TEXT, image TEXT, hash TEXT, data TEXT, code_hash TEXT, code_exp INTEGER, entry_id INTEGER, tries INTEGER NOT NULL DEFAULT 0, reply_failed INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL, updated INTEGER NOT NULL)', // QBO-01
+  'CREATE INDEX IF NOT EXISTS ix_book_texts_user ON book_texts (user_id, status)',
   'CREATE TABLE IF NOT EXISTS stripe_events (id TEXT PRIMARY KEY, type TEXT NOT NULL, livemode INTEGER, created INTEGER, status TEXT NOT NULL, received_at INTEGER NOT NULL, done_at INTEGER)',
   'CREATE TABLE IF NOT EXISTS stripe_object_state (object_id TEXT PRIMARY KEY, last_created INTEGER NOT NULL, terminal INTEGER NOT NULL DEFAULT 0)',
   'ALTER TABLE ledger ADD COLUMN livemode INTEGER',
@@ -1349,6 +1353,8 @@ const MIGRATIONS = [
   'CREATE TABLE IF NOT EXISTS snap_watch (account TEXT NOT NULL, order_id TEXT NOT NULL, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, symbol TEXT NOT NULL, side TEXT NOT NULL, qty REAL NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (account, order_id))',
   // BROK-01: when each linked account last answered, and what it said when it didn't.
   'CREATE TABLE IF NOT EXISTS broker_health (user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, account TEXT NOT NULL, ok_at INTEGER, err_at INTEGER, err TEXT, PRIMARY KEY (user_id, account))',
+  // BROK-02: members who asked to hear when a broker can be linked.
+  'CREATE TABLE IF NOT EXISTS broker_waits (user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, broker TEXT NOT NULL, at INTEGER NOT NULL, told_at INTEGER, PRIMARY KEY (user_id, broker))',
   'CREATE TABLE IF NOT EXISTS snap_events (id TEXT PRIMARY KEY, type TEXT, at INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS snap_gone (uid TEXT PRIMARY KEY, client TEXT NOT NULL, at INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS snap_months (month TEXT NOT NULL, member INTEGER NOT NULL, PRIMARY KEY (month, member))',
@@ -1552,6 +1558,10 @@ const MIGRATIONS = [
   'ALTER TABLE scanners ADD COLUMN times TEXT',
   'ALTER TABLE scanners ADD COLUMN alert TEXT',
   'ALTER TABLE scanners ADD COLUMN state TEXT',
+  'ALTER TABLE scripts ADD COLUMN spec TEXT', // CH-08: made with the builder (public/builder-core.js)
+  'ALTER TABLE scripts ADD COLUMN share_code TEXT',
+  'ALTER TABLE scripts ADD COLUMN shared TEXT', // C-10: the copy a link shows; later changes don't reach it
+  'CREATE UNIQUE INDEX IF NOT EXISTS scripts_share ON scripts (share_code)',
   'ALTER TABLE scanners ADD COLUMN share_code TEXT',
   'CREATE UNIQUE INDEX IF NOT EXISTS scanners_share ON scanners (share_code)',
   // DEP-01: member deposits are written down as off (Admin → Security → Legal gates). Runs on every start but

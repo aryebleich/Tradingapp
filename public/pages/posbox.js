@@ -88,6 +88,7 @@ export function mountPositions(H, el, rows, opts = {}) {
   const key = opts.key || 'qp_pos_view';
   let st = { k: 'value', dir: 'desc', show: 'all', q: '' };
   try { st = { ...st, ...JSON.parse(localStorage.getItem(key) || '{}'), q: '' }; } catch {}
+  if (opts.prefs?.sort && opts.prefs.sort !== 'last') [st.k, st.dir] = opts.prefs.sort.split('|'); // POS-07: the order chosen in the settings
   const save = () => { try { localStorage.setItem(key, JSON.stringify({ k: st.k, dir: st.dir, show: st.show })); } catch {} };
   const shows = [['all', 'All'], ['win', 'Winners'], ['lose', 'Losers'], ['upday', 'Up today'], ['downday', 'Down today']];
   const cols = [['symbol', 'Symbol'], ['qty', 'Qty'], ['price', 'Price'], ['value', 'Value'], ['weight', 'Weight'], ['pe', 'P/E'], ['day', 'Today'], ['pl', 'Total P/L']];
@@ -103,6 +104,7 @@ export function mountPositions(H, el, rows, opts = {}) {
   // P/E is shown only when chosen in the settings (it needs the SEC figures, loaded after the list).
   const pr = opts.prefs || {}, vcols = cols.filter(([c]) => c === 'symbol' || (pr.cols ? pr.cols.includes(c) : c !== 'pe'));
   table.classList.toggle('pb-compact', pr.density === 'compact'); table.classList.toggle('pb-nosub', pr.sub === false);
+  const gain = (usd, pct) => (usd == null ? '-' : pr.pnl === 'pct' ? (pct == null ? '-' : H.pct(pct, 2)) : H.money(usd) + (pct == null || pr.pnl === 'usd' ? '' : `<small class="mu pos-sub">${H.pct(pct, 2)}</small>`)); // dollars, percent or both (POS-07)
   let showSmall = false;
   const draw = () => {
     const all = view(rows, st, opts.cash || 0), nc = c => (c === 'symbol' ? '' : ' class="num"');
@@ -116,8 +118,8 @@ export function mountPositions(H, el, rows, opts = {}) {
       value: `<td class="num">${H.money(p.value)}<small class="mu pos-sub">cost ${H.money(p.cost)}</small></td>`,
       weight: `<td class="num">${p.weight == null ? '-' : p.weight.toFixed(1) + '%'}<span class="pb-wbar" aria-hidden="true"><i style="width:${Math.min(100, p.weight || 0).toFixed(1)}%"></i></span></td>`,
       pe: `<td class="num" title="Price divided by the last annual earnings per share">${p.pe == null ? `<span class="mu">${p.peNote || '-'}</span>` : p.pe.toFixed(1)}</td>`,
-      day: `<td class="num ${H.cls(p.day)}">${p.day == null ? '-' : H.money(p.day)}${p.dayPct == null ? '' : `<small class="mu pos-sub">${H.pct(p.dayPct, 2)}</small>`}</td>`,
-      pl: `<td class="num ${H.cls(p.pl)}">${H.money(p.pl)}${p.plPct == null ? '' : `<small class="mu pos-sub">${H.pct(p.plPct, 2)}</small>`}</td>`,
+      day: `<td class="num ${H.cls(p.day)}">${gain(p.day, p.dayPct)}</td>`,
+      pl: `<td class="num ${H.cls(p.pl)}">${gain(p.pl, p.plPct)}</td>`,
     }[c]);
     const body = list.map(p => `<tr data-sym="${H.esc(p.symbol)}"${opts.rowAttr ? ' ' + opts.rowAttr(p) : ''}>${vcols.map(([c]) => cell(c, p).replace('<td', `<td data-c="${c}"`)).join('')}${opts.actions ? `<td class="pb-act">${opts.actions(p)}</td>` : ''}</tr>`).join('');
     const span = vcols.length + (opts.actions ? 1 : 0);
@@ -146,6 +148,8 @@ export function mountPositions(H, el, rows, opts = {}) {
     document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
   draw();
+  // POS-08: a position that was closed leaves the table; the search, the sort and the filter stay as they are.
+  table.drop = syms => { rows = rows.filter(r => !syms.includes(r.symbol)); draw(); };
 }
 
 // The value-over-time card (both Positions pages): daily account values [{ day: 'YYYY-MM-DD', equity }].

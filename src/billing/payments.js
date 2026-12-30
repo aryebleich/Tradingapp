@@ -14,6 +14,7 @@
 // The owner's fee (DEPOSIT_FEE_PERCENT, DEPOSIT_FEE_FIXED) is shown before paying and added on top,
 // so the user's account is credited the full amount they chose.
 import { stripePost } from './stripe-client.js';
+import { shape, onPageReady } from './onpage.js'; // PAY-05
 import crypto from 'node:crypto';
 
 const env = k => process.env[k];
@@ -32,7 +33,7 @@ export const methods = () => Object.values(PROVIDERS).filter(p => p.enabled()).m
 
 // ---------- Stripe (card or bank) ----------
 const stripe = (path, params, idempotencyKey) => stripePost(path, params, { idempotencyKey });
-export function stripeDeposit({ method, amount, fee, email, userId, ledgerId, baseUrl }) {
+export function stripeDeposit({ method, amount, fee, email, userId, ledgerId, baseUrl, onPage }) {
   const p = {
     mode: 'payment', customer_email: email, client_reference_id: String(userId),
     'metadata[kind]': 'deposit', 'metadata[ledger_id]': String(ledgerId), 'metadata[method]': method,
@@ -42,7 +43,7 @@ export function stripeDeposit({ method, amount, fee, email, userId, ledgerId, ba
     success_url: `${baseUrl}/app#/funding?ok=1`, cancel_url: `${baseUrl}/app#/funding`,
   };
   if (fee > 0) Object.assign(p, { 'line_items[1][price_data][currency]': 'usd', 'line_items[1][price_data][product_data][name]': 'Service fee', 'line_items[1][price_data][unit_amount]': String(Math.round(fee * 100)), 'line_items[1][quantity]': '1' });
-  return stripe('/checkout/sessions', p, `qp-deposit-${ledgerId}`);
+  return stripe('/checkout/sessions', shape(p, onPage), `qp-deposit-${ledgerId}${onPage && onPageReady() ? '-page' : ''}`);
 }
 
 // ---------- Helcim (HelcimPay.js) ----------

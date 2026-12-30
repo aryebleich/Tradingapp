@@ -58,7 +58,7 @@ async function combined(view, q) {
         <td class="nowrap"><button class="small ghost" data-open="${H.esc(a.id)}">Open</button>${/^alpaca:/.test(a.id) ? ` <button class="small ghost" data-rm="${H.esc(a.id)}">Remove</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="7" class="mu">No Alpaca account connected yet. Add one below.</td></tr>'}
       </table></div><div class="err" id="accErr"></div></div>
     <div class="card"><h2>Holdings across these accounts</h2><div class="tablewrap"><table><tr><th>Symbol</th><th class="num">Shares</th><th class="num">Value</th><th>Weight</th><th class="num">Open P/L</th><th class="num">In accounts</th></tr>
-      ${t.positions.map(p => `<tr><td><a href="#/trade?symbol=${encodeURIComponent(p.symbol)}" data-no-tr>${H.esc(p.symbol)}</a></td><td class="num">${p.qty}</td><td class="num">${usd(p.value)}</td><td>${bar(p.weight)} <span class="small-print">${p.weight}%</span></td><td class="num ${H.cls(p.pnl)}">${usd(p.pnl)} <span class="small-print">${pc(p.pnlPct)}</span></td><td class="num">${p.accounts.length}</td></tr>`).join('') || '<tr><td colspan="6" class="mu">No holdings in these accounts.</td></tr>'}</table></div></div>
+      ${t.positions.map(p => `<tr data-held="${H.esc(p.symbol)}"><td><a href="#/trade?symbol=${encodeURIComponent(p.symbol)}" data-no-tr>${H.esc(p.symbol)}</a></td><td class="num">${p.qty}</td><td class="num">${usd(p.value)}</td><td>${bar(p.weight)} <span class="small-print">${p.weight}%</span></td><td class="num ${H.cls(p.pnl)}">${usd(p.pnl)} <span class="small-print">${pc(p.pnlPct)}</span></td><td class="num">${p.accounts.length}</td></tr>`).join('') || '<tr><td colspan="6" class="mu">No holdings in these accounts.</td></tr>'}</table></div></div>
     ${eq ? equalizeCard(eq) : ''}
     <form class="card" id="grpCard"><h2>Groups</h2><p class="mu" style="margin-top:0">Your own sub accounts: put accounts together (for example Retirement, Kids, Trading) and each group gets its own view above, with its own totals and chart.</p>
       ${d.groups.length ? `<ul class="plain grouplist">${d.groups.map(g => `<li><b>${H.esc(g.name)}</b> <span class="mu small-print">${g.accounts.length} account${g.accounts.length === 1 ? '' : 's'}</span> <button type="button" class="small ghost" data-gedit="${g.id}">Edit</button> <button type="button" class="small ghost" data-gdel="${g.id}">Delete</button></li>`).join('')}</ul>` : ''}
@@ -69,6 +69,7 @@ async function combined(view, q) {
 
   // Chart
   const draw = () => { const pts = d.history?.points || []; if (pts.length) H.drawChart(H.$('#eqAll', view), pts.map(p => p.equity), { base: d.history.baseValue || pts[0].equity, dates: pts.map(p => p.t), time: ['1D', '1W'].includes(period), legend: false }); };
+  H.watchPositions?.(view, d.accounts.filter(a => a.counted).map(a => a.id)); // POS-08
   draw(); const onR = () => draw(); addEventListener('resize', onR); H.onLeave(() => removeEventListener('resize', onR));
   H.$$('#periods button', view).forEach(b => (b.onclick = () => { try { localStorage.setItem('qp_period', b.dataset.p); } catch {} location.hash = `#/accounts?view=${encodeURIComponent(v)}&period=${b.dataset.p}`; }));
   // Accounts

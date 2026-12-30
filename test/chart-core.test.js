@@ -18,7 +18,7 @@ let srv; before(async () => { srv = await serve(); }); after(() => srv?.close())
 
 test('C-08: own timeframes are read from what a person types, and refused in plain words', () => {
   assert.equal(K.parseTf('3m'), '3Min'); assert.equal(K.parseTf('2h'), '2Hour'); assert.equal(K.parseTf('120 min'), '2Hour'); assert.equal(K.parseTf('1M'), '1Month'); assert.equal(K.parseTf('m'), '1Min'); assert.equal(K.parseTf('W'), '1Week');
-  assert.throws(() => K.parseTf('90m'), /1 to 59/); assert.throws(() => K.parseTf('30h'), /1 to 23/); assert.throws(() => K.parseTf('5s'), /number and a letter/); assert.throws(() => K.parseTf('3d'), /one at a time/);
+  assert.throws(() => K.parseTf('90m'), /1 to 59/); assert.throws(() => K.parseTf('30h'), /1 to 23/); assert.throws(() => K.parseTf('5s'), /shortest bar is 1m/); assert.throws(() => K.parseTf('3d'), /one at a time/); assert.throws(() => K.parseTf('5x'), /number and a letter/);
   for (const t of ['60Min', '24Hour', '2Day', '0Min', '1min; x', '', null]) assert.equal(K.tfOk(t), false, String(t));
 });
 

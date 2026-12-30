@@ -73,6 +73,7 @@ import { trustPublicRouter, trustAdminRouter } from './src/admin/trust.js';
 import { luachRouter } from './src/wealth/luach.js';
 import { deskRouter } from './src/trading/desk.js';
 import { orderCenter } from './src/trading/ordercenter.js';
+import { heldRouter } from './src/trading/held.js';
 import { fundamentalsRouter } from './src/market/fundamentals.js';
 import { instrumentsRouter } from './src/trading/instruments.js';
 import { taxRatesRouter } from './src/wealth/taxrates.js';
@@ -83,11 +84,14 @@ import { bracketsRouter } from './src/trading/brackets.js';
 import { stagingRouter } from './src/trading/staging.js';
 import { paperOrdersRouter, place as placePaperOrder, cancelAll as cancelPaperOrders, TYPES as PAPER_TYPES } from './src/trading/paperorders.js';
 import { startCheckout } from './src/billing/checkout.js';
+import { answer as payAnswer, onPageReady, showsForm, withStripe } from './src/billing/onpage.js'; // PAY-05
+import { manageRouter, applyCard } from './src/billing/manage.js'; // PAY-06
 import * as PT from './src/messaging/paytexts.js'; // PAY-04
 import * as BP from './src/billing/bankpay.js'; // PAY-03
 import { creatorsRouter, creatorsAdmin, decide as decideCreator } from './src/billing/creators.js';
 import { brokerToolsRouter } from './src/ext/brokertools.js';
 import { brokerHubRouter } from './src/ext/brokerhub.js';
+import { brokerGuideRouter } from './src/ext/brokerguide.js';
 import { toolsAdmin, setTool } from './src/admin/brokertools.js';
 import { planRouter } from './src/trading/orderplan.js';
 import { journalRouter } from './src/wealth/autojournal.js';
@@ -475,6 +479,7 @@ app.use((req, res, next) => {
   // Pyodide (the code lab's Python) loads only from its own jsdelivr folder; Plaid Link from cdn.plaid.com.
   res.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://secure.helcim.app https://cdn.jsdelivr.net/pyodide/ https://cdn.plaid.com; frame-src 'self' https://secure.helcim.app https://cdn.plaid.com; connect-src 'self' https://cdn.jsdelivr.net/pyodide/; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com https://accept.authorize.net https://test.authorize.net"
     .replace(/(script-src|frame-src|connect-src) 'self'/g, (m, k) => (cardReady() ? `${m} ${k === 'connect-src' ? 'https://api.stripe.com' : 'https://js.stripe.com'}` : m))); // CARD-01: Stripe shows the test card's number
+  if (showsForm(req.path) && onPageReady()) res.setHeader('Content-Security-Policy', withStripe(res.getHeader('Content-Security-Policy'))); // PAY-05: Stripe's payment form
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(self), geolocation=()'); // microphone: the web dialer (src/sms-voice), same origin only
   if (process.env.NODE_ENV === 'production') res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   next();
@@ -583,6 +588,8 @@ app.post('/webhooks/stripe', express.raw({ type: 'application/json' }), async (r
       await BP.failFirst(+o.client_reference_id, o.subscription, stripeDeps);
     } else if (ev.type === 'checkout.session.async_payment_failed' && o.metadata?.kind === 'credits') {
       await BP.failCredits(o, stripeDeps);
+    } else if (ev.type === 'checkout.session.completed' && o.mode === 'setup') {
+      await applyCard(o); // PAY-06: a new card or bank account; it changes no plan
     } else if (paidNow && o.metadata?.kind === 'credits') {
       // A credit pack: added once per checkout session, only when the payment went through (a bank payment: days later).
       if (o.payment_status === 'paid') await CR.grant(+o.client_reference_id, +o.metadata.credits, 'purchase', `${(+o.metadata.credits).toLocaleString('en-US')} credits pack`, `stripe:${o.id}`);
@@ -672,6 +679,7 @@ app.use('/api/altlive/k1', express.json({ limit: '6mb' })); // K-1 PDFs
 app.use('/api/watchlists', express.json({ limit: '1mb' })); // a list with its notes (A-08)
 app.use('/api/prefs/boards', express.json({ limit: '5mb' })); // the Workspace: any number of boards (WS-03)
 app.use('/api/biz/receipts', express.json({ limit: '4mb' })); // receipt photos
+app.use('/api/biz/owner/expenses', express.json({ limit: '4mb' })); // an expense with its receipt
 app.use('/api/biz/bank/import', express.json({ limit: '3mb' })); // bank CSV files
 app.use(express.json({ limit: '200kb' }));
 app.use(express.urlencoded({ extended: false, limit: '50kb' }));
@@ -780,6 +788,9 @@ app.get('/oauth/google-drive/callback', auth.sessionMiddleware, auth.requireUser
   } catch (e) { res.redirect('/app#/admin-readme?drive=' + encodeURIComponent(e.message)); }
 });
 
+app.get('/api/qbo/callback', auth.sessionMiddleware, auth.requireUser, auth.requireAdmin, async (req, res, next) => { // the owner's own books (QBO-01)
+  try { const { requireOwner } = await import('./src/business/ownerbooks.js'); await requireOwner(req, res, async () => (await import('./src/business/textbooks.js')).qboCallback(req, res)); } catch (e) { next(e); }
+});
 app.get('/oauth/akoya/callback', auth.sessionMiddleware, akoyaCallback); // AKO-01
 // QuickBooks Online (Taxes → bookkeeping): connect, then come back to the tax page.
 app.get('/oauth/quickbooks/callback', auth.sessionMiddleware, auth.requireUser, async (req, res) => {
@@ -880,10 +891,10 @@ api.use('/pairs', pairsRouter);
 api.use('/statarb', statArbRouter);
 api.use('/statement', statementRouter);
 api.use('/events', eventsRouter);
-api.use('/credits', CR.creditsRouter({ checkout: async (user, pack) => {
+api.use('/credits', CR.creditsRouter({ checkout: async (user, pack, { onPage } = {}) => {
   if (!N.stripeEnabled()) throw Object.assign(new Error('Payments are not set up yet (STRIPE_SECRET_KEY)'), { status: 503 });
-  const s = await N.checkoutCredits({ pack, email: user.email, userId: user.id, baseUrl: PUBLIC_URL });
-  return { url: s.url };
+  const s = await N.checkoutCredits({ pack, email: user.email, userId: user.id, baseUrl: PUBLIC_URL, onPage });
+  return payAnswer(s);
 } }));
 api.use('/sp500', sp500Router);
 api.use('/brokerages', extRouter);
@@ -909,6 +920,7 @@ api.use('/snaptrade', snapRouter); // SNAP-01
 api.use('/debit-card', cardRouter); // CARD-01
 api.use('/broker-tools', brokerToolsRouter); // BTOOL-01
 api.use('/broker-hub', brokerHubRouter); // BROK-01
+api.use('/broker-guide', brokerGuideRouter); // BROK-02
 api.use('/creators', creatorsRouter); // GROW-08
 api.use('/order-plans', planRouter);
 api.use('/auto-journal', journalRouter);
@@ -1057,6 +1069,7 @@ api.use('/why', (req, res, next) => import('./src/trading/why.js').then(m => m.w
 api.use('/posstrategy', (req, res, next) => import('./src/trading/posstrategy.js').then(m => m.posStrategyRouter(req, res, next), next));
 // Optional features each user switches on in Settings (src/core/extras.js).
 api.use('/extras', (req, res, next) => import('./src/core/extras.js').then(m => m.extrasRouter(req, res, next), next));
+api.use('/biz/owner', (req, res, next) => import('./src/business/ownerbooks.js').then(m => m.ownerBooksRouter(req, res, next), next)); // BOOKS-01, owner only
 api.use('/biz', bizRouter);
 api.use('/scripts', scriptsRouter);
 api.use('/profiles', profilesRouter);
@@ -1278,6 +1291,8 @@ api.get('/account', U, wrap(async (req, res) => {
   res.json({ ...s, priceInfo: priceInfo(a, true, (s?.positions || []).map(p => p.symbol)), history: req.query.light ? [] : await portfolioHistory(req.user.id, a).catch(() => []) });
 }));
 // One order with its steps, the chart's orders, every fill, cancel by symbol, close one symbol (src/trading/ordercenter.js).
+// What each account still holds: the positions lists ask it every few seconds while on screen (POS-08).
+api.use('/positions', heldRouter);
 api.use(orderCenter({ accountOf: acct, manualAccount: async (id, a) => !!(await (await import('./src/ext/routes.js')).accountsFor(id, { manual: true })).find(x => x.id === a)?.manual }));
 api.get('/orders', U, wrap(async (req, res) => res.json(await listOrders(req.user.id, acct(req)))));
 api.post('/orders', U, wrap(async (req, res) => {
@@ -1648,8 +1663,9 @@ api.get('/portfolio/fundamentals', U, wrap(async (req, res) => {
 }));
 
 // --- billing, funding, fees ---
-api.post('/billing/checkout', U, wrap(async (req, res) => res.json({ url: await startCheckout(req.user, { plan: req.body.plan, interval: req.body.interval, ip: req.ip }) }))); // src/billing/checkout.js
+api.post('/billing/checkout', U, wrap(async (req, res) => res.json(await startCheckout(req.user, { plan: req.body.plan, interval: req.body.interval, ip: req.ip, onPage: req.body.onPage === true })))); // src/billing/checkout.js
 api.use('/billing/texts', PT.payTextsRouter); // PAY-04
+api.use('/billing/manage', manageRouter()); // PAY-06
 // PAY-01: back from Stripe. Asks Stripe about this member's own checkout, so the plan is on even when the webhook is late.
 api.post('/billing/confirm', U, wrap(async (req, res) => res.json(await (await import('./src/billing/confirm.js')).confirmCheckout(req.user.id))));
 // Self-service: change card, switch or cancel plan, download invoices (Stripe Billing Portal).
@@ -1711,8 +1727,8 @@ api.post('/funding/deposit', U, wrap(async (req, res) => {
     await run('INSERT INTO payment_sessions (ledger_id, provider, secret, total, created_at) VALUES (?,?,?,?,?)', ledgerId, 'helcim', h.secretToken, amount + fee, now());
     return res.json({ helcim: { checkoutToken: h.checkoutToken }, ledgerId, fee });
   }
-  const s = await PAY.stripeDeposit({ method, amount, fee, email: req.user.email, userId: req.user.id, ledgerId, baseUrl: PUBLIC_URL });
-  res.json({ url: s.url, fee });
+  const s = await PAY.stripeDeposit({ method, amount, fee, email: req.user.email, userId: req.user.id, ledgerId, baseUrl: PUBLIC_URL, onPage: req.body.onPage === true });
+  res.json({ ...payAnswer(s), fee });
 }));
 // Authorize.net's payment page takes the token by form POST; this page carries it there.
 api.get('/funding/authorizenet/:id', U, wrap(async (req, res) => {
@@ -1790,7 +1806,7 @@ api.get('/admin/summary', U, auth.requireAdmin, async (req, res) => res.json({
   depositFee: { ...PAY.feeTerms(), collected: (await one("SELECT COALESCE(SUM(amount), 0) n FROM ledger WHERE kind = 'deposit_fee' AND status = 'collected' AND COALESCE(livemode, 1) = 1")).n },
 }));
 api.get('/admin/messages', U, auth.requireAdmin, async (req, res) => res.json(await all('SELECT * FROM messages ORDER BY id DESC LIMIT 100')));
-api.post('/admin/messages/:id', U, auth.requireAdmin, async (req, res) => { await run("UPDATE messages SET status = 'closed' WHERE id = ?", +req.params.id); res.json({ ok: true }); });
+api.post('/admin/messages/:id', U, auth.requireAdmin, async (req, res) => { await run('UPDATE messages SET status = ? WHERE id = ?', req.body?.open === true ? 'open' : 'closed', +req.params.id); res.json({ ok: true }); }); // { open: true } puts it back
 api.post('/admin/assess-fees', U, auth.requireAdmin, wrap(async (req, res) => res.json(await assessAllFees())));
 // Which services are set up in the environment (names only, never the values).
 api.get('/admin/setup', U, auth.requireAdmin, async (req, res) => {
@@ -2077,6 +2093,7 @@ if (isMain) {
   stopStockCardWarmup = startStockCardWarmup(isActiveHost);
   if (!replica()) (await import('./src/admin/backup.js')).startBackups(); // the backup server's copy is replaced every 30 minutes
   startKeepWarm();
+  setInterval(() => { if (isActiveHost()) import('./src/business/textbooks.js').then(m => m.sweep()).catch(() => {}); }, 5 * 60e3).unref(); // receipts a restart left unread (QBO-01)
   stopKyc = startKycEvents();
   // Dividends (DIV-01): one sync a minute after start, and the optional live activity stream.
   setTimeout(() => { if (isActiveHost()) import('./src/wealth/divtrack.js').then(m => m.syncAll({ via: 'startup' })).catch(e => console.warn('[dividends] startup sync', e.message)); }, 60e3).unref();

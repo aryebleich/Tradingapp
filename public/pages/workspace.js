@@ -161,7 +161,7 @@ async function workspace(view, q) {
     return l.map(x => ({ s: x.symbol, v: x.price, c: x.price == null ? null : x.changePct }));
   };
   // the account, asked for once however many panels show it
-  let acct = null; const mine = () => H.state.account || 'paper', account = () => { const id = mine(); if (acct && acct.id === id && Date.now() - acct.at < 20e3) return acct.p; const p = H.api('/account?account=' + encodeURIComponent(id)); acct = { id, at: Date.now(), p }; p.catch(() => { acct = null; }); return p; };
+  let acct = null; const mine = () => H.state.account || 'paper', account = () => { const id = mine(); if (acct && acct.id === id && Date.now() - acct.at < 20e3) return acct.p; const p = H.api('/account?account=' + encodeURIComponent(id)); const own = acct = { id, at: Date.now(), p }; p.then(v => { own.got = v?.positions || []; }, () => { acct = null; }); return p; };
   const where = a => `<p class="wp-from mu">${esc(accts.find(x => x.id === mine())?.label || accts.find(x => x.id === mine())?.name || (mine() === 'paper' ? 'Paper account' : 'Your account'))}${/sample/i.test(a.priceInfo?.label || '') ? '. Sample prices, not real.' : ''}</p>`;
   const none = '<p class="mu">No positions in this account. They show here after you buy something.</p>';
   /** A panel that is drawn again when its size changes. */
@@ -219,7 +219,7 @@ async function workspace(view, q) {
     async notes(p, b, again) {
       if (again) return; b.innerHTML = '<textarea aria-label="Notes" maxlength="4000" placeholder="Your notes for this board"></textarea>'; const t = b.firstChild; t.value = p.n || ''; t.oninput = () => { p.n = t.value; save(); };
     },
-    // Every order is reviewed and confirmed before it is sent.
+    // Every order is reviewed before it is sent (one-tap orders, when on, only on practice money).
     async ticket(p, b, again) {
       if (again) return; const now = H.state.account || 'paper';
       b.innerHTML = `<form class="wt"><div class="seg" role="group" aria-label="Side"><button type="button" data-s="buy" class="on" aria-pressed="true">Buy</button><button type="button" data-s="sell" aria-pressed="false">Sell</button></div><label>Order type<select name="type"><option value="market">Market</option><option value="limit">Limit</option></select></label><label data-for="market">Amount in dollars<input name="notional" type="number" min="1" step="any" inputmode="decimal"></label><div class="wt-2" data-for="limit" hidden><label>Shares<input name="qty" type="number" min="0" step="any" inputmode="decimal"></label><label>Limit price<input name="limit_price" type="number" min="0" step="any" inputmode="decimal"></label></div><label>Account<select name="account">${H.accountOptions(accts, now)}<option value="smart">Smart route</option></select></label><button>Review order</button><div class="err" role="alert"></div><div data-card></div></form>`;
@@ -227,7 +227,7 @@ async function workspace(view, q) {
       H.$$('[data-s]', f).forEach(x => (x.onclick = () => { side = x.dataset.s; H.$$('[data-s]', f).forEach(y => { y.classList.toggle('on', y === x); y.setAttribute('aria-pressed', String(y === x)); }); }));
       H.act(f.querySelector('button:not([type])'), async () => {
         const v = H.form(f), lim = v.type === 'limit'; if (lim ? !(+v.qty > 0 && +v.limit_price > 0) : !(+v.notional > 0)) throw new Error(lim ? 'Enter the shares and the limit price.' : 'Enter an amount in dollars.'); const what = lim ? { qty: +v.qty } : { notional: +v.notional };
-        if (!(await H.reviewOrder({ account: v.account, title: `${side === 'buy' ? 'Buy' : 'Sell'} ${p.s}`, rows: lim ? [['Shares', String(+v.qty)], ['Order type', 'Limit'], ['Limit price', H.money(+v.limit_price)], ['Up to', H.money(v.qty * v.limit_price)]] : [['Amount', H.money(+v.notional)], ['Order type', 'Market']], risk: v.account === 'smart' ? null : { symbol: p.s, side, ...what, ...(lim ? { price: +v.limit_price } : {}) }, note: lim ? 'A limit order fills at your price or better, or not at all. It is good for today.' : v.account === 'smart' ? 'Smart route picks one of your accounts. It can be a real-money account.' : 'A market order fills at the next price, which can differ from the last one.' }))) return '';
+        if (!(await H.reviewOrder({ account: v.account, title: `${side === 'buy' ? 'Buy' : 'Sell'} ${p.s}`, rows: lim ? [['Shares', String(+v.qty)], ['Order type', 'Limit'], ['Limit price', H.money(+v.limit_price)], ['Up to', H.money(v.qty * v.limit_price)]] : [['Amount', H.money(+v.notional)], ['Order type', 'Market']], tap: v.account !== 'smart', risk: v.account === 'smart' ? null : { symbol: p.s, side, ...what, ...(lim ? { price: +v.limit_price } : {}) }, note: lim ? 'A limit order fills at your price or better, or not at all. It is good for today.' : v.account === 'smart' ? 'Smart route picks one of your accounts. It can be a real-money account.' : 'A market order fills at the next price, which can differ from the last one.' }))) return '';
         const r = await H.api('/orders', { body: { symbol: p.s, side, account: v.account, ...(lim ? { type: 'limit', qty: v.qty, limit_price: v.limit_price, time_in_force: p.s.includes('/') ? 'gtc' : 'day' } : { notional: v.notional }) } }); acct = null; for (const q of board().panels) if (['positions', 'orders', 'posmap', 'alloc', 'posbars', 'equity'].includes(q.t)) fill(q, true);
         return `${r.status}${r.routedTo ? ' at ' + r.routedTo : ''}${r.notes?.length ? '. ' + r.notes.join(' ') : ''}`;
       }, f.querySelector('.err'));
@@ -403,5 +403,8 @@ async function workspace(view, q) {
   const esc27 = e => { if (e.key === 'Escape' && big && !drag) { big = null; place(); redraw(); } }; addEventListener('keydown', esc27); document.addEventListener('fullscreenchange', onFull);
   const tick = setInterval(() => { if (document.hidden || drag) return; board().panels.forEach((p, i) => { if (LIVE.has(p.t)) setTimeout(() => panel(p.id) === p && !gone && fill(p, true), i * 150); }); }, REFRESH);
   H.onLeave(() => { gone = true; clearInterval(tick); ro.disconnect(); strip.disconnect(); theme.disconnect(); removeEventListener('keydown', esc27); document.removeEventListener('fullscreenchange', onFull); charts.forEach(c => c.stop()); rooms.forEach(drop); document.body.classList.remove('ws-busy'); if (timer) send(); WIN.stop(); });
+  // POS-08: a closed position leaves the account's panels at once, not at the next minute.
+  const MONEY = new Set(['positions', 'orders', 'posmap', 'alloc', 'posbars', 'equity']);
+  H.watchPositions?.(ws, [mine()], { shown: () => (acct?.got || []).map(p => ({ symbol: p.symbol })), onGone: () => {}, onChange: () => { acct = null; if (!drag) for (const p of board().panels) if (MONEY.has(p.t)) fill(p, true); } });
   build(); if (savedAt('/prefs/boards')) tell(`No connection. Boards as saved ${savedText(savedAt('/prefs/boards'))}`);
 }

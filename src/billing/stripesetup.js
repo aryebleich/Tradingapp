@@ -8,6 +8,7 @@
 // Returns the settings to save (price ids, webhook secret, portal id) and a plain report.
 import { PLANS } from '../trading/fees.js';
 import { ON_SALE } from './sale.js';
+import { publishable } from './onpage.js';
 import { stripeVersion, keyMode as clientKeyMode, DEFAULT_STRIPE_VERSION, assertKeyAllowed } from './stripe-client.js';
 
 const API = () => (process.env.STRIPE_API_URL || 'https://api.stripe.com').replace(/\/$/, '');
@@ -132,7 +133,7 @@ export async function setupStripe({ siteUrl, savedWebhookId }) {
 // What is set and what is missing, for the admin card.
 export async function stripeStatus({ siteUrl, lastEvent, savedWebhookId }) {
   const base = { keySet: !!process.env.STRIPE_SECRET_KEY, mode: keyMode(), siteUrl, webhookUrl: `${siteUrl}/webhooks/stripe`, webhookSecret: !!process.env.STRIPE_WEBHOOK_SECRET, events: WEBHOOK_EVENTS, lastEvent: lastEvent || null,
-    prices: Object.fromEntries(onSale().map(k => [k, !!process.env[k]])), portal: !!process.env.STRIPE_PORTAL_CONFIG };
+    prices: Object.fromEntries(onSale().map(k => [k, !!process.env[k]])), portal: !!process.env.STRIPE_PORTAL_CONFIG, onPage: !!publishable() };
   if (!base.keySet) return { ...base, ready: false };
   let account = null, webhook = null, error = null;
   try {

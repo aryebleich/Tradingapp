@@ -49,6 +49,7 @@ import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.CandlestickChart
 import androidx.compose.material.icons.outlined.ViewQuilt
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.Apps
@@ -107,6 +108,7 @@ private val TOOLS = listOf(
     Tool(Icons.Outlined.QueryStats, "Performance", "", Screen.Performance),
     Tool(Icons.Outlined.Science, "Backtest", "", Screen.Backtest),
     Tool(Icons.Outlined.History, "Market replay", "", Screen.Replay),
+    Tool(Icons.Outlined.CandlestickChart, "Chart types", "", Screen.ChartTypes()),
     Tool(Icons.Outlined.Category, "Sectors", "", Screen.Sectors),
     Tool(Icons.Outlined.Insights, "Options", "/app#/options"),
     Tool(Icons.Outlined.PersonSearch, "Insiders", "", Screen.Insiders),

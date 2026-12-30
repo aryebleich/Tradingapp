@@ -264,6 +264,11 @@ console.log('Desktop (1360x900)');
   });
   await step('calendar & events', async () => { await p.goto(B + '/app#/calendar'); await p.waitForSelector('text=Early close'); await p.waitForSelector('text=dividend'); });
   await step('menu: trade, positions and workspace always shown', async () => { await p.goto(B + '/app#/dashboard'); for (const k of ['trade', 'positions', 'workspace', 'brokers', 'chart', 'options']) await p.waitForSelector(`#nav .navcore a[href="#/${k}"]`); if (await p.isVisible('#nav .navcore a[href="#/earn"]')) throw new Error('How to earn is at the top of the menu'); await p.waitForSelector('#nav .grpbody a[href="#/earn"]', { state: 'attached' }); }); // NAV-01
+  await step('a symbol goes from the chart to its trade, options and builder pages', async () => { // LINK-01
+    await p.goto(B + '/app#/chart?symbol=KO'); await p.waitForSelector('.symsteps a[href="#/trade?symbol=KO"]'); await p.waitForSelector('#nav .navtools a[aria-current]');
+    await p.click('.symsteps a:has-text("Strategy builder")'); await p.waitForFunction(() => document.querySelector('#und')?.value === 'KO');
+    await p.waitForSelector('.symsteps a:has-text("Option chain")'); await p.click('.symsteps a:has-text("Trade")'); await p.waitForSelector('.symsteps a[href="#/chart?symbol=KO"]');
+  });
   await step('email choices', async () => { await p.goto(B + '/app#/settings'); await p.waitForSelector('#mailChoices [data-mc=alerts]'); await p.click('#mailChoices [data-mc=alerts]'); await p.waitForSelector('#mailChoices .mcmsg.ok'); await p.click('#mailChoices [data-mc=alerts]'); await p.waitForSelector('#mailChoices .mcmsg.ok'); });
   await step('admin: every owner page is in the menu and opens', async () => {
     for (const [k, h] of [['admin', 'Funnel'], ['admin-users', 'Changing a plan here'], ['admin-money', 'Payment processors'], ['admin-support', 'Support inbox'], ['admin-setup', 'Alpaca Broker API']]) {
@@ -548,7 +553,12 @@ console.log('Settings → Language');
   await step('private markets', async () => {
     await go('#/private', '#add'); await p.fill('#add [name=name]', 'Seed round'); await p.fill('#add [name=invested]', '5000'); await p.fill('#add [name=value]', '8000'); await p.click('#add button'); await p.waitForSelector('text=Seed round');
   });
-  await step('brokers: a card for each, and all brokers in one list', async () => { await go('#/accounts/brokers', '.bk-card'); await p.waitForFunction(() => location.hash === '#/brokers'); await p.waitForSelector('.bk-acct[data-a="paper"]'); await go('#/positions?broker=all', 'text=No broker is connected.'); await go('#/orders?broker=all', 'text=No broker is connected.'); });
+  await step('an order notice needs no tick, and a quick ticket opens from Positions', async () => {
+    await go('#/trade?symbol=KO', '#ticket .okpre [data-oset]'); await p.selectOption('#ticket [name=type]', 'limit'); await p.fill('#ticket [name=qty]', '1'); await p.fill('#ticket [name=limit_price]', '9000'); await p.waitForSelector('#qLook .okw.stop');
+    await p.click('#qPlace'); await p.waitForSelector('.orderreview .okw.stop'); if (await p.$('.orderreview input[required]')) throw new Error('the notice asks for a tick'); await p.click('.orderreview button[value=yes]'); await p.waitForSelector('.orderreview', { state: 'detached' });
+    await go('#/positions?broker=one', '#posList [data-qo]'); await p.click('#posList [data-qo]'); await p.waitForSelector('#qSheet #ticket [name=qty]'); await p.click('#qsX'); await p.waitForSelector('#qSheet', { state: 'detached' });
+  });
+  await step('brokers: find one, its steps, the three questions, and all brokers in one list', async () => { await go('#/accounts/brokers', '.ab-tile'); await p.waitForFunction(() => location.hash === '#/brokers'); await p.waitForSelector('.bk-acct[data-a="paper"]'); await p.fill('#abQ', 'fidel'); await p.click('.ab-tile:not([hidden])'); await p.waitForSelector('h1:text-is("Fidelity")'); await p.click('[data-have="0"]'); await p.waitForSelector('text=Open the account'); await go('#/brokers?choose=1', '.ab-row'); await p.check('[name=want][value=c]'); await p.waitForSelector('.ab-row:has-text("Coinbase")', { state: 'detached' }); await go('#/positions?broker=all', 'text=No broker is connected.'); await go('#/orders?broker=all', 'text=No broker is connected.'); });
   await step('all my money and a crypto wallet form', async () => { await go('#/money', '#wf'); await p.waitForSelector('text=Cash flow'); });
   await step('all accounts: add a sub account, group, equalize preview', async () => {
     await go('#/accounts', '#addAcc');

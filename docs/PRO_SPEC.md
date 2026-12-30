@@ -39,24 +39,24 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 | --- | --- | --- | --- |
 | C-01 | Real-time interactive charts | done | Real-time prices need the data switch; otherwise delayed, with a label. A trading halt is not in the price source, so the chart only says that no trades came in |
 | C-02 | Advanced candlestick charts | done |  |
-| C-03 | Heikin-Ashi charts | to check | |
-| C-04 | Renko charts | to check | |
-| C-05 | Point-and-figure charts | to check | |
+| C-03 | Heikin-Ashi charts | done |  |
+| C-04 | Renko charts | done | An ATR size can move older bricks a little as prices come in; the settings say so |
+| C-05 | Point-and-figure charts | done | Buy and Sell labels are off by default |
 | C-06 | Line, area and bar charts | done |  |
 | C-07 | Multiple chart layouts | done | 8 charts on the paid plan, 1 on Starter |
 | C-08 | Multi-timeframe analysis | partly | 1 minute to 1 month and any own minutes or hours. Seconds wait for the data switch |
-| C-09 | Indicator library | to check | |
-| C-10 | Custom indicator creation | to check | |
+| C-09 | Indicator library | done | 129 indicators; the way to 400+ is member-made ones (C-10) |
+| C-10 | Custom indicator creation | done | Links can be stopped; copies others saved stay theirs |
 | C-11 | Moving averages | done | Alerts on bars of 5 minutes or longer |
 | C-12 | RSI | done |  |
 | C-13 | MACD | done |  |
 | C-14 | Bollinger Bands | done | %B and band width are in the indicator list |
-| C-15 | Fibonacci retracement tools | to check | |
-| C-16 | Fibonacci extension tools | to check | |
-| C-17 | Support and resistance detection | to check | |
+| C-15 | Fibonacci retracement tools | done | Points go to highs and lows by themselves |
+| C-16 | Fibonacci extension tools | done |  |
+| C-17 | Support and resistance detection | done | The score says how a level held before, not that it will |
 | C-18 | Trendline drawing tools | done |  |
-| C-19 | Volume profile charts | to check | |
-| C-20 | Price pattern recognition | to check | |
+| C-19 | Volume profile charts | done | Worked out from the chart's own bars, not from single trades |
+| C-20 | Price pattern recognition | done | "Fits the shape" is not a chance of success; the chart says so |
 
 ## Stock scanning and discovery
 
@@ -204,9 +204,9 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 | CH-05 | Instant chart rendering | done |  |
 | CH-06 | Synchronized charts | done | Charts of the same symbol share their drawings |
 | CH-07 | Easy indicator configuration | done |  |
-| CH-08 | No-code indicator builder | to check | |
-| CH-09 | Advanced time intervals | to check | |
-| CH-10 | Historical analysis and replay | to check | |
+| CH-08 | No-code indicator builder | done | Up to 4 lines and 6 conditions; more in a script |
+| CH-09 | Advanced time intervals | done | Range bars from loaded bars; second and tick bars wait for a feed of every trade (OWN-06) and say so |
+| CH-10 | Historical analysis and replay | done | As far back as the data source goes; the chart names the first date |
 
 ## Trading execution improvements
 

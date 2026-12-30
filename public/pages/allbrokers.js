@@ -12,7 +12,7 @@ async function every(view, q) {
   const parts = [['stocks', 'Stocks and funds', t.stocks], ['crypto', 'Crypto', t.crypto], ['other', 'Options and other', t.other], ['cash', 'Cash', t.cash]].filter(p => p[2] > 0), sum = parts.reduce((s, p) => s + p[2], 0) || 1;
   // SNAP-02: where a holding sits, in an account you can trade in or one you only see here.
   const mark = h => !h.view ? ' <span class="pill cantrade">Can trade</span>' : !h.can ? ' <span class="pill viewonly">View only</span>' : ` <span class="pill cantrade">Can trade ${+h.can.toFixed(4)}</span> <span class="pill viewonly">View only ${+h.view.toFixed(4)}</span>`;
-  const table = list => `<ul class="ablist">${list.map(h => `<li class="${h.can ? '' : 'vo'}"><div><b data-no-tr>${esc(h.symbol)}</b>${mark(h)}<span class="mu">${+h.qty} · ${esc(h.at.join(', '))}</span></div><div class="num"><b>${money(h.value)}</b><span class="${cls(h.pnl)}">${money(h.pnl)}</span></div></li>`).join('')}</ul>`;
+  const table = list => `<ul class="ablist">${list.map(h => `<li data-held="${esc(h.symbol)}" class="${h.can ? '' : 'vo'}"><div><b data-no-tr>${esc(h.symbol)}</b>${mark(h)}<span class="mu">${+h.qty} · ${esc(h.at.join(', '))}</span></div><div class="num"><b>${money(h.value)}</b><span class="${cls(h.pnl)}">${money(h.pnl)}</span></div></li>`).join('')}</ul>`;
   const group = (type, name) => { const l = t.holdings.filter(h => h.type === type); return l.length ? `<h3>${name}</h3>${table(l.slice(0, 100))}` : ''; };
   view.innerHTML = head('Every broker', 'All the accounts you linked, with one total.') + (d.note ? `<p class="banner">${esc(d.note)}</p>` : '')
     + (!d.accounts.length ? linkCard('Link a brokerage account and it shows here, next to your other accounts.') : `
@@ -26,6 +26,7 @@ async function every(view, q) {
     <section class="card"><h2>Holdings</h2>${t.holdings.length ? (on.crypto ? group('stocks', 'Stocks and funds') + group('crypto', 'Crypto') + group('other', 'Options and other') : table(t.holdings.slice(0, 200))) : '<p class="mu">No holdings yet.</p>'}
       ${on.crypto && t.holdings.length ? `<form id="abAl" class="row abalert"><label>Alert me when anything here moves<span class="abpct"><input name="pct" type="number" min="1" max="50" step="0.5" value="5" inputmode="decimal"> % in a day</span></label><button>Set alerts</button><div class="err" role="status"></div></form>` : ''}</section>`);
   const $ = s => H.$(s, view);
+  H.watchPositions?.(view, d.accounts.filter(a => !a.error).map(a => a.id)); // POS-08
   if (on.brokerPerks) { const el = document.createElement('section'); el.className = 'card'; el.id = 'abPerks'; view.append(el); perks(el, pick).catch(e => { el.innerHTML = `<h2>What brokers offer</h2><p class="err">${esc(e.message)}</p>`; }); }
   if ($('#abRef')) $('#abRef').onclick = () => H.render();
   H.$$('[data-pick]', view).forEach(b => { b.onclick = () => { location.hash = '#/brokers/allbrokers?account=' + encodeURIComponent(b.dataset.pick); }; });

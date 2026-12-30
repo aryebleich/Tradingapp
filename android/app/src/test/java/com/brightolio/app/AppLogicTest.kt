@@ -911,7 +911,7 @@ class AdminTest {
         assertEquals("Your first pet?", q?.question); assertEquals("Open Admin", q?.title)
         assertNull(AdminAsk.questionOf(ApiException("Forbidden", 403))); assertNull(AdminAsk.questionOf(ApiException("x", 400, JSONObject("""{"adminQuestion":{}}"""))))
         assertEquals(Screen.AdminUsers, Native.screenFor("/app#/admin-users")); assertEquals(Screen.Admin, Admin.screenOf("admin"))
-        assertEquals(36, Admin.GROUPS.sumOf { it.pages.size })
+        assertEquals(38, Admin.GROUPS.sumOf { it.pages.size })
     }
 }
 
@@ -1167,5 +1167,33 @@ class EmailConfirmTest {
         val x = EmailConfirm.parse(JSONObject("""{"on":true,"working":false,"missing":"Add an email key first.","waiting":3,"about":"a"}"""))
         assertTrue(x.on); assertFalse(x.working); assertEquals("Add an email key first.", x.missing); assertEquals(3, x.waiting); assertEquals("New members must confirm their email", x.name)
         assertNull(EmailConfirm.parse(JSONObject("""{"missing":null}""")).missing)
+    }
+}
+
+class HeldTest {
+    @Test fun dropsOnlyWhatTheAccountNoLongerHolds() {
+        val d = JSONObject("""{"accounts":{"paper":{"held":{"AAPL":5,"MSFT":-2,"BTC/USD":0.5,"X":0}},"alpaca":{"error":true}},"every":3000}""")
+        assertEquals(setOf("AAPL", "MSFT", "BTCUSD"), Held.parse(d, "paper"))
+        assertNull(Held.parse(d, "alpaca")); assertNull(Held.parse(d, "schwab")); assertNull(Held.parse(JSONObject("{}"), "paper"))
+        assertEquals(emptySet<String>(), Held.parse(JSONObject("""{"accounts":{"paper":{"held":{}}}}"""), "paper"))
+        assertEquals(setOf("TSLA"), Held.gone(listOf("AAPL", "BTCUSD", "TSLA"), Held.parse(d, "paper")!!))
+        assertEquals(emptySet<String>(), Held.gone(listOf("btc/usd"), setOf("BTCUSD")))
+        assertEquals(3000L, Held.every(d)); assertEquals(2000L, Held.every(JSONObject("""{"every":100}"""))); assertEquals(4000L, Held.every(JSONObject("{}")))
+        assertEquals(120_000L, Held.backoff(404)); assertEquals(60_000L, Held.backoff(429)); assertEquals(15_000L, Held.backoff(500))
+    }
+}
+
+class ChartKindsTest {
+    private fun bars(vararg c: Double) = c.mapIndexed { i, x -> Bar(i * 86_400_000L, x, x + 1, x - 1, x, 100.0 + i) }
+    @Test fun mathMatchesTheWebsite() {
+        val h = ChartKinds.heikin(bars(10.0, 12.0)); assertEquals(10.0, h[0].o, 1e-9); assertEquals(10.0, h[0].c, 1e-9); assertEquals(10.0, h[1].o, 1e-9); assertEquals(12.0, h[1].c, 1e-9)
+        assertEquals(listOf(0.0, 0.0, -10.0, 0.0), ChartKinds.drawdown(listOf(10.0, 10.0, 9.0, 11.0)).map { Math.round(it * 1e6) / 1e6 })
+        val r = ChartKinds.renko(bars(100.0, 103.0, 98.0), 2.0); assertEquals(listOf(true, false), r.map { it.c > it.o }); assertEquals(98.0, r[1].c, 1e-9)
+        val lb = ChartKinds.lineBreak(bars(10.0, 11.0, 12.0, 11.5, 13.0, 9.0)); assertEquals(listOf(11.0, 12.0, 13.0, 9.0), lb.map { it.c })
+        assertEquals(2.0, ChartKinds.boxSize(bars(100.0, 100.0, 100.0)), 1e-9)
+        val v = ChartKinds.volatility(List(25) { 100.0 }); assertNull(v[19]); assertEquals(0.0, v[24]!!, 1e-9)
+        assertEquals("+1.50%", ChartKinds.pct(1.5)); assertEquals("-", ChartKinds.pct(null))
+        val p = ChartKinds.periods(List(400) { Bar(1735689600000L + it * 86_400_000L, 0.0, 0.0, 0.0, 100.0 + it, 0.0) })
+        assertEquals(6, p.size); assertEquals("1 week", p[0].first); assertEquals((499.0 / 492.0 - 1) * 100, p[0].second!!, 1e-9)
     }
 }

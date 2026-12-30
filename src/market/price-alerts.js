@@ -20,7 +20,7 @@ export function parseAlert(b = {}) {
   const kind = Object.hasOwn(KINDS, b.kind || 'price') ? (b.kind || 'price') : null;
   if (!kind) throw bad('Pick what the alert watches.');
   // C-11 to C-14: a condition on an indicator (src/market/ind-alerts.js). `line` holds it; price is its level, if it has one.
-  if (kind === 'ind') { const c = cleanCond(b.cond), q = Math.round(+b.quiet_min || QUIET_MIN.dflt), rep = b.repeat === true || b.repeat === '1' ? 1 : 0; return { symbol, kind, op: (c.div ? c.div === 'bull' : c.op === 'up') ? 'above' : 'below', price: c.b?.v > 0 ? c.b.v : 0, repeat: rep, quiet_min: rep ? Math.min(Math.max(q, QUIET_MIN.min), QUIET_MIN.max) : null, line: JSON.stringify(c) }; }
+  if (kind === 'ind') { const c = cleanCond(b.cond), q = Math.round(+b.quiet_min || QUIET_MIN.dflt), rep = b.repeat === true || b.repeat === '1' ? 1 : 0; return { symbol, kind, op: (c.pat || c.candle ? true : c.div ? c.div === 'bull' : c.op === 'up') ? 'above' : 'below', price: c.b?.v > 0 ? c.b.v : 0, repeat: rep, quiet_min: rep ? Math.min(Math.max(q, QUIET_MIN.min), QUIET_MIN.max) : null, line: JSON.stringify(c) }; }
   if (!['above', 'below'].includes(b.op)) throw bad('Pick above or below (up or down).');
   // ALERT-04: a line drawn on the chart; price keeps where the line was when the alert was set.
   const line = kind === 'trend' ? cleanLine(b.line, symbol) : null;

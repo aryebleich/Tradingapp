@@ -1,5 +1,6 @@
 import { fontPx } from '../display.js';
 import { unlockLabel } from '../paid-controls.js';
+import { chartLink } from '../symlinks.js';
 import { freshBadge } from '../fresh.js';
 import * as TM from '../treemap.js';
 import { openHelper, clearDetails } from '../alpaca-open.js';
@@ -12,6 +13,7 @@ import { riskSlot, liveChecks } from '../riskpreview.js';
 import { stageButton, stageSlot, wireStage } from './staging.js';
 import { templateRow, outcomeLine } from './brackets.js';
 import * as OK from '../orderkit.js';
+import { canTap } from '../orderprefs.js';
 import { trailStop } from '../order-core.js';
 import * as FX from '../fx.js';
 import * as LD from './ladder.js';
@@ -73,9 +75,9 @@ async function needConnection(view, title) {
 }
 
 // Modal confirm with HTML body; resolves true/false.
-// look: what order-core.js found worth a second look; its serious lines ask for a tick first.
+// look: what order-core.js found worth a second look. It informs; nothing has to be ticked (EXEC-01).
 function confirmBox(title, html, okText = 'Confirm', danger = false, look = []) {
-  if (look.length) return OK.ask({ title, html: html + OK.lookHtml(look, { ticks: true }), ok: okText, danger }).then(Boolean);
+  if (look.length) return OK.ask({ title, html: html + OK.lookHtml(look, { offer: true }), ok: okText, danger, onOpen: OK.reviewKeys }).then(f => { if (f) OK.keepMute(H.api, f.mute); return !!f; });
   return new Promise(resolve => {
     const d = document.createElement('dialog');
     d.innerHTML = `<h2>${H.esc(title)}</h2><div>${html}</div><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="ghost" value="no">Cancel</button><button class="${danger ? 'danger' : ''}${/^place/i.test(okText) ? ' fx-beam fx-big fx-on' : ''}" value="yes">${H.esc(okText)}</button></div>`;
@@ -662,7 +664,7 @@ function renderTicket(box, symbol, kind, acct, lastPx, q, onPlaced) {
     const dollars = kind !== 'option' && t === 'market' && st.cls === 'simple';
     if (!dollars) st.mode = 'qty';
     box.innerHTML = `<h2>${st.side === 'buy' ? 'Buy' : 'Sell'} ${H.esc(symbol)}</h2>
-      <div class="seg" id="sideSeg"><button type="button" class="buy ${st.side === 'buy' ? 'on' : ''}" data-s="buy">Buy</button><button type="button" class="sell ${st.side === 'sell' ? 'on' : ''}" data-s="sell">Sell</button></div>
+      <div class="seg" id="sideSeg"><button type="button" class="buy ${st.side === 'buy' ? 'on' : ''}" data-s="buy">Buy</button><button type="button" class="sell ${st.side === 'sell' ? 'on' : ''}" data-s="sell">Sell</button></div>${kind === 'stock' ? OK.presetSlot() : ''}
       <form id="tk">
         <div id="tkDesk"></div>${kind === 'stock' ? sessionHtml(t) : ''}${kind === 'stock' ? '<p class="tkovn" id="tkOvn" aria-live="polite"></p>' : ''}
         <label>Order type<select name="type">${typesFor.map(([v, n]) => `<option value="${v}" ${v === t ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
@@ -697,6 +699,10 @@ function renderTicket(box, symbol, kind, acct, lastPx, q, onPlaced) {
     if (H.$('#tkCard', box)) H.preBuyCard?.(H.$('#tkCard', box), symbol);
     H.$$('#sideSeg button', box).forEach(b => (b.onclick = () => { st.side = b.dataset.s; draw(); }));
     H.$$('[data-m]', box).forEach(b => (b.onclick = () => { st.mode = b.dataset.m; draw(); }));
+    OK.wirePresets(H.$('.okpre', box), H.api, () => ({ side: st.side, type: st.type, qty: f.qty?.value, notional: f.notional?.value, trail: f.trail_percent?.value, tif: f.time_in_force.value }), p => {
+      st.side = p.side; st.type = p.type; st.cls = 'simple'; st.mode = p.qty ? 'qty' : 'notional'; draw(); const n = H.$('#tk', box);
+      if (n.qty) n.qty.value = p.qty || ''; if (n.notional) n.notional.value = p.notional || ''; if (p.trail) n.trail_percent.value = p.trail; if (p.tif && [...n.time_in_force.options].some(o => o.value === p.tif)) n.time_in_force.value = p.tif; n.oninput();
+    });
     f.type.onchange = () => { st.type = f.type.value; draw(); };
     if (f.order_class) f.order_class.onchange = () => { st.cls = f.order_class.value; draw(); };
     // One tap on a saved template (BRKT-01) turns the ticket into a bracket and fills it.
@@ -766,8 +772,8 @@ function renderTicket(box, symbol, kind, acct, lastPx, q, onPlaced) {
       const live = H.$('.pill.warn', document.getElementById('top')) ? '<p class="warn"><b>This is a LIVE order with real money.</b></p>' : '';
       const desc = `${o.side.toUpperCase()} ${o.notional ? usd(+o.notional) + ' of' : o.qty} ${H.esc(symbol)} · ${o.type.replace('_', ' ')}${o.limit_price ? ' @ ' + o.limit_price : ''}${o.stop_price ? ' stop ' + o.stop_price : ''}${o.trail_percent ? ' trail ' + o.trail_percent + '%' : o.trail_price ? ' trail $' + o.trail_price : ''} · ${o.time_in_force.toUpperCase()}`;
       const extra = o.order_class !== 'simple' ? `<p>${o.order_class.toUpperCase()}${o.take_profit_price ? ' · take-profit ' + o.take_profit_price : ''}${o.stop_loss_price ? ' · stop-loss ' + o.stop_loss_price : ''}</p>` : '';
-      const seen = lookNow();
-      if (!(await confirmBox('Review order', `${live}<p><b>${desc}</b></p>${extra}<p class="mu">Estimated: ${H.esc(H.$('#est', box).textContent)}</p>${kind === 'stock' ? OD.reviewCosts(st.desk, st.side) : ''}${kind === 'option' || o.order_class === 'oco' ? '' : riskSlot(H.api, { account, symbol, side: st.side, qty: +o.qty || undefined, notional: +o.notional || undefined, price: +o.limit_price || +o.stop_price || undefined, stop: +o.stop_loss_price || undefined, target: +o.take_profit_price || undefined })}`, 'Place order', st.side === 'sell', seen))) return;
+      const seen = lookNow(), tap = canTap(await OK.loadMine(H.api), (await H.accounts(false, true)).find(x => x.id === account), seen); // EXEC-01: one tap, on practice money only
+      if (!tap && !(await confirmBox('Review order', `${live}<p><b>${desc}</b></p>${extra}<p class="mu">Estimated: ${H.esc(H.$('#est', box).textContent)}</p>${kind === 'stock' ? OD.reviewCosts(st.desk, st.side) : ''}${kind === 'option' || o.order_class === 'oco' ? '' : riskSlot(H.api, { account, symbol, side: st.side, qty: +o.qty || undefined, notional: +o.notional || undefined, price: +o.limit_price || +o.stop_price || undefined, stop: +o.stop_loss_price || undefined, target: +o.take_profit_price || undefined })}`, 'Place order', st.side === 'sell', seen))) return;
       Object.assign(o, OK.ticked(seen));
       const r = await A('/orders', { body: o });
       onPlaced();
@@ -794,7 +800,7 @@ function orderRow(o, sub) {
     <td>${H.esc((o.type || '').replace('_', ' '))}${o.order_class && o.order_class !== 'simple' && !sub ? ` <span class="pill">${H.esc(o.order_class)}</span>` : ''}</td>
     <td class="num">${o.qty ? fmt(+o.qty, +o.qty % 1 ? 4 : 0) : o.notional ? usd(+o.notional) : '-'}${+o.filled_qty ? ` <span class="mu">(${fmt(+o.filled_qty, +o.filled_qty % 1 ? 4 : 0)} filled${o.filled_avg_price ? ' @ ' + fmt(+o.filled_avg_price) : ''})</span>` : ''}</td>
     <td>${px || '-'}</td><td>${H.esc((o.time_in_force || '').toUpperCase())}</td><td>${OK.pill(o.status, +o.filled_qty, +o.qty)}</td>
-    <td><span class="okacts">${open ? `${o.order_class === 'mleg' ? '' : `<button class="small ghost" data-mod="${H.esc(o.id)}" data-type="${H.esc(o.type)}">Change</button> `}<button class="small ghost" data-cancel="${H.esc(o.id)}">Cancel</button>` : ''} <button class="small ghost" data-steps="${H.esc(o.id)}">Steps</button></span></td></tr>`;
+    <td><span class="okacts">${open ? `${o.order_class === 'mleg' ? '' : `<button class="small ghost" data-mod="${H.esc(o.id)}" data-type="${H.esc(o.type)}">Change</button> `}<button class="small ghost" data-cancel="${H.esc(o.id)}">Cancel</button>` : ''} <button class="small ghost" data-steps="${H.esc(o.id)}">Steps</button>${o.symbol && !sub ? ' ' + chartLink(o.symbol) : ''}</span></td></tr>`;
 }
 // A scheduled order (it runs later on the server) as a row of the same table, marked Scheduled.
 function scheduledRow(o) {
@@ -904,7 +910,11 @@ async function positions(view) {
         <label>Quantity or percent (for partial)<input name="amount" type="number" step="any" min="0"></label>`, 'Close position');
       if (!f) return;
       const q2 = [f.mode === 'qty' ? 'qty=' + f.amount : f.mode === 'percentage' ? 'percentage=' + f.amount : '', qs].filter(Boolean).join('&');
-      try { await A('/positions/' + encodeURIComponent(b.dataset.close) + (q2 ? '?' + q2 : ''), { method: 'DELETE' }); } catch (e) { return alert(e.message); }
+      try {
+        const o = await A('/positions/' + encodeURIComponent(b.dataset.close) + (q2 ? '?' + q2 : ''), { method: 'DELETE' });
+        FX.toast({ kind: 'info', title: 'Close order sent', body: `${b.dataset.close} leaves this list as soon as the order fills.`, href: '#/orders' });
+        H.followOrder?.(o, acct);
+      } catch (e) { return alert(e.message); }
       H.render.soon(1200);
     }));
     H.$$('[data-later]', view).forEach(b => (b.onclick = async () => {
@@ -921,9 +931,14 @@ async function positions(view) {
   const mopts = { key: 'qp_pos_view_alp', cash: cash || 0, file: 'positions-' + acct, bind: wire, priceAttr: 'data-px',
     sub: p => `${p.side === 'short' ? ' · short' : ''}${p.kind && p.kind !== 'us_equity' ? ` · ${H.esc(p.kind === 'us_option' ? 'option' : p.kind)}` : ''}`,
     empty: 'No open positions. <a href="#/trade">Place a trade</a>',
-    actions: p => { const r = raw[p.symbol]; return `${M0.detailBtn(H, p.symbol)} <button class="small ghost" data-close="${H.esc(p.symbol)}" data-qty="${r.qtyAvailable}">Close</button>${r.assetClass === 'us_option' ? '' : ` <button class="small ghost" data-later="${H.esc(p.symbol)}" data-qty="${r.side === 'short' ? -Math.abs(r.qtyAvailable) : r.qtyAvailable}">Close later</button>`}${r.assetClass === 'us_option' && r.side === 'long' ? ` <button class="small ghost" data-ex="${H.esc(p.symbol)}">Exercise</button>` : ''}`; } };
+    actions: p => { const r = raw[p.symbol]; return `${M0.detailBtn(H, p.symbol)} ${chartLink(streamSym(r))} ${r.assetClass === 'us_option' ? '' : OK.quickBtn(streamSym(r), 'Trade')} <button class="small ghost" data-close="${H.esc(p.symbol)}" data-qty="${r.qtyAvailable}">Close</button>${r.assetClass === 'us_option' ? '' : ` <button class="small ghost" data-later="${H.esc(p.symbol)}" data-qty="${r.side === 'short' ? -Math.abs(r.qtyAvailable) : r.qtyAvailable}">Close later</button>`}${r.assetClass === 'us_option' && r.side === 'long' ? ` <button class="small ghost" data-ex="${H.esc(p.symbol)}">Exercise</button>` : ''}`; } };
+  // After a close: the Total box from the rows that are left and the account's new cash.
+  const totals = async left => {
+    const x = await A('/account' + (qs ? '?' + qs : '')).catch(() => null), box = H.$('.posbox', view); if (!x || !box) return;
+    box.outerHTML = PB.totalBox(H, PB.summarize(left, { cash: x.cash == null ? null : +x.cash, equity: x.equity == null ? null : +x.equity }), { bp: x.buyingPower ?? null });
+  };
   // Positions grouped by strategy (POS-03): the gear switches the view; Details moves a position.
-  M0.mountWithStrategies(H, view, { rows, mopts, mount: PB.mountPositions, grp: await grpP, account: acct, acctName, live: !!alp.find(a => a.id === acct)?.live });
+  M0.mountWithStrategies(H, view, { rows, mopts, mount: PB.mountPositions, grp: await grpP, account: acct, acctName, live: !!alp.find(a => a.id === acct)?.live, totals });
   if (H.$('#closeAll', view)) H.$('#closeAll', view).onclick = async () => {
     if (!(await confirmBox('Close ALL positions?', '<p>Market orders will be sent to close every position, and open orders will be cancelled.</p>', 'Close everything', true))) return;
     await A('/positions' + (qs ? '?' + qs : ''), { method: 'DELETE' }); H.render.soon(1500);

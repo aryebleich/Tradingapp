@@ -10,7 +10,7 @@ const ev = (key, code, mods = {}) => ({ key, code, ctrlKey: false, metaKey: fals
 test('settings: off by default, quantity and keys checked', () => {
   const d = HK.clean(null);
   assert.equal(d.on, false); assert.equal(d.live, false); assert.equal(d.qty, 1);
-  assert.deepEqual(d.keys, { buy: 'Shift+B', sell: 'Shift+S', cancel: 'Shift+X', flatten: 'Shift+F' });
+  assert.deepEqual(d.keys, { buy: 'Shift+B', sell: 'Shift+S', cancel: 'Shift+X', flatten: 'Shift+F', ticket: 'Shift+T' });
   assert.equal(HK.clean({ qty: -5 }).qty, 1); assert.equal(HK.clean({ qty: 1e9 }).qty, 1); assert.equal(HK.clean({ qty: 2.5 }).qty, 2.5);
   assert.equal(HK.clean({ on: 'yes' }).on, false, 'only true turns them on');
   assert.equal(HK.clean({ keys: { buy: 'Ctrl+W' } }).keys.buy, 'Shift+B', 'a refused key falls back');

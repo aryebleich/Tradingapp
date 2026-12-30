@@ -4,6 +4,7 @@
 import { cleanCond, tfInfo } from './chart-core.js';
 import { byId } from './indicators.js';
 import { PATTERNS } from './patterns.js';
+import { CHART_PATTERNS } from './chartai.js';
 
 const bad = m => Object.assign(new Error(m), { status: 400 });
 export const MAX_CONDS = 24, MAX_SLOW = 6, MAX_DEPTH = 3;
@@ -85,7 +86,7 @@ export const CATS = {
 };
 // Shown in the table, not filtered on.
 export const EXTRA = { filed: 'Annual report filed', preVol: 'Volume before the open' };
-export const CHART_PATTERNS = { hs: 'Head and shoulders', ihs: 'Inverse head and shoulders', dtop: 'Double top', dbottom: 'Double bottom', asc: 'Ascending triangle', desc: 'Descending triangle', sym: 'Symmetrical triangle' };
+export { CHART_PATTERNS };
 export const LISTS = {
   market: 'The whole US market', stocks: 'US companies', funds: 'US funds and ETFs', watch: 'My watchlist', held: 'My positions', mega: 'US mega caps', dow30: 'Dow 30', nasdaq: 'Nasdaq-100 leaders', etfs: 'Major ETFs', leveraged: 'Leveraged ETFs', crypto: 'Crypto (24/7)', custom: 'My symbols',
 };
