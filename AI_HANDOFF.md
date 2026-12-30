@@ -430,8 +430,8 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 ## Hand-offs
 
-### 2026-12-30 20:11 UTC · Claude · SEC-29 · done
-- **Last SHA:** see git log ("SEC-29").
+### 2026-12-30 20:11 UTC · Claude · SEC-34 · done
+- **Last SHA:** see git log ("SEC-34").
 - **Changed:** Remove admin in Admin → Users works for accounts on an admin list too, and shows its answer next to the button (src/core/auth.js `removeAdmin`, src/admin/site.js `adminsRemoved`). One former owner address is removed once at start (`retireOwner`).
 - **Checks:** npm test, clean-check, Admin → Users at 390 and 1280 px.
 - **Blockers:** none.

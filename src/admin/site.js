@@ -12,6 +12,8 @@ const OWNER_FINGERPRINTS = [
   '07b44b3df1d39cbca09297903e0030378beac400f76d65fa10fcd70898b7af07',
   'a2f81020341fe4e62b231a7f3da14630b24123df14bf7a490f25b26f95718ed1',
 ];
+// A former owner address: src/core/auth.js retireOwner takes its admin access away once.
+export const RETIRED_OWNER = '6ead6eeffce706138aefb203d48eb33aca0fae50f0ce35ea4e2d9e681e40492e';
 export const ownerFingerprint = v => crypto.scryptSync(String(v), 'qp-owner-v1', 32, { N: 1 << 15, r: 8, p: 1, maxmem: 64 * 1024 * 1024 }).toString('hex');
 const ownerSeen = new Map();
 // v is a canonical email or a normalized phone; results are remembered (scrypt is slow on purpose).

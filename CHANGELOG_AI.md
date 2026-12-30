@@ -4,7 +4,7 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
-## Claude: SEC-29: Remove admin works for every admin
+## Claude: SEC-34: Remove admin works for every admin
 
 - Remove admin refused accounts on an admin list, and the reason stood under the whole user list where nobody saw it. It now takes the account off every list for good, and any answer stands next to the button.
 - Nobody can remove themselves, and only an owner can remove another owner. Make admin gives access back.

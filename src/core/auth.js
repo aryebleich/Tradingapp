@@ -13,7 +13,7 @@ import { questionGate } from '../admin/adminquestions.js'; // SEC-27
 import { fromReq, noteUse } from './signupfrom.js'; // ACCT-02, ACCT-04
 import { betaNotice, betaLine } from '../admin/beta.js'; // BETA-01
 import { confirmOn, mustConfirm, stillMust, sendCode, confirmRouter } from './email-confirm.js'; // EMAIL-01
-import { isOwner, ownerFingerprint, removedAdmins, markRemoved, siteGet, addedAdminEmails, isAdminPhone, normalizePhone, freshSite, siteSet } from '../admin/site.js';
+import { isOwner, ownerFingerprint, RETIRED_OWNER, removedAdmins, markRemoved, siteGet, addedAdminEmails, isAdminPhone, normalizePhone, freshSite, siteSet } from '../admin/site.js';
 // The last email the service refused (wrong sender, unverified domain), shown in Admin → Setup.
 const noteEmailError = msg => siteSet('emailError', { msg: String(msg).slice(0, 300), at: now() }).catch(() => {});
 
@@ -135,7 +135,7 @@ export async function removeAdmin(by, u) {
   for (const x of await all("SELECT id, email FROM users WHERE role = 'admin'")) if (x.id !== by.id && canonicalEmail(x.email) === e) await run("UPDATE users SET role = 'user' WHERE id = ?", x.id);
 }
 /** Once (2026-12-30, the owner's request): one former owner address stops being admin. It waits until a proven owner account is there. */
-export async function retireOwner(print = '6ead6eeffce706138aefb203d48eb33aca0fae50f0ce35ea4e2d9e681e40492e') {
+export async function retireOwner(print = RETIRED_OWNER) {
   if (siteGet('ownerRetired')) return false;
   const admins = await all("SELECT id, email, email_verified, google_sub, phone, phone_verified FROM users WHERE role = 'admin'");
   const gone = admins.find(u => ownerFingerprint(canonicalEmail(u.email)) === print), by = admins.find(u => u.id !== gone?.id && isOwner(canonicalEmail(u.email)) && adminByEmail(u));

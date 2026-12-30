@@ -111,7 +111,7 @@ test('Remove admin: an owner address only by another owner, for good, and the on
   assert.equal(S.isOwner(e2), false); assert.equal((await b('/auth/me')).body.user.role, 'user');
   // Once, by itself: only with another owner there, and never twice.
   await a('/admin/users/' + u2.id, { role: 'admin' }); assert.equal((await b('/admin/summary')).status, 200);
-  await D.run("UPDATE users SET role = 'user' WHERE id <> ?", u2.id);
+  for (const x of await D.all('SELECT id FROM users WHERE id <> ?', u2.id)) await D.run("UPDATE users SET role = 'user' WHERE id = ?", x.id);
   assert.equal(await A.retireOwner(S.ownerFingerprint(e2)), false); assert.equal((await b('/admin/summary')).status, 200);
   await a('/auth/me'); assert.equal(await A.retireOwner(S.ownerFingerprint(e2)), true);
   assert.equal((await b('/admin/summary')).status, 403); assert.equal((await a('/admin/summary')).status, 200);
