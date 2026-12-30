@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": "MOBILE-37",
       "state": "active",
-      "updated": "2026-12-30 13:46",
+      "updated": "2026-12-30 17:48",
       "lastSha": null,
-      "next": "Android session (native app only): MOBILE-37. 4.43: next steps for the same symbol (LINK-01 in the app); next PAY-05/06 in the app",
+      "next": "Android session (native app only): MOBILE-37. 4.44: two linked orders on the practice account (E-07 in the app); next WS-02 on the app's charts",
       "reset": null
     },
     {
@@ -3083,6 +3083,10 @@
       "task": "Copy Stripe's publishable key (dashboard.stripe.com/apikeys, it starts with pk_live_) into Admin → Keys → STRIPE_PUBLISHABLE_KEY. It is a public key. With it, members pay inside Brightolio (PAY-05); without it Stripe's page opens"
     },
     {
+      "id": "OWN-23",
+      "task": "Android billing: paying for a plan inside the Play Store app falls under Google Play's payments policy. Choose Google Play Billing, or enroll in an alternative billing program in Play Console; until then the app's Plans & billing opens the website."
+    },
+    {
       "id": "OWN-22",
       "task": "QuickBooks by text (QBO-01): (1) in Admin → Keys save OWNER_PHONE, VONAGE_SIGNATURE_SECRET, BOOKS_QBO_CLIENT_ID and BOOKS_QBO_CLIENT_SECRET (the development keys of the Intuit app); (2) in the Vonage application turn on Enhanced Inbound Media Security; (3) open Business → Pending receipts, press Check the number, then Connect QuickBooks and pick a sandbox company; (4) text a receipt. Real QuickBooks stays off until you turn it on there"
     },
@@ -3092,6 +3096,17 @@
     }
   ],
   "handoffs": [
+    {
+      "at": "2026-12-30 17:48 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-37",
+      "state": "active (E-07 in the app)",
+      "last_sha": "see git log (the Android 4.44 commit on main).",
+      "changed": "Android 4.44: LinkedOrdersScreen.kt, two linked orders on the practice account (POST /api/paper/orders/pair). PAY-05/06 stays on the website in the app (OWN-23).",
+      "checks": "Android unit tests (LinkedTest), 82 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check. No order was sent.",
+      "blockers": "none.",
+      "next_action": "WS-02 on the app's charts (fdc4ef3): the average price and open orders drawn on the asset chart."
+    },
     {
       "at": "2026-12-30 16:09 UTC",
       "assistant": "Codex",
@@ -3193,17 +3208,6 @@
       "choices_made": "a new brokerage account is personal until the owner says otherwise; splits, mergers, spin-offs and assignments in a file are listed for a person; limits warn on the page only.",
       "blockers": "the bank link needs the owner's Plaid keys and its switch. Reading PDF statements, international prices and more news need a paid provider (OWN-06).",
       "next_action": "WS-02: start with the member's open orders and average entry price as lines on the Workspace charts (public/ws-charts.js), showing only, nothing sent from a chart."
-    },
-    {
-      "at": "2026-12-30 00:41 UTC",
-      "assistant": "Codex",
-      "task": "MOBILE-28",
-      "state": "ready",
-      "last_sha": "33515e1e",
-      "changed": "see the commits",
-      "checks": "see the run",
-      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take MOBILE-28 from ai/task-mobile-28"
     }
   ]
 }

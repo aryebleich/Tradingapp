@@ -1207,3 +1207,15 @@ class SymLinksTest {
         assertEquals(Screen.Options(), Native.screenFor("/app#/options"))
     }
 }
+
+class LinkedTest {
+    @Test fun twoOrdersAroundThePrice() {
+        val l = Linked.fill(Linked.PLANS[0], 100.0, 4.0, listOf(Linked.Leg(), Linked.Leg()))
+        assertEquals(listOf("sell", "sell"), l.map { it.side }); assertEquals("105", l[0].limit); assertEquals("97", l[1].stop); assertEquals("4", l[0].qty)
+        assertNull(Linked.problem("NVDA", l)); assertEquals("Enter a symbol", Linked.problem(" ", l))
+        assertEquals("Enter the shares of order 2", Linked.problem("NVDA", listOf(l[0], l[1].copy(qty = ""))))
+        val b = Linked.body("nvda", false, l); assertEquals("NVDA", b.getString("symbol")); assertEquals("gtc", b.getString("time_in_force"))
+        assertEquals(105.0, b.getJSONObject("a").getDouble("limit_price"), 1e-9); assertTrue(b.getJSONObject("a").isNull("stop_price")); assertEquals(97.0, b.getJSONObject("b").getDouble("stop_price"), 1e-9)
+        assertEquals("Sell 4 at the market price once it reaches \$97.00", Linked.text(l[1]))
+    }
+}

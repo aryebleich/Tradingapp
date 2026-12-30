@@ -38,6 +38,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 - One sign-in address, /api/qbo/callback, for the owner's books and for members' own QuickBooks. QBO_ENVIRONMENT, QBO_REDIRECT_URI and QBO_WEBHOOK_VERIFIER are in Admin → Keys. While QuickBooks is set to sandbox, members don't see it.
 - Fixed: a member's QuickBooks sign-in could fail as "expired" when the answer reached the other server process.
 
+## 2026-12-30 · Claude · Two linked orders in the Android app (Android 4.44)
+
+- Scheduled run. The website's E-07 (public/pages/linked.js) as LinkedOrdersScreen.kt (Markets → Two linked orders): pick what the pair is for (take a profit or stop a loss; buy the breakout or sell the breakdown; buy the dip or the breakout), and both orders are filled in around the price from the practice quote, with the shares owned on a sell. Fill in both, read them back, then POST /api/paper/orders/pair. Practice money only; nothing is sent before "Place both orders".
+- PAY-05/06 (paying inside the page) is not brought into the app: Google Play's payments policy comes first, so it is an owner choice (OWN-23, DECISIONS.md).
+- LinkedTest; shot 82.
+
 ## 2026-12-30 · Claude · BOOKS-04: analysis, targets, goals and budgets in the books
 
 - Investments has Analysis: time-weighted and money-weighted (IRR) returns next to the S&P 500, a 60/40 mix and bonds, and what the same money in SPY would be worth; volatility, worst fall, Sharpe, beta; allocation by kind, account, broker, sector, region, strategy and currency; warnings above the owner's own limits; what moves together; a market or one-holding what-if; options Greeks; a look back on any mix.
