@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## Claude: SEC-29: Remove admin works for every admin
+
+- Remove admin refused accounts on an admin list, and the reason stood under the whole user list where nobody saw it. It now takes the account off every list for good, and any answer stands next to the button.
+- Nobody can remove themselves, and only an owner can remove another owner. Make admin gives access back.
+- One former owner address stops being an admin once, when this version starts, on the owner's request.
+
 ## Claude: BROK-03: the SnapTrade setup notes are on for members
 
 - The owner approved it. Members who can link SnapTrade brokers see the steps and the links; the Admin switch "Broker setup notes (SnapTrade)" turns them off. SnapTrade's own switch is unchanged.

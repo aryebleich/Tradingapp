@@ -430,6 +430,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 ## Hand-offs
 
+### 2026-12-30 20:11 UTC · Claude · SEC-29 · done
+- **Last SHA:** see git log ("SEC-29").
+- **Changed:** Remove admin in Admin → Users works for accounts on an admin list too, and shows its answer next to the button (src/core/auth.js `removeAdmin`, src/admin/site.js `adminsRemoved`). One former owner address is removed once at start (`retireOwner`).
+- **Checks:** npm test, clean-check, Admin → Users at 390 and 1280 px.
+- **Blockers:** none.
+- **Next action:** PRO-12 goes on with E-08.
+
 ### 2026-12-30 20:02 UTC · Claude · PLAY-03 · blocked
 - **Last SHA:** 73cf212 on branch `claude/apply-patches-push-uqawlf` (not on main).
 - **Changed:** src/billing/play.js with GET /api/billing/play/config and POST /api/billing/play/verify, as docs/PLAY_BILLING.md describes, a job that reads renewals and endings from Google, and the switch "Google Play payments in the Android app" (Legal gates, off).

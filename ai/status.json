@@ -3119,6 +3119,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-30 20:11 UTC",
+      "assistant": "Claude",
+      "task": "SEC-29",
+      "state": "done",
+      "last_sha": "see git log (\"SEC-29\").",
+      "changed": "Remove admin in Admin → Users works for accounts on an admin list too, and shows its answer next to the button (src/core/auth.js removeAdmin, src/admin/site.js adminsRemoved). One former owner address is removed once at start (retireOwner).",
+      "checks": "npm test, clean-check, Admin → Users at 390 and 1280 px.",
+      "blockers": "none.",
+      "next_action": "PRO-12 goes on with E-08."
+    },
+    {
       "at": "2026-12-30 20:02 UTC",
       "assistant": "Claude",
       "task": "PLAY-03",
@@ -3216,17 +3227,6 @@
       "checks": "npm test, clean-check, Workspace at 320, 390 and 1280 px and dark. Prices were sample prices; a real Alpaca account was not tried.",
       "blockers": "none.",
       "next_action": "PRO-12 (docs/PRO_SPEC.md): read its IDs, compare each with what is live, and build the first missing one."
-    },
-    {
-      "at": "2026-12-30 13:46 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-37",
-      "state": "active (LINK-01 in the app)",
-      "last_sha": "see git log (the Android 4.43 commit on main).",
-      "changed": "Android 4.43: SymLinks.kt, a row of links for the same symbol on the asset, Options, analyzer and Chart types screens; Screen.Options(symbol).",
-      "checks": "Android unit tests (SymLinksTest), 81 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
-      "blockers": "none.",
-      "next_action": "read PAY-05/06 (billing inside Brightolio, f3fdefb) and bring the app's Plans screen in line, keeping Stripe in test mode and behind the Admin switches."
     }
   ]
 }

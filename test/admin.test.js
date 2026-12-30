@@ -52,7 +52,12 @@ test('ADMIN_EMAIL: several addresses, any case, also for accounts made before it
   const me = (await owner('/auth/me')).body.user.id;
   assert.match((await owner('/admin/users/' + me, { role: 'user' })).body.error, /own admin/);
   const bid = (await owner('/admin/summary')).body.users.find(u => u.email === 'boss@example.com').id;
-  assert.match((await owner('/admin/users/' + bid, { role: 'user' })).body.error, /admin list/);
+  // On the ADMIN_EMAIL list too: removed, and it stays removed on the next visit. Make admin gives it back.
+  assert.equal((await owner('/admin/users/' + bid, { role: 'user' })).status, 200);
+  for (let i = 0; i < 2; i++) assert.equal((await boss('/admin/summary')).status, 403);
+  assert.ok(!(await owner('/admin/setup')).body.admins.includes('boss@example.com'));
+  assert.equal((await owner('/admin/users/' + bid, { role: 'admin' })).status, 200);
+  assert.equal((await boss('/admin/summary')).status, 200);
 });
 
 test('Support inbox: a message marked Done stays readable and can be opened again', async () => {
@@ -88,4 +93,28 @@ test('Gmail admin matches with dots and +tags (Google sign-in); owner can view t
     assert.equal((await c('/admin/preview-plan', { plan: null }, 'PUT')).body.previewPlan, null);
     assert.equal((await c('/auth/me')).body.user.previewPlan, null);
   } finally { process.env.ADMIN_EMAIL = prev; }
+});
+
+test('Remove admin: an owner address only by another owner, for good, and the one-time removal keeps an owner in', async () => {
+  const S = await import('../src/admin/site.js'), D = await import('../src/core/db.js'), A = await import('../src/core/auth.js');
+  const [e1, e2] = ['first-owner@example.com', 'second-owner@example.com'], old = process.env.OWNER_HASHES, boss = client(), a = client(), b = client();
+  process.env.OWNER_HASHES = [old, S.ownerFingerprint(e1), S.ownerFingerprint(e2)].filter(Boolean).join(',');
+  await boss('/auth/login', { email: 'boss@example.com', password: 'Str0ngPassword' });
+  const reg = async (c, email) => (await c('/auth/register', { email, password: 'Str0ngPassword' })).body.user, u1 = await reg(a, e1), u2 = await reg(b, e2);
+  assert.deepEqual([u1.role, u2.role], ['admin', 'admin']);
+  assert.match((await boss('/admin/users/' + u2.id, { role: 'user' })).body.error, /Only an owner/);
+  assert.equal((await b('/admin/summary')).status, 200);
+  // The owner phone on the account doesn't bring it back either.
+  await D.run("UPDATE users SET phone = '+18455550123', phone_verified = 1 WHERE id = ?", u2.id); await S.siteSet('adminPhones', ['+18455550123']);
+  assert.equal((await a('/admin/users/' + u2.id, { role: 'user' })).status, 200);
+  for (let i = 0; i < 2; i++) assert.equal((await b('/admin/summary')).status, 403);
+  assert.equal(S.isOwner(e2), false); assert.equal((await b('/auth/me')).body.user.role, 'user');
+  // Once, by itself: only with another owner there, and never twice.
+  await a('/admin/users/' + u2.id, { role: 'admin' }); assert.equal((await b('/admin/summary')).status, 200);
+  await D.run("UPDATE users SET role = 'user' WHERE id <> ?", u2.id);
+  assert.equal(await A.retireOwner(S.ownerFingerprint(e2)), false); assert.equal((await b('/admin/summary')).status, 200);
+  await a('/auth/me'); assert.equal(await A.retireOwner(S.ownerFingerprint(e2)), true);
+  assert.equal((await b('/admin/summary')).status, 403); assert.equal((await a('/admin/summary')).status, 200);
+  assert.equal(await A.retireOwner(S.ownerFingerprint(e1)), false); assert.equal((await a('/admin/summary')).status, 200);
+  if (old === undefined) delete process.env.OWNER_HASHES; else process.env.OWNER_HASHES = old;
 });

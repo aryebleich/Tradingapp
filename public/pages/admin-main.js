@@ -90,7 +90,11 @@ export async function adminPage(view, tab) {
   const uerr = $('#userErr', view);
   const userCall = async (id, body) => { uerr.textContent = ''; try { await api('/admin/users/' + id, { body }); render(); } catch (e) { uerr.textContent = e.message; } };
   $$('[data-plan]', view).forEach(sel => (sel.onchange = () => userCall(sel.dataset.plan, { plan: sel.value })));
-  $$('[data-role]', view).forEach(b => (b.onclick = () => userCall(b.dataset.role, { role: b.dataset.to })));
+  $$('[data-role]', view).forEach(b => (b.onclick = async () => {
+    // The answer stands next to the button: the line under a long list is off the screen.
+    const say = t => { let e = b.parentElement.querySelector('.err'); if (!e) { e = document.createElement('div'); e.className = 'err'; e.setAttribute('role', 'alert'); b.after(e); } e.textContent = t; };
+    b.disabled = true; try { await api('/admin/users/' + b.dataset.role, { body: { role: b.dataset.to } }); render(); } catch (e) { say(e.message); b.disabled = false; }
+  }));
   if ($('#livePnlLoad', view)) act($('#livePnlLoad', view), async () => {
     const d = await api('/admin/users/live-pnl'), sg = x => `<b class="${cls(x)}">${money(x)}</b>`;
     $('#livePnlOut', view).innerHTML = d.count ? `<div class="stats"><div class="stat"><span>Users with real money</span><b>${d.count}</b></div><div class="stat"><span>Total P&amp;L</span>${sg(d.total)}</div><div class="stat"><span>Open (unrealized)</span>${sg(d.open)}</div><div class="stat"><span>Realized</span>${sg(d.realized)}</div><div class="stat"><span>Today</span>${sg(d.today)}</div><div class="stat"><span>Equity</span><b>${money(d.equity)}</b></div></div>
