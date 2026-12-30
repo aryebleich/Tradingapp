@@ -2764,3 +2764,9 @@ body.ws-pop .ws-board .wpanel { position: fixed; inset: 0; width: auto; height: 
 .ibuild .bedit { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 6px 10px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--bd); } .ibuild .bedit label:first-child { grid-column: 1 / -1; } .ibuild .bedit select, .ibuild .bedit input { width: 100%; min-width: 0; box-sizing: border-box; }
 .ibuild .bpal .chip { cursor: grab; }
 dialog.indlib [data-n] input { width: 100%; box-sizing: border-box; margin: 4px 0; }
+/* Two linked orders (E-07) */
+.lkd { width: min(620px, calc(100vw - 32px)); max-width: none; }
+.lkd [data-edit] .row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.lkd [data-edit] > .row > :nth-child(2) { grid-column: 1 / -1; order: 3; } .lkd [data-edit] > .row > :nth-child(3) { grid-column: span 2; } .lkd [data-edit] label { min-width: 0; margin: 0; } .lkd fieldset { margin-bottom: 12px; } .lkd fieldset .row + .row { margin-top: 10px; }
+.lkl { margin: 0; padding-inline-start: 22px; } .lkl li { margin: 6px 0; }
+@media (max-width: 480px) { .lkd [data-edit] fieldset .row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

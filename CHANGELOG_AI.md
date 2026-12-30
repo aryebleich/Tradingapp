@@ -4,6 +4,11 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## Claude: E-07: two linked orders on the practice account
+
+- Orders → "Place two linked orders": two orders for one symbol where the first to fill cancels the other. Three ready plans: take a profit or stop a loss, buy the breakout or sell the breakdown, buy the dip or the breakout. The prices start near the current price, both orders are read back, and nothing is placed before the last button.
+- The orders list shows them as linked. Cancelling one cancels both. Two sells count the same shares once.
+
 ## Claude: WS-02: your orders, your panels and shared boards in the Workspace
 
 - Workspace charts show the member's average price and open orders as lines. One outside the prices on screen waits at the edge with an arrow. A setting on each chart turns them off. Nothing is sent from these charts.

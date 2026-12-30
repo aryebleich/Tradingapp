@@ -32,7 +32,17 @@
     }
   ],
   "queue": {
-    "active": [],
+    "active": [
+      {
+        "id": "PRO-12",
+        "state": "active",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-30 13:48",
+        "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Advanced orders and execution analytics: E-07 to E-14, E-18, E-20, X-01, X-05, X-08, X-10, U-05. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
+      }
+    ],
     "paused": [],
     "ready": [
       {
@@ -88,15 +98,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Price-alert notifications in the Android app open the alert's stock (the notification's link goes through the app's link reader from MOBILE-24), and the Updates screen gets the website's mute choices (GET/PUT /api/inbox/prefs). Done when a tapped alert opens its stock and a muted kind stops showing."
-      },
-      {
-        "id": "PRO-12",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": "2026-12-29 02:53",
-        "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Advanced orders and execution analytics: E-07 to E-14, E-18, E-20, X-01, X-05, X-08, X-10, U-05. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
       },
       {
         "id": "PRO-13",
@@ -3092,6 +3093,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-30 13:48 UTC",
+      "assistant": "Claude",
+      "task": "PRO-12",
+      "state": "active",
+      "last_sha": "see git log (the E-07 commit on main).",
+      "changed": "E-07 linked orders on the practice account (POST /api/paper/orders/pair, Orders → \"Place two linked orders\"). The other IDs of the row are still \"to check\" in docs/PRO_SPEC.md.",
+      "checks": "npm test, clean-check, Orders at 320, 390 and 1280 px and dark. No order was sent to a broker.",
+      "blockers": "none.",
+      "next_action": "E-12, the price-walking limit order, on the practice account first: start at the middle, step toward the far side, stop at the member's worst price."
+    },
+    {
       "at": "2026-12-30 13:43 UTC",
       "assistant": "Claude",
       "task": "WS-02",
@@ -3193,17 +3205,6 @@
       "checks": "npm test, clean-check, npm audit, the pages at 320, 390 and 1280 px and dark. Not tried: a real sign-in at any broker.",
       "blockers": "linking Fidelity, Robinhood, Vanguard, Webull and E*TRADE needs OWN-19.",
       "next_action": "PRO-11: compare C-03 to C-05 in docs/PRO_SPEC.md with public/chart.js and public/chart-core.js, then build what is missing."
-    },
-    {
-      "at": "2026-12-29 21:47 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-37",
-      "state": "active (Chart types)",
-      "last_sha": "see git log (the Android 4.42 commit on main).",
-      "changed": "Android 4.42: ChartTypesScreen.kt (eleven of the Workspace's chart types, the ws-core.js math), Markets → Chart types.",
-      "checks": "Android unit tests (ChartKindsTest), 81 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
-      "blockers": "none.",
-      "next_action": "read LINK-01 (Charts, Options, Trade and Positions lead to each other) and PAY-05/06 (billing inside Brightolio) on main and bring what the app lacks; then the remaining chart types (compare, ratio, volume profile)."
     }
   ]
 }
