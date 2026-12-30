@@ -15,6 +15,7 @@ import { xlsx } from '../core/xlsx.js';
 import * as E from './engine.js';
 import * as C from './bankbooks-core.js';
 import { list, get, put, accounts } from './routes.js';
+import { investRouter } from './invest.js';
 import { requireOwner, saveExpense, removeEntry, contributionAccount, isContribution, monthly, csv, cleanReceipt, sendReceipt, syncStripe } from './ownerbooks.js';
 
 const bad = (m, s = 400) => Object.assign(new Error(m), { status: s });
@@ -222,6 +223,7 @@ export const bankBooksRouter = (() => {
       categories: chart.filter(a => a.type === 'expense' || a.type === 'income').map(a => ({ code: a.code, name: a.name, type: a.type })), moves: MOVES, bank: role === 'owner' ? bankCard() : null,
       double: C.doubleExpenses(entries.filter(e => !year || e.date.startsWith(year))).slice(-20).map(([a, b]) => ({ a: { id: a.id, date: a.date, vendor: a.vendor }, b: { id: b.id, date: b.date, vendor: b.vendor }, amount: b.total })) });
   });
+  r.use('/invest', investRouter({ may, note })); // BOOKS-03
   r.get('/me', (req, res) => res.json({ role: req.bk.role }));
 
   // ---- accounts and files from the bank

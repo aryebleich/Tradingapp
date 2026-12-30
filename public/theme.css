@@ -896,6 +896,8 @@ dialog.search #sq { width: 100%; font-size: var(--t-in); padding: 12px 14px; }
 .bkt-row form { margin-top: 8px; } .bkt-btns { flex-wrap: wrap; align-items: center; margin-top: 8px; } .bkt-dup { margin: 8px 0 0; } .bkt-files { padding-inline-start: 18px; } .bkt-files li { margin: 10px 0; } .bkt-year { margin: 0; }
 #bkPart label.check { display: flex; gap: 10px; align-items: center; margin: 8px 0; } #bkPart label.check input { width: auto; margin: 0; flex: none; }
 .bkt-filter { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px 12px; margin-bottom: 12px; } .bkt-row form .row label { max-width: 340px; } .bkt-row details { margin: 6px 0; }
+.iv-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px 12px; align-items: end; margin: 8px 0; } .iv-val { text-align: end; margin-inline-start: auto; font-variant-numeric: tabular-nums; } .iv-pick { max-width: 520px; } .iv-price { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+#ivPart .grid, #bktPart .grid { margin-bottom: 16px; } #ivPart details { margin: 8px 0; } #ivPart label.check { display: flex; gap: 10px; align-items: center; margin: 10px 0; } #ivPart label.check input { width: auto; margin: 0; flex: none; }
 /* LINK-01: the open section's own tools under its menu entry, and the next steps for a symbol under a page's title */
 #nav .navtools { margin: 0 6px 6px; padding-inline-start: 34px; }
 #nav .navtools a { display: flex; align-items: center; min-height: 32px; padding: 4px 10px; font-size: var(--t-sm); font-weight: 500; color: var(--mu); border-radius: var(--r-sm); }

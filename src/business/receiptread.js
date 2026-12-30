@@ -5,7 +5,7 @@ import { ruleCategory } from './engine.js';
 
 const BIN = () => process.env.TESSERACT_BIN || 'tesseract';
 /** Runs Tesseract on a photo in memory; the lines it saw, each with how sure it was (0 to 100). */
-function ocr(image, psm) {
+export function ocr(image, psm) {
   return new Promise((ok, no) => {
     const p = execFile(BIN(), ['stdin', 'stdout', '-l', 'eng', '--dpi', '200', '--psm', String(psm), 'tsv'], { timeout: 30000, killSignal: 'SIGKILL', maxBuffer: 4e6, env: { PATH: process.env.PATH, ...(process.env.TESSDATA_PREFIX ? { TESSDATA_PREFIX: process.env.TESSDATA_PREFIX } : {}), OMP_THREAD_LIMIT: '1' } }, (e, out) => (e ? no(Object.assign(new Error(e.code === 'ENOENT' ? 'Text reading is not installed on this server.' : 'The photo could not be read.'), { missing: e.code === 'ENOENT' })) : ok(linesOf(out))));
     p.stdin.on('error', () => {}); p.stdin.end(image);

@@ -4,6 +4,16 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-30 · Claude · BOOKS-03: brokerage accounting
+
+- New page Investments (#/bizinvest, My business), next to Transactions & tax year: accounts at any broker with cash, holdings, tax lots, whose they are, the household total and the bank balances.
+- 22 kinds of transactions: buys, sells, shorts, options (expired, exercised, assigned), futures 60/40, deposits, withdrawals, transfers between accounts, dividends, reinvesting, return of capital, interest, margin interest, fees, tax withheld, splits, mergers, spin-offs, rights; in 24 currencies with the day's rate.
+- Tax lots by first in, last in, highest cost or chosen shares. Wash sales across all accounts, retirement accounts included. A 1099 check, losses that could be taken, estimated tax in four payments, with the business's profit when asked.
+- History comes from a broker's CSV file (shown first, never added twice), a linked Alpaca account, or by hand. What a file doesn't say clearly is listed, not guessed. A statement check compares cash and positions on any day.
+- Reports by month, quarter or year, balance sheet, cash flow, one Excel file and six CSV files.
+- Not included: reading PDF statements, and "substantially identical" funds or options in wash sales. Checked with made-up data, not with a real broker file or account.
+- Tables bk_brokers, bk_inv, bk_invchecks, bk_1099, bk_quotes are only added. Tests: test/invest-core.test.js, test/invest.test.js. Rollback: revert the commit.
+
 ## 2026-12-30 · Claude · BOOKS-02: Brightolio's own bookkeeping, part 1 (core)
 
 - New page Transactions & tax year (#/bizbank, My business) on top of Business Books. The journal of Business Books stays the only place an expense lives; a bank row points to its entry.
