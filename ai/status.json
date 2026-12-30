@@ -7,18 +7,18 @@
       "name": "Claude",
       "task": "MOBILE-37",
       "state": "active",
-      "updated": "2026-12-29 21:47",
+      "updated": "2026-12-30 13:46",
       "lastSha": null,
-      "next": "Android session (native app only): MOBILE-37. 4.42: Chart types (WS-01 on the phone); next the website's newest pages (LINK-01, PAY-05/06)",
+      "next": "Android session (native app only): MOBILE-37. 4.43: next steps for the same symbol (LINK-01 in the app); next PAY-05/06 in the app",
       "reset": null
     },
     {
       "name": "Codex",
       "task": "MOBILE-37",
       "state": "active",
-      "updated": "2026-12-30 07:56",
-      "lastSha": "cd65a12",
-      "next": "Working on MOBILE-37 in GitHub Actions (run 52707139634).",
+      "updated": "2026-12-30 16:08",
+      "lastSha": "c325b38",
+      "next": "Working on MOBILE-37 in GitHub Actions (run 52788102940).",
       "reset": null
     },
     {
@@ -34,12 +34,21 @@
   "queue": {
     "active": [
       {
+        "id": "PRO-12",
+        "state": "active",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-30 13:48",
+        "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Advanced orders and execution analytics: E-07 to E-14, E-18, E-20, X-01, X-05, X-08, X-10, U-05. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
+      },
+      {
         "id": "MOBILE-37",
         "state": "active",
         "priority": null,
         "suggested": "Claude",
         "claimedBy": "Codex",
-        "updated": "2026-12-30 07:56",
+        "updated": "2026-12-30 16:08",
         "task": "Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, \"Choose what this shows\" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native."
       }
     ],
@@ -91,15 +100,6 @@
         "task": "Price-alert notifications in the Android app open the alert's stock (the notification's link goes through the app's link reader from MOBILE-24), and the Updates screen gets the website's mute choices (GET/PUT /api/inbox/prefs). Done when a tapped alert opens its stock and a muted kind stops showing."
       },
       {
-        "id": "PRO-12",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": "2026-12-29 02:53",
-        "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Advanced orders and execution analytics: E-07 to E-14, E-18, E-20, X-01, X-05, X-08, X-10, U-05. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
-      },
-      {
         "id": "PRO-13",
         "state": "ready",
         "priority": null,
@@ -134,15 +134,6 @@
         "claimedBy": null,
         "updated": "2026-12-29 02:53",
         "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Licensed data features, built switched off: M-06 to M-10, S-05, S-07, S-08, S-17. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
-      },
-      {
-        "id": "WS-02",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": "2026-12-28 23:46",
-        "task": "Workspace round two: the member's saved panels (TREND-05) as a Workspace panel, their open orders and average entry price as lines on the Workspace charts, and sharing a board as a link that copies only its layout (no notes, no accounts). Lines only show; nothing is sent from a chart. Done when all three work at 390 and 1280 px with tests."
       },
       {
         "id": "TREND-08",
@@ -393,6 +384,33 @@
       }
     ],
     "done": [
+      {
+        "id": "WS-02",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-30 13:43",
+        "task": "Workspace round two: the member's saved panels (TREND-05) as a Workspace panel, their open orders and average entry price as lines on the Workspace charts, and sharing a board as a link that copies only its layout (no notes, no accounts). Lines only show; nothing is sent from a chart. Done when all three work at 390 and 1280 px with tests."
+      },
+      {
+        "id": "SUP-02",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-30 13:39",
+        "task": "Owner yes (2026-12-30): each contact message keeps the kind of device and the page it came from (path only), shown in Admin → Support inbox, and the form says so. Done when a new message shows both."
+      },
+      {
+        "id": "LOOP-03",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-30 13:39",
+        "task": "Owner yes (2026-12-30): the hourly AI loop starts nothing on the owner's rest days, or so late that it would run into one. Done when scripts/ai-loop.mjs resting is asked before each pick and review."
+      },
       {
         "id": "BOOKS-05",
         "state": "done",
@@ -3075,6 +3093,61 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-30 13:48 UTC",
+      "assistant": "Claude",
+      "task": "PRO-12",
+      "state": "active",
+      "last_sha": "see git log (the E-07 commit on main).",
+      "changed": "E-07 linked orders on the practice account (POST /api/paper/orders/pair, Orders → \"Place two linked orders\"). The other IDs of the row are still \"to check\" in docs/PRO_SPEC.md.",
+      "checks": "npm test, clean-check, Orders at 320, 390 and 1280 px and dark. No order was sent to a broker.",
+      "blockers": "none.",
+      "next_action": "E-12, the price-walking limit order, on the practice account first: start at the middle, step toward the far side, stop at the member's worst price."
+    },
+    {
+      "at": "2026-12-30 13:43 UTC",
+      "assistant": "Claude",
+      "task": "WS-02",
+      "state": "done",
+      "last_sha": "see git log (the WS-02 commit on main).",
+      "changed": "Workspace charts show the member's average price and working orders (GET /api/orders/chart, the source of the full chart; a setting per chart turns them off); \"My scanner panel\" as a Workspace panel; a board shared by a link that holds only its layout and symbols (public/ws-core.js shareCode, fromShare, linesOf).",
+      "checks": "npm test, clean-check, Workspace at 320, 390 and 1280 px and dark. Prices were sample prices; a real Alpaca account was not tried.",
+      "blockers": "none.",
+      "next_action": "PRO-12 (docs/PRO_SPEC.md): read its IDs, compare each with what is live, and build the first missing one."
+    },
+    {
+      "at": "2026-12-30 13:46 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-37",
+      "state": "active (LINK-01 in the app)",
+      "last_sha": "see git log (the Android 4.43 commit on main).",
+      "changed": "Android 4.43: SymLinks.kt, a row of links for the same symbol on the asset, Options, analyzer and Chart types screens; Screen.Options(symbol).",
+      "checks": "Android unit tests (SymLinksTest), 81 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
+      "blockers": "none.",
+      "next_action": "read PAY-05/06 (billing inside Brightolio, f3fdefb) and bring the app's Plans screen in line, keeping Stripe in test mode and behind the Admin switches."
+    },
+    {
+      "at": "2026-12-30 13:39 UTC",
+      "assistant": "Claude",
+      "task": "SUP-02, LOOP-03",
+      "state": "done",
+      "last_sha": "see git log.",
+      "changed": "contact messages keep the kind of device and the page (server.js, public/site.js); the AI loop rests on the owner's rest days (scripts/ai-loop.mjs resting, .github/workflows/ai-loop.yml).",
+      "checks": "npm test, clean-check.",
+      "blockers": "none. autofix.yml (repairs a failed run) is not part of the loop and still runs at any time.",
+      "next_action": "WS-02: the member's open orders and average entry price as lines on the Workspace charts (public/ws-charts.js)."
+    },
+    {
+      "at": "2026-12-30 07:56 UTC",
+      "assistant": "Codex",
+      "task": "MOBILE-37",
+      "state": "ready",
+      "last_sha": "a90fb88d",
+      "changed": "see the commits (taken over from Claude)",
+      "checks": "see the run",
+      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
+      "next_action": "Claude or Grok: take MOBILE-37 from ai/task-mobile-37"
+    },
+    {
       "at": "2026-12-30 02:06 UTC",
       "assistant": "Claude",
       "task": "BOOKS-05",
@@ -3132,61 +3205,6 @@
       "choices_made": "a shared indicator is a copy as it was when shared; at most four own indicators and four comparisons; Buy and Sell labels of point and figure are off by default.",
       "blockers": "second and tick bars need a feed of every trade (OWN-06).",
       "next_action": "WS-02: start with the member's open orders and average entry price as lines on the Workspace charts (public/ws-charts.js), showing only, nothing sent from a chart."
-    },
-    {
-      "at": "2026-12-29 22:42 UTC",
-      "assistant": "Claude",
-      "task": "BROK-02",
-      "state": "done",
-      "last_sha": "see git log (the BROK-02 commit on main).",
-      "changed": "Brokers starts with \"Add a broker\" (search and two lists), \"Help me choose\" (three questions, public/pages/broker-fit.js) and a page for each of 14 brokers: what to prepare, opening, linking, ending the access (public/pages/addbroker.js, src/ext/brokerguide.js). \"Tell me when I can link it\" (table broker_waits, job brokerwaits). The connect forms moved from the cards into those pages.",
-      "checks": "npm test, clean-check, npm audit, the pages at 320, 390 and 1280 px and dark. Not tried: a real sign-in at any broker.",
-      "blockers": "linking Fidelity, Robinhood, Vanguard, Webull and E*TRADE needs OWN-19.",
-      "next_action": "PRO-11: compare C-03 to C-05 in docs/PRO_SPEC.md with public/chart.js and public/chart-core.js, then build what is missing."
-    },
-    {
-      "at": "2026-12-29 21:47 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-37",
-      "state": "active (Chart types)",
-      "last_sha": "see git log (the Android 4.42 commit on main).",
-      "changed": "Android 4.42: ChartTypesScreen.kt (eleven of the Workspace's chart types, the ws-core.js math), Markets → Chart types.",
-      "checks": "Android unit tests (ChartKindsTest), 81 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
-      "blockers": "none.",
-      "next_action": "read LINK-01 (Charts, Options, Trade and Positions lead to each other) and PAY-05/06 (billing inside Brightolio) on main and bring what the app lacks; then the remaining chart types (compare, ratio, volume profile)."
-    },
-    {
-      "at": "2026-12-29 20:44 UTC",
-      "assistant": "Claude",
-      "task": "QBO-01",
-      "state": "done",
-      "last_sha": "see git log (the QBO-01 commit on main).",
-      "changed": "src/business/textbooks.js (the flow, codes, commands and page routes), receiptread.js (Tesseract), ownerqbo.js (the owner's own QuickBooks), src/messaging/vonage.js (hands the owner's messages over; the webhook address did not change), public/pages/bizpending.js, the book_texts table, Dockerfile (tesseract-ocr), four new key names.",
-      "checks": "npm test with stand-ins for Vonage and QuickBooks (good photo, blurry photo, duplicate, wrong sender, expired code), real Tesseract on made-up receipts, clean-check, npm audit, and the page at 320, 390 and 1280 px. Not run: the real Vonage number and Intuit's own sandbox, because their keys are not saved yet.",
-      "blockers": "OWN-22 (the owner's keys).",
-      "next_action": "PRO-11: compare C-03 to C-05 in docs/PRO_SPEC.md with public/chart.js and public/chart-core.js, then build what is missing."
-    },
-    {
-      "at": "2026-12-29 20:23 UTC",
-      "assistant": "Claude",
-      "task": "BOOKS-01",
-      "state": "done",
-      "last_sha": "see git log (the BOOKS-01 commit on main).",
-      "changed": "src/business/ownerbooks.js (new, /api/biz/owner), public/pages/bizbooks.js (new, #/bizbooks), the stripe_ledger table, the My business menu, the Admin sections and the app's list of Admin pages. Receipt photos upload again on Bank & receipts: the site's security policy blocked the preview they were made smaller with.",
-      "checks": "npm test, clean-check, npm audit, and the page in a browser at 320, 390 and 1280 px, light and dark. Totals were compared with a Stripe stand-in, not with real sales.",
-      "blockers": "none. With a live Stripe key the page reads Stripe only while Stripe live is on in Admin, like every other call.",
-      "next_action": "QBO-01: read src/messaging/vonage.js, then build the receipt flow behind an Admin switch that starts off."
-    },
-    {
-      "at": "2026-12-29 19:39 UTC",
-      "assistant": "Claude",
-      "task": "LINK-01",
-      "state": "done",
-      "last_sha": "see git log (the LINK-01 commit on main).",
-      "changed": "public/symlinks.js (new: the row of next steps for a symbol, and the open section's tools under its menu entry), public/app.js, public/pages/optionslab.js (its tabs keep the symbol), trading.js, simple.js and scan.js (Chart and Trade buttons in the rows). No menu entry was added, moved or renamed.",
-      "checks": "npm test, clean-check, npm audit, the browser and phone suites, and the pages at 320, 360 and 1280 px.",
-      "blockers": "none.",
-      "next_action": "PRO-11: compare C-03 to C-05 in docs/PRO_SPEC.md with public/chart.js and public/chart-core.js, then build what is missing."
     }
   ]
 }

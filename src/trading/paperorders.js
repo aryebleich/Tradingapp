@@ -45,6 +45,27 @@ async function bracketOf(userId, b, { symbol, side, qty, type, limit }) {
   return { tp, sl, slLimit };
 }
 export async function place(userId, b) {
+  const made = await insert(userId, b), px = await lastPrice(made.symbol, userId).catch(() => null);
+  // A marketable order fills right away.
+  if (px) await check(made, px);
+  const o = await one('SELECT * FROM paper_orders WHERE id = ?', made.id);
+  if (o.status === 'rejected') throw bad(o.note || 'The order was refused', 409);
+  return parse(o);
+}
+// Two orders for one symbol where the first to fill cancels the other (E-07): a buy above the price and a sell below it,
+// a target and a stop, or two entries. Both wait: an order that would fill at once has nothing to be linked to.
+export async function placePair(userId, { symbol, time_in_force, a, b, source = 'web' } = {}) {
+  const sym = String(symbol || '').trim().toUpperCase(); if (!validSymbol(sym)) throw bad('Check the symbol');
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object') throw bad('Fill in both orders');
+  const last = await lastPrice(sym, userId), legs = [a, b].map(o => ({ side: o.side === 'sell' ? 'sell' : 'buy', type: o.type, qty: o.qty, limit_price: o.limit_price, stop_price: o.stop_price, trail_percent: o.trail_percent, symbol: sym, time_in_force, source }));
+  legs.forEach((o, i) => { if (o.type !== 'trailing_stop' && TYPES.includes(o.type) && evaluate({ ...o, limit_price: +o.limit_price, stop_price: +o.stop_price }, last)) throw bad(`Order ${i + 1} would fill now, at ${usd(last)}. In a pair both orders wait for their price.`); });
+  if (['side', 'type'].every(k => legs[0][k] === legs[1][k]) && ['limit_price', 'stop_price', 'trail_percent'].every(k => +(legs[0][k] || 0) === +(legs[1][k] || 0))) throw bad('The two orders are the same');
+  const first = await insert(userId, legs[0]);
+  try { await insert(userId, { ...legs[1], pair: first.id }); } catch (e) { await end([first], 'cancelled', 'The other order of the pair was refused', ['open']); throw e; }
+  return (await all('SELECT * FROM paper_orders WHERE user_id = ? AND oco = ? ORDER BY id', userId, first.id)).map(parse);
+}
+const mates = o => (o.oco ? all("SELECT id, user_id FROM paper_orders WHERE oco = ? AND id != ? AND status = 'open'", o.oco, o.id) : []);
+async function insert(userId, b) {
   const symbol = String(b.symbol || '').trim().toUpperCase(), side = b.side === 'sell' ? 'sell' : 'buy', type = b.type;
   if (!validSymbol(symbol)) throw bad('Check the symbol');
   if (!(b.bracket ? ['market', 'limit'] : TYPES).includes(type)) throw bad(b.bracket ? 'A bracket order starts with a market or limit order' : 'Pick limit, stop, stop limit or trailing stop');
@@ -63,7 +84,9 @@ export async function place(userId, b) {
   const exits = b.bracket ? await bracketOf(userId, b, { symbol, side, qty, type, limit }) : null;
   if (side === 'sell') {
     const p = await one("SELECT qty FROM positions WHERE user_id = ? AND account = 'paper' AND symbol = ?", userId, symbol);
-    const free = (p?.qty || 0) - await reservedSells(userId, symbol);
+    let free = (p?.qty || 0) - await reservedSells(userId, symbol);
+    // The other half of the pair is not counted: only one of the two can sell.
+    const mate = b.pair ? await one('SELECT side, qty FROM paper_orders WHERE id = ?', b.pair) : null; if (mate?.side === 'sell') free += mate.qty;
     if (qty > free + 1e-9) throw bad(p?.qty ? `You can sell up to ${+free.toFixed(6)} ${symbol} (you hold ${p.qty}${free < p.qty ? '; the rest is promised to open sell orders' : ''})` : `You hold no ${symbol} in the paper account`, 409);
   } else {
     const a = await one('SELECT cash FROM paper_accounts WHERE user_id = ?', userId);
@@ -74,6 +97,11 @@ export async function place(userId, b) {
   const id = await tx(async t => {
     const add = async o => Number((await t.run('INSERT INTO paper_orders (user_id, symbol, side, qty, type, limit_price, stop_price, tif, day, why, created_at, status, parent_id, role, trail_price, trail_pct, water, source) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', userId, symbol, o.side, qty, o.type, o.limit || null, o.stop || null, tif, orderDay(), o.why ? String(o.why).slice(0, 400) : null, now(), o.status || 'open', o.parent || null, o.role || null, o.trail?.amount || null, o.trail?.pct || null, o.trail?.water || null, b.source ? String(b.source).slice(0, 40) : null)).lastInsertRowid);
     const entry = await add({ side, type, limit, stop, trail, why: b.why, role: exits ? 'entry' : null });
+    if (b.pair) {
+      const x = await t.run("UPDATE paper_orders SET oco = ? WHERE id = ? AND user_id = ? AND symbol = ? AND status = 'open'", b.pair, b.pair, userId, symbol);
+      if (!x.changes) throw bad('The first order ended just now, so the pair was not placed', 409);
+      await t.run('UPDATE paper_orders SET oco = ? WHERE id = ?', b.pair, entry);
+    }
     if (exits) {
       await add({ side: 'sell', type: 'limit', limit: exits.tp, status: 'held', parent: entry, role: 'target', why: `Your bracket order: ${symbol} reached your target of ${usd(exits.tp)}.` });
       await add({ side: 'sell', type: exits.slLimit ? 'stop_limit' : 'stop', stop: exits.sl, limit: exits.slLimit, status: 'held', parent: entry, role: 'stop', why: `Your bracket order: ${symbol} reached your stop of ${usd(exits.sl)}.` });
@@ -81,12 +109,7 @@ export async function place(userId, b) {
     return entry;
   });
   await logEvent(userId, id, 'accepted', { qty, note: 'Waiting for its price' });
-  // A marketable order fills right away.
-  const px = await lastPrice(symbol, userId).catch(() => null);
-  if (px) await check(await one('SELECT * FROM paper_orders WHERE id = ?', id), px);
-  const made = await one('SELECT * FROM paper_orders WHERE id = ?', id);
-  if (made.status === 'rejected') throw bad(made.note || 'The order was refused', 409);
-  return parse(made);
+  return one('SELECT * FROM paper_orders WHERE id = ?', id);
 }
 const get = (userId, id) => one('SELECT * FROM paper_orders WHERE id = ? AND user_id = ?', +id, userId);
 // Ends orders that are still in one of `from`, and writes the step and its reason down for each one that really ended.
@@ -98,9 +121,10 @@ async function end(rows, status, note, from = ['open', 'held']) {
   }
   return n;
 }
-// Cancels one open order. A cancelled entry takes its exits with it. false when it is no longer open.
+// Cancels one open order. A cancelled entry takes its exits with it, and an order of a pair the other one. false when it is no longer open.
 export async function cancelOne(userId, id, note = null) {
   const o = await get(userId, id); if (!o || o.status !== 'open' || !await end([o], 'cancelled', note, ['open'])) return false;
+  await end(await mates(o), 'cancelled', 'Cancelled with its linked order', ['open']);
   await settleBrackets(); return true;
 }
 // Changes a working order in place (E-15): shares, limit, stop, trail or how long it stays. A new limit on a bracket's
@@ -185,7 +209,8 @@ async function check(o, px, { later = false } = {}) {
   // Claim the order first so two checks can never fill it twice.
   // One exit of a bracket never starts while the other is filling or filled.
   const claim = await run(`UPDATE paper_orders SET status = 'filling' WHERE id = ? AND status = 'open' AND (parent_id IS NULL OR NOT EXISTS
-    (SELECT 1 FROM paper_orders s WHERE s.parent_id = paper_orders.parent_id AND s.id != paper_orders.id AND s.status IN ('filling', 'filled')))`, o.id);
+    (SELECT 1 FROM paper_orders s WHERE s.parent_id = paper_orders.parent_id AND s.id != paper_orders.id AND s.status IN ('filling', 'filled')))
+    AND (oco IS NULL OR NOT EXISTS (SELECT 1 FROM paper_orders s WHERE s.oco = paper_orders.oco AND s.id != paper_orders.id AND s.status IN ('filling', 'filled')))`, o.id);
   if (!claim.changes) return null;
   let qty = o.qty;
   try {
@@ -200,6 +225,7 @@ async function check(o, px, { later = false } = {}) {
     await logEvent(o.user_id, o.id, 'filled', { qty: f.qty || qty, price: f.price, note: `${f.qty || qty} at ${usd(f.price)}` });
     if (later) await tell(o, 'Practice order filled', `${lineOf(o, f.qty || qty)} filled at ${usd(f.price)}. Practice money.`);
     if (o.role === 'entry') { if (f.qty && f.qty !== qty) await run('UPDATE paper_orders SET qty = ? WHERE parent_id = ?', f.qty, o.id); await settleBrackets(); }
+    await end(await mates(o), 'cancelled', 'Cancelled: its linked order filled first', ['open']);
     if (o.parent_id) await end(await all("SELECT id, user_id FROM paper_orders WHERE parent_id = ? AND id != ? AND status = 'open'", o.parent_id, o.id), 'cancelled', `Cancelled: the ${o.role} filled first`, ['open']);
     return 'filled';
   } catch (e) {
@@ -219,6 +245,8 @@ export async function runPaperOrders(t = now()) {
     if (await end([o], 'expired', why, ['open'])) await tell(o, 'Practice order ended without a fill', `${lineOf(o)} did not reach its price. ${why}.`, false);
   }
   await settleBrackets(t);
+  // The other half of a pair never outlives a fill, also after a restart in between.
+  await end(await all("SELECT id, user_id FROM paper_orders WHERE status = 'open' AND oco IN (SELECT oco FROM paper_orders WHERE oco IS NOT NULL AND status = 'filled')"), 'cancelled', 'Cancelled: its linked order filled first', ['open']);
   // Exits whose shares were sold another way must not sell shares bought later.
   await end(await all(`SELECT id, user_id FROM paper_orders WHERE status = 'open' AND parent_id IS NOT NULL
     AND NOT EXISTS (SELECT 1 FROM positions p WHERE p.user_id = paper_orders.user_id AND p.account = 'paper' AND p.symbol = paper_orders.symbol AND p.qty > 0)`), 'cancelled', 'The shares were already sold', ['open']);
@@ -231,7 +259,7 @@ export async function runPaperOrders(t = now()) {
   }
   return done;
 }
-export const parse = o => o && ({ id: o.id, symbol: o.symbol, side: o.side, qty: o.qty, type: o.type, limitPrice: o.limit_price, stopPrice: o.stop_price, tif: o.tif, status: o.status === 'filling' ? 'open' : o.status, triggered: !!o.triggered, fillPrice: o.fill_price, note: o.note, at: o.created_at, filledAt: o.filled_at, ...(o.type === 'trailing_stop' ? { trailPct: o.trail_pct, trailPrice: o.trail_price, best: o.water } : {}), ...(o.role ? { role: o.role, parentId: o.parent_id } : {}) });
+export const parse = o => o && ({ id: o.id, symbol: o.symbol, side: o.side, qty: o.qty, type: o.type, limitPrice: o.limit_price, stopPrice: o.stop_price, tif: o.tif, status: o.status === 'filling' ? 'open' : o.status, triggered: !!o.triggered, fillPrice: o.fill_price, note: o.note, at: o.created_at, filledAt: o.filled_at, ...(o.type === 'trailing_stop' ? { trailPct: o.trail_pct, trailPrice: o.trail_price, best: o.water } : {}), ...(o.role ? { role: o.role, parentId: o.parent_id } : {}), ...(o.oco ? { pair: o.oco } : {}) });
 export async function openOrders(userId, { held = false } = {}) { return (await all(`SELECT * FROM paper_orders WHERE user_id = ? AND status IN ('open', 'filling'${held ? ", 'held'" : ''}) ORDER BY id DESC`, userId)).map(parse); }
 
 // One order with every step it went through.
@@ -248,6 +276,12 @@ export const paperOrdersRouter = (() => {
   r.use(requireUser);
   r.get('/', async (req, res) => res.json((await all('SELECT * FROM paper_orders WHERE user_id = ? ORDER BY id DESC LIMIT 100', req.user.id)).map(parse)));
   r.post('/', async (req, res) => res.json(await place(req.user.id, { ...(req.body || {}), source: 'web' })));
+  r.post('/pair', async (req, res) => {
+    const b = req.body || {}, sym = String(b.symbol || '').trim().toUpperCase(), last = await lastPrice(sym, req.user.id).catch(() => null), { protectOrder } = await import('./protect.js');
+    for (const o of [b.a, b.b]) if (o?.type === 'limit') await protectOrder(req.user.id, 'paper', { symbol: sym, side: o.side === 'sell' ? 'sell' : 'buy', type: 'limit', limit: o.limit_price, confirmed: b.confirmPrice === true }, 'web', { last }); // X-07
+    const orders = await placePair(req.user.id, { ...b, source: 'web' });
+    await audit(req.user.id, 'paper_order_pair', { ids: orders.map(o => o.id), symbol: sym }, req.ip); res.json({ orders });
+  });
   r.get('/:id', async (req, res) => res.json(await detail(req.user.id, req.params.id)));
   r.patch('/:id', async (req, res) => {
     if (+req.body?.limit_price > 0) { const c = await detail(req.user.id, req.params.id); await (await import('./protect.js')).protectOrder(req.user.id, 'paper', { symbol: c.symbol, side: c.side, type: c.type, limit: req.body.limit_price, confirmed: req.body.confirmPrice === true }, 'web', { last: await lastPrice(c.symbol, req.user.id).catch(() => null) }); } // X-07

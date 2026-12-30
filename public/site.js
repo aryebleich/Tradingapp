@@ -102,7 +102,8 @@ if (cf) cf.addEventListener('submit', async e => {
   const out = $('#contactErr'), btn = cf.querySelector('button');
   btn.disabled = true; out.className = 'err'; out.textContent = '';
   try {
-    await post('/api/public/contact', Object.fromEntries(new FormData(cf)));
+    let page = location.pathname; try { const r = new URL(document.referrer); if (r.origin === location.origin) page = r.pathname; } catch { /* opened directly */ } // the page before this one, without anything after the address
+    await post('/api/public/contact', { ...Object.fromEntries(new FormData(cf)), page });
     cf.reset(); out.className = 'ok'; out.textContent = 'Thanks, your message was sent. We will reply by email.';
   } catch (err) { out.textContent = standalone ? 'Messaging is not available yet. Please try again soon.' : err.message; }
   btn.disabled = false;

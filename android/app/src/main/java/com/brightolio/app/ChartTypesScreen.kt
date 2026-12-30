@@ -136,6 +136,7 @@ fun ChartTypesScreen(start: String? = null) {
                 Input(typed, { typed = it.uppercase().filter { c -> c.isLetterOrDigit() || c == '.' || c == '/' }.take(12) }, "Symbol", Modifier.weight(1f))
                 SoftButton("Show", Modifier.padding(top = 8.dp), enabled = typed.isNotBlank()) { symbol = typed.trim() }
             }
+            SymSteps("types", symbol, Modifier.padding(horizontal = 20.dp))
             Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (k in ChartKinds.KINDS) Pill(k.name, k.id == kindId) { kindId = k.id }
             }

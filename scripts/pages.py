@@ -138,6 +138,7 @@ CONTACT = '''
   <label>Subject<select name="subject"><option>General question</option><option>Account or billing</option><option>Technical support</option><option>Security report</option><option>Privacy request</option></select></label>
   <label>Message<textarea name="body" required></textarea></label>
   <button class="btn" style="margin-top:14px">Send message</button>
+  <p class="mu">To help us find a problem, your message also tells us the type of device and the page you came from.</p>
   <div class="err" id="contactErr"></div>
 </form>
 <p class="mu" style="margin-top:30px">Urgent account security issue? Sign in and use Settings &gt; Active sessions to sign out other devices, change your password, and text <b>PAUSE &lt;PIN&gt;</b> to stop all automation.</p>

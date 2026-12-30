@@ -33,6 +33,7 @@ export const TYPES = {
   positions: { name: 'Positions', group: 'My account', w: 4, h: 6, about: 'Each position with its value and gain.' }, orders: { name: 'Orders', group: 'My account', w: 4, h: 6, about: 'The latest orders.' }, risk: { name: 'Risk status', group: 'My account', w: 3, h: 4, about: 'Whether trading is on, and buys today.' },
   watch: { name: 'Watchlist', group: 'Market and tools', w: 3, h: 9, list: true, about: 'A list with prices. Drag a symbol onto a chart.' }, heat: { name: 'Heatmap of a list', group: 'Market and tools', w: 4, h: 7, list: true, about: 'Every symbol of a list, colored by today\'s move.' }, movers: { name: 'Biggest moves of a list', group: 'Market and tools', w: 4, h: 7, list: true, about: 'The largest moves today, up and down.' }, news: { name: 'Headlines', group: 'Market and tools', w: 4, h: 7, sym: true, about: 'News about one symbol.' },
   scan: { name: 'Scanner', group: 'Market and tools', w: 4, h: 8, about: 'A ready-made scan of the whole market, read again every minute. Drag a symbol onto a chart.' },
+  saved: { name: 'My scanner panel', group: 'Market and tools', w: 4, h: 8, about: 'One of the panels you made from a sentence on the Scanner page, read again every minute. Drag a symbol onto a chart.' },
   ticket: { name: 'Order ticket', group: 'Market and tools', w: 3, h: 9, sym: true, about: 'Buy or sell. You review every order first.' }, ladder: { name: 'Price ladder', group: 'Market and tools', w: 3, h: 10, sym: true, about: 'The prices around the last one with the bid and ask. A press fills the order ticket of the same symbol on this board; it sends nothing.' }, notes: { name: 'Notes', group: 'Market and tools', w: 3, h: 6, about: 'Your notes for this board.' },
 };
 export const TYPE_GROUPS = ['My account', 'Market and tools'];
@@ -72,6 +73,7 @@ export function cleanPanel(p, indOk = () => true) {
   if (p.o != null) o.o = clampN(p.o, 0, 99, 0);
   if (p.f === true) { o.f = true; o.u = clampN(p.u, MIN_H, MAX_H, T.h); } // folded to its title; u = its height when open
   if (p.t === 'scan') o.q = /^[a-z0-9]{1,20}$/i.test(String(p.q ?? '')) ? String(p.q) : 'unusual';
+  if (p.t === 'saved') o.sp = /^[0-9a-f]{8}$/.test(String(p.sp ?? '')) ? String(p.sp) : '';
   if (T.sym) o.s = sym(p.s, 'SPY');
   if (T.list) o.l = String(p.l ?? '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 40) || 'main';
   if (p.t === 'posbars') o.m = p.m === 'day' ? 'day' : 'open';
@@ -79,7 +81,7 @@ export function cleanPanel(p, indOk = () => true) {
   if (p.t === 'chart') {
     o.k = Object.hasOwn(KINDS, String(p.k)) ? p.k : 'candles'; o.tf = Object.hasOwn(TFS, String(p.tf)) ? p.tf : '1Day';
     o.c = [...new Set((Array.isArray(p.c) ? p.c : []).map(s => sym(s, null)).filter(Boolean))].slice(0, MAX_CMP); o.i = [...new Set((Array.isArray(p.i) ? p.i : []).map(String).filter(i => /^[a-z0-9]{1,20}$/i.test(i) && indOk(i)))].slice(0, MAX_IND);
-    if (p.log === true) o.log = true; if (p.vol === false) o.vol = false;
+    if (p.log === true) o.log = true; if (p.vol === false) o.vol = false; if (p.my === false) o.my = false;
   }
   return o;
 }
@@ -90,6 +92,31 @@ export function cleanBoards(v, indOk) {
   });
   let left = 400e3; for (const b of boards) for (const p of b.panels) if (p.n) { p.n = p.n.slice(0, left); left -= p.n.length; } // notes of all boards together
   return { v: 2, on: boards.some(b => b.id === v?.on) ? v.on : boards[0]?.id || null, lock: v?.lock === true, boards };
+}
+
+// ---------- WS-02: a board as a link ----------
+// Only what a stranger may see travels: the kind of each panel, its place, its chart settings and its symbol. Notes, the member's
+// own lists and panels, and the account never do. The link holds the board itself, so nothing is stored for it on the server.
+const SHARED = ['t', 'x', 'y', 'w', 'h', 'g', 'o', 's', 'k', 'tf', 'c', 'i', 'log', 'vol', 'm', 'q'];
+const b64 = s => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+export function shareCode(b) {
+  return b64(JSON.stringify({ n: b.name, p: b.panels.map(p => Object.fromEntries(SHARED.filter(k => p[k] !== undefined && !(Array.isArray(p[k]) && !p[k].length) && !(k === 'g' && !p[k])).map(k => [k, k === 'h' && p.f ? p.u : p[k]]))) }));
+}
+/** The board in a link, checked like any saved board and with new ids, or null. */
+export function fromShare(code, indOk) {
+  if (!/^[\w-]{8,12000}$/.test(String(code ?? ''))) return null;
+  try {
+    const d = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(code.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))));
+    const own = p => Object.fromEntries(SHARED.filter(k => p && Object.hasOwn(p, k)).map(k => [k, p[k]])), b = cleanBoards({ boards: [{ name: d.n, panels: (Array.isArray(d.p) ? d.p : []).map(own) }] }, indOk).boards[0]; return b?.panels.length ? b : null;
+  } catch { return null; }
+}
+
+// ---------- WS-02: the member's own lines on a chart ----------
+/** d: the answer of GET /api/orders/chart → { price, text, kind: 'avg' | 'buy' | 'sell' }, for showing only. */
+export function linesOf(d) {
+  const n = v => (+(+v).toFixed(4)).toLocaleString('en-US', { maximumFractionDigits: 4 }), out = [], p = d?.position; if (p?.avgPrice > 0) out.push({ price: p.avgPrice, kind: 'avg', text: `${p.qty < 0 ? 'Sold short' : 'Average'}, ${n(Math.abs(p.qty))}` });
+  for (const o of d?.orders || []) for (const [name, price] of [['stop', o.stopPrice], ['limit', o.limitPrice]]) if (price > 0) out.push({ price, kind: o.side === 'sell' ? 'sell' : 'buy', text: `${o.side === 'sell' ? 'Sell' : 'Buy'}${o.qty ? ' ' + n(o.qty) : ''}, ${o.role === 'target' ? 'target' : name}${o.waiting ? ' (waits for the entry)' : ''}` });
+  return out;
 }
 
 // ---------- ready-made boards ----------

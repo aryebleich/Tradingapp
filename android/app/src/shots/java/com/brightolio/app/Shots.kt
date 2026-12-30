@@ -192,7 +192,7 @@ class Shots {
     @Test fun insiders() { app(true) { it.open(Screen.Insiders) }; shot("15-insiders") }
     @Test fun security() { app(true) { it.open(Screen.Security) }; shot("16-security") }
     @Test fun tradeTools() { app(true) { it.open(Screen.TradeTools) }; shot("17-trade-tools") }
-    @Test fun options() { app(true) { it.open(Screen.Options) }; shot("18-options") }
+    @Test fun options() { app(true) { it.open(Screen.Options()) }; shot("18-options") }
     @Test fun optionContract() { app(true) { it.pick("alpaca"); it.open(Screen.OptionContract("SPY270115C00600000")) }; shot("19-option-contract") }
     @Test fun sp500() { app(true) { it.open(Screen.Sp500) }; shot("20-sp500") }
     @Test fun levTrio() { app(true) { it.open(Screen.LevTrio) }; shot("21-lev-trio") }

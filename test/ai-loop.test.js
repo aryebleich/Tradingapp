@@ -275,3 +275,9 @@ test('B-04: a row can name its own branch ("branch ai/task-device"), else ai/tas
   assert.equal(branchFor('VAL-02', 'Equity research: the portfolio view'), 'ai/task-val-02');
   assert.match(fsx.readFileSync('AI_HANDOFF.md', 'utf8'), /\| DEV-CYD \| [^|]+ \| [^|]+ \| ai\/task-device \|/, 'the overview shows the device branch');
 });
+
+test('the loop starts nothing on a rest day, or so late that it would run into one, and goes on by itself after it', () => {
+  const at = s => P.resting(Date.parse(s)); assert.equal(at('2026-12-30T15:00:00Z'), null); assert.ok(at('2027-01-01T20:30:00Z'), 'less than a run before it begins'); assert.equal(at('2027-01-01T18:00:00Z'), null); assert.ok(at('2027-01-02T15:00:00Z')); assert.equal(at('2027-01-03T01:00:00Z'), null);
+  assert.ok(at('2027-04-22T15:00:00Z')); // a rest day in the middle of the week
+  const y = fsx.readFileSync('.github/workflows/ai-loop.yml', 'utf8'); assert.match(y, /jq -e '\.rest'/); assert.match(y, /ai-loop\.mjs resting/);
+});

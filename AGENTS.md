@@ -94,6 +94,7 @@ An unfinished task never waits (scripts/ai-loop.mjs `chainPick`, .github/workflo
 3. Grok codes only with XAI_API_KEY and a Grok cap above $0. It gets 3 tries to pass npm test and the clean check.
 4. When Grok can't run, or fails 3 times, Codex continues through GitHub (`@codex` on the task pull request, on the owner's ChatGPT plan).
 5. When all three are at their limits, the task waits for the first reset, and the hourly schedule continues it there. After Claude's reset, Claude is first again.
+6. The loop starts no run on the owner's rest days, or so late that it would still be working when one begins (`resting` in scripts/ai-loop.mjs). The schedule goes on by itself afterwards.
 
 Research rows go to Grok first. Whoever continues reads the branch and the progress note, never starts over, and writes "taken over from <assistant>" in the hand-off.
 

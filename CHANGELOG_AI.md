@@ -4,6 +4,22 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## Claude: E-07: two linked orders on the practice account
+
+- Orders → "Place two linked orders": two orders for one symbol where the first to fill cancels the other. Three ready plans: take a profit or stop a loss, buy the breakout or sell the breakdown, buy the dip or the breakout. The prices start near the current price, both orders are read back, and nothing is placed before the last button.
+- The orders list shows them as linked. Cancelling one cancels both. Two sells count the same shares once.
+
+## Claude: WS-02: your orders, your panels and shared boards in the Workspace
+
+- Workspace charts show the member's average price and open orders as lines. One outside the prices on screen waits at the edge with an arrow. A setting on each chart turns them off. Nothing is sent from these charts.
+- "My scanner panel": a panel made from a sentence on the Scanner page can stand on a board, read again every minute.
+- A board can be shared by a link (All boards → Share by link). It holds the panels, their places, chart settings and symbols; never notes, lists, accounts, positions or orders. Whoever opens it sees it first and presses a button to add it.
+
+## Claude: SUP-02 and LOOP-03: where a contact message came from, and rest days for the AI loop
+
+- Admin → Support inbox shows the kind of device (phone, tablet or computer, and the browser) and the page for each new contact message. The contact form says so.
+- The hourly AI loop on GitHub starts nothing on the owner's rest days, or so late that it would still be working when one begins. It goes on by itself afterwards.
+
 ## Claude: BOOKS-05: the owner's full bookkeeping list, the missing parts
 
 - Investments → Checks & files (#/bizinvest?part=records): documents (encrypted, on a transaction or an account), a bookkeeper's entries that wait for the owner's yes, closed years, the owner's own fields, and what Overview shows.
@@ -97,6 +113,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 - **Bricks and boxes** by the usual move (ATR), a price amount or a percent, from closes or highs and lows, with 1 to 10 boxes for a turn. Point and figure has month marks and optional Buy and Sell labels for a breakout, off by default. Nothing is loaded again when a size changes. A script runs on them, but without a backtest, because nobody traded at brick prices.
 - **Fibonacci:** every retracement has its own levels with prices (C-15), a new three-point extension tool (C-16), points that go to the high or low of the bar, and an alert for any level.
 - New: public/chart-types.js, test/chart-types.test.js. Rollback: revert the commit; saved charts fall back to candles.
+
+## 2026-12-30 · Claude · Next steps for the same symbol in the Android app (Android 4.43)
+
+- Scheduled run. The website's LINK-01 (public/symlinks.js) as SymLinks.kt: a thin row "KO: Trade, Option chain, Analyze, Chart types, Orders and positions" on the chart (asset), Options, analyzer and Chart types screens. The screen itself is left out; crypto has no option chain or analyzer; an option contract links its stock.
+- Screen.Options takes a symbol now (Screen.Options()), so a link opens the chain on that symbol. The website's Strategy builder has no native screen yet, so it has no link.
+- SymLinksTest.
 
 ## 2026-12-29 · Claude · BROK-02: add a broker, and choose one
 

@@ -118,7 +118,7 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 | E-04 | Stop-limit orders | done |  |
 | E-05 | Trailing stop orders | done | Alpaca's own trailing stop on Alpaca accounts |
 | E-06 | Bracket orders | done | Editing the entry moves both exits on the practice account; at Alpaca each part is edited on its own |
-| E-07 | OCO orders | to check | |
+| E-07 | OCO orders | done | Practice account: public/pages/linked.js, src/trading/paperorders.js `placePair`; Alpaca: the Trade page's OCO order class |
 | E-08 | Conditional orders | to check | |
 | E-09 | Multi-leg options orders | to check | |
 | E-10 | One-click trading | to check | |

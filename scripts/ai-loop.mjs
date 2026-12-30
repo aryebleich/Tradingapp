@@ -10,6 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { shabbosAt } from '../src/wealth/zmanim.js';
 import { build, setRow, sortQueue, addHandoff, render, utcNow, branchFor } from './ai-status.mjs';
 export { branchFor };
 
@@ -75,6 +76,10 @@ export function pick({ assistant = 'auto', task = null, keys = [], budget = null
 // owner's ChatGPT plan; when all three are at their limits the task waits for the first reset, and the
 // hourly schedule continues it there. After Claude's reset Claude is first again. Research rows go to
 // Grok first. Every assistant continues from the task branch and its progress note, never from scratch.
+// The owner's rest days: no run starts then, nor so late that it would still be working when one begins (a run may take
+// two hours). The hourly schedule goes on by itself afterwards. Returns { until } or null.
+const RUN_MAX = 130 * 60e3;
+export function resting(t = Date.now()) { const r = shabbosAt(t) || shabbosAt(t + RUN_MAX); return r ? { until: new Date(r.until).toISOString().slice(0, 16).replace('T', ' ') } : null; }
 export const CHAIN = ['claude', 'grok', 'codex'];
 export const RESEARCH_CHAIN = ['grok', 'claude', 'codex'];
 const NAMES = Object.fromEntries(Object.entries(NAME).map(([k, v]) => [v, k]));
@@ -163,6 +168,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     try { budget = bfile ? JSON.parse(fs.readFileSync(bfile, 'utf8')) : null; } catch { budget = null; }
     if (budget && !budget.allowed) budget = null;
     console.log(JSON.stringify(pick({ assistant: who, task: id || null, keys: String(arg('keys', '')).split(',').filter(Boolean), budget, status: build(md) })));
+  } else if (cmd === 'resting') {
+    console.log(JSON.stringify(resting() || {}));
+  } else if (cmd === 'chain' && resting()) {
+    console.log(JSON.stringify({ rest: resting().until }));
   } else if (cmd === 'chain') {
     const bfile = arg('budget'); let budget = null;
     try { budget = bfile ? JSON.parse(fs.readFileSync(bfile, 'utf8')) : null; } catch { budget = null; }
@@ -191,5 +200,5 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const from = arg('from') && NAME[arg('from')] && NAME[arg('from')] !== name ? ` (taken over from ${NAME[arg('from')]})` : '';
     b = addHandoff(b, { at, assistant: name, task: id, state, lastSha: arg('sha'), changed: (arg('changed') || (pr ? `pull request #${pr}` : 'see the commits')) + from, checks: arg('checks') || 'see the run', blockers: arg('blockers') || 'none', next });
     writeBoard(b); console.log(JSON.stringify({ released: id, state, at }));
-  } else { console.error('usage: ai-loop.mjs pick|chain|owner|claim|release ...'); process.exit(2); }
+  } else { console.error('usage: ai-loop.mjs pick|chain|resting|owner|claim|release ...'); process.exit(2); }
 }

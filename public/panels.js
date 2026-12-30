@@ -1,10 +1,12 @@
 // Panels from a sentence (TREND-05, src/market/panels.js), on the Scanner and the Active trading desk.
 const EXAMPLES = ['Stocks up over 3% on twice their usual volume', 'Nasdaq stocks within 2% of their 52-week high', 'Dow stocks below their 200-day average with RSI under 35', 'My watchlist down today'];
-const HEAD = { price: 'Price', change: 'Today', change1w: 'Week', change1m: 'Month', change3m: '3 months', relVol: 'Volume', dollars: 'Traded a day', offHigh: 'From high', sma20: '20-day', sma50: '50-day', sma200: '200-day', rsi: 'RSI' };
+export const HEAD = { price: 'Price', change: 'Today', change1w: 'Week', change1m: 'Month', change3m: '3 months', relVol: 'Volume', dollars: 'Traded a day', offHigh: 'From high', sma20: '20-day', sma50: '50-day', sma200: '200-day', rsi: 'RSI' };
 const SRC = { alpaca: 'Alpaca', yahoo: 'Yahoo', stooq: 'Stooq', synthetic: 'sample prices, not real' };
+/** One figure of a panel as text (the Workspace shows it too). */
+export const figure = (f, v, money) => (v == null ? '-' : f === 'price' ? money(v) : f === 'dollars' ? `$${v >= 1000 ? (v / 1000).toFixed(1) + 'B' : Math.round(v) + 'M'}` : f === 'relVol' ? v.toFixed(1) + '×' : f === 'rsi' ? v.toFixed(0) : `${v > 0 ? '+' : ''}${v.toFixed(2)}%`);
 export async function panelsCard(el, H) {
   const esc = H.esc, sign = v => `<span class="${v > 0 ? 'pos' : v < 0 ? 'neg' : ''}">${v > 0 ? '+' : ''}${v.toFixed(2)}%</span>`;
-  const cell = (f, v) => (v == null ? '-' : f === 'price' ? H.money(v) : f === 'dollars' ? `$${v >= 1000 ? (v / 1000).toFixed(1) + 'B' : Math.round(v) + 'M'}` : f === 'relVol' ? v.toFixed(1) + '×' : f === 'rsi' ? v.toFixed(0) : sign(v));
+  const cell = (f, v) => (v == null || ['price', 'dollars', 'relVol', 'rsi'].includes(f) ? figure(f, v, H.money) : sign(v));
   const rule = d => `<p class="pn-rule"><b>${esc(d.list)}</b>${d.rule.map(x => ` · ${esc(x)}`).join('')}</p>`;
   const how = d => `<details><summary>How each figure is worked out</summary><ul class="plain small-print">${d.how.map(h => `<li><b>${esc(h.name)}:</b> ${esc(h.calc)}</li>`).join('')}<li>${esc(d.sort)}</li></ul></details>`;
   const list = r => `${r.instead ? `<p class="banner">${esc(r.instead)}</p>` : ''}${r.rows.length ? `<div class="tablewrap"><table class="slim nostack pn-t"><tr><th>Symbol</th>${r.cols.map(c => `<th class="num">${HEAD[c]}</th>`).join('')}</tr>${r.rows.map(x => `<tr><td><a href="#/stock/${encodeURIComponent(x.symbol)}" data-no-tr><b>${esc(x.symbol)}</b></a></td>${r.cols.map(c => `<td class="num">${cell(c, x.at[c])}</td>`).join('')}</tr>`).join('')}</table></div>` : '<p class="mu">Nothing meets this rule right now.</p>'}
