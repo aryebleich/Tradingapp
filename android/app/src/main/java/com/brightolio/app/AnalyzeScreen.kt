@@ -139,6 +139,7 @@ fun AnalyzeScreen(start: String? = null) {
                     Glass(Modifier.padding(horizontal = 20.dp, vertical = 12.dp).fillMaxWidth()) {
                         Text(r.name, style = MaterialTheme.typography.headlineSmall)
                         Text(listOf(r.symbol, r.about).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = Pal.muted)
+                        SymSteps("analyze", r.symbol)
                         Spacer(Modifier.height(10.dp))
                         Stats(r.head.map { it.label to it.value })
                         Spacer(Modifier.height(12.dp))

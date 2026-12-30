@@ -19,7 +19,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| MOBILE-37 | Codex | ready | ai/task-mobile-37 | 2026-12-30 07:56 UTC | Claude or Grok: take MOBILE-37 from ai/task-mobile-37 |
+| MOBILE-37 | Claude | ready | main | 2026-12-30 13:46 UTC | read PAY-05/06 (billing inside Brightolio, f3fdefb) and bring the app's Plans screen in line, keeping Stripe in test mode and behind the Admin switches. |
 | MOBILE-28 | Codex | ready | ai/task-mobile-28 | 2026-12-30 00:41 UTC | Claude or Grok: take MOBILE-28 from ai/task-mobile-28 |
 | FREEZE-03 | Claude | blocked | main | 2026-12-28 13:46 UTC | Owner: copy the "Fix first" line from Admin → Hosting → Last 7 days into Admin → AI team → Ask AI. |
 | TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 UTC | Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green |
@@ -47,7 +47,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | MOBILE-37 | active | 2026-12-29 21:47 | — | Android session (native app only): MOBILE-37. 4.42: Chart types (WS-01 on the phone); next the website's newest pages (LINK-01, PAY-05/06) | — |
+| Claude | MOBILE-37 | active | 2026-12-30 13:46 | — | Android session (native app only): MOBILE-37. 4.43: next steps for the same symbol (LINK-01 in the app); next PAY-05/06 in the app | — |
 | Codex | MOBILE-37 | ready | 2026-12-30 07:56 | a90fb88d | Claude or Grok: take MOBILE-37 from ai/task-mobile-37 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -424,6 +424,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-30 02:06 UTC | QBO-02 and BOOKS-05 done | WS-02 |
 
 ## Hand-offs
+
+### 2026-12-30 13:46 UTC · Claude · MOBILE-37 · active (LINK-01 in the app)
+- **Last SHA:** see `git log` (the Android 4.43 commit on main).
+- **Changed:** Android 4.43: SymLinks.kt, a row of links for the same symbol on the asset, Options, analyzer and Chart types screens; Screen.Options(symbol).
+- **Checks:** Android unit tests (SymLinksTest), 81 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.
+- **Blockers:** none.
+- **Next action:** read PAY-05/06 (billing inside Brightolio, f3fdefb) and bring the app's Plans screen in line, keeping Stripe in test mode and behind the Admin switches.
 
 ### 2026-12-30 13:39 UTC · Claude · SUP-02, LOOP-03 · done
 - **Last SHA:** see `git log`.

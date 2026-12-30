@@ -110,10 +110,10 @@ object Options {
 
 /** The options chain for one underlying and expiration: calls and puts by strike around the price. */
 @Composable
-fun OptionsScreen() {
+fun OptionsScreen(start: String? = null) {
     val app = LocalApp.current
-    var und by rememberSaveable { mutableStateOf("SPY") }
-    var typed by rememberSaveable { mutableStateOf("SPY") }
+    var und by rememberSaveable { mutableStateOf(SymLinks.clean(start).ifEmpty { "SPY" }) }
+    var typed by rememberSaveable { mutableStateOf(und) }
     var exp by rememberSaveable { mutableStateOf("") }
     val d = rememberLoaded("chain", und, exp, everyMs = 20_000) {
         Options.chain(Api.obj("/optdesk/chain/" + URLEncoder.encode(und, "UTF-8") + (if (exp.isNotBlank()) "?expiration=$exp" else "")))
@@ -128,6 +128,7 @@ fun OptionsScreen() {
                     SoftButton("Load") { if (typed.isNotBlank()) { und = typed; exp = "" } }
                 }
             }
+            item { SymSteps("options", und, Modifier.padding(horizontal = 20.dp)) }
             when {
                 c == null && d.error == null -> item { Column(Modifier.padding(20.dp)) { SkeletonRows(6) } }
                 c == null -> item { Column(Modifier.padding(20.dp)) { Problem(d.error ?: "", d::refresh) } }

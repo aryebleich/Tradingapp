@@ -106,7 +106,8 @@ fun AssetScreen(symbol: String) {
                             Text(profile.data?.name ?: if (symbol.contains('/')) "Crypto" else "", style = MaterialTheme.typography.bodyMedium, color = Pal.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
-                    Spacer(Modifier.height(16.dp))
+                    SymSteps("chart", symbol, Modifier.padding(top = 6.dp))
+                    Spacer(Modifier.height(10.dp))
                     if (shownPrice == null && quote.error == null) Skeleton(Modifier.width(180.dp).height(44.dp))
                     else Box(Modifier.tickFlash(if (scrub == null) price else null).padding(horizontal = 4.dp)) { RollingMoney(shownPrice, MaterialTheme.typography.displayMedium, format = { Fmt.price(it) }) }
                     Spacer(Modifier.height(6.dp))

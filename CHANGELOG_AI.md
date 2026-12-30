@@ -103,6 +103,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 - **Fibonacci:** every retracement has its own levels with prices (C-15), a new three-point extension tool (C-16), points that go to the high or low of the bar, and an alert for any level.
 - New: public/chart-types.js, test/chart-types.test.js. Rollback: revert the commit; saved charts fall back to candles.
 
+## 2026-12-30 · Claude · Next steps for the same symbol in the Android app (Android 4.43)
+
+- Scheduled run. The website's LINK-01 (public/symlinks.js) as SymLinks.kt: a thin row "KO: Trade, Option chain, Analyze, Chart types, Orders and positions" on the chart (asset), Options, analyzer and Chart types screens. The screen itself is left out; crypto has no option chain or analyzer; an option contract links its stock.
+- Screen.Options takes a symbol now (Screen.Options()), so a link opens the chain on that symbol. The website's Strategy builder has no native screen yet, so it has no link.
+- SymLinksTest.
+
 ## 2026-12-29 · Claude · BROK-02: add a broker, and choose one
 
 - **On top of Brokers:** "Add a broker" with search, the brokers that can be linked now first, then the ones where an account can be opened now and linked later. It remembers where the member stopped, on that device.

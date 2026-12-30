@@ -93,7 +93,7 @@ sealed interface Screen {
     data object Scanner : Screen
     data object Brokers : Screen
     data object TradeTools : Screen
-    data object Options : Screen
+    data class Options(val symbol: String? = null) : Screen
     data class OptionContract(val symbol: String) : Screen
     data object Sp500 : Screen
     data object LevTrio : Screen
@@ -289,7 +289,7 @@ fun MainShell(app: AppState) {
                             Screen.Insiders -> InsidersScreen()
                             Screen.Security -> SecurityScreen()
                             Screen.TradeTools -> TradeToolsScreen()
-                            Screen.Options -> OptionsScreen()
+                            is Screen.Options -> OptionsScreen(s.symbol)
                             is Screen.OptionContract -> OptionContractScreen(s.symbol)
                             Screen.Sp500 -> Sp500Screen()
                             Screen.LevTrio -> LevTrioScreen()

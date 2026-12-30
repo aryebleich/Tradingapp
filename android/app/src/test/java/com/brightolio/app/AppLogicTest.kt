@@ -253,7 +253,7 @@ class NativeScreensTest {
 class TradingScreensTest {
     @Test fun nativeLinks() {
         assertEquals(Screen.TradeTools, Native.screenFor("/app#/tradetools"))
-        assertEquals(Screen.Options, Native.screenFor("/app#/options"))
+        assertEquals(Screen.Options(), Native.screenFor("/app#/options"))
         assertEquals(Screen.Sp500, Native.screenFor("/app#/sp500"))
         assertEquals(Screen.LevTrio, Native.screenFor("/app#/levtrio"))
         assertEquals(Screen.LevOrb, Native.screenFor("/app#/levorb?tab=journal"))
@@ -1195,5 +1195,15 @@ class ChartKindsTest {
         assertEquals("+1.50%", ChartKinds.pct(1.5)); assertEquals("-", ChartKinds.pct(null))
         val p = ChartKinds.periods(List(400) { Bar(1735689600000L + it * 86_400_000L, 0.0, 0.0, 0.0, 100.0 + it, 0.0) })
         assertEquals(6, p.size); assertEquals("1 week", p[0].first); assertEquals((499.0 / 492.0 - 1) * 100, p[0].second!!, 1e-9)
+    }
+}
+
+class SymLinksTest {
+    @Test fun nextStepsForTheSameSymbol() {
+        assertEquals("AAPL", SymLinks.clean("AAPL250117C00150000")); assertEquals("BTC/USD", SymLinks.clean(" btc/usd ")); assertEquals("", SymLinks.clean("not a symbol!"))
+        assertEquals(listOf("Trade", "Option chain", "Analyze", "Chart types", "Orders and positions"), SymLinks.steps("chart", "KO").map { it.second })
+        assertEquals(listOf("Chart", "Trade", "Chart types", "Orders and positions"), SymLinks.steps("options", "BTC/USD").map { it.second })
+        assertTrue(SymLinks.steps("chart", "").isEmpty())
+        assertEquals(Screen.Options(), Native.screenFor("/app#/options"))
     }
 }
