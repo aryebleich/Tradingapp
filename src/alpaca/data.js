@@ -53,11 +53,11 @@ const split = syms => ({ stocks: syms.filter(s => !isCrypto(s)), crypto: syms.fi
 export const TIMEFRAMES = ['1Min', '5Min', '15Min', '30Min', '1Hour', '4Hour', '1Day', '1Week', '1Month'];
 
 // OHLCV bars for any mix of stock and crypto symbols, keyed by symbol.
-export async function bars(symbols, { timeframe = '1Day', start, end, limit = 1000 } = {}) {
+export async function bars(symbols, { timeframe = '1Day', start, end, limit = 1000, adjustment = 'all' } = {}) {
   if (!TIMEFRAMES.includes(timeframe) && !/^([1-9]|[1-5]\d)Min$|^([1-9]|1\d|2[0-3])Hour$/.test(timeframe)) throw Object.assign(new Error('Unknown timeframe'), { status: 400 });
   const { stocks, crypto } = split(list(symbols)), out = {};
   const q = { timeframe, start, end, limit: Math.min(+limit || 1000, 10000) };
-  if (stocks.length) Object.assign(out, await getPaged('/v2/stocks/bars', { ...q, symbols: stocks, adjustment: 'all', feed: feed() }, 'bars', 5));
+  if (stocks.length) Object.assign(out, await getPaged('/v2/stocks/bars', { ...q, symbols: stocks, adjustment, feed: feed() }, 'bars', 5));
   if (crypto.length) Object.assign(out, await getPaged('/v1beta3/crypto/us/bars', { ...q, symbols: crypto }, 'bars', 5));
   return out;
 }
@@ -66,7 +66,7 @@ export async function bars(symbols, { timeframe = '1Day', start, end, limit = 10
 // end in the past, for ten minutes). Only the answer is kept, never who asked.
 const keptBars = new Map();
 export function barsKept(symbols, o = {}) {
-  const k = [list(symbols).sort().join(','), o.timeframe || '1Day', o.start || '', o.end || '', o.limit || ''].join('|'), t = Date.now(), ttl = o.end && Date.parse(o.end) < t - 864e5 ? 6e5 : 12e3, x = keptBars.get(k);
+  const k = [list(symbols).sort().join(','), o.timeframe || '1Day', o.start || '', o.end || '', o.limit || '', o.adjustment || ''].join('|'), t = Date.now(), ttl = o.end && Date.parse(o.end) < t - 864e5 ? 6e5 : 12e3, x = keptBars.get(k);
   if (x && t < x.until) return x.p;
   for (const [q, v] of keptBars) { if (keptBars.size < 150 && v.until > t) break; keptBars.delete(q); }
   const p = bars(symbols, o); keptBars.set(k, { p, until: t + ttl }); p.catch(() => keptBars.delete(k)); return p;

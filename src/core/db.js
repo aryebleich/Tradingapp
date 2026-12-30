@@ -622,6 +622,7 @@ CREATE INDEX IF NOT EXISTS bk_inv_user ON bk_inv(user_id, day);
 CREATE TABLE IF NOT EXISTS bk_invchecks (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, account_id INTEGER NOT NULL, day TEXT NOT NULL, data TEXT NOT NULL, created_at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS bk_1099 (user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, account_id INTEGER NOT NULL, year TEXT NOT NULL, data TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS bk_quotes (user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, symbol TEXT NOT NULL, price REAL NOT NULL, day TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS bk_labels (user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, symbol TEXT NOT NULL, data TEXT NOT NULL); -- BOOKS-04
 -- Groups of the user's Alpaca accounts with their own portfolio view (src/trading/consolidate.js).
 CREATE TABLE IF NOT EXISTS account_groups (
   id INTEGER PRIMARY KEY,

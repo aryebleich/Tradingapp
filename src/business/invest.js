@@ -16,6 +16,7 @@ import * as I from './invest-core.js';
 import { csvRows, csvIds, toCents, toDay, isDay } from './bankbooks-core.js';
 import { CURRENCIES, fxRate } from './routes.js';
 import { csv } from './ownerbooks.js';
+import { statsRoutes } from './invest-stats.js';
 
 const bad = (m, s = 400) => Object.assign(new Error(m), { status: s }), r2 = I.r2;
 const text = (v, n) => String(v ?? '').replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, n);
@@ -178,6 +179,7 @@ export const investRouter = ({ may, note }) => {
     const c = { cash, positions }, out = check(await state(O(req), 'owner', { until: b.day }), a, c); if (b.save === true) { await run('INSERT INTO bk_invchecks (user_id, account_id, day, data, created_at) VALUES (?,?,?,?,?)', O(req), a.id, b.day, JSON.stringify(c), now()); await note(req, 'invest_checked', { account: a.id, day: b.day, ok: out.ok }); } res.json(out); });
   r.delete('/checks/:cid', owner, async (req, res) => { await run('DELETE FROM bk_invchecks WHERE id = ? AND user_id = ?', +req.params.cid || 0, O(req)); res.json({ ok: true }); });
 
+  statsRoutes(r, { may, note, pick, value, events, brokers, today, O, rates }); // BOOKS-04
   // files
   r.get('/books.xlsx', async (req, res) => { const y = yearOf(req.query.year), f = await files(req.user, O(req), req.bk.role, y); await note(req, 'export', { year: y, file: 'investments' }); res.type('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet').attachment(`brightolio-investments-${y}.xlsx`).send(xlsx(Object.values(f))); });
   r.get('/:part.csv', async (req, res) => { const y = yearOf(req.query.year), f = await files(req.user, O(req), req.bk.role, y); if (!Object.hasOwn(f, req.params.part)) throw bad('No such file', 404); await note(req, 'export', { year: y, file: req.params.part }); res.type('text/csv').attachment(`brightolio-${req.params.part}-${y}.csv`).send(csv(f[req.params.part].rows)); });

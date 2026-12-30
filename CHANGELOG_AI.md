@@ -4,6 +4,15 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-30 · Claude · BOOKS-04: analysis, targets, goals and budgets in the books
+
+- Investments has Analysis: time-weighted and money-weighted (IRR) returns next to the S&P 500, a 60/40 mix and bonds, and what the same money in SPY would be worth; volatility, worst fall, Sharpe, beta; allocation by kind, account, broker, sector, region, strategy and currency; warnings above the owner's own limits; what moves together; a market or one-holding what-if; options Greeks; a look back on any mix.
+- Targets & goals, for the owner only: what to buy or sell to be back at the targets, with new money only when wanted, and what a goal asks for at the owner's own guess of growth.
+- Reports has "Your own report" by symbol, account, broker, person, strategy or month, with CSV.
+- Transactions & tax year has Budget: a budget a month per category, margin, average income and expenses, growth and how long the bank balance lasts.
+- D.bars takes an adjustment, so past values use prices as they were. Everything else asks as before.
+- Not checked with a real broker account; browser check with made-up prices. Table bk_labels is only added. Tests: test/invest-stats.test.js. Rollback: revert the commit.
+
 ## 2026-12-30 · Claude · BOOKS-03: brokerage accounting
 
 - New page Investments (#/bizinvest, My business), next to Transactions & tax year: accounts at any broker with cash, holdings, tax lots, whose they are, the household total and the bank balances.

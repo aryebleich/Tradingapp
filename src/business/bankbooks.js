@@ -12,6 +12,7 @@ import { encrypt, tryDecrypt } from '../core/crypto.js';
 import { siteGet, siteSet, isOwner } from '../admin/site.js';
 import { plaid, plaidEnabled } from '../wealth/roundup.js';
 import { xlsx } from '../core/xlsx.js';
+import { getSetting, setSetting } from '../core/settings.js';
 import * as E from './engine.js';
 import * as C from './bankbooks-core.js';
 import { list, get, put, accounts } from './routes.js';
@@ -224,6 +225,14 @@ export const bankBooksRouter = (() => {
       double: C.doubleExpenses(entries.filter(e => !year || e.date.startsWith(year))).slice(-20).map(([a, b]) => ({ a: { id: a.id, date: a.date, vendor: a.vendor }, b: { id: b.id, date: b.date, vendor: b.vendor }, amount: b.total })) });
   });
   r.use('/invest', investRouter({ may, note })); // BOOKS-03
+  // BOOKS-04: a budget a month for each expense category, and the figures an owner looks at
+  r.get('/budget', async (req, res) => {
+    const o = O(req), t = today(), month = t.slice(0, 7), back = `${+t.slice(0, 4) - 1}-${t.slice(5, 7)}`, d = await monthly(o, back, month), plan = await getSetting(o, 'booksBudget', {}), names = Object.fromEntries((await accounts(o)).filter(a => a.type === 'expense').map(a => [a.code, a.name])), year = d.months.filter(m => m.month.startsWith(t.slice(0, 4))), spent = (l, code) => E.r2(l.reduce((s, m) => s + (m.categories.find(c => c.code === code)?.amount || 0), 0)), now1 = d.months.filter(m => m.month === month), full = d.months.filter(m => m.month < month), used = full.filter((m, i) => full.slice(0, i + 1).some(x => x.income || x.expenses)), avg = f => (used.length ? E.r2(used.reduce((s, m) => s + f(m), 0) / used.length) : null), income = avg(m => m.income), costs = avg(m => m.expenses);
+    const bank = await one(`SELECT SUM(balance) AS b, COUNT(*) AS n FROM bk_accounts WHERE user_id = ? AND use = 'business' AND kind = 'bank' AND balance IS NOT NULL`, o), cash = +bank.n ? +bank.b / 100 : null, sum = (l, k) => E.r2(l.reduce((s, m) => s + m[k], 0)), last = used.slice(-3), before = used.slice(-6, -3), grow = last.length === 3 && before.length === 3 && sum(before, 'income') > 0 ? E.r2((sum(last, 'income') / sum(before, 'income') - 1) * 100) : null;
+    res.json({ month, months: +t.slice(5, 7), rows: Object.entries(names).map(([code, name]) => ({ code, name, budget: plan[code] ?? null, month: spent(now1, code), year: spent(year, code) })).filter(x => x.budget != null || x.year).sort((a, b) => (b.budget ?? 0) - (a.budget ?? 0)), names,
+      kpi: { income, costs, over: used.length, margin: sum(year, 'income') > 0 ? E.r2(sum(year, 'net') / sum(year, 'income') * 100) : null, growth: grow, cash, runway: cash != null && income != null && costs > income ? E.r2(cash / (costs - income)) : null, feeRate: year.reduce((s, m) => s + m.stripe.sales, 0) > 0 ? E.r2(year.reduce((s, m) => s + m.stripe.fees, 0) / year.reduce((s, m) => s + m.stripe.sales, 0) * 100) : null } });
+  });
+  r.put('/budget', sorter, async (req, res) => { const o = O(req), codes = new Set((await accounts(o)).filter(a => a.type === 'expense').map(a => a.code)), plan = await getSetting(o, 'booksBudget', {}), c = String(req.body?.code || ''), v = req.body?.amount === '' || req.body?.amount == null ? null : C.toCents(req.body.amount); if (!codes.has(c)) throw bad('Pick the category.'); if (req.body?.amount && !(v > 0 && v < 1e11)) throw bad('Give the amount a month.'); if (v == null) delete plan[c]; else plan[c] = v / 100; await setSetting(o, 'booksBudget', plan); await note(req, 'budget_changed', { code: c }); res.json({ ok: true }); });
   r.get('/me', (req, res) => res.json({ role: req.bk.role }));
 
   // ---- accounts and files from the bank

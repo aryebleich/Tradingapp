@@ -41,15 +41,6 @@
         "claimedBy": "Claude",
         "updated": "2026-12-29 21:47",
         "task": "Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, \"Choose what this shows\" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native."
-      },
-      {
-        "id": "BOOKS-02",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-30 01:16",
-        "task": "Owner request (2026-12-30). Brightolio's own bookkeeping, part 1 (core), on Business Books: bank link through Plaid (off until its key and switch are on) and CSV import, business or personal per transaction with payee rules, matching with entered expenses, duplicates, statement check, recurring expenses, tax-year summary, Excel and CSV, receipts, log, accountant access with roles. QuickBooks stays export only. Done when all of it works at 390 and 1280 px with tests."
       }
     ],
     "paused": [],
@@ -143,24 +134,6 @@
         "claimedBy": null,
         "updated": "2026-12-29 02:53",
         "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Licensed data features, built switched off: M-06 to M-10, S-05, S-07, S-08, S-17. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
-      },
-      {
-        "id": "BOOKS-03",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": "2026-12-30 01:16",
-        "task": "Owner request (2026-12-30), part 2 (brokerage accounting), after BOOKS-02: broker accounts with cash and securities, deposits, withdrawals, transfers, fees and statements; trades with commissions, options, shorts, margin interest and currencies; corporate actions; tax lots (FIFO, LIFO, chosen shares), wash sales, 1099 checks, estimated tax; gain, dividend, fee, holdings, balance sheet, cash flow and household reports. Compare with src/wealth/tax.js, books.js and exports.js first. Done when each item works with tests or waits for a named provider."
-      },
-      {
-        "id": "BOOKS-04",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": "2026-12-30 01:16",
-        "task": "Owner request (2026-12-30), part 3 (analytics), after BOOKS-03: allocation, benchmarks, time- and money-weighted returns, volatility, beta, Sharpe, drawdown, correlation, exposure, concentration alerts, rebalancing, goals, what-if, dashboards, budgets and KPIs over all books accounts. Reuse the pages that exist; paid data stays behind an Admin switch, off. Done when each item works with tests or waits for a named provider."
       },
       {
         "id": "WS-02",
@@ -420,6 +393,33 @@
       }
     ],
     "done": [
+      {
+        "id": "BOOKS-02",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-30 01:45",
+        "task": "Owner request (2026-12-30). Brightolio's own bookkeeping, part 1 (core), on Business Books: bank link through Plaid (off until its key and switch are on) and CSV import, business or personal per transaction with payee rules, matching with entered expenses, duplicates, statement check, recurring expenses, tax-year summary, Excel and CSV, receipts, log, accountant access with roles. QuickBooks stays export only. Done when all of it works at 390 and 1280 px with tests."
+      },
+      {
+        "id": "BOOKS-03",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-30 01:45",
+        "task": "Owner request (2026-12-30), part 2 (brokerage accounting), after BOOKS-02: broker accounts with cash and securities, deposits, withdrawals, transfers, fees and statements; trades with commissions, options, shorts, margin interest and currencies; corporate actions; tax lots (FIFO, LIFO, chosen shares), wash sales, 1099 checks, estimated tax; gain, dividend, fee, holdings, balance sheet, cash flow and household reports. Compare with src/wealth/tax.js, books.js and exports.js first. Done when each item works with tests or waits for a named provider."
+      },
+      {
+        "id": "BOOKS-04",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-30 01:45",
+        "task": "Owner request (2026-12-30), part 3 (analytics), after BOOKS-03: allocation, benchmarks, time- and money-weighted returns, volatility, beta, Sharpe, drawdown, correlation, exposure, concentration alerts, rebalancing, goals, what-if, dashboards, budgets and KPIs over all books accounts. Reuse the pages that exist; paid data stays behind an Admin switch, off. Done when each item works with tests or waits for a named provider."
+      },
       {
         "id": "PRO-11",
         "state": "done",
@@ -3057,6 +3057,18 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-30 01:45 UTC",
+      "assistant": "Claude",
+      "task": "BOOKS-02, BOOKS-03, BOOKS-04",
+      "state": "done",
+      "last_sha": "see git log (the BOOKS commits on main).",
+      "changed": "Brightolio's own bookkeeping, under My business. Transactions & tax year (#/bizbank): bank rows, business or personal, rules, matching, duplicates, recurring bills, statement check, tax year, budget, accountant and bookkeeper access. Investments (#/bizinvest): accounts at any broker, tax lots, wash sales, corporate actions, 1099 check, estimated tax, reports, analysis, targets and goals. QuickBooks stays export only.",
+      "checks": "npm test, clean-check, every new page at 320, 390 and 1280 px and dark. Not tried: a real bank through Plaid, a real broker's file and a real linked account.",
+      "choices_made": "a new brokerage account is personal until the owner says otherwise; splits, mergers, spin-offs and assignments in a file are listed for a person; limits warn on the page only.",
+      "blockers": "the bank link needs the owner's Plaid keys and its switch. Reading PDF statements, international prices and more news need a paid provider (OWN-06).",
+      "next_action": "WS-02: start with the member's open orders and average entry price as lines on the Workspace charts (public/ws-charts.js), showing only, nothing sent from a chart."
+    },
+    {
       "at": "2026-12-30 00:41 UTC",
       "assistant": "Codex",
       "task": "MOBILE-28",
@@ -3155,17 +3167,6 @@
       "checks": "npm test, clean-check, and a browser run of the lists at 390 and 1280 px.",
       "blockers": "none.",
       "next_action": "Android session: check a close on the paper account in 4.41 against the live address."
-    },
-    {
-      "at": "2026-12-29 18:33 UTC",
-      "assistant": "Claude",
-      "task": "EXEC-03, POS-07",
-      "state": "done",
-      "last_sha": "see git log (the EXEC-03 commit on main).",
-      "changed": "new public/orderprefs.js (GET/PUT /api/prefs/orders); the notices, saved orders and order settings in public/orderkit.js; the quick ticket (quickOrder, any button with data-qo) in public/app.js; the Positions settings in public/pages/posgroup.js.",
-      "checks": "npm test, clean-check, npm audit, the browser and phone suites, and the pages at 320, 390 and 1280 px.",
-      "blockers": "none. Android session: /api/posstrategy prefs gained sort, pnl and start.",
-      "next_action": "PAY-05: Stripe's embedded checkout inside Plans & billing."
     }
   ]
 }
