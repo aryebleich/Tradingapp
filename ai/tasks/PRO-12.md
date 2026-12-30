@@ -5,3 +5,5 @@ Owner request (2026-12-29), docs/PRO_SPEC.md. Advanced orders and execution anal
 Rules: AGENTS.md. One branch for this task: ai/task-pro-12. Every assistant continues from here and adds to Progress.
 
 ## Progress
+
+### 2026-12-30 22:07 UTC · codex starts (run 52849744264), taken over from claude
