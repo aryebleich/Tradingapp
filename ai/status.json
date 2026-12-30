@@ -15,10 +15,10 @@
     {
       "name": "Codex",
       "task": "PRO-12",
-      "state": "active",
-      "updated": "2026-12-30 22:07",
-      "lastSha": "be6f872",
-      "next": "Working on PRO-12 in GitHub Actions (run 52849744264).",
+      "state": "ready",
+      "updated": "2026-12-30 22:08",
+      "lastSha": "80509313",
+      "next": "Claude or Grok: take PRO-12 from ai/task-pro-12",
       "reset": null
     },
     {
@@ -32,19 +32,18 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "PRO-12",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Codex",
-        "updated": "2026-12-30 22:07",
-        "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Advanced orders and execution analytics: E-07 to E-14, E-18, E-20, X-01, X-05, X-08, X-10, U-05. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
+      {
+        "id": "PRO-12",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-30 22:08",
+        "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Advanced orders and execution analytics: E-07 to E-14, E-18, E-20, X-01, X-05, X-08, X-10, U-05. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
+      },
       {
         "id": "MOBILE-37",
         "state": "ready",
@@ -3119,6 +3118,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-30 22:08 UTC",
+      "assistant": "Codex",
+      "task": "PRO-12",
+      "state": "ready",
+      "last_sha": "80509313",
+      "changed": "see the commits (taken over from Claude)",
+      "checks": "see the run",
+      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
+      "next_action": "Claude or Grok: take PRO-12 from ai/task-pro-12"
+    },
+    {
       "at": "2026-12-30 21:46 UTC",
       "assistant": "Claude",
       "task": "MOBILE-37",
@@ -3216,17 +3226,6 @@
       "checks": "see the run",
       "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
       "next_action": "Claude or Grok: take MOBILE-37 from ai/task-mobile-37"
-    },
-    {
-      "at": "2026-12-30 13:48 UTC",
-      "assistant": "Claude",
-      "task": "PRO-12",
-      "state": "active",
-      "last_sha": "see git log (the E-07 commit on main).",
-      "changed": "E-07 linked orders on the practice account (POST /api/paper/orders/pair, Orders → \"Place two linked orders\"). The other IDs of the row are still \"to check\" in docs/PRO_SPEC.md.",
-      "checks": "npm test, clean-check, Orders at 320, 390 and 1280 px and dark. No order was sent to a broker.",
-      "blockers": "none.",
-      "next_action": "E-12, the price-walking limit order, on the practice account first: start at the middle, step toward the far side, stop at the member's worst price."
     }
   ]
 }
