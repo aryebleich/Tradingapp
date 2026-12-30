@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## Claude: OWN-23: the server side of Google Play payments, switch off
+
+- GET /api/billing/play/config and POST /api/billing/play/verify for the Android app. Each purchase is checked with Google and acknowledged; a job reads renewals, cancellations and refunds.
+- Nobody pays twice: a Google Play payer can't start a plan on the website, and a website payer isn't offered one in the app. Manage billing on the website links a Google Play payer to Google Play.
+- Off until the owner turns on "Google Play payments in the Android app"; it also needs the products in Play Console and a service account key.
+
 ## Claude: BROK-03: the SnapTrade setup notes are on for members
 
 - The owner approved it. Members who can link SnapTrade brokers see the steps and the links; the Admin switch "Broker setup notes (SnapTrade)" turns them off. SnapTrade's own switch is unchanged.

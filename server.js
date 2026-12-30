@@ -1675,6 +1675,7 @@ api.get('/portfolio/fundamentals', U, wrap(async (req, res) => {
 api.post('/billing/checkout', U, wrap(async (req, res) => res.json(await startCheckout(req.user, { plan: req.body.plan, interval: req.body.interval, ip: req.ip, onPage: req.body.onPage === true })))); // src/billing/checkout.js
 api.use('/billing/texts', PT.payTextsRouter); // PAY-04
 api.use('/billing/manage', manageRouter()); // PAY-06
+api.use('/billing/play', (await import('./src/billing/play.js')).playRouter); // OWN-23
 // PAY-01: back from Stripe. Asks Stripe about this member's own checkout, so the plan is on even when the webhook is late.
 api.post('/billing/confirm', U, wrap(async (req, res) => res.json(await (await import('./src/billing/confirm.js')).confirmCheckout(req.user.id))));
 // Self-service: change card, switch or cancel plan, download invoices (Stripe Billing Portal).
