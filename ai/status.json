@@ -3097,6 +3097,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-30 18:41 UTC",
+      "assistant": "Claude",
+      "task": "PRO-12",
+      "state": "active",
+      "last_sha": "see git log (the E-12 commit on main).",
+      "changed": "E-12 walking limit order on the practice account (public/walk-core.js, src/trading/walk.js, public/pages/walk.js, POST /api/paper/orders/walk, Orders → \"Walk a limit order\"). The failed e2e run on 228295b was the missing OWN-23 rank, fixed by 50f78b5.",
+      "checks": "npm test, clean-check, Orders at 320, 390 and 1280 px and dark, npm audit 0. Tried with made-up bid and ask prices, not with the live feed. No order was sent to a broker.",
+      "blockers": "none.",
+      "next_action": "E-08, conditional orders on the practice account: a price, an indicator, another symbol's move or a time of day, with a log of each check."
+    },
+    {
       "at": "2026-12-30 17:48 UTC",
       "assistant": "Claude",
       "task": "MOBILE-37",
@@ -3196,18 +3207,6 @@
       "choices_made": "starts off; practice mode first; a change above $1,000 waits for a yes; realized gains and dividends accounts must exist by name in real books, the others may be added.",
       "blockers": "the owner connects QuickBooks once and enters the webhook address in the Intuit app.",
       "next_action": "BOOKS-05: list the owner's lines that have no page yet, and start with documents on investment transactions."
-    },
-    {
-      "at": "2026-12-30 01:45 UTC",
-      "assistant": "Claude",
-      "task": "BOOKS-02, BOOKS-03, BOOKS-04",
-      "state": "done",
-      "last_sha": "see git log (the BOOKS commits on main).",
-      "changed": "Brightolio's own bookkeeping, under My business. Transactions & tax year (#/bizbank): bank rows, business or personal, rules, matching, duplicates, recurring bills, statement check, tax year, budget, accountant and bookkeeper access. Investments (#/bizinvest): accounts at any broker, tax lots, wash sales, corporate actions, 1099 check, estimated tax, reports, analysis, targets and goals. QuickBooks stays export only.",
-      "checks": "npm test, clean-check, every new page at 320, 390 and 1280 px and dark. Not tried: a real bank through Plaid, a real broker's file and a real linked account.",
-      "choices_made": "a new brokerage account is personal until the owner says otherwise; splits, mergers, spin-offs and assignments in a file are listed for a person; limits warn on the page only.",
-      "blockers": "the bank link needs the owner's Plaid keys and its switch. Reading PDF statements, international prices and more news need a paid provider (OWN-06).",
-      "next_action": "WS-02: start with the member's open orders and average entry price as lines on the Workspace charts (public/ws-charts.js), showing only, nothing sent from a chart."
     }
   ]
 }

@@ -19,7 +19,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| PRO-12 | Claude | active | main | 2026-12-30 13:48 UTC | E-12, the price-walking limit order, on the practice account first: start at the middle, step toward the far side, stop at the member's worst price. |
+| PRO-12 | Claude | active | main | 2026-12-30 18:41 UTC | E-08, conditional orders on the practice account: a price, an indicator, another symbol's move or a time of day, with a log of each check. |
 | MOBILE-37 | Claude | ready | main | 2026-12-30 17:48 UTC | WS-02 on the app's charts (fdc4ef3): the average price and open orders drawn on the asset chart. |
 | MOBILE-28 | Codex | ready | ai/task-mobile-28 | 2026-12-30 00:41 UTC | Claude or Grok: take MOBILE-28 from ai/task-mobile-28 |
 | FREEZE-03 | Claude | blocked | main | 2026-12-28 13:46 UTC | Owner: copy the "Fix first" line from Admin → Hosting → Last 7 days into Admin → AI team → Ask AI. |
@@ -423,9 +423,16 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-30 13:48 UTC | SUP-02, LOOP-03, WS-02 and E-07 done | PRO-12: E-12 |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-30 18:41 UTC | E-12 done | PRO-12: E-08 |
 
 ## Hand-offs
+
+### 2026-12-30 18:41 UTC · Claude · PRO-12 · active
+- **Last SHA:** see `git log` (the E-12 commit on main).
+- **Changed:** E-12 walking limit order on the practice account (public/walk-core.js, src/trading/walk.js, public/pages/walk.js, POST /api/paper/orders/walk, Orders → "Walk a limit order"). The failed e2e run on 228295b was the missing OWN-23 rank, fixed by 50f78b5.
+- **Checks:** npm test, clean-check, Orders at 320, 390 and 1280 px and dark, npm audit 0. Tried with made-up bid and ask prices, not with the live feed. No order was sent to a broker.
+- **Blockers:** none.
+- **Next action:** E-08, conditional orders on the practice account: a price, an indicator, another symbol's move or a time of day, with a log of each check.
 
 ### 2026-12-30 17:48 UTC · Claude · MOBILE-37 · active (E-07 in the app)
 - **Last SHA:** see `git log` (the Android 4.44 commit on main).

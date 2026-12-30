@@ -123,7 +123,7 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 | E-09 | Multi-leg options orders | to check | |
 | E-10 | One-click trading | to check | |
 | E-11 | Price ladder | to check | |
-| E-12 | Price-walking limit orders | to check | |
+| E-12 | Price-walking limit orders | partial | Practice account done: src/trading/walk.js, public/pages/walk.js. Brokerage accounts wait for their own limits and an Admin switch |
 | E-13 | Pre-market trading | to check | |
 | E-14 | After-hours trading | to check | |
 | E-15 | Order modification and cancellation | done | Practice and Alpaca accounts; other brokerages: in their own app |

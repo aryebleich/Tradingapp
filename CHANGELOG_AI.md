@@ -4,6 +4,11 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## Claude: E-12: a limit order that walks, on the practice account
+
+- Orders → "Walk a limit order": it starts in the middle of the bid and the ask and moves toward the other side every few seconds until it fills or reaches the worst price the member set. The step, the wait and the worst price are filled in from the current spread and can be changed; the review shows the most it can cost compared with the start.
+- Each move is in the order's Steps. Changing the order by hand stops the walk. It needs a fresh bid and ask and works in regular hours.
+
 ## Claude: E-07: two linked orders on the practice account
 
 - Orders → "Place two linked orders": two orders for one symbol where the first to fill cancels the other. Three ready plans: take a profit or stop a loss, buy the breakout or sell the breakdown, buy the dip or the breakout. The prices start near the current price, both orders are read back, and nothing is placed before the last button.

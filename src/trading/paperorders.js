@@ -45,7 +45,8 @@ async function bracketOf(userId, b, { symbol, side, qty, type, limit }) {
   return { tp, sl, slLimit };
 }
 export async function place(userId, b) {
-  const made = await insert(userId, b), px = await lastPrice(made.symbol, userId).catch(() => null);
+  // A pair and a walk have their own checks (placePair, walk.js): never taken from a plain order.
+  const made = await insert(userId, { ...b, pair: null, walk: null }), px = await lastPrice(made.symbol, userId).catch(() => null);
   // A marketable order fills right away.
   if (px) await check(made, px);
   const o = await one('SELECT * FROM paper_orders WHERE id = ?', made.id);
@@ -65,7 +66,7 @@ export async function placePair(userId, { symbol, time_in_force, a, b, source = 
   return (await all('SELECT * FROM paper_orders WHERE user_id = ? AND oco = ? ORDER BY id', userId, first.id)).map(parse);
 }
 const mates = o => (o.oco ? all("SELECT id, user_id FROM paper_orders WHERE oco = ? AND id != ? AND status = 'open'", o.oco, o.id) : []);
-async function insert(userId, b) {
+export async function insert(userId, b) {
   const symbol = String(b.symbol || '').trim().toUpperCase(), side = b.side === 'sell' ? 'sell' : 'buy', type = b.type;
   if (!validSymbol(symbol)) throw bad('Check the symbol');
   if (!(b.bracket ? ['market', 'limit'] : TYPES).includes(type)) throw bad(b.bracket ? 'A bracket order starts with a market or limit order' : 'Pick limit, stop, stop limit or trailing stop');
@@ -90,13 +91,14 @@ async function insert(userId, b) {
     if (qty > free + 1e-9) throw bad(p?.qty ? `You can sell up to ${+free.toFixed(6)} ${symbol} (you hold ${p.qty}${free < p.qty ? '; the rest is promised to open sell orders' : ''})` : `You hold no ${symbol} in the paper account`, 409);
   } else {
     const a = await one('SELECT cash FROM paper_accounts WHERE user_id = ?', userId);
-    const px = limit || stop || await lastPrice(symbol, userId);
+    const px = b.walk?.worst || limit || stop || await lastPrice(symbol, userId);
     if (qty * px > (a?.cash || 0) + 1e-6) throw bad(shortBy(qty * px, a?.cash || 0), 409);
   }
   // The entry and its exits are saved together, so an entry can never fill without them.
   const id = await tx(async t => {
     const add = async o => Number((await t.run('INSERT INTO paper_orders (user_id, symbol, side, qty, type, limit_price, stop_price, tif, day, why, created_at, status, parent_id, role, trail_price, trail_pct, water, source) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', userId, symbol, o.side, qty, o.type, o.limit || null, o.stop || null, tif, orderDay(), o.why ? String(o.why).slice(0, 400) : null, now(), o.status || 'open', o.parent || null, o.role || null, o.trail?.amount || null, o.trail?.pct || null, o.trail?.water || null, b.source ? String(b.source).slice(0, 40) : null)).lastInsertRowid);
     const entry = await add({ side, type, limit, stop, trail, why: b.why, role: exits ? 'entry' : null });
+    if (b.walk) await t.run('UPDATE paper_orders SET walk = ?, walk_at = ? WHERE id = ?', JSON.stringify(b.walk), now(), entry);
     if (b.pair) {
       const x = await t.run("UPDATE paper_orders SET oco = ? WHERE id = ? AND user_id = ? AND symbol = ? AND status = 'open'", b.pair, b.pair, userId, symbol);
       if (!x.changes) throw bad('The first order ended just now, so the pair was not placed', 409);
@@ -148,6 +150,7 @@ export async function modify(userId, id, b = {}) {
   }
   if (given('time_in_force')) { n.tif = b.time_in_force === 'gtc' ? 'gtc' : 'day'; if (n.tif !== o.tif) said.push(n.tif === 'gtc' ? 'stays until cancelled' : 'ends today'); }
   if (!said.length) return parse(o);
+  const stops = o.walk && (n.limit !== o.limit_price || n.qty !== o.qty || n.tif !== o.tif); if (stops) said.push('no longer walks'); // E-12: the member took over
   const held = (await one("SELECT qty FROM positions WHERE user_id = ? AND account = 'paper' AND symbol = ?", userId, o.symbol))?.qty || 0;
   // Locked stops (RISK-01): a protective stop never moves away from the price.
   if (n.stop !== o.stop_price || n.tp !== o.trail_price || n.tpct !== o.trail_pct) {
@@ -164,7 +167,7 @@ export async function modify(userId, id, b = {}) {
   if (d && kids.some(k => k.stop_price && !(k.stop_price + d > 0))) throw bad('That price would push the stop below zero');
   const stamp = n.tif === 'day' ? orderDay() : o.day;
   await tx(async t => {
-    const x = await t.run('UPDATE paper_orders SET qty = ?, limit_price = ?, stop_price = ?, trail_price = ?, trail_pct = ?, tif = ?, day = ?, triggered = CASE WHEN stop_price IS NOT ? THEN 0 ELSE triggered END WHERE id = ? AND status = ?', n.qty, n.limit, n.stop, n.tp, n.tpct, n.tif, stamp, n.stop, o.id, o.status);
+    const x = await t.run('UPDATE paper_orders SET qty = ?, limit_price = ?, stop_price = ?, trail_price = ?, trail_pct = ?, tif = ?, day = ?, triggered = CASE WHEN stop_price IS NOT ? THEN 0 ELSE triggered END, walk = CASE WHEN ? THEN NULL ELSE walk END WHERE id = ? AND status = ?', n.qty, n.limit, n.stop, n.tp, n.tpct, n.tif, stamp, n.stop, stops ? 1 : 0, o.id, o.status);
     if (!x.changes) throw bad('That order filled or ended just now, so it was not changed', 409);
     if (o.role === 'entry') for (const k of kids) { const m = moved(k); await t.run("UPDATE paper_orders SET qty = ?, limit_price = ?, stop_price = ?, tif = ? WHERE id = ? AND status = 'held'", n.qty, m.limit, m.stop, n.tif, k.id); }
   });
@@ -198,7 +201,8 @@ export async function cancelAll(userId, symbol = null) {
   await end(rows.filter(o => o.status === 'held'), 'cancelled', null, ['held', 'open']);
   return n;
 }
-async function check(o, px, { later = false } = {}) {
+// at: the bid or ask a walking order fills at (E-12); the others fill at the last price.
+export async function check(o, px, { later = false, at = null } = {}) {
   if (o.type === 'trailing_stop') { // the trigger follows the best price seen, and never goes back
     const water = nextWater(o.side, o.water, px), stop = trailStop({ side: o.side, water, pct: o.trail_pct, amount: o.trail_price }, o.symbol);
     if (stop && water !== o.water) { await run("UPDATE paper_orders SET water = ?, stop_price = ? WHERE id = ? AND status = 'open' AND water IS ? AND trail_pct IS ? AND trail_price IS ?", water, stop, o.id, o.water, o.trail_pct, o.trail_price); o = { ...o, water, stop_price: stop }; }
@@ -220,7 +224,7 @@ async function check(o, px, { later = false } = {}) {
       qty = Math.min(qty, held);
     }
     // byHand: the order was allowed when it was placed, so a paused day doesn't refuse it now.
-    const f = await placeOrder(o.user_id, 'paper', { symbol: o.symbol, side: o.side, qty, why: o.why, byHand: true }, 'paper-' + o.type);
+    const f = await placeOrder(o.user_id, 'paper', { symbol: o.symbol, side: o.side, qty, why: o.why, byHand: true, ...(at ? { fillAt: at } : {}) }, at ? 'paper-walk' : 'paper-' + o.type);
     await run("UPDATE paper_orders SET status = 'filled', qty = ?, fill_price = ?, filled_at = ? WHERE id = ?", f.qty || qty, f.price, now(), o.id);
     await logEvent(o.user_id, o.id, 'filled', { qty: f.qty || qty, price: f.price, note: `${f.qty || qty} at ${usd(f.price)}` });
     if (later) await tell(o, 'Practice order filled', `${lineOf(o, f.qty || qty)} filled at ${usd(f.price)}. Practice money.`);
@@ -252,14 +256,16 @@ export async function runPaperOrders(t = now()) {
     AND NOT EXISTS (SELECT 1 FROM positions p WHERE p.user_id = paper_orders.user_id AND p.account = 'paper' AND p.symbol = paper_orders.symbol AND p.qty > 0)`), 'cancelled', 'The shares were already sold', ['open']);
   const open = await all("SELECT * FROM paper_orders WHERE status = 'open' ORDER BY id LIMIT 500");
   const prices = new Map();
+  if (open.some(o => o.walk)) await (await import('./walk.js')).runWalks();
   for (const o of open) {
+    if (o.walk) continue;
     if (!prices.has(o.symbol)) prices.set(o.symbol, await lastPrice(o.symbol, o.user_id).catch(() => null));
     const px = prices.get(o.symbol); if (!px) continue;
     if (await check(o, px, { later: true }) === 'filled') done++;
   }
   return done;
 }
-export const parse = o => o && ({ id: o.id, symbol: o.symbol, side: o.side, qty: o.qty, type: o.type, limitPrice: o.limit_price, stopPrice: o.stop_price, tif: o.tif, status: o.status === 'filling' ? 'open' : o.status, triggered: !!o.triggered, fillPrice: o.fill_price, note: o.note, at: o.created_at, filledAt: o.filled_at, ...(o.type === 'trailing_stop' ? { trailPct: o.trail_pct, trailPrice: o.trail_price, best: o.water } : {}), ...(o.role ? { role: o.role, parentId: o.parent_id } : {}), ...(o.oco ? { pair: o.oco } : {}) });
+export const parse = o => o && ({ id: o.id, symbol: o.symbol, side: o.side, qty: o.qty, type: o.type, limitPrice: o.limit_price, stopPrice: o.stop_price, tif: o.tif, status: o.status === 'filling' ? 'open' : o.status, triggered: !!o.triggered, fillPrice: o.fill_price, note: o.note, at: o.created_at, filledAt: o.filled_at, ...(o.type === 'trailing_stop' ? { trailPct: o.trail_pct, trailPrice: o.trail_price, best: o.water } : {}), ...(o.role ? { role: o.role, parentId: o.parent_id } : {}), ...(o.oco ? { pair: o.oco } : {}), ...(o.walk ? { walk: JSON.parse(o.walk) } : {}) });
 export async function openOrders(userId, { held = false } = {}) { return (await all(`SELECT * FROM paper_orders WHERE user_id = ? AND status IN ('open', 'filling'${held ? ", 'held'" : ''}) ORDER BY id DESC`, userId)).map(parse); }
 
 // One order with every step it went through.
@@ -282,6 +288,7 @@ export const paperOrdersRouter = (() => {
     const orders = await placePair(req.user.id, { ...b, source: 'web' });
     await audit(req.user.id, 'paper_order_pair', { ids: orders.map(o => o.id), symbol: sym }, req.ip); res.json({ orders });
   });
+  r.post('/walk', async (req, res) => { const o = await (await import('./walk.js')).placeWalk(req.user.id, req.body || {}); await audit(req.user.id, 'paper_order_walk', { id: o.id, symbol: o.symbol, status: o.status }, req.ip); res.json(o); });
   r.get('/:id', async (req, res) => res.json(await detail(req.user.id, req.params.id)));
   r.patch('/:id', async (req, res) => {
     if (+req.body?.limit_price > 0) { const c = await detail(req.user.id, req.params.id); await (await import('./protect.js')).protectOrder(req.user.id, 'paper', { symbol: c.symbol, side: c.side, type: c.type, limit: req.body.limit_price, confirmed: req.body.confirmPrice === true }, 'web', { last: await lastPrice(c.symbol, req.user.id).catch(() => null) }); } // X-07

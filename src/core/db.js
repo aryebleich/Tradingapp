@@ -1294,6 +1294,9 @@ const MIGRATIONS = [
   // E-07: two orders where the first to fill cancels the other carry the same number here (the first one's id).
   'ALTER TABLE paper_orders ADD COLUMN oco INTEGER',
   'CREATE INDEX IF NOT EXISTS paper_orders_oco ON paper_orders (oco)',
+  // E-12: a limit order that walks: {step, secs, worst} and when it moved last (src/trading/walk.js).
+  'ALTER TABLE paper_orders ADD COLUMN walk TEXT',
+  'ALTER TABLE paper_orders ADD COLUMN walk_at INTEGER',
   'ALTER TABLE strategies ADD COLUMN freq TEXT',
   'ALTER TABLE strategies ADD COLUMN last_run_at INTEGER',
   'ALTER TABLE strategies ADD COLUMN public INTEGER NOT NULL DEFAULT 0',
