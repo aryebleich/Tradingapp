@@ -4,6 +4,11 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## Claude: SUP-02 and LOOP-03: where a contact message came from, and rest days for the AI loop
+
+- Admin → Support inbox shows the kind of device (phone, tablet or computer, and the browser) and the page for each new contact message. The contact form says so.
+- The hourly AI loop on GitHub starts nothing on the owner's rest days, or so late that it would still be working when one begins. It goes on by itself afterwards.
+
 ## Claude: BOOKS-05: the owner's full bookkeeping list, the missing parts
 
 - Investments → Checks & files (#/bizinvest?part=records): documents (encrypted, on a transaction or an account), a bookkeeper's entries that wait for the owner's yes, closed years, the owner's own fields, and what Overview shows.

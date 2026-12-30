@@ -57,8 +57,10 @@ test('ADMIN_EMAIL: several addresses, any case, also for accounts made before it
 
 test('Support inbox: a message marked Done stays readable and can be opened again', async () => {
   const boss = client(), guest = client(); await boss('/auth/login', { email: 'boss@example.com', password: 'Str0ngPassword' }); await guest('/auth/login', { email: 'guest@example.com', password: 'Str0ngPassword' });
-  assert.equal((await client()('/public/contact', { name: 'Ann', email: 'ann@example.com', subject: 'Help', body: 'The whole text' })).status, 200);
+  assert.equal((await client()('/public/contact', { name: 'Ann', email: 'ann@example.com', subject: 'Help', body: 'The whole text', page: '/about?token=x' })).status, 200);
   const find = async () => (await boss('/admin/messages')).body.find(m => m.email === 'ann@example.com'), id = (await find()).id;
+  assert.equal((await find()).page, null, 'an address with anything after it is not kept');
+  await client()('/public/contact', { email: 'bob@example.com', body: 'Hi', page: '/features' }); const bob = (await boss('/admin/messages')).body.find(x => x.email === 'bob@example.com'); assert.equal(bob.page, '/features'); assert.match(bob.device, /^(Computer|Phone|Tablet), /);
   assert.equal((await boss('/admin/messages/' + id, {})).status, 200); let m = await find(); assert.equal(m.status, 'closed'); assert.equal(m.body, 'The whole text');
   assert.equal((await guest('/admin/messages/' + id, { open: true })).status, 403); assert.equal((await find()).status, 'closed');
   await boss('/admin/messages/' + id, { open: true }); assert.equal((await find()).status, 'open');

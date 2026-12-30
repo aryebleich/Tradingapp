@@ -1589,6 +1589,8 @@ const MIGRATIONS = [
   'ALTER TABLE scripts ADD COLUMN share_code TEXT',
   'ALTER TABLE bk_inv ADD COLUMN waits INTEGER NOT NULL DEFAULT 0', // BOOKS-05: added by a bookkeeper, waits for the owner's yes
   'ALTER TABLE bk_inv ADD COLUMN by_email TEXT',
+  'ALTER TABLE messages ADD COLUMN device TEXT', // SUP-02: the kind of device and the page a contact message came from
+  'ALTER TABLE messages ADD COLUMN page TEXT',
   'ALTER TABLE scripts ADD COLUMN shared TEXT', // C-10: the copy a link shows; later changes don't reach it
   'CREATE UNIQUE INDEX IF NOT EXISTS scripts_share ON scripts (share_code)',
   'ALTER TABLE scanners ADD COLUMN share_code TEXT',

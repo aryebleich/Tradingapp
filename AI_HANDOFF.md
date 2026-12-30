@@ -19,7 +19,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| MOBILE-37 | Claude | active | main | 2026-12-29 21:47 UTC | read LINK-01 (Charts, Options, Trade and Positions lead to each other) and PAY-05/06 (billing inside Brightolio) on main and bring what the app lacks; then the remaining chart types (compare, ratio, volume profile). |
+| MOBILE-37 | Codex | ready | ai/task-mobile-37 | 2026-12-30 07:56 UTC | Claude or Grok: take MOBILE-37 from ai/task-mobile-37 |
 | MOBILE-28 | Codex | ready | ai/task-mobile-28 | 2026-12-30 00:41 UTC | Claude or Grok: take MOBILE-28 from ai/task-mobile-28 |
 | FREEZE-03 | Claude | blocked | main | 2026-12-28 13:46 UTC | Owner: copy the "Fix first" line from Admin → Hosting → Last 7 days into Admin → AI team → Ask AI. |
 | TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 UTC | Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green |
@@ -96,6 +96,8 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| SUP-02 | done | P2 | Claude | — | 2026-12-30 13:39 | Owner yes (2026-12-30): each contact message keeps the kind of device and the page it came from (path only), shown in Admin → Support inbox, and the form says so. Done when a new message shows both. |
+| LOOP-03 | done | P2 | Claude | — | 2026-12-30 13:39 | Owner yes (2026-12-30): the hourly AI loop starts nothing on the owner's rest days, or so late that it would run into one. Done when scripts/ai-loop.mjs resting is asked before each pick and review. |
 | BOOKS-05 | done | P1 | Claude | — | 2026-12-30 02:06 | Owner request (2026-12-30): their full brokerage bookkeeping list, compared line by line with what is live, and the gaps built: documents on transactions, approval, settlement and confirmation checks, account comparison, missing cost, holding-period view, corporate action help, sharing and record keeping. Done when every line is live, or named with what it waits for. |
 | BOOKS-02 | done | P1 | Claude | — | 2026-12-30 01:45 | Owner request (2026-12-30). Brightolio's own bookkeeping, part 1 (core), on Business Books: bank link through Plaid (off until its key and switch are on) and CSV import, business or personal per transaction with payee rules, matching with entered expenses, duplicates, statement check, recurring expenses, tax-year summary, Excel and CSV, receipts, log, accountant access with roles. QuickBooks stays export only. Done when all of it works at 390 and 1280 px with tests. |
 | BOOKS-03 | done | P1 | Claude | — | 2026-12-30 01:45 | Owner request (2026-12-30), part 2 (brokerage accounting), after BOOKS-02: broker accounts with cash and securities, deposits, withdrawals, transfers, fees and statements; trades with commissions, options, shorts, margin interest and currencies; corporate actions; tax lots (FIFO, LIFO, chosen shares), wash sales, 1099 checks, estimated tax; gain, dividend, fee, holdings, balance sheet, cash flow and household reports. Compare with src/wealth/tax.js, books.js and exports.js first. Done when each item works with tests or waits for a named provider. |
@@ -422,6 +424,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-30 02:06 UTC | QBO-02 and BOOKS-05 done | WS-02 |
 
 ## Hand-offs
+
+### 2026-12-30 13:39 UTC · Claude · SUP-02, LOOP-03 · done
+- **Last SHA:** see `git log`.
+- **Changed:** contact messages keep the kind of device and the page (server.js, public/site.js); the AI loop rests on the owner's rest days (scripts/ai-loop.mjs `resting`, .github/workflows/ai-loop.yml).
+- **Checks:** npm test, clean-check.
+- **Blockers:** none. autofix.yml (repairs a failed run) is not part of the loop and still runs at any time.
+- **Next action:** WS-02: the member's open orders and average entry price as lines on the Workspace charts (public/ws-charts.js).
 
 ### 2026-12-30 07:56 UTC · Codex · MOBILE-37 · ready
 - **Last SHA:** a90fb88d

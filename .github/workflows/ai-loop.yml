@@ -85,6 +85,7 @@ jobs:
           node scripts/ai-loop.mjs chain ${TASK:+--task "$TASK"} --keys "$KEYS" --budget "$RUNNER_TEMP/budget.json" > pick.json
           cat pick.json
           if [ "$WHO" != auto ] && [ "$(jq -r '.assistant // empty' pick.json)" != "$WHO" ]; then echo "Asked for $WHO, but the chain gives $(jq -r '.assistant // "nobody"' pick.json): following the chain."; fi
+          if jq -e '.rest' pick.json > /dev/null; then echo "::notice::Rest day: the loop goes on after $(jq -r .rest pick.json) UTC."; fi
           if jq -e '.wait' pick.json > /dev/null; then echo "::notice::Every assistant is at its limit: $(jq -r .task pick.json) waits until $(jq -r .wait pick.json); the hourly schedule continues it."; fi
           {
             echo "assistant=$(jq -r '.assistant // empty' pick.json)"; echo "task=$(jq -r '.task // empty' pick.json)"
@@ -302,6 +303,7 @@ jobs:
           task=$(gh pr view "$PR" --json headRefName --jq .headRefName | sed -E 's#^ai/task-##' | tr '[:lower:]' '[:upper:]')
           reviewer=none
           if [ "$author" = claude ]; then [ "$K_CODEX_GITHUB" = true ] && reviewer=codexgh; elif [ "$K_OAUTH" = true ]; then reviewer=claude; fi
+          rest=$(node scripts/ai-loop.mjs resting | jq -r '.until // empty'); if [ -n "$rest" ]; then reviewer=none; echo "::notice::Rest day: not reviewed now. After $rest UTC, start this workflow with review_pr=$PR."; fi
           { echo "AUTHOR=$author"; echo "TASK=$task"; echo "REVIEWER=$reviewer"; } >> "$GITHUB_ENV"
           echo "PR #$PR ($task by $author): reviewer $reviewer"
       - name: Ask Codex to review (@codex review)

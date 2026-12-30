@@ -1225,7 +1225,9 @@ api.post('/public/contact', async (req, res) => {
   const { name, email, subject, body } = req.body || {};
   if (!auth.rateLimit('contact:' + req.ip, 5, 3600e3)) return res.status(429).json({ error: 'Too many messages, try later' });
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(email)) || !String(body || '').trim()) return res.status(400).json({ error: 'Email and message are required' });
-  await run('INSERT INTO messages (user_id, name, email, subject, body, at) VALUES (?,?,?,?,?,?)', req.user?.id ?? null, String(name || '').slice(0, 100), String(email).slice(0, 200), String(subject || '').slice(0, 200), String(body).slice(0, 5000), now());
+  // SUP-02: which kind of device and which of our pages, so a report can be traced. No address, no exact browser version.
+  const ua = String(req.get('user-agent') || ''), device = ua ? `${/iPad|Tablet/.test(ua) || (/Android/.test(ua) && !/Mobile|Brightolio/.test(ua)) ? 'Tablet' : /Mobi|iPhone|Android/.test(ua) ? 'Phone' : 'Computer'}, ${(await import('./src/messaging/email.js')).uaName(ua)}` : null, page = /^\/[\w./#-]{0,80}$/.test(String(req.body.page || '')) ? req.body.page : null;
+  await run('INSERT INTO messages (user_id, name, email, subject, body, at, device, page) VALUES (?,?,?,?,?,?,?,?)', req.user?.id ?? null, String(name || '').slice(0, 100), String(email).slice(0, 200), String(subject || '').slice(0, 200), String(body).slice(0, 5000), now(), device, page);
   if (process.env.ADMIN_EMAIL) N.sendEmail(process.env.ADMIN_EMAIL, `[Brightolio] ${subject || 'New message'}`, `From: ${name} <${email}>\n\n${body}`).catch(() => {});
   res.json({ ok: true });
 });
