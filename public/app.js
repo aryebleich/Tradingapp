@@ -132,7 +132,7 @@ async function apiOnce(path, opts = {}, retried) {
   }
   if (!get && ACCTS && !LIGHT.test(path)) ACCTS.at = 0; // a change may have connected or removed an account: the list is read again
   if (!get) { if (LIGHT.test(path)) { const top = path.split('/')[1]; for (const k of [...SWR.keys()]) if (k.split(/[/?]/)[1] === top || (top === 'watchlists' && k.startsWith('/market/overview'))) SWR.delete(k); } else SWR.clear(); }
-  else if (!SWR_SKIP.test(path)) {
+  else if (!opts.fresh && !SWR_SKIP.test(path)) { // fresh: a decision about an order never rests on a remembered copy
     const hit = SWR.get(path), age = hit ? Date.now() - hit.at : Infinity, used = () => { const h = SWR.get(path); if (h && !PREFETCH) h.used = Date.now(); }; // what the person opened is kept first
     if (hit) used();
     if (hit && age < 3000 && !hit.kept) return structuredClone(await hit.p);

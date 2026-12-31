@@ -212,7 +212,7 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 
 | ID | Feature | Status | Notes |
 | --- | --- | --- | --- |
-| X-01 | Custom hotkeys | partial | public/pages/hotkeys.js: buy, sell, cancel all, close all, open a ticket; off by default, set per device, never while typing. Missing: close one symbol, reverse, change size, a list of keys on ? |
+| X-01 | Custom hotkeys | done | public/pages/hotkeys.js, test/hotkeys.test.js: buy, sell, close or reverse the stock on screen, cancel all, close all, double or halve the size, open a ticket, ? lists every key; off by default, set per device, never while typing. Reverse is for practice and test money only |
 | X-02 | Automatic position sizing | done |  |
 | X-03 | Visual options builder | done |  |
 | X-04 | Easy order modification | done |  |

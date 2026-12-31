@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-31 · Claude · PRO-12: X-01, more hotkeys
+
+- New keys (hotkeys stay off until a member turns them on): close the stock on screen (Shift+C), reverse it (Shift+R), double or halve the shares per order (Shift+U, Shift+D). Press ? to see every key.
+- Close and Reverse always ask first. Reverse is for practice and test money only, waits until the close has filled, and checks margin and whole shares before it closes anything. If the position changed in the meantime, the second order isn't sent.
+- A key a member already gave to an action never starts a new one: the new action has no key until they pick one.
+- public/app.js `api(path, { fresh: true })` skips the page's remembered copies; decisions about an order use it.
+- Tests: test/hotkeys.test.js and a browser run at 1280 and 390 px.
+
 ## 2026-12-31 · Claude · PRO-12: E-18 and X-10, saved orders with a stop, a target and a size rule
 
 - "Save this order" on a ticket now keeps a stop and a target as percentages. One tap fills them in from the current price of any symbol.
