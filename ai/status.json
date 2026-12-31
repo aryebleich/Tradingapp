@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": "MOBILE-37",
       "state": "active",
-      "updated": "2026-12-30 21:46",
+      "updated": "2026-12-31 13:47",
       "lastSha": null,
-      "next": "Android session (native app only): MOBILE-37. 4.46: average price and open orders on the charts (WS-02 in the app); next E-12 in the app",
+      "next": "Android session (native app only): MOBILE-37. 4.47: walking limit orders on the practice account (E-12 in the app); next the newest website pages",
       "reset": null
     },
     {
@@ -3118,6 +3118,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-31 13:47 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-37",
+      "state": "active (E-12 in the app)",
+      "last_sha": "see git log (the Android 4.47 commit on main).",
+      "changed": "Android 4.47: WalkOrderScreen.kt, a walking limit order on the practice account (POST /api/paper/orders/walk).",
+      "checks": "Android unit tests (WalkTest), 84 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check. No order was sent.",
+      "blockers": "none.",
+      "next_action": "read the newest website commits (E-08 and on, from PRO-12) and bring the next one the app lacks."
+    },
+    {
       "at": "2026-12-30 22:08 UTC",
       "assistant": "Codex",
       "task": "PRO-12",
@@ -3215,17 +3226,6 @@
       "checks": "Android unit tests (LinkedTest), 82 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check. No order was sent.",
       "blockers": "none.",
       "next_action": "WS-02 on the app's charts (fdc4ef3): the average price and open orders drawn on the asset chart."
-    },
-    {
-      "at": "2026-12-30 16:09 UTC",
-      "assistant": "Codex",
-      "task": "MOBILE-37",
-      "state": "ready",
-      "last_sha": "61615972",
-      "changed": "see the commits",
-      "checks": "see the run",
-      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take MOBILE-37 from ai/task-mobile-37"
     }
   ]
 }

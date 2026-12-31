@@ -1243,3 +1243,19 @@ class ChartLayerTest {
         val lv = listOf(ChartLevel(90.0, "a", androidx.compose.ui.graphics.Color.Red), ChartLevel(50.0, "far", androidx.compose.ui.graphics.Color.Red)); assertEquals(90.0 to 110.0, ChartMath.withLevels(95.0, 110.0, lv))
     }
 }
+
+class WalkTest {
+    @Test fun matchesTheWebsitesWalkCore() {
+        val q = Walk.Quote(100.00, 100.10)
+        assertEquals(100.05, Walk.startOf("buy", q, "NVDA")!!, 1e-9); assertEquals(100.05, Walk.startOf("sell", q, "NVDA")!!, 1e-9)
+        assertEquals(100.03, Walk.startOf("buy", Walk.Quote(100.00, 100.07), "X")!!, 1e-9); assertEquals(100.04, Walk.startOf("sell", Walk.Quote(100.00, 100.07), "X")!!, 1e-9)
+        val (step, worst, secs) = Walk.suggest("buy", q, "NVDA")!!; assertEquals(0.01, step, 1e-9); assertEquals(100.10, worst, 1e-9); assertEquals(10, secs)
+        val p = Walk.plan("buy", 0.01, 10, 100.10, "NVDA", q); assertEquals(5, p.steps); assertEquals(50, p.seconds)
+        assertEquals("The worst price must be at or above the middle (100.05)", runCatching { Walk.plan("buy", 0.01, 10, 99.0, "NVDA", q) }.exceptionOrNull()?.message)
+        assertTrue(runCatching { Walk.plan("buy", 0.01, 7, 100.1, "NVDA", q) }.exceptionOrNull()!!.message!!.startsWith("Pick how long"))
+        assertTrue(runCatching { Walk.plan("buy", 0.01, 10, 110.0, "NVDA", q) }.exceptionOrNull()!!.message!!.startsWith("That is 995 steps"))
+        assertTrue(runCatching { Walk.plan("buy", 0.01, 10, 100.1, "NVDA", null) }.exceptionOrNull()!!.message!!.startsWith("There is no live bid"))
+        assertEquals("about 3 minutes", Walk.lasts(180)); assertEquals("50 seconds", Walk.lasts(50))
+        val b = Walk.body("nvda", "buy", 10.0, p); assertEquals("NVDA", b.getString("symbol")); assertEquals(100.1, b.getDouble("worst"), 1e-9)
+    }
+}

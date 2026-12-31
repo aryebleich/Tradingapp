@@ -3,9 +3,10 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { nyAt, nyTime, addDays } from '../src/core/time.js';
-import { isTradingDay } from '../src/market/market-calendar.js';
+import { isTradingDay, earlyClose } from '../src/market/market-calendar.js';
 
-const back = (d, n) => { do d = addDays(d, -1); while (!isTradingDay(d) || --n > 0); return d; };
+// A full session (78 five-minute bars): a half day such as Dec 24 or the day after Thanksgiving is skipped.
+const back = (d, n) => { do d = addDays(d, -1); while (!isTradingDay(d) || earlyClose(d) != null || --n > 0); return d; };
 const DAY = back(nyTime().day, 4), OPEN = nyAt(DAY, 570); let down = false, asked = 0;
 const five = Array.from({ length: 78 }, (_, i) => ({ t: new Date(OPEN + i * 300e3).toISOString(), o: 100 + i * 0.1, h: 100.3 + i * 0.1, l: 99.8 + i * 0.1, c: 100.1 + i * 0.1, v: 1000 }));
 const mock = http.createServer((q, r) => {

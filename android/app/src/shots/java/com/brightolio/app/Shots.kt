@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxSize
@@ -316,6 +317,10 @@ class Shots {
     @Test fun plans() {
         app(true) { it.open(Screen.Plans) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Open plans & billing").fetchSemanticsNodes().isNotEmpty() }
         rule.waitForIdle(); shot("83-plans")
+    }
+    @Test fun walkOrder() {
+        app(true) { it.open(Screen.WalkOrder("NVDA")) }; rule.waitUntil(8000) { rule.onAllNodesWithText("NVDA: bid", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("Shares").performTextInput("10"); rule.onNodeWithText("Review the order").performScrollTo().performClick(); rule.waitForIdle(); shot("84-walk-order")
     }
     @Test fun earn() { app(true) { it.open(Screen.Earn) }; rule.waitUntil(8000) { rule.onAllNodesWithText("How investing can earn money").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("65-how-to-earn") }
     @Test fun admin() { app(true) { it.open(Screen.Admin) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Monthly recurring").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("59-admin") }

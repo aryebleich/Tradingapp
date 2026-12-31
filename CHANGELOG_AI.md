@@ -59,6 +59,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 - One sign-in address, /api/qbo/callback, for the owner's books and for members' own QuickBooks. QBO_ENVIRONMENT, QBO_REDIRECT_URI and QBO_WEBHOOK_VERIFIER are in Admin → Keys. While QuickBooks is set to sandbox, members don't see it.
 - Fixed: a member's QuickBooks sign-in could fail as "expired" when the answer reached the other server process.
 
+## 2026-12-31 · Claude · Walking limit orders in the Android app (Android 4.47)
+
+- Scheduled run. The website's E-12 (public/walk-core.js, pages/walk.js) as WalkOrderScreen.kt (Markets → Walk a limit order): the bid and ask of the practice quote, a suggested step (about ten steps to the other side), wait (5 seconds to 2 minutes) and worst price, the same checks as the server (start in the middle, worst price on the far side, up to 200 steps), then a read-back before POST /api/paper/orders/walk. The server moves the order; the app only places it. Practice money, today only.
+- WalkTest; shot 84.
+- test/market-replay.test.js picked the day four trading days back, which on 2026-12-31 was the Dec 24 half day (42 bars, not 78); it now skips half days.
+
 ## 2026-12-30 · Claude · Average price and open orders on the Android app's charts (Android 4.46)
 
 - Scheduled run. The website's WS-02 chart layer on the phone: the asset screen's line and candle charts draw the position's average price (amber) and each open order's limit and stop (green for a buy, red for a sell) as labelled dashed lines, from GET /api/orders/chart for the account in view, refreshed every 20 seconds and after an order. The lines are also listed under the chart, so one outside the range is still read.
