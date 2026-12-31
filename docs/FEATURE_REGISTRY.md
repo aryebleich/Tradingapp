@@ -12,11 +12,11 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 414 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 415 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
-| 1. Professional trading terminal | 52 | 8 | 0 |
+| 1. Professional trading terminal | 52 | 9 | 0 |
 | 2. Brightolio AI | 19 | 1 | 0 |
 | 3. Advanced market scanners | 18 | 6 | 0 |
 | 4. Automated trading ecosystem | 20 | 4 | 0 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 414 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 26 | 8 | 1 |
-| **All** | **266** | **108** | **40** |
+| **All** | **266** | **109** | **40** |
 
 ### The 20 biggest gaps
 
@@ -44,25 +44,25 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | # | ID | Feature | Status | V/E |
 | --- | --- | --- | --- | --- |
 | 1 | T-59 | A limit order that walks from the middle toward the other side, on the practice account (E-12) | partial | 4/2 |
-| 2 | T-44 | More brokers through SnapTrade (SNAP-01): members link a broker on SnapTrade's page to view or trade; every order is reviewed with the broker's estimate and confirmed | partial | 4/2 |
-| 3 | I-03 | Congressional stock trading tracker | partial | 4/2 |
-| 4 | I-05 | SEC filings monitor | partial | 4/2 |
-| 5 | I-16 | Economic intelligence dashboard | partial | 4/2 |
-| 6 | P-22 | Investments at other firms, view only (Akoya, AKO-01) | partial | 4/2 |
-| 7 | P-23 | Brightolio Visa debit card, test build on Stripe Issuing (CARD-01): virtual cards, a real-time check of every purchase, test bank transfers in, refills from Bright Cash practice positions | partial | 4/2 |
-| 8 | P-25 | What your brokers offer (BRK-01): interest on cash, IRA match, currencies, foreign exchanges | partial | 4/2 |
-| 9 | N-03 | Economic calendars | partial | 4/2 |
-| 10 | F-02 | Balance sheets | partial | 4/2 |
-| 11 | F-03 | Income statements | partial | 4/2 |
-| 12 | F-04 | Cash flow statements | partial | 4/2 |
-| 13 | AC-08 | AI financial tutor | partial | 4/2 |
-| 14 | E-33 | Creator program (GROW-08): rules, draft check, approved creators' links, a record of posts | partial | 4/2 |
-| 15 | E-44 | Licensed news stream and economic forecasts (PRO-10; L-NEWS1) | partial | 4/2 |
-| 16 | E-46 | News emails to members who asked for them (MAIL-01; L-MAIL1) | partial | 4/2 |
-| 17 | AP-02 | iPhone application | partial | 4/2 |
-| 18 | AP-03 | Windows application | partial | 4/2 |
-| 19 | AP-04 | Mac application | partial | 4/2 |
-| 20 | SEC-06 | DDoS protection | partial | 4/2 |
+| 2 | T-61 | Orders on a condition (price, indicator, another symbol's move, time of day), with a log of every check, on the practice account (E-08) | partial | 4/2 |
+| 3 | T-44 | More brokers through SnapTrade (SNAP-01): members link a broker on SnapTrade's page to view or trade; every order is reviewed with the broker's estimate and confirmed | partial | 4/2 |
+| 4 | I-03 | Congressional stock trading tracker | partial | 4/2 |
+| 5 | I-05 | SEC filings monitor | partial | 4/2 |
+| 6 | I-16 | Economic intelligence dashboard | partial | 4/2 |
+| 7 | P-22 | Investments at other firms, view only (Akoya, AKO-01) | partial | 4/2 |
+| 8 | P-23 | Brightolio Visa debit card, test build on Stripe Issuing (CARD-01): virtual cards, a real-time check of every purchase, test bank transfers in, refills from Bright Cash practice positions | partial | 4/2 |
+| 9 | P-25 | What your brokers offer (BRK-01): interest on cash, IRA match, currencies, foreign exchanges | partial | 4/2 |
+| 10 | N-03 | Economic calendars | partial | 4/2 |
+| 11 | F-02 | Balance sheets | partial | 4/2 |
+| 12 | F-03 | Income statements | partial | 4/2 |
+| 13 | F-04 | Cash flow statements | partial | 4/2 |
+| 14 | AC-08 | AI financial tutor | partial | 4/2 |
+| 15 | E-33 | Creator program (GROW-08): rules, draft check, approved creators' links, a record of posts | partial | 4/2 |
+| 16 | E-44 | Licensed news stream and economic forecasts (PRO-10; L-NEWS1) | partial | 4/2 |
+| 17 | E-46 | News emails to members who asked for them (MAIL-01; L-MAIL1) | partial | 4/2 |
+| 18 | AP-02 | iPhone application | partial | 4/2 |
+| 19 | AP-03 | Windows application | partial | 4/2 |
+| 20 | AP-04 | Mac application | partial | 4/2 |
 <!-- summary:end -->
 
 ## 1. Professional trading terminal
@@ -97,6 +97,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | T-26 | Bracket templates and practice brackets (BRKT-01) | done | public/bracket-core.js, public/pages/brackets.js (both tickets), src/trading/brackets.js, GET/PUT /api/brackets, src/trading/paperorders.js (entry, then a target and a stop where one cancels the other), test/brackets.test.js | Short-sale brackets on the practice account | Terminal | Free | — | 4/2 |
 | T-59 | A limit order that walks from the middle toward the other side, on the practice account (E-12) | partial | public/walk-core.js, public/pages/walk.js, src/trading/walk.js, POST /api/paper/orders/walk, #/orders; test/walk.test.js | Brokerage accounts, behind an Admin switch | Terminal | Free | — | 4/2 |
 | T-60 | Broker setup notes (BROK-03): how each SnapTrade broker connects, what to do there first, links to its own guide, and "May have problems" | done | src/ext/snap-broker-notes.js, src/ext/brokerguide.js, public/pages/addbroker.js (#/brokers?add=), test/snap-broker-notes.test.js | On since the owner's approval (2026-12-30); switch "Broker setup notes (SnapTrade)" | Terminal | Free | — | 4/1 |
+| T-61 | Orders on a condition (price, indicator, another symbol's move, time of day), with a log of every check, on the practice account (E-08) | partial | public/cond-core.js, public/pages/conditional.js, src/trading/conditional.js, GET/POST /api/paper/conditional, #/orders; test/conditional.test.js | Brokerage accounts, behind an Admin switch | Terminal | Free | — | 4/2 |
 | T-58 | Two linked orders on the practice account, the first to fill cancels the other (E-07) | done | public/pages/linked.js, src/trading/paperorders.js (placePair), POST /api/paper/orders/pair, #/orders; test/linked-orders.test.js | A pair of two entries on Alpaca accounts (the broker links only a target and a stop) | Terminal | Free | — | 4/2 |
 | T-27 | Order lists: several orders, one review (STAGE-01) | done | public/staging-core.js, public/pages/staging.js (both tickets), src/trading/staging.js (/api/staging: list, add, check, send), test/staging.test.js | Short-sale brackets on the practice account | Terminal | Free | — | 4/2 |
 | T-28 | (ACCT-01) Brokerage accounts: one Alpaca panel for members, Admin list and opening-flow test | done | public/alpaca-ui.js connectPanel (#/account, #/accounts, #/open-account), Admin → Brokerage accounts (#/admin-brokerage, public/pages/brokerage-admin.js, src/admin/brokerage.js), test/brokerage-admin.test.js | — | Terminal | Free | — | 4/2 |
@@ -814,6 +815,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | combined.js | P-01 |
 | commands.js | T-16 |
 | hotkeys.js | T-16 |
+| conditional.js | T-61 |
 | walk.js | T-59 |
 | linked.js | T-58 |
 | ladder.js | T-16 |

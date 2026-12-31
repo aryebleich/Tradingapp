@@ -4,6 +4,18 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-31 · Claude · Orders on a condition, on the practice account (PRO-12, E-08)
+
+- **Orders → Order on a condition:** a practice order that is sent when up to three conditions are all true: a price, an indicator (RSI, or the price against its simple or exponential average), another symbol's move today, or a time of day in New York. The review shows how each condition reads right now before it is set.
+- **Checked on the server** every minute while the market is open (src/trading/conditional.js; crypto around the clock). Every check is written down and shown under the order. A missing price never counts as true.
+- **Limits:** at most 10 waiting, 1 to 90 days, sent once even with two server processes. The kill switch, account lock, pause days, risk limits and price band are checked again when it is sent; the member is told when it is sent, refused or ended. A send that broke off is never repeated by itself.
+- Practice account only. Brokerage accounts wait for the automation safeguards of X-05 and an Admin switch that starts off.
+
+## Claude: ws update and a test that depended on the date
+
+- ws 8.23.4 closes four advisories (memory use and crashes from bad WebSocket frames). npm audit: 0.
+- The market replay test skips half trading days; on December 31 it picked December 24 and failed CI.
+
 ## Claude: SEC-34: Remove admin works for every admin
 
 - Remove admin refused accounts on an admin list, and the reason stood under the whole user list where nobody saw it. It now takes the account off every list for good, and any answer stands next to the button.
@@ -63,7 +75,6 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 - Scheduled run. The website's E-12 (public/walk-core.js, pages/walk.js) as WalkOrderScreen.kt (Markets → Walk a limit order): the bid and ask of the practice quote, a suggested step (about ten steps to the other side), wait (5 seconds to 2 minutes) and worst price, the same checks as the server (start in the middle, worst price on the far side, up to 200 steps), then a read-back before POST /api/paper/orders/walk. The server moves the order; the app only places it. Practice money, today only.
 - WalkTest; shot 84.
-- test/market-replay.test.js picked the day four trading days back, which on 2026-12-31 was the Dec 24 half day (42 bars, not 78); it now skips half days.
 
 ## 2026-12-30 · Claude · Average price and open orders on the Android app's charts (Android 4.46)
 

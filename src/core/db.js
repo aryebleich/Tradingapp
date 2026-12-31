@@ -1390,6 +1390,11 @@ const MIGRATIONS = [
   'CREATE TABLE IF NOT EXISTS broker_waits (user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, broker TEXT NOT NULL, at INTEGER NOT NULL, told_at INTEGER, PRIMARY KEY (user_id, broker))',
   'CREATE TABLE IF NOT EXISTS snap_events (id TEXT PRIMARY KEY, type TEXT, at INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS snap_gone (uid TEXT PRIMARY KEY, client TEXT NOT NULL, at INTEGER NOT NULL)',
+  // E-08: orders that wait for conditions, and every check (src/trading/conditional.js).
+  "CREATE TABLE IF NOT EXISTS cond_orders (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, conds TEXT NOT NULL, body TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'waiting', note TEXT, order_id TEXT, from_day TEXT NOT NULL, last TEXT, checked_at INTEGER, done_at INTEGER, created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL)",
+  'CREATE INDEX IF NOT EXISTS ix_cond_orders ON cond_orders (status, user_id)',
+  'CREATE TABLE IF NOT EXISTS cond_checks (id INTEGER PRIMARY KEY AUTOINCREMENT, cond_id INTEGER NOT NULL REFERENCES cond_orders(id) ON DELETE CASCADE, at INTEGER NOT NULL, met INTEGER NOT NULL, seen TEXT NOT NULL)',
+  'CREATE INDEX IF NOT EXISTS ix_cond_checks ON cond_checks (cond_id, id)',
   'CREATE TABLE IF NOT EXISTS snap_months (month TEXT NOT NULL, member INTEGER NOT NULL, PRIMARY KEY (month, member))',
   // ACCT-04 (src/core/signupfrom.js): where the account was opened, and its first use on the website and in the app.
   'ALTER TABLE users ADD COLUMN signup_from TEXT',

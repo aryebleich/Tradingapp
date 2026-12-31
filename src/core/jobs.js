@@ -42,6 +42,7 @@ export const JOBS = [
   // Market data sources: measure each one hourly so "fastest first" stays current.
   ['databench', 60, async () => (await import('../market/datasources.js')).benchmark('SPY')],
   // Paper limit / stop orders: fill the ones that reached their price.
+  ['conditional', 1, async t => (await import('../trading/conditional.js')).runConditional(t)], // E-08: decides itself by session (crypto never closes)
   ['paperorders', 1, async t => (await import('../trading/paperorders.js')).runPaperOrders(t), 'extended24'],
   // Tax rates on automatic move to the new year's tables in January.
   ['taxyear', 1440, async t => (await import('../wealth/taxrates.js')).yearlyUpdate(t)],
