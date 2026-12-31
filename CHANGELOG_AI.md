@@ -4,6 +4,10 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-31 · Claude · The account-status stream test no longer fails by chance
+
+- test/alpaca.test.js opened a stream and read it only later; when Node cleaned up memory in between, it closed the unread stream ("stream ended before ACTION_REQUIRED", CI on 3cb953e). The test now holds the response. The server reads its streams at once, so members were not affected.
+
 ## 2026-12-31 · Claude · How your orders filled (PRO-12, X-08)
 
 - **Execution & routing → How your orders filled:** each fill against the price that could be expected when the order was sent, in cents a share, basis points and dollars, with how long the broker took to answer and to fill. One month at a time, with sums by broker, by order type and by time of day (src/trading/execquality.js, GET /api/exec/quality).

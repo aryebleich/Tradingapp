@@ -157,6 +157,7 @@ async function statusStream(cookie) {
   const seen = [];
   return {
     seen,
+    r, // kept: Node closes a response nobody holds while its body is still unread, and the stream then ends early
     async until(status) {
       for (const m of seen) if (m.status === status) return m;
       const timer = setTimeout(() => ctrl.abort(), 4000);
