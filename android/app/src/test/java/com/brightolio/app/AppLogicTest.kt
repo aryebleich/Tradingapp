@@ -1243,3 +1243,33 @@ class ChartLayerTest {
         val lv = listOf(ChartLevel(90.0, "a", androidx.compose.ui.graphics.Color.Red), ChartLevel(50.0, "far", androidx.compose.ui.graphics.Color.Red)); assertEquals(90.0 to 110.0, ChartMath.withLevels(95.0, 110.0, lv))
     }
 }
+
+class WalkTest {
+    @Test fun matchesTheWebsitesWalkCore() {
+        val q = Walk.Quote(100.00, 100.10)
+        assertEquals(100.05, Walk.startOf("buy", q, "NVDA")!!, 1e-9); assertEquals(100.05, Walk.startOf("sell", q, "NVDA")!!, 1e-9)
+        assertEquals(100.03, Walk.startOf("buy", Walk.Quote(100.00, 100.07), "X")!!, 1e-9); assertEquals(100.04, Walk.startOf("sell", Walk.Quote(100.00, 100.07), "X")!!, 1e-9)
+        val (step, worst, secs) = Walk.suggest("buy", q, "NVDA")!!; assertEquals(0.01, step, 1e-9); assertEquals(100.10, worst, 1e-9); assertEquals(10, secs)
+        val p = Walk.plan("buy", 0.01, 10, 100.10, "NVDA", q); assertEquals(5, p.steps); assertEquals(50, p.seconds)
+        assertEquals("The worst price must be at or above the middle (100.05)", runCatching { Walk.plan("buy", 0.01, 10, 99.0, "NVDA", q) }.exceptionOrNull()?.message)
+        assertTrue(runCatching { Walk.plan("buy", 0.01, 7, 100.1, "NVDA", q) }.exceptionOrNull()!!.message!!.startsWith("Pick how long"))
+        assertTrue(runCatching { Walk.plan("buy", 0.01, 10, 110.0, "NVDA", q) }.exceptionOrNull()!!.message!!.startsWith("That is 995 steps"))
+        assertTrue(runCatching { Walk.plan("buy", 0.01, 10, 100.1, "NVDA", null) }.exceptionOrNull()!!.message!!.startsWith("There is no live bid"))
+        assertEquals("about 3 minutes", Walk.lasts(180)); assertEquals("50 seconds", Walk.lasts(50))
+        val b = Walk.body("nvda", "buy", 10.0, p); assertEquals("NVDA", b.getString("symbol")); assertEquals(100.1, b.getDouble("worst"), 1e-9)
+    }
+}
+
+class CondTest {
+    @Test fun requestAndAnswers() {
+        val b = Cond.body("aapl", "buy", "10", null, listOf(Cond.C("price", "", "above", "215"), Cond.C("indicator", "SPY", "below", "", "sma", "50"), Cond.C("time", at = "10:00")), "30")
+        assertEquals("market", b.getJSONObject("order").getString("type")); assertFalse(b.getJSONObject("order").has("limit_price"))
+        val c = b.getJSONArray("conds"); assertEquals("AAPL", c.getJSONObject(0).getString("symbol")); assertEquals(215.0, c.getJSONObject(0).getDouble("value"), 1e-9)
+        assertFalse(c.getJSONObject(1).has("value")); assertEquals(50, c.getJSONObject(1).getInt("n")); assertEquals("10:00", c.getJSONObject(2).getString("at")); assertEquals(30, b.getInt("days"))
+        assertEquals(150.0, Cond.body("NVDA", "sell", "5", "150", listOf(Cond.C()), "").getJSONObject("order").getDouble("limit_price"), 1e-9)
+        val p = Cond.preview(JSONObject("""{"orderText":"Buy 10 AAPL at the market price","rows":[{"text":"AAPL is above $215.00","now":"AAPL $210.00","met":false}],"readyNow":false}"""))
+        assertEquals(1, p.rows.size); assertFalse(p.rows[0].met)
+        val i = Cond.items(JSONObject("""{"orders":[{"id":3,"orderText":"x","conds":["a","b"],"status":"waiting","note":null}]}""")); assertEquals(listOf("a", "b"), i[0].conds); assertEquals("", i[0].note)
+        assertEquals("Waiting", Cond.status("waiting"))
+    }
+}

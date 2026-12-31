@@ -7,18 +7,18 @@
       "name": "Claude",
       "task": "MOBILE-37",
       "state": "active",
-      "updated": "2026-12-30 21:46",
+      "updated": "2026-12-31 17:46",
       "lastSha": null,
-      "next": "Android session (native app only): MOBILE-37. 4.46: average price and open orders on the charts (WS-02 in the app); next E-12 in the app",
+      "next": "Android session (native app only): MOBILE-37. 4.48: orders on a condition (E-08 in the app); next X-08 in the app",
       "reset": null
     },
     {
       "name": "Codex",
       "task": "PRO-12",
       "state": "active",
-      "updated": "2026-12-30 22:07",
-      "lastSha": "be6f872",
-      "next": "Working on PRO-12 in GitHub Actions (run 52849744264).",
+      "updated": "2026-12-31 18:48",
+      "lastSha": "92d1e29",
+      "next": "Working on PRO-12 in GitHub Actions (run 53019812930).",
       "reset": null
     },
     {
@@ -39,7 +39,7 @@
         "priority": null,
         "suggested": "Claude",
         "claimedBy": "Codex",
-        "updated": "2026-12-30 22:07",
+        "updated": "2026-12-31 18:48",
         "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Advanced orders and execution analytics: E-07 to E-14, E-18, E-20, X-01, X-05, X-08, X-10, U-05. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
       }
     ],
@@ -165,13 +165,13 @@
     ],
     "blocked": [
       {
-        "id": "PLAY-03",
+        "id": "SNAP-03",
         "state": "blocked",
         "priority": null,
         "suggested": "Claude",
         "claimedBy": "Claude",
-        "updated": "2026-12-30 20:02",
-        "task": "Google Play payments, server side (OWN-23, docs/PLAY_BILLING.md): built and tested on branch claude/apply-patches-push-uqawlf, switch off. Waits for the owner's yes to put it on the live site; don't merge it before. Done when it is on main with the switch off"
+        "updated": "2026-12-31 13:46",
+        "task": "A broker linked through SnapTrade (E*TRADE) came back but its accounts never showed: fixed and tested on branch claude/apply-patches-push-uqawlf, as its own commit \"SNAP-03\". Waits for the owner's yes to go live; don't merge it before. Done when it is on main"
       },
       {
         "id": "FREEZE-03",
@@ -393,6 +393,15 @@
       }
     ],
     "done": [
+      {
+        "id": "PLAY-03",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-31 18:10",
+        "task": "Google Play payments, server side (OWN-23, docs/PLAY_BILLING.md), with signed real-time notifications, one free trial per person and the key as a file. Done when it is on main with the switch off"
+      },
       {
         "id": "WS-02",
         "state": "done",
@@ -3007,8 +3016,8 @@
   },
   "blockers": [
     {
-      "id": "PLAY-03",
-      "task": "Google Play payments, server side (OWN-23, docs/PLAY_BILLING.md): built and tested on branch claude/apply-patches-push-uqawlf, switch off. Waits for the owner's yes to put it on the live site; don't merge it before. Done when it is on main with the switch off"
+      "id": "SNAP-03",
+      "task": "A broker linked through SnapTrade (E*TRADE) came back but its accounts never showed: fixed and tested on branch claude/apply-patches-push-uqawlf, as its own commit \"SNAP-03\". Waits for the owner's yes to go live; don't merge it before. Done when it is on main"
     },
     {
       "id": "FREEZE-03",
@@ -3106,7 +3115,7 @@
     },
     {
       "id": "OWN-23",
-      "task": "Google Play Billing (chosen 2026-12-30): the app side is in 4.45. Left for the owner: the subscription products in Play Console, a service account for the Play Developer API saved in Admin → Keys, Real-time developer notifications, then the Admin switch (docs/PLAY_BILLING.md). The server routes are for the website session."
+      "task": "Google Play Billing (chosen 2026-12-30): the app side is in 4.45 and the server side is on the live site, switch off. Left for the owner, step by step in docs/PLAY_BILLING.md: the two products in Play Console, the service account key file in Admin → Keys, the Pub/Sub push to https://app.brightolio.com/webhooks/google-play, Pro yearly in Admin → Prices, a test purchase, then the Admin switch."
     },
     {
       "id": "OWN-22",
@@ -3118,6 +3127,84 @@
     }
   ],
   "handoffs": [
+    {
+      "at": "2026-12-31 17:46 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-37",
+      "state": "active (E-08 in the app)",
+      "last_sha": "see git log (the Android 4.48 commit on main).",
+      "changed": "Android 4.48: ConditionalScreen.kt, orders on a condition on the practice account (/api/paper/conditional).",
+      "checks": "Android unit tests (CondTest), 85 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check. No order was set.",
+      "blockers": "none.",
+      "next_action": "X-08 in the app (6be9101): how your orders filled, slippage and times by month, broker, type and hour."
+    },
+    {
+      "at": "2026-12-31 18:10 UTC",
+      "assistant": "Claude",
+      "task": "PLAY-03",
+      "state": "done",
+      "last_sha": "see git log (the PLAY-03 commits on main).",
+      "changed": "the Google Play routes are on main on the owner's yes, switch off; POST /webhooks/google-play; one free trial per person; the key as a file in Admin → Keys; \"Fill in $90.00\" for Pro yearly in Admin → Prices. No price and no switch was changed.",
+      "for_the_android_session_mobile_": "ask GET /api/billing/play/config?trial=1. When a product has trial: 0, offer the base plan without the free phase; when it is above 0, pick the trial offer as today. Until then a member whose trial is used is sent to the website. Show the message of a 409 from /verify.",
+      "checks": "npm test, clean check; Admin → Keys and Prices at 1280, 390 (dark) and 360 px.",
+      "blockers": "OWN-23 is the owner's. SNAP-03 waits for the owner's yes to go live.",
+      "next_action": "PRO-12: E-18 with X-10 (stop and target percentage, size rule and walking limit in saved orders)."
+    },
+    {
+      "at": "2026-12-31 13:47 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-37",
+      "state": "active (E-12 in the app)",
+      "last_sha": "see git log (the Android 4.47 commit on main).",
+      "changed": "Android 4.47: WalkOrderScreen.kt, a walking limit order on the practice account (POST /api/paper/orders/walk).",
+      "checks": "Android unit tests (WalkTest), 84 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check. No order was sent.",
+      "blockers": "none.",
+      "next_action": "read the newest website commits (E-08 and on, from PRO-12) and bring the next one the app lacks."
+    },
+    {
+      "at": "2026-12-31 14:15 UTC",
+      "assistant": "Claude",
+      "task": "PRO-12",
+      "state": "active",
+      "last_sha": "6be9101 (X-08), 3cb953e (E-08), and this commit.",
+      "changed": "E-08 orders on a condition on the practice account; X-08 how orders filled, by month, broker, type and hour; E-10, E-11, E-13, E-14, E-18, X-01 and X-10 compared with the code and set to partial, each with what is missing. Choices: conditions are joined with \"and\" only; a limit order waits until that day's close; real money stays out of E-08 until X-05 has its safeguards.",
+      "checks": "npm test, clean-check, npm audit 0, Orders and Execution & routing at 1280, 390 (dark) and 360 px.",
+      "blockers": "none for PRO-12. SNAP-03 and PLAY-03 each wait for the owner's yes.",
+      "next_action": "E-18 with X-10: add a stop and target percentage, a size rule and the walking limit to saved orders (public/orderprefs.js, public/orderkit.js)."
+    },
+    {
+      "at": "2026-12-31 13:46 UTC",
+      "assistant": "Claude",
+      "task": "PRO-12",
+      "state": "active",
+      "last_sha": "see git log (\"handoff: claim PRO-12\").",
+      "changed": "taken over from Codex, whose branch ai/task-pro-12 holds only the brief. Also: ws 8.23.4 (four advisories), and the replay test no longer picks a half trading day (it failed CI on main today).",
+      "checks": "npm test, clean-check, npm audit 0.",
+      "blockers": "none.",
+      "next_action": "E-08, conditional orders on the practice account, on main."
+    },
+    {
+      "at": "2026-12-31 13:46 UTC",
+      "assistant": "Claude",
+      "task": "SNAP-03",
+      "state": "blocked",
+      "last_sha": "the commit \"SNAP-03\" on branch claude/apply-patches-push-uqawlf (not on main).",
+      "changed": "src/ext/snaptrade.js, public/pages/snap.js, public/pages/brokers.js, src/core/connect-state.js, test/snaplink.test.js. A second try deleted the link it was finishing; accounts that were not there yet were next read six hours later; in the Android app the return could stay in a browser tab that is not signed in.",
+      "checks": "npm test, clean-check, Brokers at 390 and 1280 px, against a stand-in for SnapTrade.",
+      "blockers": "the owner's yes to go live.",
+      "next_action": "after the yes, cherry-pick \"SNAP-03\" onto main, test and push; the owner links E*TRADE again."
+    },
+    {
+      "at": "2026-12-30 22:08 UTC",
+      "assistant": "Codex",
+      "task": "PRO-12",
+      "state": "ready",
+      "last_sha": "80509313",
+      "changed": "see the commits (taken over from Claude)",
+      "checks": "see the run",
+      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
+      "next_action": "Claude or Grok: take PRO-12 from ai/task-pro-12"
+    },
     {
       "at": "2026-12-30 21:46 UTC",
       "assistant": "Claude",
@@ -3150,83 +3237,6 @@
       "checks": "npm test, clean-check, Plans & billing at 320, 390 and 1280 px. Tried against a stand-in for Google, not the real service.",
       "blockers": "the owner said a production release waits for a separate yes, and a push to main is one.",
       "next_action": "after the yes, merge the branch into main, test and push. Until then PRO-12 goes on with E-08."
-    },
-    {
-      "at": "2026-12-30 19:13 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-37",
-      "state": "active (Google Play Billing, app side)",
-      "last_sha": "see git log (the Android 4.45 commit on main).",
-      "changed": "Android 4.45: PlayBilling.kt (Play Billing Library 8.3, native Plans screen, dormant until the server says on); docs/PLAY_BILLING.md with the server contract and the owner's steps.",
-      "checks": "Android unit tests (PlayPlansTest), 83 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check. Nothing was bought.",
-      "blockers": "the server routes GET /api/billing/play/config and POST /api/billing/play/verify (website session) and the owner's Play Console set-up (OWN-23).",
-      "next_action": "WS-02 on the app's charts (fdc4ef3): the average price and open orders drawn on the asset chart."
-    },
-    {
-      "at": "2026-12-30 19:19 UTC",
-      "assistant": "Claude",
-      "task": "BROK-03",
-      "state": "done",
-      "last_sha": "see git log (the commit that turns the notes on).",
-      "changed": "the owner approved the setup notes for members, so \"Broker setup notes (SnapTrade)\" is on unless it is turned off in Admin (live in src/admin/brokertools.js). SnapTrade's own switch is unchanged.",
-      "checks": "npm test, clean-check.",
-      "blockers": "none.",
-      "next_action": "PRO-12, E-08. With the SnapTrade keys saved, \"Check the keys\" names any note that matches no broker."
-    },
-    {
-      "at": "2026-12-30 19:09 UTC",
-      "assistant": "Claude",
-      "task": "BROK-03",
-      "state": "done",
-      "last_sha": "see git log (the BROK-03 commit on main).",
-      "changed": "src/ext/snap-broker-notes.js (one entry per broker), src/ext/brokerguide.js, src/ext/snaptrade.js (is_degraded and url, list kept one hour), public/pages/addbroker.js, the switch in src/admin/brokertools.js.",
-      "checks": "npm test, clean-check, the finder and four broker pages at 320, 390 and 1280 px and dark. Tried against the stand-in for SnapTrade, not the live service.",
-      "blockers": "SnapTrade publishes no slug list, so some slugs in the file are unconfirmed; the name match covers them, and \"Check the keys\" in Admin → Brokerage accounts names every note that matches no broker.",
-      "next_action": "with the keys saved, run \"Check the keys\" and correct any slug it names. PRO-12 goes on with E-08."
-    },
-    {
-      "at": "2026-12-30 18:41 UTC",
-      "assistant": "Claude",
-      "task": "PRO-12",
-      "state": "active",
-      "last_sha": "see git log (the E-12 commit on main).",
-      "changed": "E-12 walking limit order on the practice account (public/walk-core.js, src/trading/walk.js, public/pages/walk.js, POST /api/paper/orders/walk, Orders → \"Walk a limit order\"). The failed e2e run on 228295b was the missing OWN-23 rank, fixed by 50f78b5.",
-      "checks": "npm test, clean-check, Orders at 320, 390 and 1280 px and dark, npm audit 0. Tried with made-up bid and ask prices, not with the live feed. No order was sent to a broker.",
-      "blockers": "none.",
-      "next_action": "E-08, conditional orders on the practice account: a price, an indicator, another symbol's move or a time of day, with a log of each check."
-    },
-    {
-      "at": "2026-12-30 17:48 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-37",
-      "state": "active (E-07 in the app)",
-      "last_sha": "see git log (the Android 4.44 commit on main).",
-      "changed": "Android 4.44: LinkedOrdersScreen.kt, two linked orders on the practice account (POST /api/paper/orders/pair). PAY-05/06 stays on the website in the app (OWN-23).",
-      "checks": "Android unit tests (LinkedTest), 82 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check. No order was sent.",
-      "blockers": "none.",
-      "next_action": "WS-02 on the app's charts (fdc4ef3): the average price and open orders drawn on the asset chart."
-    },
-    {
-      "at": "2026-12-30 16:09 UTC",
-      "assistant": "Codex",
-      "task": "MOBILE-37",
-      "state": "ready",
-      "last_sha": "61615972",
-      "changed": "see the commits",
-      "checks": "see the run",
-      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take MOBILE-37 from ai/task-mobile-37"
-    },
-    {
-      "at": "2026-12-30 13:48 UTC",
-      "assistant": "Claude",
-      "task": "PRO-12",
-      "state": "active",
-      "last_sha": "see git log (the E-07 commit on main).",
-      "changed": "E-07 linked orders on the practice account (POST /api/paper/orders/pair, Orders → \"Place two linked orders\"). The other IDs of the row are still \"to check\" in docs/PRO_SPEC.md.",
-      "checks": "npm test, clean-check, Orders at 320, 390 and 1280 px and dark. No order was sent to a broker.",
-      "blockers": "none.",
-      "next_action": "E-12, the price-walking limit order, on the practice account first: start at the middle, step toward the far side, stop at the member's worst price."
     }
   ]
 }

@@ -58,6 +58,9 @@ export async function applyOwnerOrder() {
   return true;
 }
 
+// Filled into the form with one press in Admin → Prices while an item has no price (owner, 2026-12-31: Pro at $90.00 a year). It is
+// only a suggestion: nothing is priced or sold until the owner saves it there.
+export const SUGGESTED = { 'plan:pro:year': { amount: 90, currency: 'USD' } };
 export async function priceBoard(packIds = []) {
   await loadPrices(true);
   return items(packIds).map(item => ({ item, current: priceOf(item), upcoming: upcoming(item), history: rows.filter(r => r.item === item).slice(-10).reverse().map(r => ({ amount: r.amount, currency: r.currency, effectiveAt: r.effective_at, by: r.created_by, at: r.created_at })) }));

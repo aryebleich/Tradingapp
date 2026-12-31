@@ -568,6 +568,7 @@ body.popout main { padding: 10px; }
 .adminlist + form.row input { margin: 0; }
 .adminlist + form.row button { margin: 0; flex: 0 0 auto; }
 table.keys td { vertical-align: middle; }
+table.keys td:first-child { white-space: normal; overflow-wrap: anywhere; min-width: 240px; }
 table.keys td.val { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: var(--t-xs); max-width: 240px; overflow: hidden; text-overflow: ellipsis; }
 .keyset { display: flex; gap: 6px; align-items: center; min-width: 260px; }
 .keyset input { margin: 0; padding: 6px 9px; }
@@ -575,6 +576,7 @@ table.keys td.val { font-family: ui-monospace, Menlo, Consolas, monospace; font-
 @media (max-width: 640px) {
   table.keys tr { display: grid; grid-template-columns: 1fr auto; gap: 6px; padding: 10px 0; border-bottom: 1px solid var(--bd); }
   table.keys td { border: 0; padding: 0; white-space: normal; }
+  table.keys td:first-child { min-width: 0; }
   table.keys td.val { grid-column: 1 / -1; max-width: none; }
   table.keys td:last-child { grid-column: 1 / -1; }
   .keyset { min-width: 0; }
@@ -2769,4 +2771,7 @@ dialog.indlib [data-n] input { width: 100%; box-sizing: border-box; margin: 4px 
 .lkd [data-edit] .row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .lkd [data-edit] > .row > :nth-child(2) { grid-column: 1 / -1; order: 3; } .lkd [data-edit] > .row > :nth-child(3) { grid-column: span 2; } .lkd [data-edit] label { min-width: 0; margin: 0; } .lkd fieldset { margin-bottom: 12px; } .lkd fieldset .row + .row { margin-top: 10px; }
 .lkl { margin: 0; padding-inline-start: 22px; } .lkl li { margin: 6px 0; }
+.cnd [data-edit] .wide { grid-column: 1 / -1; } .cnd fieldset .row + .row { margin-top: 10px; } .cnd [data-rm] { margin-top: 10px; } .cnd .cnd-days { margin-top: 12px; max-width: 220px; } .cnd [hidden] { display: none; }
+.cndl { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; } .cndl > li { border-top: 1px solid var(--bd); padding-top: 12px; } .cndl > li:first-child { border-top: 0; padding-top: 0; } .cndl .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-start; } .cndl p { margin: 6px 0; }
+.cnd-log { max-height: 220px; overflow: auto; margin-top: 8px; } .cnd-log ol { margin: 0; padding-inline-start: 44px; } .cnd-log li { margin: 3px 0; }
 @media (max-width: 480px) { .lkd [data-edit] fieldset .row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

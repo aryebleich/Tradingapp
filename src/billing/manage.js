@@ -21,6 +21,7 @@ import { ON_SALE } from './sale.js';
 import { stripeGet, stripePost, idemKey, idemWindow } from './stripe-client.js';
 import { planFromPrice, priceEnv, checkPlanPrice } from './stripesetup.js';
 import { shape, answer, onPageReady } from './onpage.js';
+import { playPlan, PRODUCTS } from './play.js';
 
 const bad = (m, s = 400, extra) => Object.assign(new Error(m), { status: s, ...extra });
 const id = x => (typeof x === 'string' ? x : x?.id) || null;
@@ -34,7 +35,7 @@ const sub = async u => {
   const l = await stripeGet('/subscriptions', { customer: u.stripe_customer, status: 'all', limit: '10', 'expand[]': 'data.default_payment_method' });
   return ALIVE.map(st => (l.data || []).find(s => s.status === st)).find(Boolean) || null;
 };
-const need = async u => { const s = await sub(u); if (!s) throw bad('You have no paid plan right now.', 409); return s; };
+const need = async u => { const s = await sub(u); if (!s && await playPlan(u.id)) throw bad('You pay for this plan through Google Play. Change or cancel it there.', 409); if (!s) throw bad('You have no paid plan right now.', 409); return s; };
 const endOf = s => ((s.current_period_end ?? s.items?.data?.[0]?.current_period_end) || 0) * 1000 || null;
 const planOf = s => planFromPrice(s.items?.data?.[0]?.price?.id, PAID) || (Object.hasOwn(PLANS, s.metadata?.plan) ? { plan: s.metadata.plan, interval: s.items?.data?.[0]?.price?.recurring?.interval === 'year' ? 'year' : 'month' } : null);
 
@@ -57,6 +58,8 @@ export const switches = cur => ON_SALE.flatMap(plan => ['month', 'year'].filter(
   .map(interval => ({ plan, interval, name: PLANS[plan].name, price: PLANS[plan][interval === 'year' ? 'yearly' : 'monthly'], currency: PLANS[plan].currency || 'USD' })));
 
 export async function overview(u) {
+  const g = await playPlan(u.id); // OWN-23: paid in the Android app, so it is changed at Google
+  if (g) return { customer: false, onPage: onPageReady(), invoices: [], switches: [], play: { name: PLANS[PRODUCTS[g.product]?.plan]?.name || 'Plan', interval: PRODUCTS[g.product]?.interval || 'month', until: g.expires_at, renews: g.state !== 'CANCELED' } };
   if (!u.stripe_customer) return { customer: false, onPage: onPageReady(), invoices: [], switches: [] };
   const [s, c, inv] = await Promise.all([sub(u), stripeGet(`/customers/${enc(u.stripe_customer)}`, { 'expand[]': 'invoice_settings.default_payment_method' }), stripeGet('/invoices', { customer: u.stripe_customer, limit: '24' })]);
   const cur = s && planOf(s), due = (inv.data || []).find(i => i.status === 'open' && i.amount_remaining > 0);

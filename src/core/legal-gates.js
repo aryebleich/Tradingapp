@@ -42,6 +42,8 @@ export const GATES = {
     what: 'Members can apply as creators, accept the rules (paid label first, no promised results, no trade tips) and record their posts for you to read in Admin → Money & fees. They earn the same plan credit as Invite & earn, never more per trade or account. Off: only admins see the page, for testing.' },
   debitCard: { review: 'L-CARD1', title: 'Brightolio debit card (test)', rows: ['P-23'], needs: ['STRIPE_ISSUING_TEST_KEY'],
     what: 'Shows members the test version of the Brightolio Visa debit card: a virtual card with pretend money, on Stripe test keys only. A live key is refused even with this on. Real cards need Stripe\'s approval of a consumer prepaid program first. Off: only admins see it.' },
+  playBilling: { review: 'L-PLAY1', title: 'Google Play payments in the Android app', rows: ['P-26'], needs: ['PLAY_SERVICE_ACCOUNT_KEY'], ownerOnly: true,
+    what: 'The Android app sells the plan through Google Play, at the price you set for the product in Play Console. The server checks each purchase with Google before a plan turns on. Before turning it on: create the products (pro_month, pro_year) in Play Console at the prices in Admin → Prices, save the service account key, and try one purchase with a license test account; admins see the plans in the app before this is on. Off: the app links to the website, and plans already bought through Google Play go on.' },
   daffyGiving: { review: 'L-DAFFY', title: 'Giving through Daffy from the site', rows: ['GIVE-01'],
     what: "Donations from the owner's Daffy fund made from Admin → Giving (real charitable money). Reading the fund, its donations and charities works with this off." },
 };

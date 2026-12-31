@@ -130,6 +130,7 @@ export function execRouter({ accounts }) {
     res.json(await setSetting(req.user.id, 'routing', { mode: 'best', directOnly: !!b.directOnly, failover: b.failover !== false, weights }));
   });
   r.get('/spread', async (req, res) => res.json(await (await import('./spreadpaid.js')).spreadPaid(req.user.id))); // EXEC-02
+  r.get('/quality', async (req, res) => res.json(await (await import('./execquality.js')).quality(req.user.id, { month: String(req.query.month || ''), practice: req.query.practice === '1', names: Object.fromEntries((await accounts(req.user.id)).map(a => [a.id, a.name])) }))); // X-08
   r.get('/verify', async (req, res) => res.json(await verifyChain(req.user.id)));
   r.get('/export', async (req, res) => {
     const rows = await all('SELECT id, kind, data, prev_hash, hash, at FROM exec_audit WHERE user_id = ? ORDER BY id', req.user.id);

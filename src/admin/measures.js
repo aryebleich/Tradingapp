@@ -44,7 +44,7 @@ export async function measures(days = 30, t = now()) {
   const bought = (await one(`SELECT COUNT(DISTINCT l.user_id) n FROM credit_ledger l JOIN users u ON u.id = l.user_id WHERE l.kind = 'purchase' AND l.delta > 0 AND l.at >= ? AND ${PAID_STATUS.replace(/plan/g, 'u.plan')}`, since)).n;
   const anyBought = (await one("SELECT COUNT(DISTINCT user_id) n FROM credit_ledger WHERE kind = 'purchase' AND delta > 0 AND at >= ?", since)).n;
   // Paid changes only: a plan the owner grants or removes in Admin (source 'admin') is not a sale or a cancellation.
-  const changes = await all("SELECT from_plan, to_plan FROM plan_changes WHERE at >= ? AND source = 'stripe'", since);
+  const changes = await all("SELECT from_plan, to_plan FROM plan_changes WHERE at >= ? AND source IN ('stripe', 'play')", since);
   const newPaid = changes.filter(c => c.from_plan === 'free' && c.to_plan !== 'free').length, cancelled = changes.filter(c => c.from_plan !== 'free' && c.to_plan === 'free').length;
   const msgs = await all('SELECT subject, body FROM messages WHERE at >= ?', since);
   const first = (await one('SELECT MIN(at) at FROM plan_changes'))?.at || null;

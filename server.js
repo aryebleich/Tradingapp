@@ -82,6 +82,7 @@ import { statScanRouter } from './src/market/statscan.js';
 import { searchRouter } from './src/market/search.js';
 import { bracketsRouter } from './src/trading/brackets.js';
 import { stagingRouter } from './src/trading/staging.js';
+import { conditionalRouter } from './src/trading/conditional.js';
 import { paperOrdersRouter, place as placePaperOrder, cancelAll as cancelPaperOrders, TYPES as PAPER_TYPES } from './src/trading/paperorders.js';
 import { startCheckout } from './src/billing/checkout.js';
 import { answer as payAnswer, onPageReady, showsForm, withStripe } from './src/billing/onpage.js'; // PAY-05
@@ -523,6 +524,7 @@ app.post('/api/webhooks/openai', express.raw({ type: '*/*', limit: '1mb' }), asy
 app.post('/webhooks/telegram', express.raw({ type: '*/*', limit: '100kb' }), telegramHook); // BTOOL-01
 app.post('/api/qbo/webhook', express.raw({ type: '*/*', limit: '500kb' }), (req, res, next) => import('./src/business/qbosync.js').then(m => m.webhook(req, res)).catch(next)); // QBO-02
 app.post('/webhooks/snaptrade', express.raw({ type: '*/*', limit: '200kb' }), snapWebhook); // SNAP-01
+app.post('/webhooks/google-play', express.raw({ type: '*/*', limit: '100kb' }), (req, res, next) => import('./src/billing/playpush.js').then(m => m.playPush(req, res)).catch(next)); // OWN-23
 app.post('/webhooks/resend', express.raw({ type: '*/*', limit: '200kb' }), (req, res, next) => MAIL.resendWebhook(req, res).catch(next)); // MAIL-01
 app.use('/email/off', MAIL.unsubRouter); // the unsubscribe link in emails
 app.post('/webhooks/stripe-issuing', express.raw({ type: '*/*', limit: '500kb' }), cardWebhook); // CARD-01, test events only
@@ -963,7 +965,7 @@ api.put('/admin/security/mfa-policy', async (req, res) => {
 const packIds = async () => (await import('./src/billing/credits.js')).config().packs.map(p => p.id);
 api.get('/admin/prices', async (req, res) => {
   const P = await import('./src/billing/prices.js');
-  res.json({ prices: await P.priceBoard(await packIds()), currencies: P.CURRENCIES, stripeLive: (await import('./src/billing/stripe-client.js')).stripeLiveOn(), unlocked: (await import('./src/admin/server-admin.js')).isUnlocked(req) });
+  res.json({ prices: await P.priceBoard(await packIds()), currencies: P.CURRENCIES, suggested: P.SUGGESTED, stripeLive: (await import('./src/billing/stripe-client.js')).stripeLiveOn(), unlocked: (await import('./src/admin/server-admin.js')).isUnlocked(req) });
 });
 api.put('/admin/prices/stripe-live', async (req, res) => {
   if (!(await import('./src/admin/server-admin.js')).isUnlocked(req)) return res.status(403).json({ error: 'Confirm your password to change Stripe live mode.', adminUnlock: true });
@@ -1055,6 +1057,7 @@ api.use('/tools', toolsRouter);          // planning tools and the AI explainers
 api.use('/statscan', statScanRouter);
 api.use('/search', searchRouter);
 api.use('/paper/orders', paperOrdersRouter);
+api.use('/paper/conditional', conditionalRouter); // E-08
 api.use('/brackets', bracketsRouter);
 api.use('/staging', stagingRouter); // order lists: several orders, one review (STAGE-01)
 api.use('/addons', addonsRouter);
@@ -1676,6 +1679,7 @@ api.get('/portfolio/fundamentals', U, wrap(async (req, res) => {
 api.post('/billing/checkout', U, wrap(async (req, res) => res.json(await startCheckout(req.user, { plan: req.body.plan, interval: req.body.interval, ip: req.ip, onPage: req.body.onPage === true })))); // src/billing/checkout.js
 api.use('/billing/texts', PT.payTextsRouter); // PAY-04
 api.use('/billing/manage', manageRouter()); // PAY-06
+api.use('/billing/play', (await import('./src/billing/play.js')).playRouter); // OWN-23
 // PAY-01: back from Stripe. Asks Stripe about this member's own checkout, so the plan is on even when the webhook is late.
 api.post('/billing/confirm', U, wrap(async (req, res) => res.json(await (await import('./src/billing/confirm.js')).confirmCheckout(req.user.id))));
 // Self-service: change card, switch or cancel plan, download invoices (Stripe Billing Portal).

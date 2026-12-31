@@ -42,6 +42,7 @@ export const JOBS = [
   // Market data sources: measure each one hourly so "fastest first" stays current.
   ['databench', 60, async () => (await import('../market/datasources.js')).benchmark('SPY')],
   // Paper limit / stop orders: fill the ones that reached their price.
+  ['conditional', 1, async t => (await import('../trading/conditional.js')).runConditional(t)], // E-08: decides itself by session (crypto never closes)
   ['paperorders', 1, async t => (await import('../trading/paperorders.js')).runPaperOrders(t), 'extended24'],
   // Tax rates on automatic move to the new year's tables in January.
   ['taxyear', 1440, async t => (await import('../wealth/taxrates.js')).yearlyUpdate(t)],
@@ -105,6 +106,7 @@ export const JOBS = [
   ['autojournal', 30, async t => (await import('../wealth/autojournal.js')).runJournal(t)],
   ['verified', 30, async t => (await import('../trading/verified.js')).runVerified(t)],
   ['accountwatch', 15, async t => (await import('../wealth/accountwatch.js')).runWatch(t), 'tradingDay'], // WATCH-01
+  ['playbilling', 15, async t => (await import('../billing/play.js')).runPlay(t)], // OWN-23
   ['debitcard', 30, async t => (await import('../ext/debitcard.js')).runCards(t)], // CARD-01, test mode only
   ['reminders', 15, async t => (await import('../wealth/income.js')).runReminders(t)],
   // AI morning news picks: picks at 9:00, members at 9:35, stops and the close (New York time).

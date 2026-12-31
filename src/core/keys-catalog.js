@@ -3,6 +3,7 @@
 // changes anything: it reads an account, a list of models or one quote.
 // Values are never part of anything here; the tests receive the value and return ok or a short
 // reason with the value removed.
+import { serviceAccount, signInBody, GOOGLE_TOKEN, PLAY_SCOPE } from './google-key.js';
 import { URLS, oauthClientId } from '../alpaca/http.js';
 export const GROUPS = ['AI', 'Brokers', 'Market data', 'Payments', 'Email and SMS', 'Hosting and backups', 'GitHub', 'Sign-in', 'Giving', 'Settings and other'];
 
@@ -137,6 +138,8 @@ const K = [
   ['QBO_REDIRECT_URI', 'Settings and other', 'QuickBooks: the redirect address in your Intuit app, https://app.brightolio.com/api/qbo/callback. It already works when this is empty.', 'optional', null],
   ['QBO_WEBHOOK_VERIFIER', 'Settings and other', 'QuickBooks: the verifier token Intuit shows after you enter https://app.brightolio.com/api/qbo/webhook under Webhooks in your app.', 'optional', 'https://developer.intuit.com/app/developer/dashboard'],
   ['ANDROID_CERT_SHA256', 'Settings and other', 'The Android app\'s signing fingerprint (links open in the app).', 'optional', null],
+  ['PLAY_SERVICE_ACCOUNT_KEY', 'Settings and other', 'Google Play payments: the JSON key file of a Google Cloud service account that may view financial data and manage orders and subscriptions in Play Console (Users and permissions). For real-time notifications, make a Pub/Sub push subscription to https://app.brightolio.com/webhooks/google-play, with authentication on and this same service account.', 'optional', 'https://play.google.com/console/developers/users-and-permissions',
+    v => { const a = serviceAccount(v); return a && { url: GOOGLE_TOKEN, method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: signInBody(a, PLAY_SCOPE), okIf: j => !!j?.access_token }; }],
   ['ANDROID_APK_URL', 'Settings and other', 'Where the server fetches the Android app file from, instead of the GitHub release.', 'optional', null], ['ANDROID_PLAY', 'Settings and other', 'Set to 1 once the app is on Google Play: every download button then goes there.', 'optional', null], ['ANDROID_PLAY_URL', 'Settings and other', 'The Google Play page.', 'optional', null],
 ];
 // Alpaca Connect has no "is this secret right" call, so this asks for a token with a made-up code: nobody is

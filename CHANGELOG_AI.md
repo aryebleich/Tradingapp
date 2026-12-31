@@ -4,6 +4,47 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-31 · Claude · Orders on a condition in the Android app (Android 4.48)
+
+- Scheduled run. The website's E-08 (public/cond-core.js, pages/conditional.js) as ConditionalScreen.kt (Markets → Orders on a condition): the member's orders with their conditions in words, status, last check and the check log; cancelling a waiting one; and a new order (market or limit) with up to three conditions: a price, an indicator (RSI, simple or exponential average), another symbol's move today or a time of day. The server checks it first (POST /api/paper/conditional/preview) and the read-back shows each condition's value now, with a warning when all are true already. Practice money.
+- CondTest; shot 85.
+## 2026-12-31 · Claude · Google Play payments on the live site, switch off (PLAY-03, OWN-23)
+
+- The server routes for Google Play payments are on main on the owner's yes. "Google Play payments in the Android app" stays off, so members see no change.
+- **Products:** pro_month (base plan monthly) and pro_year (base plan yearly), each with a 14-day trial for new customers. Another base plan is refused.
+- **Real-time notifications:** POST /webhooks/google-play takes only pushes signed by Google for this address and our own service account, and then reads the purchase from Google. The job stays as the safety net.
+- **One free trial per person:** a member whose trial is used, on the website or in the app, gets none through Google Play. Older app versions send them to the website.
+- **Admin → Keys:** the Google Play key is a file to choose, checked before it is saved, with a Test button. Long descriptions wrap, so the tables no longer scroll sideways at 1280 and 390 px.
+- **Admin → Prices:** "Fill in $90.00" next to Pro, yearly. It only fills in the form; no price was changed.
+
+## Claude: OWN-23: the server side of Google Play payments, switch off
+
+- GET /api/billing/play/config and POST /api/billing/play/verify for the Android app. Each purchase is checked with Google and acknowledged; a job reads renewals, cancellations and refunds.
+- Nobody pays twice: a Google Play payer can't start a plan on the website, and a website payer isn't offered one in the app. Manage billing on the website links a Google Play payer to Google Play.
+- Off until the owner turns on "Google Play payments in the Android app"; it also needs the products in Play Console and a service account key.
+
+## 2026-12-31 · Claude · The account-status stream test no longer fails by chance
+
+- test/alpaca.test.js opened a stream and read it only later; when Node cleaned up memory in between, it closed the unread stream ("stream ended before ACTION_REQUIRED", CI on 3cb953e). The test now holds the response. The server reads its streams at once, so members were not affected.
+
+## 2026-12-31 · Claude · How your orders filled (PRO-12, X-08)
+
+- **Execution & routing → How your orders filled:** each fill against the price that could be expected when the order was sent, in cents a share, basis points and dollars, with how long the broker took to answer and to fill. One month at a time, with sums by broker, by order type and by time of day (src/trading/execquality.js, GET /api/exec/quality).
+- **Expected price:** the other side of the bid and ask at that moment, the order's own limit when that is what it could count on, or a stop's own price. Without a usable quote the order is counted but not measured, with the reason. Practice fills are kept apart from brokerage ones.
+- The execution log now writes down each order's type, limit and stop price. Older brokerage orders without a type are listed as "Not recorded".
+
+## 2026-12-31 · Claude · Orders on a condition, on the practice account (PRO-12, E-08)
+
+- **Orders → Order on a condition:** a practice order that is sent when up to three conditions are all true: a price, an indicator (RSI, or the price against its simple or exponential average), another symbol's move today, or a time of day in New York. The review shows how each condition reads right now before it is set.
+- **Checked on the server** every minute while the market is open (src/trading/conditional.js; crypto around the clock). Every check is written down and shown under the order. A missing price never counts as true.
+- **Limits:** at most 10 waiting, 1 to 90 days, sent once even with two server processes. The kill switch, account lock, pause days, risk limits and price band are checked again when it is sent; the member is told when it is sent, refused or ended. A send that broke off is never repeated by itself.
+- Practice account only. Brokerage accounts wait for the automation safeguards of X-05 and an Admin switch that starts off.
+
+## Claude: ws update and a test that depended on the date
+
+- ws 8.23.4 closes four advisories (memory use and crashes from bad WebSocket frames). npm audit: 0.
+- The market replay test skips half trading days; on December 31 it picked December 24 and failed CI.
+
 ## Claude: SEC-34: Remove admin works for every admin
 
 - Remove admin refused accounts on an admin list, and the reason stood under the whole user list where nobody saw it. It now takes the account off every list for good, and any answer stands next to the button.
@@ -58,6 +99,11 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 - /api/qbo/webhook checks Intuit's signature, answers at once and keeps what changed for the connected company.
 - One sign-in address, /api/qbo/callback, for the owner's books and for members' own QuickBooks. QBO_ENVIRONMENT, QBO_REDIRECT_URI and QBO_WEBHOOK_VERIFIER are in Admin → Keys. While QuickBooks is set to sandbox, members don't see it.
 - Fixed: a member's QuickBooks sign-in could fail as "expired" when the answer reached the other server process.
+
+## 2026-12-31 · Claude · Walking limit orders in the Android app (Android 4.47)
+
+- Scheduled run. The website's E-12 (public/walk-core.js, pages/walk.js) as WalkOrderScreen.kt (Markets → Walk a limit order): the bid and ask of the practice quote, a suggested step (about ten steps to the other side), wait (5 seconds to 2 minutes) and worst price, the same checks as the server (start in the middle, worst price on the far side, up to 200 steps), then a read-back before POST /api/paper/orders/walk. The server moves the order; the app only places it. Practice money, today only.
+- WalkTest; shot 84.
 
 ## 2026-12-30 · Claude · Average price and open orders on the Android app's charts (Android 4.46)
 
