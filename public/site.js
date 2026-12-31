@@ -1,8 +1,16 @@
 // Marketing pages: app links, live demo backtest and the contact form.
 // window.QP.api is '' when served by the app itself, or the app's URL on the GitHub Pages copy.
-import { backtest, projectAnnual, warmupFor, PRESETS, rng } from './engine.js';
-import { CHART_STATES, chartStates } from './chartstates.js';
-import './error-report.js'; // ERR-02
+// HOME-01: nothing is imported up front. A file that fails to download once (a restart, a weak signal) would otherwise stop the whole
+// page: no sign-up buttons, no prices. The demo brings its own files when it runs, and the small requests are tried again.
+import('./error-report.js').catch(() => {}); // ERR-02
+let backtest, projectAnnual, warmupFor, PRESETS, rng, CHART_STATES, chartStates;
+const demoFiles = async () => { ({ backtest, projectAnnual, warmupFor, PRESETS, rng } = await import('./engine.js')); ({ CHART_STATES, chartStates } = await import('./chartstates.js')); };
+const getJson = async (url, waits = [800, 2500, 6000]) => {
+  for (let i = 0; ; i++) {
+    try { const r = await fetch(url); if (r.ok) return await r.json(); if (r.status < 500 || i >= waits.length) return null; } catch (e) { if (i >= waits.length) throw e; }
+    await new Promise(done => setTimeout(done, waits[i]));
+  }
+};
 
 const API = (window.QP && window.QP.api) ?? '';
 const standalone = window.QP?.standalone && !API;
@@ -74,6 +82,7 @@ async function runDemo(e) {
   const f = new FormData($('#demoForm')), symbol = String(f.get('symbol') || 'SPY').toUpperCase(), preset = f.get('preset');
   const btn = $('#demoForm button'); btn.disabled = true; $('#demoErr').textContent = '';
   let r;
+  try { await demoFiles(); } catch { $('#demoErr').textContent = 'The example did not load. Refresh the page to try again.'; btn.disabled = false; return; }
   try {
     if (standalone) throw new Error('offline');
     r = await post('/api/public/backtest', { symbol, preset });
@@ -111,7 +120,7 @@ if (cf) cf.addEventListener('submit', async e => {
 
 // Prices: only what the owner entered in Admin → Prices (/api/public/prices). Without a price a card says so.
 const priceText = p => new Intl.NumberFormat('en-US', { style: 'currency', currency: p.currency }).format(p.amount);
-if (document.querySelector('.plan .price[data-plan], .cpacks [data-pack]')) fetch(API + '/api/public/prices').then(r => (r.ok ? r.json() : null)).then(d => {
+if (document.querySelector('.plan .price[data-plan], .cpacks [data-pack]')) getJson(API + '/api/public/prices').then(d => {
   const yearlyOn = () => document.querySelector('#billing button.on')?.dataset.i === 'y';
   document.querySelectorAll('.plan .price[data-plan]').forEach(el => {
     const p = d?.plans?.[el.dataset.plan], m = p?.month, y = p?.year;
@@ -163,7 +172,8 @@ for (const box of document.querySelectorAll('[data-tabs]')) {
 // What the app has set up: Google sign-in buttons, the company's text/call number, and the
 // Yiddish translation credit.
 if (!standalone) {
-  fetch(API + '/api/public/features').then(r => r.json()).then(f => {
+  getJson(API + '/api/public/features').then(f => {
+    if (!f) return;
     if (f.google) document.querySelectorAll('[data-google]').forEach(el => { el.hidden = false; if (el.tagName === 'A') el.href = `${API}/auth/google${ref ? '?ref=' + ref : ''}`; });
     if (f.github) document.querySelectorAll('[data-github]').forEach(el => { el.hidden = false; el.href = `${API}/auth/github${ref ? '?ref=' + ref : ''}`; });
     if (f.google || f.github) document.querySelectorAll('[data-oauth]').forEach(el => { el.hidden = false; });

@@ -36,12 +36,19 @@ export async function saveConfig(b = {}) {
 const period = (t = now()) => new Date(t).toISOString().slice(0, 7);
 const planOf = u => (u?.role === 'admin' && !u.previewPlan ? 'ultimate' : PAID.includes(u?.plan) && ['active', 'trialing', null, undefined].includes(u?.plan_status) ? tierOf(u.plan) : 'free');
 
-// The user's balance; the monthly allowance refills on the first use each calendar month.
+// The user's balance; the monthly allowance refills on the first use each calendar month. It follows the plan within the month too
+// (CRED-01): after a plan or admin access ends, only the new allowance less what was used is left; after an upgrade, the rest is added.
 export async function balance(user) {
   const allowance = config().monthly[planOf(user)] ?? 0, p = period();
   let s = await one('SELECT * FROM credit_state WHERE user_id = ?', user.id);
-  if (!s) { await run('INSERT INTO credit_state (user_id, period, monthly_left, bought) VALUES (?,?,?,0) ON CONFLICT(user_id) DO NOTHING', user.id, p, allowance); s = await one('SELECT * FROM credit_state WHERE user_id = ?', user.id); }
-  else if (s.period !== p) { await run('UPDATE credit_state SET period = ?, monthly_left = ? WHERE user_id = ? AND period = ?', p, allowance, user.id, s.period); s = await one('SELECT * FROM credit_state WHERE user_id = ?', user.id); }
+  if (!s) { await run('INSERT INTO credit_state (user_id, period, monthly_left, bought, allowance, used) VALUES (?,?,?,0,?,0) ON CONFLICT(user_id) DO NOTHING', user.id, p, allowance, allowance); s = await one('SELECT * FROM credit_state WHERE user_id = ?', user.id); }
+  else if (s.period !== p) { await run('UPDATE credit_state SET period = ?, monthly_left = ?, allowance = ?, used = 0 WHERE user_id = ? AND period = ?', p, allowance, allowance, user.id, s.period); s = await one('SELECT * FROM credit_state WHERE user_id = ?', user.id); }
+  else if (s.allowance !== allowance) {
+    // A row from before CRED-01 doesn't say what it was worked out from: it keeps its credits, up to the allowance.
+    if (s.allowance == null) await run('UPDATE credit_state SET monthly_left = MIN(monthly_left, ?), used = ? - MIN(monthly_left, ?), allowance = ? WHERE user_id = ? AND allowance IS NULL', allowance, allowance, allowance, allowance, user.id);
+    else await run('UPDATE credit_state SET monthly_left = MAX(0, ? - used), allowance = ? WHERE user_id = ? AND allowance = ?', allowance, allowance, user.id, s.allowance);
+    s = await one('SELECT * FROM credit_state WHERE user_id = ?', user.id);
+  }
   return { monthly: s.monthly_left, bought: s.bought, total: s.monthly_left + s.bought, allowance, plan: planOf(user) === 'free' ? 'free' : user.plan, period: s.period };
 }
 
@@ -54,7 +61,7 @@ export async function spend(user, kind, { n = 1, memo = null } = {}) {
   if (b.total < cost) throw outOfCredits(kind);
   const fromMonthly = Math.min(b.monthly, cost), fromBought = cost - fromMonthly;
   // Conditional update: two requests at once can never spend the same credits twice.
-  const r = await run('UPDATE credit_state SET monthly_left = monthly_left - ?, bought = bought - ? WHERE user_id = ? AND monthly_left >= ? AND bought >= ?', fromMonthly, fromBought, user.id, fromMonthly, fromBought);
+  const r = await run('UPDATE credit_state SET monthly_left = monthly_left - ?, used = used + ?, bought = bought - ? WHERE user_id = ? AND monthly_left >= ? AND bought >= ?', fromMonthly, fromMonthly, fromBought, user.id, fromMonthly, fromBought);
   if (!r.changes) throw outOfCredits(kind);
   await run('INSERT INTO credit_ledger (user_id, delta, kind, memo, at) VALUES (?,?,?,?,?)', user.id, -cost, kind, memo, now());
   return { ...b, monthly: b.monthly - fromMonthly, bought: b.bought - fromBought, total: b.total - cost };
