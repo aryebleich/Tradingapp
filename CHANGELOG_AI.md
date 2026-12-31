@@ -4,7 +4,7 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
-## 2026-12-31 · Claude · POSCL-01: a position closed by a schedule leaves the list at once (on a branch)
+## 2026-12-31 · Claude · POSCL-01: a position closed by a schedule leaves the list at once
 
 - **Why it lingered:** an order runs in one server process and the positions list is usually read in another, which kept its own copy of a linked broker's account for up to about half a minute. An open page also didn't know that a schedule, a bot or a text had just closed something.
 - **Now:** every order tells all processes to drop their copies and the member's open screens to look right away. For a minute after an order the copies are at most 3 seconds old, and GET /api/positions/held asks the app to look every 4 seconds.
@@ -25,7 +25,7 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 - Switch: Admin → Brokerage accounts → Tools across brokers → "More leveraged ETFs (LETF-02)", off. Admins see the longer card, to try it.
 - The high-risk note and the fund's multiple in order checks now cover all 71 funds, whatever the switch says. The note also covers single stocks.
 
-## 2026-12-31 · Claude · Four fixes from a member's view (MEMBER-01, on a branch)
+## 2026-12-31 · Claude · Four fixes from a member's view (MEMBER-01)
 
 - **Credits:** the month's credits follow the plan. An account that lost a plan, a trial or admin access kept the old amount ("10,000 of 100"). Used credits never come back by changing plans, and bought credits stay.
 - **Home page:** one script file that failed to download once stopped the whole page (no Google buttons, no price, no demo). Nothing is loaded up front any more, small requests are tried again, and the service worker asks again for a file that fails during a restart.

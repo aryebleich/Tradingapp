@@ -384,6 +384,24 @@
     ],
     "done": [
       {
+        "id": "MEMBER-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-31 19:43",
+        "task": "Fixes from a member's view: credits follow the plan, the home page survives a failed download, one wording on Phone & text with the number hidden until the owner ticks \"10DLC is approved\". On main with the owner's yes. Done when it is on main"
+      },
+      {
+        "id": "POSCL-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-31 19:43",
+        "task": "A position closed by a schedule, a bot or a text leaves the list at once, and a scheduled close tries again when the broker didn't answer. On main with the owner's yes. Done when it is on main"
+      },
+      {
         "id": "LETF-02",
         "state": "done",
         "priority": null,
@@ -3132,6 +3150,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-31 19:43 UTC",
+      "assistant": "Claude",
+      "task": "MEMBER-01 and POSCL-01",
+      "state": "done",
+      "last_sha": "the commits \"MEMBER-01\" and \"POSCL-01\" on main, with the owner's yes.",
+      "changed": "see the changelog.",
+      "checks": "npm test, clean check, the live build.",
+      "blockers": "none. Nothing waits on claude/apply-patches-push-uqawlf any more.",
+      "next_action": "PRO-12: X-05."
+    },
+    {
       "at": "2026-12-31 19:30 UTC",
       "assistant": "Claude",
       "task": "LETF-02",
@@ -3230,17 +3259,6 @@
       "checks": "npm test, clean-check, npm audit 0.",
       "blockers": "none.",
       "next_action": "E-08, conditional orders on the practice account, on main."
-    },
-    {
-      "at": "2026-12-31 13:46 UTC",
-      "assistant": "Claude",
-      "task": "SNAP-03",
-      "state": "blocked",
-      "last_sha": "the commit \"SNAP-03\" on branch claude/apply-patches-push-uqawlf (not on main).",
-      "changed": "src/ext/snaptrade.js, public/pages/snap.js, public/pages/brokers.js, src/core/connect-state.js, test/snaplink.test.js. A second try deleted the link it was finishing; accounts that were not there yet were next read six hours later; in the Android app the return could stay in a browser tab that is not signed in.",
-      "checks": "npm test, clean-check, Brokers at 390 and 1280 px, against a stand-in for SnapTrade.",
-      "blockers": "the owner's yes to go live.",
-      "next_action": "after the yes, cherry-pick \"SNAP-03\" onto main, test and push; the owner links E*TRADE again."
     }
   ]
 }
