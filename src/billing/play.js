@@ -40,9 +40,9 @@ async function bearer() {
   session = { email: a.email, token: d.access_token, until: now() + Math.max(60, (d.expires_in || 3600) - 300) * 1000 };
   return session.token;
 }
-async function google(method, path, body) {
+async function google(method, path, body, area = 'purchases/') {
   let r; const t = await bearer().catch(e => { throw Object.assign(e, { down: true }); });
-  try { r = await fetch(`${API()}/androidpublisher/v3/applications/${PACKAGE}/purchases/${path}`, { method, redirect: 'error', signal: AbortSignal.timeout(10e3), headers: { Authorization: `Bearer ${t}`, ...(body ? { 'Content-Type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) }); }
+  try { r = await fetch(`${API()}/androidpublisher/v3/applications/${PACKAGE}/${area}${path}`, { method, redirect: 'error', signal: AbortSignal.timeout(10e3), headers: { Authorization: `Bearer ${t}`, ...(body ? { 'Content-Type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) }); }
   catch { throw Object.assign(new Error('Google Play did not answer'), { down: true }); }
   if (r.status === 401) session = null;
   if (!r.ok) throw Object.assign(new Error(`Google Play answered ${r.status}`), { http: r.status, down: ![400, 404, 410].includes(r.status) }); // the token is in the address, so neither is repeated
@@ -138,6 +138,36 @@ export async function runPlay(t = now()) {
 /** A deleted account stops being charged. Best effort: Google also lets the member cancel it. */
 export async function stopFor(userId) {
   for (const r of await all('SELECT token, product FROM play_subs WHERE user_id = ? AND ended = 0', userId)) { const t = tryDecrypt(r.token, 'Play purchase'); if (t) await google('POST', `subscriptions/${enc(r.product)}/tokens/${enc(t)}:cancel`).catch(() => {}); }
+}
+/** Admin → Security → "Check Google Play": what the switch needs, each looked at now. Changes nothing and buys nothing. ok: true, false,
+ *  or null for something only the owner can finish. Google's own words and the key are never repeated. */
+export async function playCheck() {
+  const steps = [], add = (name, ok, text) => { steps.push({ name, ok, text }); return ok; }, usd = x => '$' + x.toFixed(2), ids = Object.keys(PRODUCTS);
+  const want = Object.fromEntries(ids.map(id => [id, amountOf(`plan:${PRODUCTS[id].plan}:${PRODUCTS[id].interval}`)])), none = ids.filter(id => !(want[id] > 0));
+  add('Prices', !none.length, none.length ? `No price saved in Admin → Prices for ${none.join(' and ')}. A plan without a price is not sold in the app.` : ids.map(id => `${id} ${usd(want[id])}`).join(', ') + '.');
+  let signedIn = false;
+  if (!account()) add('Google key', false, `${KEY} is not saved in Admin → Keys, or is not a service account key file.`);
+  else { session = null; try { await bearer(); signedIn = add('Google key', true, 'Google accepts the key.'); } catch { add('Google key', false, 'Google refused the key or did not answer. Make a new key file for the service account and save it again.'); } }
+  if (signedIn) {
+    // A made-up purchase: Google says "no such purchase" only to an account that may read purchases.
+    try { await read('brightolio-check-' + crypto.randomUUID()); add('Reading purchases', false, 'Google gave an unexpected answer. Try again.'); }
+    catch (e) { const ok = [400, 404, 410].includes(e.http); add('Reading purchases', ok, ok ? 'The service account may read purchases.' : [401, 403].includes(e.http) ? 'The service account may not read purchases yet. In Play Console → Users and permissions give it "View financial data" and "Manage orders and subscriptions". A new permission can take a day.' : 'Google did not answer. Try again in a few minutes.'); }
+    try {
+      const subs = (await google('GET', 'subscriptions', null, '')).subscriptions || [], wrong = [];
+      for (const id of ids) {
+        const b = subs.find(s => s.productId === id)?.basePlans?.find(x => x.basePlanId === PRODUCTS[id].basePlan); if (!b) { wrong.push(`${id} with the base plan ${PRODUCTS[id].basePlan} is missing`); continue; }
+        if (b.state !== 'ACTIVE') wrong.push(`${id} is not active`);
+        const p = b.regionalConfigs?.find(r => r.regionCode === 'US')?.price, at = p ? +(p.units || 0) + (p.nanos || 0) / 1e9 : null;
+        if (at == null) wrong.push(`${id} has no US price`); else if (want[id] > 0 && Math.abs(at - want[id]) > 0.001) wrong.push(`${id} costs ${usd(at)} in Google Play and ${usd(want[id])} here`);
+      }
+      add('Products in Google Play', !wrong.length, wrong.length ? wrong.join('; ') + '.' : 'Both products are active, at the same prices as here.');
+    } catch { add('Products in Google Play', false, 'The products could not be read from Google.'); }
+  }
+  const v = await one("SELECT v FROM site_settings WHERE k = 'playPush'"), push = v ? JSON.parse(v.v) : null;
+  add('Notifications from Google', push ? true : null, push ? `The last one arrived ${new Date(push.at).toISOString().slice(0, 16).replace('T', ' ')} UTC${push.test ? ' (the test notification)' : ''}.` : 'None since this check was added. In Play Console → Monetization setup press "Send test notification", then check again.');
+  const n = (await one('SELECT COUNT(*) n FROM play_subs WHERE acked = 1')).n;
+  add('A purchase, start to end', n ? true : null, n ? 'A purchase was checked with Google and turned a plan on.' : 'Not tried yet. Buy a plan in the Android app with your admin account, which must also be a license tester in Play Console, so nothing is charged.');
+  return { steps, ready: steps.every(s => s.ok === true) };
 }
 export const _reset = () => { session = null; };
 

@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-31 · Claude · "Check Google Play" in Admin (OWN-23)
+
+- Admin → Security → Legal gates, under "Google Play payments in the Android app": one button checks the prices, the key, the right to read purchases, the products and their prices in Google Play, the last notification from Google, and whether a purchase went through. It changes nothing.
+- The last notification is now kept, so it shows after a restart. The switch itself stays off until the owner turns it on.
+- Tests: test/play-push.test.js.
+
 ## 2026-12-31 · Claude · POSCL-01: a position closed by a schedule leaves the list at once
 
 - **Why it lingered:** an order runs in one server process and the positions list is usually read in another, which kept its own copy of a linked broker's account for up to about half a minute. An open page also didn't know that a schedule, a bot or a text had just closed something.

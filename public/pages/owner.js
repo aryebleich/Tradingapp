@@ -641,10 +641,16 @@ async function security(view) {
     view.insertAdjacentHTML('beforeend', `<div class="card" id="legalGates"><h2>Legal gates</h2>
       <p class="mu" style="margin-top:0">Switches for parts of Brightolio that move real money or sell trade ideas. Each one is <b>off</b> until you turn it on here; no separate sign-off is needed. Turning one on or off is written to the log below. With a switch off, paper trading, paper copies, copies you approve trade by trade, free sharing and every member's own orders keep working.</p>
       <ul class="plain">${lg.gates.map(g => `<li style="margin-bottom:10px"><label class="chk"><input type="checkbox" data-gate="${H.esc(g.id)}" ${g.on ? 'checked' : ''}> <b>${H.esc(g.title)}</b> <span class="pill ${g.on ? 'warn' : ''}">${g.on ? 'On' : 'Off'}</span>${g.ownerOnly ? ' <span class="pill">Owner only</span>' : ''}</label>
-        <div class="mu small-print" data-no-fig>${H.esc(g.what)} Review item ${H.esc(g.review)}${g.rows.length ? `; registry rows ${H.esc(g.rows.join(', '))}` : ''}.${g.changedAt ? ` Last changed ${H.esc(when(g.changedAt))}.` : ''}</div></li>`).join('')}</ul>
+        <div class="mu small-print" data-no-fig>${H.esc(g.what)} Review item ${H.esc(g.review)}${g.rows.length ? `; registry rows ${H.esc(g.rows.join(', '))}` : ''}.${g.changedAt ? ` Last changed ${H.esc(when(g.changedAt))}.` : ''}</div>${g.id === 'playBilling' ? '<button type="button" class="small ghost" id="playCheck">Check Google Play</button><div id="playCheckOut" aria-live="polite"></div>' : ''}</li>`).join('')}</ul>
       ${lg.adviser ? '' : '<p class="mu small-print">Copy trading and the performance fee also need registered-adviser mode (Admin → Upgrades → Business mode), which is off.</p>'}
       <div class="err" role="alert"></div></div>`);
-    const box = H.$('#legalGates', view);
+    const box = H.$('#legalGates', view), pc = H.$('#playCheck', box);
+    if (pc) pc.onclick = async () => {
+      const out = H.$('#playCheckOut', box); pc.disabled = true; out.innerHTML = '<p class="mu small-print">Asking Google…</p>';
+      try { const r = await H.api('/admin/security/play-check', { fresh: true }); out.innerHTML = `<ul class="plain">${r.steps.map(s => `<li><span class="pill ${s.ok === true ? 'ok' : s.ok === false ? 'bad' : 'warn'}">${s.ok === true ? 'Works' : s.ok === false ? 'Fix' : 'To do'}</span> <b>${H.esc(s.name)}</b><div class="mu small-print">${H.esc(s.text)}</div></li>`).join('')}</ul><p class="small-print">${r.ready ? 'Everything works. You can turn the switch on.' : 'Leave the switch off until every line says Works.'}</p>`; }
+      catch (e) { out.innerHTML = `<p class="err">${H.esc(e.message)}</p>`; }
+      pc.disabled = false;
+    };
     H.$$('[data-gate]', box).forEach(c => (c.onchange = async () => {
       H.$('.err', box).textContent = '';
       if (c.checked && !confirm('Turn this on? It affects real money for members.')) { c.checked = false; return; }
