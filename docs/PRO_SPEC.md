@@ -219,7 +219,7 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 | X-05 | Advanced automation | to check | |
 | X-06 | Transparent order status | done |  |
 | X-07 | Volatility protection | done | The halt list is not tried against a real halt yet |
-| X-08 | Execution quality analytics | to check | |
+| X-08 | Execution quality analytics | done | src/trading/execquality.js, public/pages/execquality.js, #/execution, test/exec-quality.test.js. Next to what orders paid in spread (EXEC-02) |
 | X-09 | One-click position closing | done |  |
 | X-10 | Custom order templates | to check | |
 

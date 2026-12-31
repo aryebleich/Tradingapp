@@ -451,7 +451,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | E-05 | Client management | missing | — | A client list with accounts and notes (adviser mode) | Enterprise | Institutional | legal | 2/4 |
 | E-06 | Custom financial reporting | partial | src/wealth/statement.js PDF statements | Report builder with the firm's branding | Enterprise | Institutional | — | 2/3 |
 | E-07 | Order management systems | partial | src/trading/orderqueue.js durable queue | Blotter, staging, approvals across users | Enterprise | Institutional | — | 2/5 |
-| E-08 | Execution management systems | partial | src/trading/execution.js smart routing; src/trading/spreadpaid.js what past orders paid in spread (EXEC-02, /api/exec/spread, #/execution, test/spread-paid.test.js) | Algorithms (TWAP, VWAP) and broker selection per order | Enterprise | Institutional | — | 2/5 |
+| E-08 | Execution management systems | partial | src/trading/execution.js smart routing; src/trading/spreadpaid.js what past orders paid in spread (EXEC-02, /api/exec/spread, #/execution, test/spread-paid.test.js); src/trading/execquality.js how each order filled, by month, broker, type and time of day (X-08, GET /api/exec/quality, test/exec-quality.test.js) | Algorithms (TWAP, VWAP) and broker selection per order | Enterprise | Institutional | — | 2/5 |
 | E-09 | Institutional risk management | partial | src/trading/risk.js per user | Firm-wide limits across users and accounts | Enterprise | Institutional | — | 3/4 |
 | E-10 | Compliance monitoring | partial | src/tradetools compliance log, audit_log | Surveillance reports and reviews for the firm | Enterprise | Institutional | — | 2/4 |
 | E-11 | Trade allocation | partial | src/trading/equalize.js, src/trading/rules.js | Block orders allocated across accounts by rule | Enterprise | Institutional | — | 2/4 |
@@ -791,6 +791,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | analytics.js | P-03 |
 | bell.js | AL-01 |
 | brokerbar.js | T-54 |
+| execquality.js | E-08 |
 | brokers.js | T-14 |
 | addbroker.js | T-57 |
 | broker-fit.js | T-57 |

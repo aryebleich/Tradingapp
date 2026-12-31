@@ -265,7 +265,7 @@ export async function placeOrder(userId, account, order, source = 'manual') {
   if (AUTOMATED(source) && !order._fromQueue && shedding()) return enqueue(userId, account, { ...order, symbol, side }, source, 'server under heavy load');
   const ref = crypto.randomUUID(), quote = await quoteAt(symbol, D_ENABLED() ? null : await lastPrice(symbol, userId).catch(() => null));
   await (await import('./protect.js')).protectOrder(userId, account, { symbol, side, type: order.type, limit: order.limit_price, confirmed: order.confirmPrice === true, byHand: order.byHand === true }, source, quote); // X-07
-  await auditAppend(userId, 'order', { event: 'sent', orderRef: ref, venue: account, symbol, side, qty: q || null, notional: n || null, source, quote, at: now() });
+  await auditAppend(userId, 'order', { event: 'sent', orderRef: ref, venue: account, symbol, side, qty: q || null, notional: n || null, ...sentAs(order, source), source, quote, at: now() });
   let r;
   try { r = await breaker(account).run(async () => { await chaos(); return sendOrder(userId, account, symbol, side, q, n, source, order); }); }
   catch (e) {
@@ -283,6 +283,8 @@ export async function placeOrder(userId, account, order, source = 'manual') {
   await auditAppend(userId, 'order', { event: filled ? 'filled' : 'accepted', orderRef: ref, brokerOrderId: r.id ? String(r.id) : null, venue: account, symbol, side, qty: r.qty || q || null, price: r.price || null, status: r.status, improvementBps: filled ? improvementBps(side, quote, r.price) : null, at: now() });
   return { ...r, ...(chk?.notes?.length ? { notes: chk.notes } : {}) };
 }
+// X-08: the order's type and prices, for the execution log.
+const sentAs = (o, source) => ({ type: /^paper-/.test(source || '') ? String(source).slice(6) : o.type || 'market', ...(+o.limit_price > 0 ? { limitPrice: +o.limit_price } : {}), ...(+o.stop_price > 0 ? { stopPrice: +o.stop_price } : {}) });
 const D_ENABLED = () => !!(process.env.ALPACA_KEY_ID && process.env.ALPACA_SECRET);
 
 // Smart routing: try brokerages in score order; buys fail over to the next one on an outage.
