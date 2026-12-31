@@ -121,15 +121,15 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 | E-07 | OCO orders | done | Practice account: public/pages/linked.js, src/trading/paperorders.js `placePair`; Alpaca: the Trade page's OCO order class |
 | E-08 | Conditional orders | partial | Practice account done: src/trading/conditional.js, public/cond-core.js, public/pages/conditional.js, test/conditional.test.js. Real money waits for the X-05 safeguards and an Admin switch |
 | E-09 | Multi-leg options orders | to check | |
-| E-10 | One-click trading | to check | |
-| E-11 | Price ladder | to check | |
+| E-10 | One-click trading | partial | Practice and test money done: one-tap orders in Order settings, off by default (public/orderprefs.js). Missing: a default size per symbol. Real money always opens the review (owner rule) |
+| E-11 | Price ladder | partial | public/pages/ladder.js: bid and ask sizes, a click fills the ticket. Missing: working orders and the position on their rows, dragging an order; stock depth needs the M-09 license |
 | E-12 | Price-walking limit orders | partial | Practice account done: src/trading/walk.js, public/pages/walk.js. Brokerage accounts wait for their own limits and an Admin switch |
-| E-13 | Pre-market trading | to check | |
-| E-14 | After-hours trading | to check | |
+| E-13 | Pre-market trading | partial | Alpaca accounts done: limit only, session label and risk note on the ticket. Missing: practice orders outside regular hours |
+| E-14 | After-hours trading | partial | Same as E-13. A practice day order still ends at the close |
 | E-15 | Order modification and cancellation | done | Practice and Alpaca accounts; other brokerages: in their own app |
 | E-16 | Real-time order status | done | Not tried with a real brokerage account yet |
 | E-17 | Trade execution history | done | Fees are an estimate |
-| E-18 | Advanced order templates | to check | |
+| E-18 | Advanced order templates | partial | Saved orders with side, amount, type and trail (public/orderprefs.js). Missing: stop and target percentages |
 | E-19 | Position entry and exit visualization | done |  |
 | E-20 | Automatic trade execution | to check | |
 
@@ -212,7 +212,7 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 
 | ID | Feature | Status | Notes |
 | --- | --- | --- | --- |
-| X-01 | Custom hotkeys | to check | |
+| X-01 | Custom hotkeys | partial | public/pages/hotkeys.js: buy, sell, cancel all, close all, open a ticket; off by default, set per device, never while typing. Missing: close one symbol, reverse, change size, a list of keys on ? |
 | X-02 | Automatic position sizing | done |  |
 | X-03 | Visual options builder | done |  |
 | X-04 | Easy order modification | done |  |
@@ -221,7 +221,7 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 | X-07 | Volatility protection | done | The halt list is not tried against a real halt yet |
 | X-08 | Execution quality analytics | done | src/trading/execquality.js, public/pages/execquality.js, #/execution, test/exec-quality.test.js. Next to what orders paid in spread (EXEC-02) |
 | X-09 | One-click position closing | done |  |
-| X-10 | Custom order templates | to check | |
+| X-10 | Custom order templates | partial | With E-18: also a size rule (percent of the account at risk) and the walking limit as a style |
 
 ## Mobile app
 
