@@ -4,13 +4,15 @@
 //    once. Cancel all and Close all always ask first.
 //  • Real money: off unless "Also on real-money accounts" is on. Even then, every hotkey opens the
 //    same review as the ticket ("Place order"), and the server's step-up check still applies.
+//  • Close and Reverse (X-01) act on the stock on screen, always ask first, and Reverse is for practice and test money only.
+//  • ? shows every key.
 //  • A key never fires while you type in a box or while a dialog is open.
 // The settings stay on this device (localStorage), like the other per-device trading settings.
 import * as FX from '../fx.js';
 
 const KEY = 'qp_hotkeys';
-export const ACTIONS = [['buy', 'Buy'], ['sell', 'Sell'], ['cancel', 'Cancel all open orders'], ['flatten', 'Close all positions'], ['ticket', 'Open a quick ticket']];
-export const DEFAULTS = { on: false, live: false, qty: 1, keys: { buy: 'Shift+B', sell: 'Shift+S', cancel: 'Shift+X', flatten: 'Shift+F', ticket: 'Shift+T' } };
+export const ACTIONS = [['buy', 'Buy'], ['sell', 'Sell'], ['cancel', 'Cancel all open orders'], ['close', 'Close the stock on screen'], ['reverse', 'Reverse the stock on screen'], ['flatten', 'Close all positions'], ['more', 'Double the shares per order'], ['less', 'Halve the shares per order'], ['ticket', 'Open a quick ticket']];
+export const DEFAULTS = { on: false, live: false, qty: 1, keys: { buy: 'Shift+B', sell: 'Shift+S', cancel: 'Shift+X', close: 'Shift+C', reverse: 'Shift+R', more: 'Shift+U', less: 'Shift+D', flatten: 'Shift+F', ticket: 'Shift+T' } };
 const MAX_QTY = 100000;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -19,7 +21,10 @@ export function clean(raw) {
   const r = raw && typeof raw === 'object' ? raw : {};
   const qty = +r.qty > 0 && +r.qty <= MAX_QTY ? Math.round(+r.qty * 1e4) / 1e4 : DEFAULTS.qty;
   const keys = { ...DEFAULTS.keys };
-  for (const [a] of ACTIONS) if (typeof r.keys?.[a] === 'string' && allowed(r.keys[a])) keys[a] = r.keys[a];
+  const own = a => typeof r.keys?.[a] === 'string' && allowed(r.keys[a]);
+  for (const [a] of ACTIONS) if (own(a)) keys[a] = r.keys[a];
+  // A key the member already gave to one action never also starts another one: the newer action has no key until it gets one.
+  for (const [a] of ACTIONS) if (!own(a) && ACTIONS.some(([b]) => b !== a && own(b) && keys[b] === keys[a])) keys[a] = '';
   return { on: r.on === true, live: r.live === true, qty, keys };
 }
 export function load() { try { return clean(JSON.parse(localStorage.getItem(KEY) || 'null')); } catch { return clean(null); } }
@@ -40,7 +45,9 @@ export function allowed(name) {
   if (!/^[A-Z0-9]$/.test(base) || !mods.length) return false;
   return mods.every(m => m === 'Shift' || m === 'Alt') && new Set(mods).size === mods.length;
 }
-export const actionFor = (cfg, name) => (ACTIONS.find(([a]) => cfg.keys[a] === name) || [])[0] || null;
+export const actionFor = (cfg, name) => (name && ACTIONS.find(([a]) => cfg.keys[a] === name) || [])[0] || null;
+/** The next size up or down; doubles and halves, never under one share. */
+export const stepQty = (qty, up) => (up ? Math.min(MAX_QTY, qty * 2) : qty <= 1 ? qty : Math.max(1, Math.floor(qty / 2)));
 
 // The symbol on screen: the address (?symbol=), else the order ticket's symbol box.
 export function currentSymbol(doc = document, hash = location.hash) {
@@ -53,7 +60,7 @@ export function currentSymbol(doc = document, hash = location.hash) {
 // The short line on the tickets while hotkeys are on.
 export function hintHtml(cfg = load()) {
   if (!cfg.on) return '';
-  return `<p class="mu small-print hk-hint" data-hk>Hotkeys on: ${ACTIONS.map(([a, n]) => `<kbd>${esc(cfg.keys[a])}</kbd> ${a === 'buy' || a === 'sell' ? `${n.toLowerCase()} ${cfg.qty}` : a === 'cancel' ? 'cancel all' : a === 'ticket' ? 'quick ticket' : 'close all'}`).join(' · ')}. <a href="#/active">Change</a></p>`;
+  return `<p class="mu small-print hk-hint" data-hk>Hotkeys on: ${['buy', 'sell', 'close', 'cancel'].filter(a => cfg.keys[a]).map(a => `<kbd>${esc(cfg.keys[a])}</kbd> ${a === 'buy' || a === 'sell' ? `${a} ${cfg.qty}` : a === 'cancel' ? 'cancel all' : 'close this stock'}`).join(' · ')} · <kbd>?</kbd> all keys. <a href="#/active">Change</a></p>`;
 }
 
 let H = null, busy = false;
@@ -67,6 +74,7 @@ async function onKey(e) {
   const t = e.target;
   if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
   if (document.querySelector('dialog[open]')) return;
+  if (e.key === '?' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); return void showKeys(cfg); }
   const act = actionFor(cfg, keyName(e)); if (!act) return;
   e.preventDefault();
   busy = true;
@@ -74,7 +82,39 @@ async function onKey(e) {
 }
 // For the tests: one hotkey action with the given helpers.
 export const runHotkey = (act, cfg, helpers) => { H = helpers; return run(act, clean(cfg)); };
+/** Every key in one small window; Escape or Close leaves it. */
+function showKeys(cfg) {
+  const d = document.createElement('dialog'); d.className = 'secure hk-keys'; d.setAttribute('aria-labelledby', 'hkKeysT');
+  d.innerHTML = `<h2 id="hkKeysT">Your hotkeys</h2><table class="slim nostack"><tr><th>Key</th><th>What it does</th></tr>${ACTIONS.map(([a, n]) => `<tr><td>${cfg.keys[a] ? `<kbd>${esc(cfg.keys[a])}</kbd>` : 'No key'}</td><td>${n}${a === 'buy' || a === 'sell' ? ` ${cfg.qty}` : ''}</td></tr>`).join('')}<tr><td><kbd>?</kbd></td><td>This list</td></tr></table><div class="row"><a href="#/active">Change the keys</a><button type="button" class="ghost" data-x>Close</button></div>`;
+  document.body.append(d); d.onclose = () => d.remove(); d.querySelector('[data-x]').onclick = () => d.close(); d.querySelector('a').onclick = () => d.close(); d.showModal();
+}
+const heldIn = async (account, symbol) => { const p = ((await H.api('/account?account=' + encodeURIComponent(account), { fresh: true })).positions || []).find(x => String(x.symbol).replace('/', '') === symbol.replace('/', '')); return +p?.qty || 0; };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+/** Closes the stock on screen; reverse: then opens the same size the other way, once the close has filled. */
+async function closeOne(account, acct, symbol, reverse, tries = 12) {
+  if (reverse && acct.live !== false) return FX.toast({ kind: 'info', title: 'Reverse is for practice and test money', body: 'With real money, close the position first and then use the ticket.' });
+  const held = await heldIn(account, symbol), n = Math.abs(held), after = held > 0 ? 'sell' : 'buy';
+  if (!held) return FX.toast({ kind: 'info', title: `You hold no ${symbol} here`, body: 'There is nothing to close in this account.' });
+  if (reverse && held > 0) { // everything a short needs is checked before anything is closed
+    if (symbol.includes('/')) return FX.toast({ kind: 'info', title: 'Not reversed', body: 'Crypto cannot be sold short. Nothing was sent.' });
+    if (account !== 'paper' && !Number.isInteger(n)) return FX.toast({ kind: 'info', title: 'Not reversed', body: 'Only whole shares can be sold short. Nothing was sent.' });
+    if ((await H.api('/shortdesk/margin?account=' + encodeURIComponent(account), { fresh: true }).catch(() => null))?.status !== 'on') return FX.toast({ kind: 'info', title: 'Reverse needs margin', body: 'Selling short works only with margin switched on. Nothing was sent.', href: '#/margin' });
+  }
+  const rows = [['Close', `${after === 'sell' ? 'Sell' : 'Buy back'} all ${n} ${symbol} · Market`], ...(reverse ? [['Then', after === 'sell' ? `Sell short ${n} ${symbol} · Market. A short loses money when the price rises, and the loss has no limit.` : `Buy ${n} ${symbol} · Market`]] : []), ['Also', `Open ${symbol} orders are cancelled`], ['Mode', acct.live ? 'Live: real money' : account === 'paper' ? 'Paper: practice money' : 'Test money at your brokerage']];
+  if (!(await H.reviewOrder({ account, title: reverse ? `Reverse ${symbol}?` : `Close ${symbol}?`, rows, okText: reverse ? 'Close and reverse' : 'Close position' }))) return;
+  const x = await H.api('/positions/close-symbol', { body: { account, symbol } });
+  // The second order is exactly what was shown in the review; if the close was for another size, it is not sent.
+  if (reverse && (x?.closed === false || +x?.qty !== n || x.side !== after)) FX.toast({ kind: 'info', title: 'Not reversed', body: `Your ${symbol} position changed in the meantime. It was closed and the second order was not sent.`, href: '#/positions' });
+  else if (reverse) {
+    let left = await heldIn(account, symbol); for (let i = 0; left && i < tries; i++) { await wait(700); left = await heldIn(account, symbol); }
+    if (left) FX.toast({ kind: 'info', title: 'Not reversed', body: `The order that closes ${symbol} was sent but has not filled yet, so the second order was not sent.`, href: '#/orders' });
+    else try { await H.api('/orders', { body: { account, symbol, side: after, qty: n, type: 'market', ...(after === 'sell' ? { allowShort: true } : {}) } }); }
+    catch (e) { setTimeout(() => H.render({ quiet: true }), 900); throw new Error(`Your ${symbol} position was closed, but the second order was refused: ${e.message}`); }
+  }
+  setTimeout(() => H.render({ quiet: true }), 900);
+}
 async function run(act, cfg) {
+  if (act === 'more' || act === 'less') { const c = save({ ...cfg, qty: stepQty(cfg.qty, act === 'more') }); for (const t of document.querySelectorAll?.('[data-hk]') || []) t.outerHTML = hintHtml(c); const q = document.querySelector('#hkCard [name=qty]'); if (q) q.value = c.qty; return FX.toast({ kind: 'info', title: `Hotkeys now trade ${c.qty} ${c.qty === 1 ? 'share' : 'shares'}` }); }
   const account = H.state.account;
   const acct = (await H.accounts(false, true)).find(a => a.id === account) || { id: account };
   if (act === 'ticket') { const s = currentSymbol(); return s ? H.quickOrder(s) : FX.toast({ kind: 'info', title: 'Open a stock first', body: 'The quick ticket opens for the stock on screen.' }); } // sends nothing by itself
@@ -83,6 +123,7 @@ async function run(act, cfg) {
   if (act === 'cancel') return cancelAll(account, acct);
   const symbol = currentSymbol();
   if (!symbol) { FX.toast({ kind: 'info', title: 'Open a stock first', body: 'Hotkeys trade the stock on the Trade page or in the ticket.' }); return; }
+  if (act === 'close' || act === 'reverse') return closeOne(account, acct, symbol, act === 'reverse');
   const body = { account, symbol, side: act, qty: cfg.qty, type: 'market' };
   if (acct.live && !(await H.reviewOrder({ account, title: 'Hotkey order', rows: [['Order', `${act.toUpperCase()} ${cfg.qty} shares of ${symbol} · Market`], ['Mode', 'Live: real money']], risk: { symbol, side: act, qty: +cfg.qty }, okText: 'Place order' }))) return;
   await H.api('/orders', { body }); // the toast comes from the order call itself (public/fx.js)
@@ -104,11 +145,11 @@ async function cancelAll(account, acct) {
 // ---------- the settings card (Active trading desk) ----------
 export function settingsCard(cfg = load()) {
   return `<div class="card hk" id="hkCard"><h2>Hotkeys</h2>
-    <p class="mu" style="margin-top:0">Trade the stock on screen from the keyboard. Off until you turn them on. On practice money Buy and Sell send at once; Cancel all and Close all always ask first.</p>
+    <p class="mu" style="margin-top:0">Trade the stock on screen from the keyboard. Off until you turn them on. On practice money Buy and Sell send at once; closing, reversing and cancelling always ask first. Press ? to see every key.</p>
     <label class="chk"><input type="checkbox" name="on" ${cfg.on ? 'checked' : ''}> Hotkeys on (this device)</label>
     <label class="chk"><input type="checkbox" name="live" ${cfg.live ? 'checked' : ''}> Also on real-money accounts: each order opens the review first, the same as the ticket</label>
     <label>Shares per Buy or Sell<input name="qty" type="number" min="0.0001" max="${MAX_QTY}" step="any" value="${cfg.qty}" style="max-width:160px"></label>
-    <div class="tablewrap"><table class="slim"><tr><th>Action</th><th>Key</th></tr>${ACTIONS.map(([a, n]) => `<tr><td>${n}</td><td><input class="hk-key" data-act="${a}" value="${esc(cfg.keys[a])}" readonly aria-label="Key for ${n}: press the new key" style="max-width:150px"></td></tr>`).join('')}</table></div>
+    <div class="tablewrap"><table class="slim"><tr><th>Action</th><th>Key</th></tr>${ACTIONS.map(([a, n]) => `<tr><td>${n}</td><td><input class="hk-key" data-act="${a}" value="${esc(cfg.keys[a])}" placeholder="No key" readonly aria-label="Key for ${n}: press the new key" style="max-width:150px"></td></tr>`).join('')}</table></div>
     <p class="mu small-print" id="hkMsg" aria-live="polite">Click a key box and press the new key: Shift or Alt with a letter or number, or F1–F4, F6–F10.</p></div>`;
 }
 export function wireSettings(root) {

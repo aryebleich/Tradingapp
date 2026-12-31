@@ -69,7 +69,14 @@ export function wireBracket(t, opts) {
     if (on()) t.querySelector('.qbrkline').textContent = outcomeLine({ entry: entry(), side: 'buy', stop: +t.brk_sl.value, target: +t.brk_tp.value, qty: +t.qty.value });
   };
   t.brk_on.onchange = () => { refresh(); opts.onLayout?.(); };
-  return { on, refresh,
+  return { on, refresh, allowed,
+    /** The stop and the target as percentages of the entry price, for a saved order (E-18). Null when there is no bracket. */
+    percents() { const e = entry(); return on() && e > 0 ? { stopPct: +((1 - t.brk_sl.value / e) * 100).toFixed(2), targetPct: +((t.brk_tp.value / e - 1) * 100).toFixed(2) } : null; },
+    /** Fills the bracket from a saved order's percentages, and the shares when it is sized by risk. Returns the plan, or null without a price. */
+    use(p) {
+      const plan = planOf({ stopPct: p.stopPct, targetPct: p.targetPct, riskPct: p.riskPct || 0 }, { entry: entry(), side: 'buy', equity: opts.equity(), money: opts.money() }); if (!plan) return null;
+      t.brk_tp.value = plan.target; t.brk_sl.value = plan.stop; if (p.riskPct) t.qty.value = plan.qty || ''; refresh(); return plan;
+    },
     // The order's bracket fields, checked before the review.
     fields() {
       const tp = +t.brk_tp.value, sl = +t.brk_sl.value, qty = +t.qty.value, px = entry();

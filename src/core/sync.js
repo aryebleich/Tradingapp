@@ -45,6 +45,8 @@ export async function touched(userId, topic, { about = '', screen = '', device =
   const at = now(); await run('INSERT INTO sync_marks (user_id, topic, at, screen, device) VALUES (?,?,?,?,?) ON CONFLICT(user_id, topic) DO UPDATE SET at = excluded.at, screen = excluded.screen, device = excluded.device', userId, topic, at, screen, device);
   const m = { userId, topic, about, screen, device, at }; deliver(userId, m); busSend('sync', m); return at;
 }
+/** Tells every open screen of a member to look again at something that is read live (what they hold): nothing is stored. */
+export function nudge(userId, topic) { const m = { userId, topic, at: now() }; deliver(userId, m); busSend('sync', m); }
 /** After a change that succeeded: tell the other screens. Placed once in front of the API routes. */
 export function syncNotices(req, res, next) {
   if (req.method === 'GET' || req.method === 'HEAD') return next(); const t = topicOf(req.originalUrl || req.path, req.body); if (!t) return next();

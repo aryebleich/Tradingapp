@@ -78,6 +78,8 @@ test('admin: only an admin turns the line on; the Telnyx card shows it', async (
   const card = await owner('/admin/sms-voice');
   assert.equal(card.body.line.number, LINE); assert.equal(card.body.line.on, true);
   assert.ok(await one("SELECT 1 FROM audit_log WHERE event = 'text_line_settings'"));
+  assert.equal((await member('/config')).body.textLine, null, 'hidden until the carriers approved the number'); assert.doesNotMatch((await member('/command/help')).body.help, /STOP/);
+  assert.equal((await owner('/admin/sms-voice/line', {}, 'PUT')).status, 400); const ok = (await owner('/admin/sms-voice/line', { carrierOk: true }, 'PUT')).body; assert.deepEqual([ok.enabled, ok.carrierOk, ok.on], [true, true, true], 'the switch itself stays');
   const cfg = await member('/config'); assert.equal(cfg.body.textLine, LINE); assert.equal(cfg.body.textLineLive, false);
   assert.match((await member('/command/help')).body.help, /practice account[\s\S]*Info only, not advice[\s\S]*STOP/);
 });

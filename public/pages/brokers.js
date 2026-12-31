@@ -41,6 +41,7 @@ async function brokers(view, q) {
   const err = q.get('error'), opts = d.accounts.map(a => `<option value="${esc(a.id)}" ${a.id === (d.chosen || H.state.account) ? 'selected' : ''}>${esc(a.name)}${a.id === 'paper' ? '' : a.viewOnly ? ' (view only)' : a.live ? ' (real money)' : ' (test money)'}</option>`).join('');
   view.innerHTML = `
   <div class="pagehead"><div><h1>Brokers</h1><p class="mu" style="margin:4px 0 0">Every account you trade or watch, in one place.</p></div></div>
+  <div id="snapMsg" role="status"></div>
   ${q.get('connected') ? `<div class="banner" role="status">Connected. Your ${esc(d.brokers.find(b => b.id === q.get('connected'))?.name || 'brokerage')} account is ready.</div>` : ''}
   ${err ? `<div class="banner err" role="alert">${WHY[Object.hasOwn(WHY, err) ? err : 'failed']}</div>` : ''}
   ${d.broken.length ? `<div class="banner err" role="alert">${esc(d.broken.join(' and '))} ${d.broken.length === 1 ? 'needs' : 'need'} you to sign in again. Use Reconnect below.</div>` : ''}

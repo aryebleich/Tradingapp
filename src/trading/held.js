@@ -8,18 +8,19 @@ import { all, now } from '../core/db.js';
 import { requireUser, rateLimit } from '../core/auth.js';
 import { accountSummary } from './brokers.js';
 import { requireTradingFor } from '../alpaca/connections.js';
+import { isHot, onHoldings } from './holdings-changed.js';
 
 const bad = (m, status = 400) => Object.assign(new Error(m), { status });
 const isAlpaca = a => /^alpaca(:\d{1,3})?$/.test(a), okId = a => isAlpaca(a) || /^[a-z]{3,20}$/.test(a) || /^snap:[\w-]{1,60}$/.test(a);
 export const MAX_ACCOUNTS = 12;
 // How often to ask, in milliseconds. Practice money is our own database, Alpaca allows 200 calls a minute, and the other
 // brokers allow far fewer: their answer is kept for EXT_KEEP, however many tabs ask.
-export const EVERY = { paper: 3000, alpaca: 4000, other: 15000 }, EXT_KEEP = 14e3;
+export const EVERY = { paper: 3000, alpaca: 4000, other: 15000 }, EXT_KEEP = 14e3, HOT_KEEP = 3e3, HOT_EVERY = 4000;
 const kindOf = a => (a === 'paper' ? 'paper' : isAlpaca(a) ? 'alpaca' : 'other');
 
-const kept = new Map();
+const kept = new Map(); onHoldings((u, a) => kept.delete(u + '|' + a));
 async function extHeld(userId, account) {
-  const key = userId + '|' + account, h = kept.get(key); if (h && now() - h.at < EXT_KEEP) return h.p;
+  const key = userId + '|' + account, h = kept.get(key); if (h && now() - h.at < (isHot(userId, account) ? HOT_KEEP : EXT_KEEP)) return h.p;
   if (kept.size > 2000) kept.clear();
   const p = accountSummary(userId, account).then(s => s.positions); kept.set(key, { at: now(), p }); p.catch(() => kept.delete(key)); return p;
 }
@@ -35,7 +36,7 @@ export async function heldIn(userId, account) {
 }
 export async function heldFor(userId, ids) {
   const got = await Promise.all(ids.map(async id => { try { return [id, { held: await timed(heldIn(userId, id)) }]; } catch { return [id, { error: true }]; } }));
-  return { accounts: Object.fromEntries(got), every: Math.min(...ids.map(id => EVERY[kindOf(id)])), at: now() };
+  return { accounts: Object.fromEntries(got), every: Math.min(...ids.map(id => (isHot(userId, id) ? Math.min(HOT_EVERY, EVERY[kindOf(id)]) : EVERY[kindOf(id)]))), at: now() };
 }
 export const heldRouter = (() => { // mounted under /api/positions, before the pages' own routes
   const r = express.Router();

@@ -72,3 +72,12 @@ test('sw (P-01): on a slow connection the saved app page opens at once, and the 
   const other = scope({ online: { value: true, stamp: 'x', wait: 700 } });
   assert.equal((await (await other.fire('/app', 'navigate')).json()).at, 'x', 'a first visit waits for the network');
 });
+
+test('sw (HOME-01): a script that fails while the server restarts is asked for again, so the page is never left half working', async () => {
+  const online = { value: false, stamp: 'x' }, s = scope({ online }); setTimeout(() => (online.value = true), 200);
+  assert.equal((await s.fire('/engine.js?v=1')).ok, true); online.value = false; assert.equal((await s.fire('/engine.js?v=1')).ok, true, 'then from the cache');
+});
+test('the home page script imports nothing up front (HOME-01)', async () => {
+  const src = await (await import('node:fs/promises')).readFile(new URL('../public/site.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(src, /^import\s+(['"{*]|\w)/m);
+});

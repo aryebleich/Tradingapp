@@ -131,12 +131,16 @@ function lineBlock(tx) {
     ${l.missing?.length && !l.on ? `<p class="banner" role="status">The line is off until these are set: <b data-no-tr>${l.missing.map(H.esc).join(', ')}</b>.${l.missing.some(m => m.startsWith('TELNYX') || m === 'SMS_FROM_NUMBER') ? ' Add the keys in <a href="#/admin-keys">Keys</a> (group "Email and SMS"); without TELNYX_PUBLIC_KEY every text Telnyx sends to the site is refused.' : ''}</p>` : ''}
     ${drawer ? '<p class="banner">This number is also a user\'s message drawer below. While the text line is on, members who text it get the stock commands, and texts from everyone else still go to that drawer.</p>' : ''}
     <button type="button" class="small${l.on ? ' ghost' : ''}" data-line="${l.enabled ? 'off' : 'on'}" ${!l.enabled && (!l.number || !l.ready) ? 'disabled' : ''}>${l.enabled ? 'Turn the text line off' : 'Turn the text line on'}</button> <span class="err"></span>
+    <p><label class="chk"><input type="checkbox" id="lineOk" ${l.carrierOk ? 'checked' : ''}> 10DLC is approved: show the number to members</label> <span class="err" role="status"></span></p>
+    ${l.carrierOk ? '' : '<p class="mu small-print">Members don\'t see the number until you tick this. The text line itself keeps working as it is set above.</p>'}
     <p style="margin-bottom:0"><button type="button" class="small ghost" id="lineTest" ${l.number && l.ready ? '' : 'disabled'}>Send a test text to my phone</button></p><div id="lineTestOut" role="status"></div>
     <p class="mu small-print">Sends from this number to your own verified phone (Settings → Phone), even while the line is off, and shows what Telnyx reports back. Your own texts get answers only once the line is on and the phone you text from is verified in Settings → Phone.</p></div>`;
 }
 function wireTelnyx(view, tx) {
   const f = H.$('#txNum', view); if (!f) return;
   const lb = H.$('[data-line]', f);
+  const ck = H.$('#lineOk', f);
+  if (ck) ck.onchange = async () => { const out = ck.closest('p').querySelector('.err'); try { await H.api('/admin/sms-voice/line', { method: 'PUT', body: { carrierOk: ck.checked } }); out.textContent = ''; H.render.soon(400); } catch (e) { ck.checked = !ck.checked; out.textContent = e.message; } };
   const lt = H.$('#lineTest', f), lto = H.$('#lineTestOut', f);
   if (lt) H.act(lt, async () => {
     const r = await H.api('/admin/sms-voice/line/test', { body: {} });

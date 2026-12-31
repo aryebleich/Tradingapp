@@ -10,7 +10,7 @@ import { performance, earnings, chartText, earningsText } from '../market/events
 // The command list. On the Telnyx text line (src/messaging/textline.js) orders go to the practice
 // account unless the owner turned on real-money orders by text (Admin → Security → Legal gates).
 export function helpText({ live = true, line = false } = {}) {
-  return `Brightolio by text (every plan):
+  return `Brightolio by text. On every plan:
 AAPL - price   AAPL CHART - 1 week, month, year
 AAPL EARNINGS - next date   AAPL NEWS - headlines
 AAPL INFO - what the company does, size, P/E
@@ -20,7 +20,7 @@ BAL · POS - practice account   PLAN - what your plan includes
 MY CODE - your referral code
 Trading (PIN at the end): BUY 5 AAPL 1234 · SELL 5 AAPL 1234 · BUY $100 AAPL 1234
 ${live ? '(add LIVE for Alpaca, or SCHWAB, TRADIER, TASTYTRADE, TRADESTATION)' : '(orders by text use your practice account)'}
-Pro and up: DCA $50 SPY WEEKLY 1234 · ORDERS · CANCEL 7 1234 · BOTS · PAUSE 1234
+With Pro: DCA $50 SPY WEEKLY 1234 · ORDERS · CANCEL 7 1234 · BOTS · PAUSE 1234
 and questions in your own words ("how is my account doing?")${line ? '\nInfo only, not advice. Msg & data rates may apply. Reply STOP to opt out.' : ''}`;
 }
 export const HELP = helpText();
@@ -155,7 +155,7 @@ export async function handleCommand(user, text, { pinVerified = false, liveAllow
     case 'PLAN': {
       const { PLANS } = await import('../trading/fees.js'), { config } = await import('../billing/credits.js');
       const plan = isPaid(user) ? user.plan : 'free', p = PLANS[plan] || PLANS.free;
-      const st = await one('SELECT monthly_left + bought AS left FROM credit_state WHERE user_id = ?', user.id).catch(() => null);
+      const st = await import('../billing/credits.js').then(C => C.balance(user)).then(b => ({ left: b.total })).catch(() => null);
       return `Your plan: ${p.name}.\nBy text: prices, charts, earnings, news, company info, watchlist, alerts and your own trades${plan === 'free' ? '' : ', plus recurring buys, bots and questions in your own words'}.\nEach reply uses 1 credit (${config().monthly[plan] ?? 0} a month on ${p.name}${st?.left != null ? `; ${st.left} left now` : ''}).${plan === 'free' ? ((await import('./paytexts.js')).membersOn() ? '\nText UPGRADE for a link to Pro.' : '\nUpgrade in the app under Plans & billing.') : ''}`;
     }
     case 'MY': case 'CODE': {

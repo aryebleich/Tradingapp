@@ -3,7 +3,7 @@ import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { serve } from './client.js';
-import { cleanOrders, cleanPreset, canTap, shown, NOTICES, MAX_PRESETS } from '../public/orderprefs.js';
+import { cleanOrders, cleanPreset, presetText, canTap, shown, NOTICES, MAX_PRESETS } from '../public/orderprefs.js';
 import { warningsOf } from '../public/order-core.js';
 import { cleanPrefs } from '../public/pages/posgroup.js';
 const srv = await serve(); after(() => srv.close());
@@ -27,6 +27,15 @@ test('saved orders: checked, no price kept, one per name, at most ' + MAX_PRESET
   assert.deepEqual(cleanPreset({ name: ' <b>Small ', type: 'limit', qty: '10', limit_price: 50, tif: 'x' }), { name: 'bSmall', side: 'buy', type: 'limit', qty: 10, tif: 'day' });
   assert.deepEqual(cleanPreset({ name: 'd', notional: 250, side: 'sell' }), { name: 'd', side: 'sell', type: 'market', notional: 250 }); assert.equal(cleanPreset({ name: 'd', type: 'limit', notional: 250 }), null);
   assert.equal(cleanOrders({ presets: [{ name: 'A', qty: 1 }, { name: 'a', qty: 2 }, ...Array.from({ length: 30 }, (_, i) => ({ name: 'n' + i, qty: 1 }))] }).presets.length, MAX_PRESETS);
+});
+test('E-18 and X-10: a saved buy keeps its stop, target and size rule; a limit can walk; nothing is saved with less protection', () => {
+  const b = { name: 'Swing', side: 'buy', type: 'market', qty: 10, stopPct: 2, targetPct: 4.005, tif: 'gtc' };
+  assert.deepEqual(cleanPreset(b), { name: 'Swing', side: 'buy', type: 'market', qty: 10, stopPct: 2, targetPct: 4.01, tif: 'gtc' }); assert.equal(cleanPreset({ ...b, tif: 'day' }).tif, 'day', 'today only stays today only');
+  const r = cleanPreset({ ...b, riskPct: 1, type: 'limit', tif: 'gtc' }); assert.deepEqual(r, { name: 'Swing', side: 'buy', type: 'limit', riskPct: 1, stopPct: 2, targetPct: 4.01, tif: 'gtc' }); assert.deepEqual(cleanPreset(r), r, 'cleaned twice is the same');
+  assert.equal(presetText(r), 'Buy with 1% of the account at risk · limit · stop 2%, target 4.01% · until cancelled');
+  for (const x of [{ stopPct: 60 }, { targetPct: 0 }, { side: 'sell' }, { type: 'stop' }, { qty: 1.5 }, { riskPct: 11 }, { walk: true, type: 'limit' }]) assert.equal(cleanPreset({ ...b, ...x }), null, JSON.stringify(x));
+  assert.equal(cleanPreset({ name: 'x', riskPct: 1 }), null, 'risk needs a stop');
+  assert.deepEqual(cleanPreset({ name: 'W', type: 'limit', qty: 5, walk: true }), { name: 'W', side: 'buy', type: 'limit', qty: 5, walk: true, tif: 'day' }); assert.equal(cleanPreset({ name: 'W', qty: 5, walk: true }).walk, undefined, 'only a limit walks');
 });
 test('the settings are kept with the account, one member never sees another\'s', async () => {
   const a = srv.client(), b = srv.client(); await a.signup('op-a@example.com'); await b.signup('op-b@example.com');

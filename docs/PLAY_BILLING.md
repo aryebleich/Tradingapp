@@ -60,4 +60,4 @@ Renewals, cancellations and refunds are read from Google by the job (`playbillin
 2. Google Cloud: a service account with the Google Play Android Developer API on, invited in Play Console → Users and permissions (view financial data, manage orders and subscriptions). Make a JSON key; in Admin → Keys press Add next to `PLAY_SERVICE_ACCOUNT_KEY`, choose the file (works on a phone) and press Test.
 3. Notifications, in the same Google Cloud project: a Pub/Sub topic where `google-play-developer-notifications@system.gserviceaccount.com` is a Pub/Sub Publisher; a **push** subscription on it to `https://app.brightolio.com/webhooks/google-play` with **Enable authentication** on, the same service account, and the audience left empty (or the same address). Then Play Console → Monetization setup → Real-time developer notifications: the topic name, and Send test notification.
 4. Admin → Prices: Pro, yearly at $90.00.
-5. A purchase with a licence-test account, then the switch.
+5. A purchase in the app with your admin account, which is also a licence tester. Then Admin → Security → Legal gates → Check Google Play: when every line says Works, turn the switch on.

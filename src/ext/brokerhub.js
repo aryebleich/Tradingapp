@@ -11,6 +11,7 @@ import { catalog, getExtCred } from './brokers.js';
 import { accountsFor } from './routes.js';
 import { snapFor, isSnap } from './snaptrade.js';
 import { readAll, visible, combine } from './brokertools.js';
+import { isHot, onHoldings } from '../trading/holdings-changed.js';
 
 const bad = (m, status = 400) => Object.assign(new Error(m), { status }), r2 = x => Math.round((+x || 0) * 100) / 100;
 // What works in Brightolio at each broker today (src/ext/brokers.js, src/alpaca), not all the broker offers by itself.
@@ -28,9 +29,10 @@ export async function defaultOf(userId, list) {
 
 // ---------- reading every account ----------
 const kept = new Map(), KEEP = 15e3; // a page and its refresh ask several times: one round of calls to the brokers
+onHoldings(u => { for (const k of kept.keys()) if (k.startsWith(u + '|')) kept.delete(k); });
 async function read(userId, fresh) {
   const list = (await accountsFor(userId, { manual: true })).filter(a => a.connected && a.id !== 'paper'), key = `${userId}|${list.map(a => a.id).join()}`, h = kept.get(key);
-  if (!fresh && h && now() - h.at < KEEP) return h.p;
+  if (!fresh && h && now() - h.at < (list.some(a => isHot(userId, a.id)) ? 3e3 : KEEP)) return h.p;
   if (kept.size > 500) kept.clear();
   const at = now(), p = readAll(userId).then(async rows => { await note(userId, rows, at).catch(e => console.warn('broker health', e.message)); return { at, rows }; });
   kept.set(key, { at, p }); p.catch(() => kept.delete(key)); return p;

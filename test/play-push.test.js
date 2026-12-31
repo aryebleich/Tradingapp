@@ -18,6 +18,8 @@ const fake = http.createServer(async (req, res) => {
   if (req.url === '/certs') { G.certReads++; return G.certsDown ? say(500, {}) : say(200, { keys: [{ ...goog.publicKey.export({ format: 'jwk' }), kid: 'g1', use: 'sig' }] }); }
   if (req.url === '/token') return say(200, { access_token: 'at', expires_in: 3600 });
   if (G.down) return say(503, {});
+  if (/\/applications\/[^/]+\/subscriptions$/.test(req.url)) return say(200, { subscriptions: G.products || [] });
+  if (G.denied) return say(403, {});
   if (/:acknowledge$/.test(req.url)) return say(200, {});
   G.reads++; const s = G.subs[req.url.split('/').at(-1)]; return s ? say(200, s) : say(404, {});
 }).listen(0); await new Promise(r => fake.once('listening', r));
@@ -68,4 +70,15 @@ test('one free trial: used on the website, none through Google Play', async () =
 test('Pro yearly is only suggested: no price is set by itself; once saved, the app gets it', async () => {
   assert.equal(amountOf('plan:pro:year'), null); const d = (await owner('/admin/prices')).body; assert.deepEqual(d.suggested, { 'plan:pro:year': { amount: 90, currency: 'USD' } }); assert.equal(d.prices.find(p => p.item === 'plan:pro:month').current.amount, 9); assert.equal(d.prices.find(p => p.item === 'plan:pro:year').current, null);
   await setPrice({ email: 'test' }, { item: 'plan:pro:year', amount: 90 }); assert.deepEqual((await ben('/billing/play/config?trial=1')).body.products.map(p => [p.id, p.basePlan]), [['pro_month', 'monthly'], ['pro_year', 'yearly']]);
+});
+test('Check Google Play: admins only; says what is missing, changes nothing', async () => {
+  assert.equal((await ben('/admin/security/play-check')).status, 403);
+  const look = async () => { const r = (await owner('/admin/security/play-check')).body; return { ready: r.ready, all: JSON.stringify(r), ...Object.fromEntries(r.steps.map(s => [s.name, s])) }; }, P2 = 'Products in Google Play';
+  let r = await look(); assert.equal(r.Prices.ok, true); assert.equal(r['Google key'].ok, true); assert.equal(r['Reading purchases'].ok, true); assert.equal(r['Notifications from Google'].ok, true); assert.equal(r[P2].ok, false); assert.match(r[P2].text, /pro_month with the base plan monthly is missing/); assert.equal(r.ready, false);
+  const base = (id, basePlanId, units, state = 'ACTIVE') => ({ productId: id, basePlans: [{ basePlanId, state, regionalConfigs: [{ regionCode: 'US', price: { currencyCode: 'USD', units: String(units) } }] }] });
+  G.products = [base('pro_month', 'monthly', 9), base('pro_year', 'yearly', 80)]; assert.match((await look())[P2].text, /pro_year costs \$80\.00 in Google Play and \$90\.00 here/);
+  G.products[1] = base('pro_year', 'yearly', 90); r = await look(); assert.equal(r[P2].ok, true); assert.equal(r.ready, true, r.all); assert.ok(!/PRIVATE KEY|iam\.gserviceaccount|"at"/.test(r.all));
+  G.denied = true; r = await look(); assert.equal(r['Reading purchases'].ok, false); assert.match(r['Reading purchases'].text, /Users and permissions/); assert.equal(r.ready, false); G.denied = false;
+  await run("DELETE FROM site_settings WHERE k = 'playPush'"); r = await look(); assert.equal(r['Notifications from Google'].ok, null); assert.equal(r.ready, false);
+  await run('DELETE FROM prices WHERE item = ?', 'plan:pro:year'); await (await import('../src/billing/prices.js')).loadPrices(true); assert.match((await look()).Prices.text, /pro_year/); assert.equal(amountOf('plan:pro:year'), null, 'the check saves no price');
 });

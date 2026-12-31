@@ -3,7 +3,7 @@
 import { WAITS, planWalk, suggest, lasts } from '../walk-core.js';
 
 /** Opens the dialog; resolves true when an order was placed. */
-export function walkOrder(H, { symbol = '' } = {}) {
+export function walkOrder(H, { symbol = '', side = 'buy', qty = '' } = {}) {
   const { esc, money } = H, d = document.createElement('dialog'); d.className = 'secure okdlg lkd'; d.setAttribute('aria-labelledby', 'wkH');
   d.innerHTML = `<form><h2 id="wkH">Walk a limit order</h2><p class="mu">Starts in the middle of the bid and the ask, then moves toward the other side in small steps until it fills. It never goes past your worst price. Practice money, today only.</p>
     <div data-edit><fieldset><legend>Order</legend><div class="row"><label>Symbol<input name="symbol" value="${esc(symbol)}" required maxlength="15" autocapitalize="characters" autocomplete="off" data-no-tr></label><label>Side<select name="side"><option value="buy">Buy</option><option value="sell">Sell</option></select></label><label>Shares<input name="qty" type="number" step="any" min="0" required inputmode="decimal"></label></div><p class="mu small-print" data-hint aria-live="polite"></p></fieldset>
@@ -18,7 +18,7 @@ export function walkOrder(H, { symbol = '' } = {}) {
     $('[data-hint]').textContent = q ? `${s}: bid ${money(q.bid)}, ask ${money(q.ask)}.${held > 0 ? ` You own ${+held.toFixed(6)} free to sell.` : ''}` : x.error || `${s} has no live bid and ask right now. A walking order needs both.`; if (!step) fill(); };
   const show = s => { step = s; $('[data-edit]').hidden = !!s; $('[data-read]').hidden = !s; $('[data-back]').textContent = s ? 'Back' : 'Cancel'; $('[data-go]').textContent = s ? 'Place the order' : 'Review the order'; err.textContent = ''; };
   const val = () => { const v = Object.fromEntries(new FormData(f)); return { symbol: v.symbol.trim().toUpperCase(), side: v.side, qty: +v.qty, step: +v.step, secs: +v.secs, worst: +v.worst }; };
-  f.symbol.onchange = look; f.side.onchange = fill; if (symbol) look();
+  f.symbol.onchange = look; f.side.onchange = fill; f.side.value = side; f.qty.value = qty; if (symbol) look();
   $('[data-back]').onclick = () => (step ? show(0) : d.close());
   f.onsubmit = async e => { e.preventDefault(); const o = val(), b = $('[data-go]'); err.textContent = '';
     if (!step) {
