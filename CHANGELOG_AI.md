@@ -4,6 +4,16 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-31 · Claude · The account-status stream test no longer fails by chance
+
+- test/alpaca.test.js opened a stream and read it only later; when Node cleaned up memory in between, it closed the unread stream ("stream ended before ACTION_REQUIRED", CI on 3cb953e). The test now holds the response. The server reads its streams at once, so members were not affected.
+
+## 2026-12-31 · Claude · How your orders filled (PRO-12, X-08)
+
+- **Execution & routing → How your orders filled:** each fill against the price that could be expected when the order was sent, in cents a share, basis points and dollars, with how long the broker took to answer and to fill. One month at a time, with sums by broker, by order type and by time of day (src/trading/execquality.js, GET /api/exec/quality).
+- **Expected price:** the other side of the bid and ask at that moment, the order's own limit when that is what it could count on, or a stop's own price. Without a usable quote the order is counted but not measured, with the reason. Practice fills are kept apart from brokerage ones.
+- The execution log now writes down each order's type, limit and stop price. Older brokerage orders without a type are listed as "Not recorded".
+
 ## 2026-12-31 · Claude · Orders on a condition, on the practice account (PRO-12, E-08)
 
 - **Orders → Order on a condition:** a practice order that is sent when up to three conditions are all true: a price, an indicator (RSI, or the price against its simple or exponential average), another symbol's move today, or a time of day in New York. The review shows how each condition reads right now before it is set.

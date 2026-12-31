@@ -260,7 +260,7 @@ export async function placeAlpacaOrder(user, t, input, { ip, source = 'web' } = 
   if (chk?.resize && !body.order_class) { if (chk.resize.notional && body.notional) body.notional = chk.resize.notional.toFixed(2); else if (chk.resize.qty && body.qty) body.qty = String(chk.resize.qty); }
   const ref = crypto.randomUUID(), quote = body.symbol ? await quoteAt(body.symbol, null) : null;
   if (body.symbol) await (await import('../trading/protect.js')).protectOrder(user.id, 'alpaca', { symbol: body.symbol, side: body.side, type: body.type, limit: body.limit_price, confirmed: input?.confirmPrice === true }, source, quote); // X-07
-  await auditAppend(user.id, 'order', { event: 'sent', orderRef: ref, venue: 'alpaca', symbol: body.symbol || 'mleg', legs: body.legs || null, side: body.side || null, qty: body.qty || null, notional: body.notional || null, type: body.type, limitPrice: body.limit_price || null, source, quote, at: Date.now() });
+  await auditAppend(user.id, 'order', { event: 'sent', orderRef: ref, venue: 'alpaca', symbol: body.symbol || 'mleg', legs: body.legs || null, side: body.side || null, qty: body.qty || null, notional: body.notional || null, type: body.type, limitPrice: body.limit_price || null, stopPrice: body.stop_price || null, source, quote, at: Date.now() });
   let o;
   try { o = await breaker('alpaca').run(async () => { await chaos(); return t.placeOrder(body); }); }
   catch (e) { await auditAppend(user.id, 'order', { event: 'rejected', orderRef: ref, venue: 'alpaca', symbol: body.symbol || 'mleg', reason: String(e.message).slice(0, 200), at: Date.now() }); throw e; }

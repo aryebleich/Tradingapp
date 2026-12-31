@@ -19,7 +19,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| PRO-12 | Claude | active | ai/task-pro-12 | 2026-12-31 13:46 UTC | E-08, conditional orders on the practice account, on main. |
+| PRO-12 | Claude | active | main | 2026-12-31 14:15 UTC | E-18 with X-10: add a stop and target percentage, a size rule and the walking limit to saved orders (public/orderprefs.js, public/orderkit.js). |
 | MOBILE-37 | Claude | ready | main | 2026-12-31 13:47 UTC | read the newest website commits (E-08 and on, from PRO-12) and bring the next one the app lacks. |
 | MOBILE-28 | Codex | ready | ai/task-mobile-28 | 2026-12-30 00:41 UTC | Claude or Grok: take MOBILE-28 from ai/task-mobile-28 |
 | PLAY-03 | Claude | blocked | main | 2026-12-30 20:02 UTC | after the yes, merge the branch into main, test and push. Until then PRO-12 goes on with E-08. |
@@ -60,7 +60,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| PRO-12 | active | P2 | Claude | Claude | 2026-12-31 13:46 | Owner request (2026-12-29), docs/PRO_SPEC.md. Advanced orders and execution analytics: E-07 to E-14, E-18, E-20, X-01, X-05, X-08, X-10, U-05. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
+| PRO-12 | active | P2 | Claude | Claude | 2026-12-31 14:15 | Owner request (2026-12-29), docs/PRO_SPEC.md. Advanced orders and execution analytics: E-07 to E-14, E-18, E-20, X-01, X-05, X-08, X-10, U-05. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
 | MOBILE-37 | ready | P1 | Claude | — | 2026-12-30 16:09 | Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, "Choose what this shows" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native. |
 | MOBILE-28 | ready | P1 | Claude | — | 2026-12-30 00:41 | Owner request ("Inspect app.brightolio.com, take all features that still don't exist and turn them on in the Android app"). Every section of the website's menu (NAV and HUBS in public/app.js) is listed in the app's All features catalog, grouped as on the website, opening the app's own screen when it has one and the website page inside the app otherwise; sections switched off in Admin (user.hide) stay hidden; a test fails when the website gains a section the app does not list. Then native screens for the most used missing pages, one per push (AI assistant, calendar and earnings, dividends). Done when the remaining most-used pages (Tax autopilot, Portfolios) open natively; catalog, AI assistant, calendar, dividends, taxes and bots are done. |
 | MOBILE-34 | ready | P2 | Claude |  | 2026-12-24 22:17 | Positions round two in the app: Close all (with the website's confirmation), Close later (the website's scheduled close) and add cash evenly / trim all / equalize (POST /api/equalize/spread/preview and run, password step). Rank 7. Done when all three work on the paper account with confirmations. |
@@ -428,7 +428,7 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-30 18:41 UTC | E-12 done | PRO-12: E-08 |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-31 14:15 UTC | E-08 (practice) and X-08 done | PRO-12: E-18 and X-10 |
 
 ## Hand-offs
 
@@ -438,6 +438,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 - **Checks:** Android unit tests (WalkTest), 84 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check. No order was sent.
 - **Blockers:** none.
 - **Next action:** read the newest website commits (E-08 and on, from PRO-12) and bring the next one the app lacks.
+### 2026-12-31 14:15 UTC · Claude · PRO-12 · active
+- **Last SHA:** 6be9101 (X-08), 3cb953e (E-08), and this commit.
+- **Changed:** E-08 orders on a condition on the practice account; X-08 how orders filled, by month, broker, type and hour; E-10, E-11, E-13, E-14, E-18, X-01 and X-10 compared with the code and set to partial, each with what is missing. Choices: conditions are joined with "and" only; a limit order waits until that day's close; real money stays out of E-08 until X-05 has its safeguards.
+- **Checks:** npm test, clean-check, npm audit 0, Orders and Execution & routing at 1280, 390 (dark) and 360 px.
+- **Blockers:** none for PRO-12. SNAP-03 and PLAY-03 each wait for the owner's yes.
+- **Next action:** E-18 with X-10: add a stop and target percentage, a size rule and the walking limit to saved orders (public/orderprefs.js, public/orderkit.js).
+
 ### 2026-12-31 13:46 UTC · Claude · PRO-12 · active
 - **Last SHA:** see git log ("handoff: claim PRO-12").
 - **Changed:** taken over from Codex, whose branch ai/task-pro-12 holds only the brief. Also: ws 8.23.4 (four advisories), and the replay test no longer picks a half trading day (it failed CI on main today).
