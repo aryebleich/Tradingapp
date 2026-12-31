@@ -4,6 +4,11 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-31 · Claude · Admin and GitHub name the Android version
+
+- The owner asked that Brightolio Admin and GitHub point at the latest app. Checked: main holds 4.48; the GitHub release android-latest is build 89 (4.48), and the file app.brightolio.com/download/android hands out has the same SHA-256 as that release. Admin → Hosting showed only "build 89".
+- The Android workflow now writes the version into the release title and notes ("version 4.48.90, build 90"); src/core/androidapp.js reads it, also when the file is unchanged, and Admin → Hosting shows "version …, build …". test/androidapp.test.js covers it.
+
 ## 2026-12-31 · Claude · Orders on a condition in the Android app (Android 4.48)
 
 - Scheduled run. The website's E-08 (public/cond-core.js, pages/conditional.js) as ConditionalScreen.kt (Markets → Orders on a condition): the member's orders with their conditions in words, status, last check and the check log; cancelling a waiting one; and a new order (market or limit) with up to three conditions: a price, an indicator (RSI, simple or exponential average), another symbol's move today or a time of day. The server checks it first (POST /api/paper/conditional/preview) and the read-back shows each condition's value now, with a warning when all are true already. Practice money.

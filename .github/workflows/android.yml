@@ -115,8 +115,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # The version as the app shows it (versionName + this run's number), read by Admin → Hosting (src/core/androidapp.js).
+          VER="$(grep -o 'versionName = "[0-9.]*' android/app/build.gradle.kts | sed 's/.*"//')${{ github.run_number }}"
           gh release delete android-latest --yes --cleanup-tag 2>/dev/null || true
-          gh release create android-latest android/brightolio.apk android/brightolio.aab --title "Brightolio for Android" --notes "Install: open this file on your Android phone and allow installing from your browser. Native Brightolio app, build ${{ github.run_number }}." --latest=false
+          gh release create android-latest android/brightolio.apk android/brightolio.aab --title "Brightolio for Android $VER" --notes "Install: open this file on your Android phone and allow installing from your browser. Native Brightolio app, version $VER, build ${{ github.run_number }}." --latest=false
       - name: Does this build go to Google Play?
         id: play
         env:

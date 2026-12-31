@@ -43,7 +43,7 @@ async function latest(get, haveCopy) {
   }
   const d = await r.json(), a = (d.assets || []).find(x => x.name === NAME);
   if (!a) throw bad('The latest release has no Android file yet');
-  return { url: a.browser_download_url, from: 'GitHub release', size: a.size, sha: /^sha256:([0-9a-f]{64})$/.exec(a.digest || '')?.[1] || null, builtAt: a.updated_at, build: /build (\d+)/.exec(d.body || '')?.[1] || null };
+  return { url: a.browser_download_url, from: 'GitHub release', size: a.size, sha: /^sha256:([0-9a-f]{64})$/.exec(a.digest || '')?.[1] || null, builtAt: a.updated_at, build: /build (\d+)/.exec(d.body || '')?.[1] || null, version: /version (\d+\.\d+(?:\.\d+)?)/.exec(d.body || '')?.[1] || null };
 }
 export function refresh({ get = fetch } = {}) {
   return (busy ||= (async () => {
@@ -59,11 +59,14 @@ export function refresh({ get = fetch } = {}) {
         if ((l.size && l.size !== b.length) || (l.sha && l.sha !== sha)) throw bad('The file does not match its checksum');
         const file = `brightolio-${sha.slice(0, 16)}.apk`, d = dir(); await fs.mkdir(d, { recursive: true });
         await fs.writeFile(path.join(d, file + '.part'), b); await fs.rename(path.join(d, file + '.part'), path.join(d, file));
-        const next = { file, sha, size: b.length, build: l.build || null, builtAt: l.builtAt || null, from: l.from, fetchedAt: Date.now() };
+        const next = { file, sha, size: b.length, build: l.build || null, version: l.version || null, builtAt: l.builtAt || null, from: l.from, fetchedAt: Date.now() };
         await fs.writeFile(path.join(d, 'android.json'), JSON.stringify(next));
         // The copy before this one stays, for downloads that are still running; older ones go.
         for (const f of await fs.readdir(d)) if (/^brightolio-[0-9a-f]{16}\.apk$/.test(f) && f !== file && f !== cur?.file) await fs.rm(path.join(d, f), { force: true });
         meta = next;
+      } else if (l.version && cur.version !== l.version) {
+        // The same file, with its version newly named in the release notes: keep the copy, record the version.
+        meta = { ...cur, version: l.version, build: l.build || cur.build }; await fs.writeFile(path.join(dir(), 'android.json'), JSON.stringify(meta));
       }
       lastError = null; return meta;
     } catch (e) { lastError = e.message; throw e; } finally { checkedAt = Date.now(); busy = null; }
@@ -86,7 +89,7 @@ export function mountDownloads(app) {
   app.get('/download/android', (req, res, next) => { const p = playUrl(); if (p) return res.set('Cache-Control', 'no-store').redirect(302, p); sendApk(req, res).catch(next); });
   app.get('/download/brightolio.apk', (req, res, next) => { sendApk(req, res).catch(next); });
 }
-const status = async () => { const m = await load(); return { play: playUrl(), release: m ? { build: m.build, size: m.size, sha: m.sha, builtAt: m.builtAt, fetchedAt: m.fetchedAt, from: m.from } : null, checkedAt: checkedAt || null, error: lastError }; };
+const status = async () => { const m = await load(); return { play: playUrl(), release: m ? { build: m.build, version: m.version || null, size: m.size, sha: m.sha, builtAt: m.builtAt, fetchedAt: m.fetchedAt, from: m.from } : null, checkedAt: checkedAt || null, error: lastError }; };
 // Mounted under /api/admin, which lets only admins in.
 export const androidAdminRouter = (() => {
   const r = express.Router();
