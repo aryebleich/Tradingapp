@@ -15,10 +15,10 @@
     {
       "name": "Codex",
       "task": "PRO-12",
-      "state": "active",
+      "state": "ready",
       "updated": "2026-12-31 18:48",
-      "lastSha": "92d1e29",
-      "next": "Working on PRO-12 in GitHub Actions (run 53019812930).",
+      "lastSha": "1ce73e51",
+      "next": "Claude or Grok: take PRO-12 from ai/task-pro-12",
       "reset": null
     },
     {
@@ -32,19 +32,18 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "PRO-12",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Codex",
-        "updated": "2026-12-31 18:48",
-        "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Advanced orders and execution analytics: E-07 to E-14, E-18, E-20, X-01, X-05, X-08, X-10, U-05. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
+      {
+        "id": "PRO-12",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-31 18:48",
+        "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Advanced orders and execution analytics: E-07 to E-14, E-18, E-20, X-01, X-05, X-08, X-10, U-05. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
+      },
       {
         "id": "MOBILE-37",
         "state": "ready",
@@ -3128,6 +3127,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-31 18:48 UTC",
+      "assistant": "Codex",
+      "task": "PRO-12",
+      "state": "ready",
+      "last_sha": "1ce73e51",
+      "changed": "see the commits (taken over from Claude)",
+      "checks": "see the run",
+      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
+      "next_action": "Claude or Grok: take PRO-12 from ai/task-pro-12"
+    },
+    {
       "at": "2026-12-31 17:46 UTC",
       "assistant": "Claude",
       "task": "MOBILE-37",
@@ -3226,17 +3236,6 @@
       "checks": "npm test, clean-check, Admin → Users at 390 and 1280 px.",
       "blockers": "none.",
       "next_action": "PRO-12 goes on with E-08."
-    },
-    {
-      "at": "2026-12-30 20:02 UTC",
-      "assistant": "Claude",
-      "task": "PLAY-03",
-      "state": "blocked",
-      "last_sha": "73cf212 on branch claude/apply-patches-push-uqawlf (not on main).",
-      "changed": "src/billing/play.js with GET /api/billing/play/config and POST /api/billing/play/verify, as docs/PLAY_BILLING.md describes, a job that reads renewals and endings from Google, and the switch \"Google Play payments in the Android app\" (Legal gates, off).",
-      "checks": "npm test, clean-check, Plans & billing at 320, 390 and 1280 px. Tried against a stand-in for Google, not the real service.",
-      "blockers": "the owner said a production release waits for a separate yes, and a push to main is one.",
-      "next_action": "after the yes, merge the branch into main, test and push. Until then PRO-12 goes on with E-08."
     }
   ]
 }
