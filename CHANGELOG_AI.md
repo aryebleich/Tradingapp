@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-31 · Claude · PRO-12: E-18 and X-10, saved orders with a stop, a target and a size rule
+
+- "Save this order" on a ticket now keeps a stop and a target as percentages. One tap fills them in from the current price of any symbol.
+- Such an order can be sized by risk (0.05 to 10% of the account): the shares are worked out each time from the distance to the stop, never more than the cash allows.
+- A saved limit order can walk its price on the practice account (E-12): the button opens that dialog filled in.
+- An account that can't take a stop and a target from here says so, and nothing is filled in. A saved order is never kept or used with less protection than it was made with. Every order still goes through the ticket's review.
+- Tests: test/orderprefs.test.js, and a browser run at 1280, 390 (dark) and 360 px.
+
 ## 2026-12-31 · Claude · Orders on a condition in the Android app (Android 4.48)
 
 - Scheduled run. The website's E-08 (public/cond-core.js, pages/conditional.js) as ConditionalScreen.kt (Markets → Orders on a condition): the member's orders with their conditions in words, status, last check and the check log; cancelling a waiting one; and a new order (market or limit) with up to three conditions: a price, an indicator (RSI, simple or exponential average), another symbol's move today or a time of day. The server checks it first (POST /api/paper/conditional/preview) and the read-back shows each condition's value now, with a warning when all are true already. Practice money.

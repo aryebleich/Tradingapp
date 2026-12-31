@@ -19,7 +19,7 @@ import * as OK from './orderkit.js';
 import { canTap } from './orderprefs.js';
 import { isFinal, stateKey, stateName, trailStop } from './order-core.js';
 import { stageButton, stageSlot, wireStage } from './pages/staging.js';
-import { bracketHtml, wireBracket } from './pages/brackets.js';
+import { bracketHtml, wireBracket, supported as canBracket } from './pages/brackets.js';
 import { marketStatus, marketState } from './market-calendar.js';
 import { whenHtml, wireWhen, reviewAndSchedule } from './pages/when.js';
 import { startBell } from './pages/bell.js';
@@ -2170,9 +2170,19 @@ function wireQuickTicket(t, view, a) {
   t.oninput = e => { if (e.target.name === 'limit_price') st.auto = null; if (e.target.name === 'trail_percent' && e.target.value) t.trail_price.value = ''; if (e.target.name === 'trail_price' && e.target.value) t.trail_percent.value = ''; if (e.target.name !== 'type') schedule(); if (e.target.name === 'notional' || e.target.name === 'qty') $('#qMaxNote', t).textContent = ''; B.refresh(); };
   OD.wireMax(t, { api, account: () => state.account, side: () => st.side, hold: () => st.hold, price: () => st.last, note: $('#qMaxNote', t),
     onFill: v => { t.qty.value = ''; t.notional.value = v.toFixed(2); schedule(); } });
-  OK.wirePresets($('.okpre', t), api, () => { const f = form(t); return { side: st.side, type: st.type, qty: f.qty, notional: f.notional, trail: f.trail_percent, tif: f.time_in_force }; }, p => {
-    $(`#qSide [data-s="${p.side}"]`, t).click(); if (![...t.type.options].some(o => o.value === p.type)) return; t.type.value = st.type = p.type; layout();
-    t.qty.value = p.qty || ''; t.notional.value = p.notional || ''; if (p.trail) t.trail_percent.value = p.trail; if (p.tif) t.time_in_force.value = p.tif; schedule();
+  OK.wirePresets($('.okpre', t), api, () => { const f = form(t); return { side: st.side, type: st.type, qty: f.qty, notional: f.notional, trail: f.trail_percent, tif: B.on() ? f.brk_tif : f.time_in_force, ...(B.percents() || {}), canWalk: state.account === 'paper' }; }, async p => {
+    const say = x => { $('#qMaxNote', t).textContent = x; }, sym = t.symbol.value.trim().toUpperCase(); say('');
+    if (p.walk) { if (state.account !== 'paper') return say(`"${p.name}" walks its price, which works on the practice account only.`); if (await (await import('./pages/walk.js')).walkOrder({ esc, money, api }, { symbol: sym, side: p.side, qty: p.qty })) { t.dispatchEvent(new CustomEvent('qp:placed')); render.soon(900); } return; }
+    if (p.stopPct && !canBracket(state.account)) return say(`"${p.name}" has a stop and a target, which this account can't take from here. Nothing was filled in.`);
+    if (p.stopPct && st.desk?.sym !== sym) await refresh();
+    t.brk_on.checked = false; $(`#qSide [data-s="${p.side}"]`, t).click(); if (![...t.type.options].some(o => o.value === p.type)) return; t.type.value = st.type = p.type; layout();
+    t.qty.value = p.qty || ''; t.notional.value = p.notional || ''; if (p.trail) t.trail_percent.value = p.trail; if (p.tif) t.time_in_force.value = p.tif;
+    if (p.stopPct) { // E-18: the stop and the target from today's price
+      t.brk_on.checked = true; if (p.tif) t.brk_tif.value = p.tif; layout(); const plan = B.use(p);
+      say(!plan ? 'Waiting for a price. Tap it again in a moment.' : !p.riskPct ? '' : plan.qty == null ? 'The size of this account is not known here. Enter the shares.' : plan.qty === 0 ? `There is not enough money for one share with ${p.riskPct}% at risk.` : plan.capped ? `${plan.qty} shares: all your cash allows, less than ${p.riskPct}% at risk.` : `${plan.qty} shares: about ${p.riskPct}% of the account at risk.`);
+      if (!plan) { t.brk_on.checked = false; layout(); }
+    }
+    schedule();
   });
   const word = () => { if (t.isConnected) $('#qPlace', t).textContent = W.isNow() && canTap(OK.mine(), { live: !!a.live }) ? `${st.side === 'sell' ? 'Sell' : 'Buy'} now` : 'Review order'; else document.removeEventListener('qp:orderprefs', word); };
   OK.loadMine(api).then(word); document.addEventListener('qp:orderprefs', word); t.addEventListener('click', () => setTimeout(word)); t.addEventListener('change', () => setTimeout(word));
