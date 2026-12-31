@@ -164,7 +164,7 @@ import { wealthRouter } from './src/wealth/wealth.js';
 import { news as alpacaNews } from './src/alpaca/data.js';
 import { settings as moneySettings, referralReward, nextMilestone } from './src/billing/revenue.js';
 import { nodeStatus } from './src/core/runtime-check.js';
-import { loadSite, freshSite, applySavedEnv, adviserFor, normalizePhone, siteGet, siteSet } from './src/admin/site.js';
+import { loadSite, freshSite, applySavedEnv, adviserFor, normalizePhone, siteGet, siteSet, markRemoved } from './src/admin/site.js';
 import { version } from './src/billing/upgrades.js';
 import { statementRouter } from './src/wealth/statement.js';
 import { router as signalsRouter, receive as receiveSignal } from './src/trading/signals.js';
@@ -200,6 +200,7 @@ if (process.env.NODE_TLS_REJECT_UNAUTHORIZED === '0') {
 // Site settings (admins, business mode, keys saved in Admin) load before the first request.
 await loadSite().catch(e => console.warn('site settings', e.message));
 await applySavedEnv();
+await auth.retireOwner().catch(e => console.warn('admins:', e.message));
 // The key store (Admin → Keys): encrypted in the database, read first by secret(), live in every worker.
 await (await import('./src/core/keystore.js')).initKeystore().catch(e => console.warn('key store:', e.message));
 // Prices the owner entered in Admin → Prices (src/billing/prices.js); nothing is priced until then.
@@ -1900,7 +1901,7 @@ api.get('/admin/measures', U, auth.requireAdmin, wrap(async (req, res) => {
 }));
 // Change a user's plan (e.g. a free Pro account for a friend) or admin role.
 api.post('/admin/users/:id', U, auth.requireAdmin, wrap(async (req, res) => {
-  const u = await one('SELECT id, email, role, email_verified, google_sub FROM users WHERE id = ?', +req.params.id);
+  const u = await one('SELECT id, email, role, email_verified, google_sub, phone, phone_verified FROM users WHERE id = ?', +req.params.id);
   if (!u) throw Object.assign(new Error('No such user'), { status: 404 });
   const { plan, role } = req.body || {};
   if (plan !== undefined) {
@@ -1910,8 +1911,8 @@ api.post('/admin/users/:id', U, auth.requireAdmin, wrap(async (req, res) => {
   }
   if (role !== undefined) {
     if (!['user', 'admin'].includes(role)) throw new Error('Unknown role');
-    if (role === 'user' && (u.id === req.user.id || auth.adminByEmail(u))) throw new Error(u.id === req.user.id ? 'You cannot remove your own admin access' : 'This address is on the admin list; remove it under Admin → Admins first');
-    await run('UPDATE users SET role = ? WHERE id = ?', role, u.id);
+    if (role === 'user') await auth.removeAdmin(req.user, u); // every admin list too, so the next visit can't bring it back
+    else { await markRemoved(auth.canonicalEmail(u.email), false); await run('UPDATE users SET role = ? WHERE id = ?', role, u.id); }
   }
   await audit(req.user.id, 'admin_user_update', { user: u.id, plan, role }, req.ip);
   res.json({ ok: true });

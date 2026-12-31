@@ -67,6 +67,9 @@ fun AssetScreen(symbol: String) {
     val snap = rememberLoaded(symbol, everyMs = 15_000) { Repo.snaps(listOf(symbol))[symbol] }
     val bars = rememberLoaded(symbol, range, everyMs = if (range == Range.D1) 60_000 else 0) { Repo.bars(symbol, range) }
     val profile = rememberLoaded(symbol) { Repo.profile(symbol) }
+    // WS-02: the average price and the open orders on the chart (GET /api/orders/chart).
+    val layer = rememberLoaded("layer", symbol, app.account, app.version, everyMs = 20_000) { runCatching { ChartLayer.parse(Api.obj("/orders/chart?account=${java.net.URLEncoder.encode(app.account, "UTF-8")}&symbol=${java.net.URLEncoder.encode(symbol, "UTF-8")}")) }.getOrDefault(emptyList()) }
+    val levels = layer.data.orEmpty().map { ChartLevel(it.price, it.label, when (it.kind) { "avg" -> Pal.warn; "buy" -> Pal.up; else -> Pal.down }) }
     val news = rememberLoaded("n:$symbol") { runCatching { Repo.news(listOf(symbol), 5) }.getOrDefault(emptyList()) }
 
     val q = quote.data
@@ -132,12 +135,13 @@ fun AssetScreen(symbol: String) {
                 Column(Modifier.padding(horizontal = 20.dp, vertical = 14.dp)) {
                     Box(Modifier.fillMaxWidth().height(if (candles) 270.dp else 230.dp), contentAlignment = Alignment.Center) {
                         when {
-                            closes.size > 1 && candles -> CandleChart(series, height = 270.dp, sma20 = sma20, sma50 = sma50, description = "$symbol candles, ${range.label}") { scrub = it }
-                            closes.size > 1 -> TouchChart(closes, height = 230.dp, baseline = baseline, description = "$symbol price, ${range.label}") { scrub = it }
+                            closes.size > 1 && candles -> CandleChart(series, height = 270.dp, sma20 = sma20, sma50 = sma50, description = "$symbol candles, ${range.label}", levels = levels) { scrub = it }
+                            closes.size > 1 -> TouchChart(closes, height = 230.dp, baseline = baseline, description = "$symbol price, ${range.label}", levels = levels) { scrub = it }
                             bars.busy -> Skeleton(Modifier.fillMaxWidth().height(200.dp), RoundedCornerShape(20.dp))
                             else -> Text(bars.error ?: "No chart for this range yet.", color = Pal.muted, style = MaterialTheme.typography.bodyMedium)
                         }
                     }
+                    if (levels.isNotEmpty()) Text(layer.data.orEmpty().joinToString(" · ") { it.label }, style = MaterialTheme.typography.bodySmall, color = Pal.muted, modifier = Modifier.padding(top = 6.dp))
                     Spacer(Modifier.height(12.dp))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         for (r in Range.entries) Pill(r.label, r == range) { range = r }

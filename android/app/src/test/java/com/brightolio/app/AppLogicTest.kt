@@ -1233,3 +1233,13 @@ class PlayPlansTest {
         assertEquals("1 month", PlayPlans.span("P1M")); assertEquals("2 weeks", PlayPlans.span("P2W"))
     }
 }
+
+class ChartLayerTest {
+    @Test fun averagePriceAndOpenOrders() {
+        val l = ChartLayer.parse(JSONObject("""{"position":{"qty":40,"avgPrice":118.5},"orders":[{"side":"sell","qty":40,"type":"stop_limit","limitPrice":110,"stopPrice":111},{"side":"buy","qty":5,"type":"trailing_stop","trailPrice":130}]}"""))
+        assertEquals(listOf("avg", "sell", "sell", "buy"), l.map { it.kind }); assertEquals(118.5, l[0].price, 1e-9)
+        assertTrue(l[0].label.startsWith("Avg ")); assertTrue(l[1].label.startsWith("Sell 40 stop")); assertEquals(130.0, l[3].price, 1e-9)
+        assertTrue(ChartLayer.parse(JSONObject("""{"position":null,"orders":[]}""")).isEmpty())
+        val lv = listOf(ChartLevel(90.0, "a", androidx.compose.ui.graphics.Color.Red), ChartLevel(50.0, "far", androidx.compose.ui.graphics.Color.Red)); assertEquals(90.0 to 110.0, ChartMath.withLevels(95.0, 110.0, lv))
+    }
+}

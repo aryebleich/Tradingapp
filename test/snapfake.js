@@ -21,6 +21,8 @@ export const fake = http.createServer(async (req, res) => {
   if (!F.users[me] || q.get('userSecret') !== F.users[me]) return say(401, { detail: 'no such user' });
   if (u.pathname === '/snapTrade/login') return say(200, { redirectURI: 'https://app.snaptrade.com/portal?x=1' });
   if (u.pathname === '/authorizations') return say(200, F.conns[me] || []);
+  if (u.pathname === '/accounts/all' && F.noAccounts) return say(500, {});
+  if (/^\/connections\/[^/]+\/accounts$/.test(u.pathname)) return F.noAccounts ? say(500, {}) : say(200, { results: F.perConn?.[u.pathname.split('/')[2]] || [] });
   if (u.pathname === '/accounts/all') return say(200, { results: F.accounts[me] || [] });
   if (u.pathname.startsWith('/connection/')) { F.conns[me] = F.conns[me].filter(c => !u.pathname.endsWith(c.id)); return say(200, {}); }
   if (u.pathname === '/trade/impact') return F.impact === 200 ? say(200, { trade: { id: id(900) }, trade_impacts: [{ estimated_commission: 1.5, remaining_cash: 700 }], combined_remaining_balance: { cash: 700 } }) : say(F.impact, { detail: 'Impact is not supported' });

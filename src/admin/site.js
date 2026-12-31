@@ -10,14 +10,15 @@ import { encrypt, decrypt } from '../core/crypto.js';
 // OWNER_HASHES (comma-separated, same fingerprint) adds more, e.g. for tests.
 const OWNER_FINGERPRINTS = [
   '07b44b3df1d39cbca09297903e0030378beac400f76d65fa10fcd70898b7af07',
-  '6ead6eeffce706138aefb203d48eb33aca0fae50f0ce35ea4e2d9e681e40492e',
   'a2f81020341fe4e62b231a7f3da14630b24123df14bf7a490f25b26f95718ed1',
 ];
+// A former owner address: src/core/auth.js retireOwner takes its admin access away once.
+export const RETIRED_OWNER = '6ead6eeffce706138aefb203d48eb33aca0fae50f0ce35ea4e2d9e681e40492e';
 export const ownerFingerprint = v => crypto.scryptSync(String(v), 'qp-owner-v1', 32, { N: 1 << 15, r: 8, p: 1, maxmem: 64 * 1024 * 1024 }).toString('hex');
 const ownerSeen = new Map();
 // v is a canonical email or a normalized phone; results are remembered (scrypt is slow on purpose).
 export function isOwner(v) {
-  if (!v) return false;
+  if (!v || removedAdmins().includes(v)) return false;
   if (!ownerSeen.has(v)) {
     if (ownerSeen.size > 5000) ownerSeen.clear();
     const extra = String(process.env.OWNER_HASHES || '').split(/[,\s]+/).filter(Boolean);
@@ -53,6 +54,13 @@ export const normalizePhone = p => {
   if (/^1\d{10}$/.test(d)) return '+' + d;
   return d.startsWith('+') ? d : d ? '+' + d : '';
 };
+// Addresses whose admin access was taken away (Admin → Users → Remove admin), as canonical emails. This list wins over
+// every other one, or the next visit would make the account admin again. Make admin takes an address off it.
+export const removedAdmins = () => siteGet('adminsRemoved', []) || [];
+export async function markRemoved(canonical, on) {
+  const l = removedAdmins().filter(x => x !== canonical);
+  if (on || l.length !== removedAdmins().length) await siteSet('adminsRemoved', on ? [...l, canonical] : l);
+}
 export const addedAdminEmails = () => siteGet('adminEmails', []);
 export const adminPhones = () => [...new Set([...String(process.env.ADMIN_PHONE || '').split(/[,;\s]+/).filter(Boolean).map(normalizePhone), ...siteGet('adminPhones', [])])];
 export const isAdminPhone = p => !!p && (adminPhones().includes(normalizePhone(p)) || isOwner(normalizePhone(p)));

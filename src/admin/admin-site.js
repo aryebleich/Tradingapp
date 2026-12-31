@@ -29,6 +29,7 @@ adminSiteRouter.post('/admins', wrap(async (req, res) => {
   if (email) {
     const e = String(email).trim().toLowerCase();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) throw bad('Enter a valid email');
+    await S.markRemoved(canonicalEmail(e), false); // added again on purpose
     if (!allAdminEmails().map(canonicalEmail).includes(canonicalEmail(e))) await S.siteSet('adminEmails', [...S.addedAdminEmails(), e]);
     // An existing account with this address becomes admin at once.
     for (const u of await all('SELECT id, email, email_verified, google_sub FROM users')) if (canonicalEmail(u.email) === canonicalEmail(e) && adminByEmail(u)) await run("UPDATE users SET role = 'admin' WHERE id = ?", u.id);
@@ -37,7 +38,7 @@ adminSiteRouter.post('/admins', wrap(async (req, res) => {
     const p = S.normalizePhone(phone);
     if (!/^\+\d{10,15}$/.test(p)) throw bad('Enter a valid phone number');
     if (!S.adminPhones().includes(p)) await S.siteSet('adminPhones', [...S.siteGet('adminPhones', []), p]);
-    await run("UPDATE users SET role = 'admin' WHERE phone = ? AND phone_verified = 1", p);
+    for (const u of await all('SELECT id, email FROM users WHERE phone = ? AND phone_verified = 1', p)) { await S.markRemoved(canonicalEmail(u.email), false); await run("UPDATE users SET role = 'admin' WHERE id = ?", u.id); }
   }
   if (!email && !phone) throw bad('Enter an email or a phone number');
   await audit(req.user.id, 'admin_added', { email, phone }, req.ip);

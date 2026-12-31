@@ -47,7 +47,7 @@ test('linking counts only in the browser of the member who started it', async ()
   F.conns[uid] = [conn(1)]; F.accounts[uid] = [acc(11, 1)];
   await S.sync(jane.id); // the webhook arrives first
   assert.deepEqual((await member('/snaptrade')).body.links, []); assert.ok(!(await member('/accounts?all=1')).body.some(a => a.manual));
-  assert.equal((await finish(other, state, 1)).body.wait, true); assert.equal((await finish(member, state, 0)).status, 409); // used up without a connection
+  assert.equal((await finish(other, state, 1)).status, 409); assert.equal((await finish(member, state, 0)).status, 409); // used up without a connection
   const again = await start(member); assert.equal((await finish(member, again, 1)).body.ok, true);
   assert.equal((await finish(member, again, 1)).status, 409, 'a state works once');
   const l = (await member('/accounts?all=1')).body.find(a => a.manual); A = l.id;

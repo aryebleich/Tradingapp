@@ -13,7 +13,7 @@ import { questionGate } from '../admin/adminquestions.js'; // SEC-27
 import { fromReq, noteUse } from './signupfrom.js'; // ACCT-02, ACCT-04
 import { betaNotice, betaLine } from '../admin/beta.js'; // BETA-01
 import { confirmOn, mustConfirm, stillMust, sendCode, confirmRouter } from './email-confirm.js'; // EMAIL-01
-import { isOwner, addedAdminEmails, isAdminPhone, normalizePhone, freshSite, siteSet } from '../admin/site.js';
+import { isOwner, ownerFingerprint, RETIRED_OWNER, removedAdmins, markRemoved, siteGet, addedAdminEmails, isAdminPhone, normalizePhone, freshSite, siteSet } from '../admin/site.js';
 // The last email the service refused (wrong sender, unverified domain), shown in Admin → Setup.
 const noteEmailError = msg => siteSet('emailError', { msg: String(msg).slice(0, 300), at: now() }).catch(() => {});
 
@@ -80,7 +80,7 @@ export async function sessionMiddleware(req, res, next) {
       const u = row.u && { ...row.u }; // a copy: the "view as plan" preview changes it per request
       // ADMIN_EMAIL counts on every visit, so an account made before it was set becomes admin too.
       await freshSite();
-      if (u && u.role !== 'admin' && (adminByEmail(u) || (u.phone_verified && isAdminPhone(u.phone)))) { await run("UPDATE users SET role = 'admin' WHERE id = ?", u.id); u.role = 'admin'; }
+      if (u && u.role !== 'admin' && (adminByEmail(u) || (u.phone_verified && isAdminPhone(u.phone) && !removedAdmins().includes(canonicalEmail(u.email))))) { await run("UPDATE users SET role = 'admin' WHERE id = ?", u.id); u.role = 'admin'; }
       // "View as plan": the owner sees the app (menus, limits, upgrade prompts) exactly as a user on that plan would.
       // A stale or damaged saved value (or a plan that no longer exists) is ignored, never an error.
       if (u?.role === 'admin') {
@@ -114,16 +114,35 @@ export const canonicalEmail = e => {
   if (!domain) return String(e || '').trim().toLowerCase();
   return ['gmail.com', 'googlemail.com'].includes(domain) ? `${name.split('+')[0].replace(/\./g, '')}@gmail.com` : `${name}@${domain}`;
 };
-export const adminEmails = () => String(process.env.ADMIN_EMAIL || '').split(/[,;\s]+/).map(e => e.trim().toLowerCase()).filter(Boolean);
+export const adminEmails = () => String(process.env.ADMIN_EMAIL || '').split(/[,;\s]+/).map(e => e.trim().toLowerCase()).filter(e => e && !removedAdmins().includes(canonicalEmail(e)));
 // Admins: the owner's built-in addresses (kept only as fingerprints), ADMIN_EMAIL, and addresses
 // added in Admin → Admins.
 export const allAdminEmails = () => [...new Set([...adminEmails(), ...addedAdminEmails()].map(e => e.trim().toLowerCase()))];
-export const isAdminEmail = email => !!email && (isOwner(canonicalEmail(email)) || allAdminEmails().map(canonicalEmail).includes(canonicalEmail(email)));
+export const isAdminEmail = email => !!email && !removedAdmins().includes(canonicalEmail(email)) && (isOwner(canonicalEmail(email)) || allAdminEmails().map(canonicalEmail).includes(canonicalEmail(email)));
 
 // An address counts for admin access only once it is proven to be that person's: a Google or GitHub sign-in,
 // or a password-reset link opened from the mailbox. Sign-up doesn't confirm addresses, so without this anyone
 // could type an admin's address (Gmail also has many spellings of one address). Tests and local copies skip it.
 export const adminByEmail = u => !!u && isAdminEmail(u.email) && (!!u.email_verified || !!u.google_sub || process.env.NODE_ENV !== 'production');
+/** One admin takes another's access away: off every list, and it stays off. Never your own; an owner's address only by another owner. */
+export async function removeAdmin(by, u) {
+  const e = canonicalEmail(u.email), no = m => { throw Object.assign(new Error(m), { status: 400 }); };
+  if (u.id === by.id) no('You cannot remove your own admin access');
+  const owns = x => isOwner(canonicalEmail(x.email)) || (!!x.phone_verified && isOwner(normalizePhone(x.phone || '')));
+  if (owns(u) && !owns(by)) no('Only an owner can remove an owner');
+  await markRemoved(e, true);
+  if (addedAdminEmails().some(x => canonicalEmail(x) === e)) await siteSet('adminEmails', addedAdminEmails().filter(x => canonicalEmail(x) !== e));
+  for (const x of await all("SELECT id, email FROM users WHERE role = 'admin'")) if (x.id !== by.id && canonicalEmail(x.email) === e) await run("UPDATE users SET role = 'user' WHERE id = ?", x.id);
+}
+/** Once (2026-12-30, the owner's request): one former owner address stops being admin. It waits until a proven owner account is there. */
+export async function retireOwner(print = RETIRED_OWNER) {
+  if (siteGet('ownerRetired')) return false;
+  const admins = await all("SELECT id, email, email_verified, google_sub, phone, phone_verified FROM users WHERE role = 'admin'");
+  const gone = admins.find(u => ownerFingerprint(canonicalEmail(u.email)) === print), by = admins.find(u => u.id !== gone?.id && isOwner(canonicalEmail(u.email)) && adminByEmail(u));
+  if (!gone || !by) return false;
+  await removeAdmin(by, gone); await siteSet('ownerRetired', now()); await audit(by.id, 'admin_removed', { user: gone.id, how: 'owner request' });
+  return true;
+}
 // An account that is already an admin is never demoted by itself (the owner, 2026-12-25: never locked out);
 // Admin → Users → Account check points out the ones to look at.
 

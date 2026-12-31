@@ -9,6 +9,23 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 - GET /api/billing/play/config and POST /api/billing/play/verify for the Android app. Each purchase is checked with Google and acknowledged; a job reads renewals, cancellations and refunds.
 - Nobody pays twice: a Google Play payer can't start a plan on the website, and a website payer isn't offered one in the app. Manage billing on the website links a Google Play payer to Google Play.
 - Off until the owner turns on "Google Play payments in the Android app"; it also needs the products in Play Console and a service account key.
+## Claude: ws update and a test that depended on the date
+
+- ws 8.23.4 closes four advisories (memory use and crashes from bad WebSocket frames). npm audit: 0.
+- The market replay test skips half trading days; on December 31 it picked December 24 and failed CI.
+## Claude: SNAP-03: a broker linked through SnapTrade (E*TRADE) always shows, or says why
+
+- A second try with the same broker login gets the first connection back from SnapTrade. Finishing it deleted that connection when the first try was over half an hour old. It is kept now.
+- Accounts that are not there yet: "Your accounts are still loading from E*TRADE", read again by the page for three minutes and then by the job every 30 minutes instead of every six hours. Errors are logged. When SnapTrade's list of all accounts lags, the list of that connection is read.
+- The result stands at the top of Brokers, and the account list is drawn again. Before, it was at the bottom of the page.
+- In the Android app the sign-in opens in a browser tab. If the tab stays there, it offers "Open the Brightolio app"; before, it asked for a sign-in and the link was never finished.
+- Another login in that browser, or a broker login with only bank accounts, is said plainly. A sign-in at the broker may take 30 minutes instead of 10.
+
+## Claude: SEC-34: Remove admin works for every admin
+
+- Remove admin refused accounts on an admin list, and the reason stood under the whole user list where nobody saw it. It now takes the account off every list for good, and any answer stands next to the button.
+- Nobody can remove themselves, and only an owner can remove another owner. Make admin gives access back.
+- One former owner address stops being an admin once, when this version starts, on the owner's request.
 
 ## Claude: BROK-03: the SnapTrade setup notes are on for members
 
@@ -58,6 +75,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 - /api/qbo/webhook checks Intuit's signature, answers at once and keeps what changed for the connected company.
 - One sign-in address, /api/qbo/callback, for the owner's books and for members' own QuickBooks. QBO_ENVIRONMENT, QBO_REDIRECT_URI and QBO_WEBHOOK_VERIFIER are in Admin → Keys. While QuickBooks is set to sandbox, members don't see it.
 - Fixed: a member's QuickBooks sign-in could fail as "expired" when the answer reached the other server process.
+
+## 2026-12-30 · Claude · Average price and open orders on the Android app's charts (Android 4.46)
+
+- Scheduled run. The website's WS-02 chart layer on the phone: the asset screen's line and candle charts draw the position's average price (amber) and each open order's limit and stop (green for a buy, red for a sell) as labelled dashed lines, from GET /api/orders/chart for the account in view, refreshed every 20 seconds and after an order. The lines are also listed under the chart, so one outside the range is still read.
+- ChartLevel and ChartLayer in Charts.kt; ChartMath.withLevels widens the range to take in a level within 15% of it.
+- ChartLayerTest; shot 3 shows it.
 
 ## 2026-12-30 · Claude · Google Play Billing in the Android app, app side (Android 4.45)
 

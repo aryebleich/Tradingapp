@@ -225,7 +225,7 @@ async function admins(view) {
   const li = (v, builtIn, kind) => `<li><span data-no-tr dir="ltr">${H.esc(v)}</span> ${builtIn ? `<span class="pill">${builtIn}</span>` : `<button class="small ghost" data-rm-${kind}="${H.esc(v)}">Remove</button>`}</li>`;
   view.innerHTML = `<h1>Admin</h1>${H.adminTabs('admin-admins')}
   <div class="grid">
-    <div class="card"><h2>Admin emails</h2><p class="mu">Signing in with any of these (password, Google or GitHub) opens Admin.</p>
+    <div class="card"><h2>Admin emails</h2><p class="mu">Signing in with any of these (password, Google or GitHub) opens Admin. To take access away from an account, use <a href="#/admin-users">Users</a> → Remove admin.</p>
       <ul class="adminlist">${a.builtIn.map(e => li(e, 'Owner', 'email')).join('')}${a.fromEnv.filter(e => !a.builtIn.includes(e)).map(e => li(e, 'ADMIN_EMAIL', 'email')).join('')}${a.added.map(e => li(e, '', 'email')).join('')}</ul>
       <form id="addEmail" class="row"><input name="email" type="email" placeholder="name@example.com" required><button>Add admin</button></form><div class="err"></div></div>
     <div class="card"><h2>Admin phones</h2><p class="mu">Sign in with a text-message code from these numbers at <code data-no-tr>/app#/login-phone</code> (not shown on the sign-in page). Needs Twilio for real texts.</p>
