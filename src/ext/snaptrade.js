@@ -16,6 +16,7 @@ import { startState, finishState } from '../core/connect-state.js';
 import { legalGate } from '../core/legal-gates.js';
 import { isPaid } from '../trading/fees.js';
 import { toolFor } from '../admin/brokertools.js';
+import { holdingsChanged, isHot, onHoldings } from '../trading/holdings-changed.js';
 
 const env = k => String(process.env[k] || '').trim();
 const bad = (m, status = 400, more = {}) => Object.assign(new Error(m), { status, ...more });
@@ -171,14 +172,15 @@ async function need(userId, account) {
 }
 
 // ---------- balances, positions, orders ----------
-const kept = new Map(); // read again after 20 seconds, so a page that asks three times costs one call
-async function cached(key, fn) {
-  const h = kept.get(key); if (h && now() - h.at < 20e3) return structuredClone(await h.p);
+const kept = new Map(); // read again after 10 seconds (3 just after an order), so a page that asks three times costs one call
+async function cached(key, fn, hot = false) {
+  const h = kept.get(key); if (h && now() - h.at < (hot ? 3e3 : 10e3)) return structuredClone(await h.p);
   if (kept.size > 1000) kept.clear();
   const p = fn(); kept.set(key, { at: now(), p }); p.catch(() => kept.delete(key));
   return structuredClone(await p);
 }
-const clear = account => { for (const k of ['s:', 'o:']) kept.delete(k + account); };
+const dropCopies = account => { for (const k of ['s:', 'o:']) kept.delete(k + account); }; onHoldings((_, a) => dropCopies(a));
+const clear = (account, userId) => { dropCopies(account); if (userId) holdingsChanged(userId, account); }; // POSCL-01: the other processes too
 const SHARES = new Set(['stock', 'etf', 'adr', 'cef', 'preferred_stock', 'mutualfund']);
 const symOf = i => text(i?.symbol, 40).toUpperCase().replace(/\s+/g, '');
 const dollars = (rows, cur) => { const m = (Array.isArray(rows) ? rows : []).filter(x => x?.currency === cur); return m.length ? num(m[0].amount) : null; };
@@ -218,7 +220,7 @@ export async function transactions(userId, account, from, to) {
 /** withExt() for a SnapTrade account: the same shape as the other brokers' adapters. */
 export async function adapter(userId, account) {
   const a = await need(userId, account);
-  return [{ id: account, name: nameOf(a.row), shorts: false, summary: async () => ({ ...await cached('s:' + account, () => readSummary(a)), stops: !!a.row.trade && toolFor('stopOrders', a.u) }), orders: () => cached('o:' + account, () => readOrders(a)), place: () => { throw bad('Confirm this order first', 409); } }, { live: !a.row.paper }];
+  return [{ id: account, name: nameOf(a.row), shorts: false, summary: async () => ({ ...await cached('s:' + account, () => readSummary(a), isHot(a.u.id, account)), stops: !!a.row.trade && toolFor('stopOrders', a.u) }), orders: () => cached('o:' + account, () => readOrders(a)), place: () => { throw bad('Confirm this order first', 409); } }, { live: !a.row.paper }];
 }
 
 // ---------- orders: review, confirm, send ----------
@@ -285,11 +287,11 @@ export async function send(userId, account, preview) {
     r = preview.trade_id ? await call('POST', `/trade/${encodeURIComponent(preview.trade_id)}`, { user: a.user, body: { wait_to_confirm: true }, wait })
       : await call('POST', '/trade/place', { user: a.user, body: { ...JSON.parse(preview.sent), client_order_id: crypto.randomUUID() }, wait });
   } catch (e) {
-    clear(account);
+    clear(account, userId);
     if (e.noAnswer || e.http >= 500) throw bad(`${a.row.broker} did not answer, so this order may or may not have gone through. Look at your orders there before you send it again.`, 502);
     throw e;
   }
-  clear(account);
+  clear(account, userId);
   const status = statusOf(r?.status), price = num(r?.execution_price);
   if (status === 'rejected') throw bad(`${a.row.broker} refused this order.`, 409);
   if (status !== 'filled' && r?.brokerage_order_id && toolFor('fillNotice', a.u)) await run('INSERT OR IGNORE INTO snap_watch (account, order_id, user_id, symbol, side, qty, at) VALUES (?,?,?,?,?,?,?)', account, text(r.brokerage_order_id, 120), userId, o.symbol, o.side, o.qty, now()).catch(() => {});
@@ -308,7 +310,7 @@ export async function watchOrders({ notify } = {}) {
       const list = new Map((await readOrders(a)).map(o => [o.id, o]));
       for (const w of await all('SELECT * FROM snap_watch WHERE account = ? AND user_id = ?', g.account, g.user_id)) {
         const o = list.get(w.order_id), how = o && ENDED[o.status]; if (!how || !(await run('DELETE FROM snap_watch WHERE account = ? AND order_id = ?', w.account, w.order_id)).changes) continue;
-        notify ||= (await import('../messaging/webpush.js')).pushToUser; clear(g.account); n++;
+        notify ||= (await import('../messaging/webpush.js')).pushToUser; clear(g.account, g.user_id); n++;
         await notify(g.user_id, { title: `${w.side === 'sell' ? 'Sell' : 'Buy'} order ${o.status === 'filled' ? 'filled' : 'ended'}: ${w.symbol}`, body: `Your order to ${w.side} ${w.qty} ${w.symbol} at ${nameOf(a.row)} ${how}${o.price > 0 && /fill/.test(o.status) ? ` at ${usd(o.price)}` : ''}.`, url: '/app#/orders', kind: 'orders' }).catch(() => {});
       }
     } catch (e) { console.warn('snaptrade orders', g.user_id, e.message); }
@@ -334,7 +336,7 @@ export async function snapWebhook(req, res) {
   res.send('ok');
   if (!first || !/^(CONNECTION_|NEW_ACCOUNT|ACCOUNT_)/.test(d.eventType || '')) return;
   const u = await one('SELECT user_id FROM snap_users WHERE uid = ?', text(d.userId, 80));
-  if (u) { for (const a of await all('SELECT id FROM snap_accounts WHERE user_id = ?', u.user_id)) clear('snap:' + a.id); if (!/HOLDINGS/.test(d.eventType)) await sync(u.user_id).catch(e => console.warn('snaptrade webhook sync', e.message)); }
+  if (u) { for (const a of await all('SELECT id FROM snap_accounts WHERE user_id = ?', u.user_id)) clear('snap:' + a.id, u.user_id); if (!/HOLDINGS/.test(d.eventType)) await sync(u.user_id).catch(e => console.warn('snaptrade webhook sync', e.message)); }
 }
 
 // ---------- upkeep (src/core/jobs.js, every 30 minutes) ----------

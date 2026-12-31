@@ -17,6 +17,7 @@ import { enqueue, AUTOMATED } from './orderqueue.js';
 import { quoteAt, auditAppend, improvementBps, routePlan } from './execution.js';
 import crypto from 'node:crypto';
 import { needConfirmed } from '../core/email-confirm.js';
+import { holdingsChanged } from './holdings-changed.js';
 import { isSnap, gateOrder, review as snapReview, send as snapSend } from '../ext/snaptrade.js';
 import { tradingSession } from '../market/market-calendar.js';
 
@@ -238,6 +239,11 @@ const needMargin = () => Object.assign(new Error("Short selling needs margin. Sw
 // A push receipt for every real-money order (src/messaging/receipts.js); never blocks or fails the order.
 const receipt = (userId, o) => { if (o.account !== 'paper') import('../messaging/receipts.js').then(R => R.orderReceipt(userId, o)).catch(() => {}); };
 export async function placeOrder(userId, account, order, source = 'manual') {
+  const r = await placeNow(userId, account, order, source);
+  if (account !== 'smart') holdingsChanged(userId, account); // POSCL-01 (a smart order comes through here again with its broker)
+  return r;
+}
+async function placeNow(userId, account, order, source) {
   await needConfirmed(userId); // EMAIL-01: also covers orders that don't come through the site (phone, bots)
   // SNAP-01: these accounts take only an order the member reviewed and confirmed (src/ext/snaptrade.js).
   if (isSnap(account)) order = await gateOrder(userId, account, order, source);

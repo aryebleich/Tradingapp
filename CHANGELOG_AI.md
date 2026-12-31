@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-31 · Claude · POSCL-01: a position closed by a schedule leaves the list at once (on a branch)
+
+- **Why it lingered:** an order runs in one server process and the positions list is usually read in another, which kept its own copy of a linked broker's account for up to about half a minute. An open page also didn't know that a schedule, a bot or a text had just closed something.
+- **Now:** every order tells all processes to drop their copies and the member's open screens to look right away. For a minute after an order the copies are at most 3 seconds old, and GET /api/positions/held asks the app to look every 4 seconds.
+- **Scheduled close:** when the broker didn't answer at that moment, the schedule reported "no position left to close" and ended. It now tries again every minute until its window ends, and then says that nothing was sent and the position is still open. Nothing is ever sent twice: it only tries again when no order went out.
+- Closing everything sends exactly what is held, so no crumb of a share stays behind.
+- Tests: test/held.test.js, test/schedule.test.js, and a browser run of Positions and Home at 1280 and 390 px.
+
 ## 2026-12-31 · Claude · Orders on a condition in the Android app (Android 4.48)
 
 - Scheduled run. The website's E-08 (public/cond-core.js, pages/conditional.js) as ConditionalScreen.kt (Markets → Orders on a condition): the member's orders with their conditions in words, status, last check and the check log; cancelling a waiting one; and a new order (market or limit) with up to three conditions: a price, an indicator (RSI, simple or exponential average), another symbol's move today or a time of day. The server checks it first (POST /api/paper/conditional/preview) and the read-back shows each condition's value now, with a warning when all are true already. Practice money.

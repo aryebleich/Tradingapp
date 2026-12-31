@@ -404,7 +404,6 @@ test('scale out: a close in steps sells an equal part of what is held at each st
   assert.equal((await c('/schedule', { account: 'paper', symbol: 'AMZN', side: 'sell', close: { mode: 'steps', steps: 2, everyMin: 30 }, when: { kind: 'at', date: T.addDays(T.nyTime(Date.now()).day, 7), time: '10:00' }, repeat: 'daily' })).status, 400);
 });
 
-
 // ---------------------------------------------------------------- stop, stop-limit, trailing-stop, bracket
 test('advanced order types: validated once in placeOrder, for every source', async () => {
   const { advancedOf } = await import('../src/trading/brokers.js');
@@ -501,4 +500,27 @@ test('scheduled closes run after the member signs out on every device (practice 
   assert.match((await row(close.body.id)).last_result, /^sent/);
   assert.equal(sent().length, n + 1, 'the Alpaca order reached the broker');
   assert.match((await row(sell.body.id)).last_result, /^sent/);
+});
+
+test('POSCL-01: a scheduled close never says "nothing left" when the broker did not answer; it tries again, and sends exactly what is held', async () => {
+  const http = await import('node:http'), B = { up: false, sent: [], pos: [{ symbol: 'GOOG', qty: '0.123456789', qty_available: '0.123456789', current_price: '100', avg_entry_price: '90', market_value: '12', unrealized_pl: '1' }] };
+  const broker = http.createServer((q, r) => { let b = ''; q.on('data', d => (b += d)); q.on('end', () => { const say = (c, o) => { r.writeHead(c, { 'Content-Type': 'application/json' }); r.end(JSON.stringify(o)); };
+    if (q.url.startsWith('/v2/account')) return say(200, { account_number: 'PA9', equity: '1000', last_equity: '1000', cash: '1000', buying_power: '1000', status: 'ACTIVE', crypto_status: 'ACTIVE' });
+    if (q.url.startsWith('/v2/positions/')) return say(200, B.pos[0]);
+    if (q.url.startsWith('/v2/positions')) return B.up ? say(200, B.pos) : say(500, { message: 'down' });
+    if (q.method === 'POST' && q.url.startsWith('/v2/orders')) { const o = JSON.parse(b); B.sent.push(o); return say(200, { id: 'x1', status: 'accepted', ...o }); }
+    say(200, []); }); }); await new Promise(r => broker.listen(0, r));
+  const was = process.env.ALPACA_TRADING_URL; process.env.ALPACA_TRADING_URL = `http://127.0.0.1:${broker.address().port}`;
+  try {
+    const c = client(), reg = await c('/auth/login', { email: 'sched-steps@example.com', password: 'Str0ngPassword1' }), u = (await one("SELECT id FROM users WHERE email = 'sched-steps@example.com'")).id; assert.equal(reg.status, 200, JSON.stringify(reg.body));
+    await run("UPDATE users SET plan = 'pro', plan_status = 'active' WHERE id = ?", u); assert.equal((await c('/alpaca/keys', { keyId: 'PKTEST', secret: 'secret' })).status, 200);
+    const t = ny('2026-11-24', 10), id = (await run("INSERT INTO scheduled_orders (user_id, account, symbol, side, qty, repeat, next_run, created_at, order_type, close_mode, grace_min) VALUES (?, 'alpaca', 'GOOG', 'sell', 0, 'once', ?, ?, 'market', 'all', 15)", u, t, t)).lastInsertRowid;
+    await S.runScheduledOrders(t); let r = await row(id); assert.equal(r.active, 1, 'still waiting'); assert.equal(r.next_run, t); assert.match(r.last_result, /^waiting: your broker did not answer.*still open/);
+    await S.runScheduledOrders(t + MIN); assert.deepEqual(await runsOf(id), ['waiting'], 'said once, not every minute'); assert.equal(B.sent.length, 0);
+    B.up = true; await S.runScheduledOrders(t + 2 * MIN); r = await row(id); assert.equal(r.active, 0, r.last_result); assert.deepEqual(await runsOf(id), ['waiting', 'sent']);
+    assert.equal(B.sent.length, 1); assert.equal(B.sent[0].symbol, 'GOOG'); assert.equal(B.sent[0].qty, '0.123456789', 'every last bit');
+    // It never answers: after the window the member hears the truth.
+    B.up = false; await run("UPDATE scheduled_orders SET active = 1, next_run = ?, last_result = NULL WHERE id = ?", t, id);
+    await S.runScheduledOrders(t); await S.runScheduledOrders(t + 20 * MIN); r = await row(id); assert.equal(r.active, 0); assert.match(r.last_result, /^failed: the broker did not answer in time/);
+  } finally { broker.close(); if (was) process.env.ALPACA_TRADING_URL = was; else delete process.env.ALPACA_TRADING_URL; }
 });

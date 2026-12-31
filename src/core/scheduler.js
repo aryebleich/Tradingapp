@@ -80,13 +80,15 @@ export function orderOf(o) {
 // A scheduled close never sells more than the position holds at run time (rule 3). Returns the order to
 // send, or a note when there is nothing left to close.
 export async function closeOrderOf(o) {
-  const held = (await accountSummary(o.user_id, o.account).catch(() => ({ positions: [] }))).positions.find(p => p.symbol === o.symbol);
+  // No answer is not "nothing held": the close is tried again (runScheduledOrders).
+  const sum = await accountSummary(o.user_id, o.account).catch(e => { throw Object.assign(new Error(`your broker did not answer (${e.message.replace(/\.$/, '')}), so nothing was sent and the position is still open`), { unread: true }); });
+  const held = sum.positions.find(p => p.symbol === o.symbol);
   const size = Math.abs(+held?.qty || 0);
   if (!(size > 0)) return { note: `done: no ${o.symbol} position left to close` };
   // Scale out: an equal part of what is left per remaining step; the last step closes the rest.
   const left = Math.max(1, (+o.close_steps || 1) - (+o.steps_done || 0));
   let qty = o.close_mode === 'all' ? size : o.close_mode === 'steps' ? size / left : o.close_mode === 'pct' ? size * Math.min(100, Math.max(0, +o.close_pct || 0)) / 100 : Math.min(+o.qty || 0, size);
-  qty = +qty.toFixed(6);
+  if (qty !== size) qty = +qty.toFixed(6); // closing everything sends exactly what is held, so no crumb of a share stays behind
   if (o.tif === 'opg' || o.tif === 'cls') qty = Math.floor(qty); // auction orders take whole shares
   if (!(qty > 0)) return { note: `done: nothing to close (${o.symbol} position is ${size})` };
   return { order: { ...orderOf(o), symbol: o.symbol, side: +held.qty > 0 ? 'sell' : 'buy', qty, notional: null }, capped: o.close_mode === 'qty' && +o.qty > size };
@@ -133,6 +135,10 @@ export async function runScheduledOrders(t = now()) {
     if (missed) {
       // Never sent late: the window was missed (the app was asleep or the broker's cut-off passed).
       const late = Math.round((t - start) / MIN), win = o.grace_min ?? DEFAULT_GRACE_MIN;
+      if (/^waiting/.test(o.last_result || '')) {
+        await recordRun(o.id, 'failed', 'the broker did not answer in time, so nothing was sent', t);
+        await notifyUser(o.user_id, `Your ${label(o)} was not sent: your broker did not answer for ${win} minutes. The position is still open.${tail}`); continue;
+      }
       await recordRun(o.id, 'expired', `not sent, ${late} min after its time (window ${win} min)`, t);
       await notifyUser(o.user_id, `Your ${label(o)} was not sent: its time passed ${late} min ago, more than its ${win}-minute window.${tail}`);
       continue;
@@ -165,6 +171,12 @@ export async function runScheduledOrders(t = now()) {
       await recordRun(o.id, 'sent', detail, t);
       await notifyUser(o.user_id, `Your ${label(o)} ran: ${detail}.${tail}`);
     } catch (e) {
+      // The broker didn't say what is held, so nothing was sent: the same run is tried again each minute until its window ends.
+      if (e.unread) {
+        const back = await run('UPDATE scheduled_orders SET next_run = ?, active = 1, steps_done = ? WHERE id = ? AND next_run = ? AND active = ?', o.next_run, o.steps_done ?? 0, o.id, next ?? o.next_run, next ? 1 : 0);
+        if (back.changes && !/^waiting/.test(o.last_result || '')) await recordRun(o.id, 'waiting', part + e.message, t);
+        if (back.changes) { ran--; continue; }
+      }
       // Recorded and notified, never retried blindly. A day the member paused is a skip, not a failure.
       await recordRun(o.id, e.paused ? 'skipped' : 'failed', part + e.message, t);
       await notifyUser(o.user_id, `Your ${label(o)} ${e.paused ? 'was not sent' : 'failed'}: ${e.message.replace(/\.$/, '')}.${tail}`);

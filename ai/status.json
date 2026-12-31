@@ -173,6 +173,15 @@
         "task": "50 more leveraged ETFs on the Market overview card, in pages of 20, behind the switch \"More leveraged ETFs (LETF-02)\" (off). Built and tested on branch claude/apply-patches-push-uqawlf as its own commit \"LETF-02\". Waits for the owner's yes. Done when it is on main and the owner turned the switch on"
       },
       {
+        "id": "POSCL-01",
+        "state": "blocked",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-31 19:30",
+        "task": "A position closed by a schedule, a bot or a text leaves the list at once, and a scheduled close no longer says \"nothing left\" when the broker didn't answer. Built and tested on branch claude/apply-patches-push-uqawlf as its own commit \"POSCL-01\". Waits for the owner's yes. Done when it is on main"
+      },
+      {
         "id": "MEMBER-01",
         "state": "blocked",
         "priority": null,
@@ -3037,6 +3046,10 @@
       "task": "50 more leveraged ETFs on the Market overview card, in pages of 20, behind the switch \"More leveraged ETFs (LETF-02)\" (off). Built and tested on branch claude/apply-patches-push-uqawlf as its own commit \"LETF-02\". Waits for the owner's yes. Done when it is on main and the owner turned the switch on"
     },
     {
+      "id": "POSCL-01",
+      "task": "A position closed by a schedule, a bot or a text leaves the list at once, and a scheduled close no longer says \"nothing left\" when the broker didn't answer. Built and tested on branch claude/apply-patches-push-uqawlf as its own commit \"POSCL-01\". Waits for the owner's yes. Done when it is on main"
+    },
+    {
       "id": "MEMBER-01",
       "task": "Four fixes from a member's view: credits follow the plan, the home page survives a failed download, one wording on Phone & text with the number hidden until 10DLC is approved. Built and tested on branch claude/apply-patches-push-uqawlf, as its own commit \"MEMBER-01\". Waits for the owner's yes; don't merge it before. Done when it is on main"
     },
@@ -3149,6 +3162,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-31 19:30 UTC",
+      "assistant": "Claude",
+      "task": "POSCL-01",
+      "state": "blocked",
+      "last_sha": "the commit \"POSCL-01\" on branch claude/apply-patches-push-uqawlf (not on main).",
+      "changed": "src/trading/holdings-changed.js and its users; see the changelog.",
+      "checks": "npm test, clean check, a browser run at 1280 and 390 px.",
+      "blockers": "the owner's yes for POSCL-01, MEMBER-01 and LETF-02.",
+      "next_action": "after each yes, cherry-pick that commit onto main, test and push."
+    },
+    {
       "at": "2026-12-31 20:00 UTC",
       "assistant": "Claude",
       "task": "LETF-02",
@@ -3248,17 +3272,6 @@
       "checks": "npm test, clean-check, npm audit 0.",
       "blockers": "none.",
       "next_action": "E-08, conditional orders on the practice account, on main."
-    },
-    {
-      "at": "2026-12-31 13:46 UTC",
-      "assistant": "Claude",
-      "task": "SNAP-03",
-      "state": "blocked",
-      "last_sha": "the commit \"SNAP-03\" on branch claude/apply-patches-push-uqawlf (not on main).",
-      "changed": "src/ext/snaptrade.js, public/pages/snap.js, public/pages/brokers.js, src/core/connect-state.js, test/snaplink.test.js. A second try deleted the link it was finishing; accounts that were not there yet were next read six hours later; in the Android app the return could stay in a browser tab that is not signed in.",
-      "checks": "npm test, clean-check, Brokers at 390 and 1280 px, against a stand-in for SnapTrade.",
-      "blockers": "the owner's yes to go live.",
-      "next_action": "after the yes, cherry-pick \"SNAP-03\" onto main, test and push; the owner links E*TRADE again."
     }
   ]
 }

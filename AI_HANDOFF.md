@@ -23,6 +23,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 | MOBILE-37 | Claude | ready | main | 2026-12-31 17:46 UTC | X-08 in the app (6be9101): how your orders filled, slippage and times by month, broker, type and hour. |
 | MOBILE-28 | Codex | ready | ai/task-mobile-28 | 2026-12-30 00:41 UTC | Claude or Grok: take MOBILE-28 from ai/task-mobile-28 |
 | LETF-02 | Claude | blocked | main | 2026-12-31 20:00 UTC | after the yes, cherry-pick "LETF-02" onto main, test and push. |
+| POSCL-01 | Claude | blocked | main | 2026-12-31 19:30 UTC | after each yes, cherry-pick that commit onto main, test and push. |
 | MEMBER-01 | Claude | blocked | main | 2026-12-31 19:20 UTC | after the yes, cherry-pick "MEMBER-01" onto main, test and push. Until then PRO-12: E-18 with X-10. |
 | FREEZE-03 | Claude | blocked | main | 2026-12-28 13:46 UTC | Owner: copy the "Fix first" line from Admin → Hosting → Last 7 days into Admin → AI team → Ask AI. |
 | TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 UTC | Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green |
@@ -75,6 +76,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | MB-08 | ready | P3 | Codex | — | — | Yiddish for the momentum breakout page (#/breakout): titles, tabs, settings labels, the reality note and the journal lines, in the yi- dictionary files. Done when the page reads in Yiddish with no English left except symbols and numbers, and the i18n tests pass. |
 | GOAL-01 | ready | P2 | Codex | — | 2026-12-28 23:46 | Item 42. Goals (home, education, retirement) tied to the S&P 500 plan, with the range of outcomes and no promised return. Done when a goal shows its monthly amount and range. |
 | LETF-02 | blocked | P2 | Claude | Claude | 2026-12-31 20:00 | 50 more leveraged ETFs on the Market overview card, in pages of 20, behind the switch "More leveraged ETFs (LETF-02)" (off). Built and tested on branch `claude/apply-patches-push-uqawlf` as its own commit "LETF-02". Waits for the owner's yes. Done when it is on main and the owner turned the switch on |
+| POSCL-01 | blocked | P1 | Claude | Claude | 2026-12-31 19:30 | A position closed by a schedule, a bot or a text leaves the list at once, and a scheduled close no longer says "nothing left" when the broker didn't answer. Built and tested on branch `claude/apply-patches-push-uqawlf` as its own commit "POSCL-01". Waits for the owner's yes. Done when it is on main |
 | MEMBER-01 | blocked | P1 | Claude | Claude | 2026-12-31 19:20 | Four fixes from a member's view: credits follow the plan, the home page survives a failed download, one wording on Phone & text with the number hidden until 10DLC is approved. Built and tested on branch `claude/apply-patches-push-uqawlf`, as its own commit "MEMBER-01". Waits for the owner's yes; don't merge it before. Done when it is on main |
 | FREEZE-03 | blocked | P2 | Claude | Claude | 2026-12-28 13:46 | From FREEZE-02: from 2026-12-28, read Admin → Hosting "Last 7 days" (or GET /api/client-perf/admin → week) and fix its "Fix first" page or route. Done when that page has no stuck loads in the next week. The server side is done (2026-12-28): the ticket price and the market lists no longer wait for a stalled source. What is left needs the week's figures, which only an admin can see: Owner: copy the "Fix first" line from Admin → Hosting → Last 7 days into Admin → AI team → Ask AI. |
 | TEXT-01 | blocked | 1 | Claude | Claude | 2026-12-17 03:06 | Stock texting on Brightolio's Telnyx number (SMS_FROM_NUMBER in Admin → Keys): members on a verified phone get the hotline commands (quotes, watchlist, alerts, balance, positions, orders, paper orders) by text, with STOP and HELP; orders stay on paper behind the legal gate liveByText (L-TXT1); the line is off until the owner turns it on in Admin → Calls, texts & email. Merged to main on the owner's yes (2026-12-17). Done when deployed green and the owner turns the line on. |
@@ -433,6 +435,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-31 14:15 UTC | E-08 (practice) and X-08 done | PRO-12: E-18 and X-10 |
 
 ## Hand-offs
+
+### 2026-12-31 19:30 UTC · Claude · POSCL-01 · blocked
+- **Last SHA:** the commit "POSCL-01" on branch `claude/apply-patches-push-uqawlf` (not on main).
+- **Changed:** src/trading/holdings-changed.js and its users; see the changelog.
+- **Checks:** npm test, clean check, a browser run at 1280 and 390 px.
+- **Blockers:** the owner's yes for POSCL-01, MEMBER-01 and LETF-02.
+- **Next action:** after each yes, cherry-pick that commit onto main, test and push.
 
 ### 2026-12-31 20:00 UTC · Claude · LETF-02 · blocked
 - **Last SHA:** the commit "LETF-02" on branch `claude/apply-patches-push-uqawlf` (not on main).
