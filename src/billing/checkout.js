@@ -6,6 +6,7 @@ import { ON_SALE } from './sale.js';
 import { trialDaysFor } from './revenue.js';
 import { pendingView } from './bankpay.js';
 import { answer } from './onpage.js';
+import { playPlan } from './play.js';
 
 const fail = (m, status, extra) => Object.assign(new Error(m), { ...(status ? { status } : {}), ...extra });
 export const trialFor = u => (u.trial_used ? 0 : trialDaysFor(u, TRIAL_DAYS));
@@ -20,6 +21,7 @@ export function mayBuy(u) {
 /** { embed } for the form in the page (onPage, PAY-05), or { url } for Stripe's own page. */
 export async function startCheckout(u, { plan, interval, ip, via, onPage } = {}) {
   if (!ON_SALE.includes(plan)) throw fail('Pick a paid plan');
+  if (await playPlan(u.id)) throw fail('You already pay for your plan through Google Play. Change or cancel it there first, so you are never charged twice.', 409);
   mayBuy(u);
   const N = await import('../messaging/notify.js');
   if (!N.stripeEnabled()) throw fail('Payments are not configured (STRIPE_SECRET_KEY)');

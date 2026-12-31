@@ -8,6 +8,11 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 - Scheduled run. The website's E-08 (public/cond-core.js, pages/conditional.js) as ConditionalScreen.kt (Markets → Orders on a condition): the member's orders with their conditions in words, status, last check and the check log; cancelling a waiting one; and a new order (market or limit) with up to three conditions: a price, an indicator (RSI, simple or exponential average), another symbol's move today or a time of day. The server checks it first (POST /api/paper/conditional/preview) and the read-back shows each condition's value now, with a warning when all are true already. Practice money.
 - CondTest; shot 85.
+## Claude: OWN-23: the server side of Google Play payments, switch off
+
+- GET /api/billing/play/config and POST /api/billing/play/verify for the Android app. Each purchase is checked with Google and acknowledged; a job reads renewals, cancellations and refunds.
+- Nobody pays twice: a Google Play payer can't start a plan on the website, and a website payer isn't offered one in the app. Manage billing on the website links a Google Play payer to Google Play.
+- Off until the owner turns on "Google Play payments in the Android app"; it also needs the products in Play Console and a service account key.
 
 ## 2026-12-31 · Claude · The account-status stream test no longer fails by chance
 

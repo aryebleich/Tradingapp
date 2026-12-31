@@ -137,6 +137,7 @@ const K = [
   ['QBO_REDIRECT_URI', 'Settings and other', 'QuickBooks: the redirect address in your Intuit app, https://app.brightolio.com/api/qbo/callback. It already works when this is empty.', 'optional', null],
   ['QBO_WEBHOOK_VERIFIER', 'Settings and other', 'QuickBooks: the verifier token Intuit shows after you enter https://app.brightolio.com/api/qbo/webhook under Webhooks in your app.', 'optional', 'https://developer.intuit.com/app/developer/dashboard'],
   ['ANDROID_CERT_SHA256', 'Settings and other', 'The Android app\'s signing fingerprint (links open in the app).', 'optional', null],
+  ['PLAY_SERVICE_ACCOUNT_KEY', 'Settings and other', 'Google Play payments: the whole JSON key file of a Google Cloud service account that may view financial data and manage orders and subscriptions in Play Console (Users and permissions).', 'optional', 'https://play.google.com/console/developers/users-and-permissions'],
   ['ANDROID_APK_URL', 'Settings and other', 'Where the server fetches the Android app file from, instead of the GitHub release.', 'optional', null], ['ANDROID_PLAY', 'Settings and other', 'Set to 1 once the app is on Google Play: every download button then goes there.', 'optional', null], ['ANDROID_PLAY_URL', 'Settings and other', 'The Google Play page.', 'optional', null],
 ];
 // Alpaca Connect has no "is this secret right" call, so this asks for a token with a made-up code: nobody is
