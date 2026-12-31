@@ -302,7 +302,7 @@ export function buildCard(x) {
   return {
     symbol: x.symbol, name: x.name, about: x.about || null, sector: x.sector || null, marketCap: v.marketCap ?? null,
     pe: v.pe ?? null, sectorPE: v.sectorPE ?? null, peLabel: v.label?.id || 'na',
-    lastEarnings: e.last || null, nextEarnings: e.next || null, dividendYield: d.pays ? d.yieldPct : 0,
+    lastEarnings: e.last || null, nextEarnings: e.next || null, dividendYield: d.pays ? d.yieldPct : x.div ? 0 : null, // null: not known
     range52: x.range52 || null, headlines: (x.headlines || []).slice(0, 3), strength: x.sr?.strengths?.[0] || null, risk: x.sr?.risks?.[0] || null,
     etf: !!x.etf, note: 'Information, not advice. It never blocks your order.',
   };

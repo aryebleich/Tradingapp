@@ -384,6 +384,15 @@
     ],
     "done": [
       {
+        "id": "MEMBER-02",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-31 20:35",
+        "task": "Wording that matches what members can do: brokers in two groups on the home page (works today, not open yet), \"coming soon\" beside trading by text and phone until it opens, no empty fields on the stock card and a second try for slow figures, no \"Buy credits\" without a priced pack, \"Place a practice trade\" opens Trade. On claude/apply-patches-push-uqawlf until the owner says yes. Done when it is on main"
+      },
+      {
         "id": "MEMBER-01",
         "state": "done",
         "priority": null,
@@ -3150,6 +3159,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-31 20:35 UTC",
+      "assistant": "Claude",
+      "task": "MEMBER-02",
+      "state": "done",
+      "last_sha": "the commit \"MEMBER-02\" on claude/apply-patches-push-uqawlf.",
+      "changed": "src/admin/seo.js, src/messaging/textline.js (planNote, planText), server.js /config, public/app.js (stock card, Home links), public/pages/billing.js, scripts/home.py, scripts/home_en.py.",
+      "checks": "npm test, the clean check, a browser at 1280 and 390 px.",
+      "blockers": "the owner's yes for main.",
+      "next_action": "Claude: when the owner says yes, merge the branch into main, test and push."
+    },
+    {
       "at": "2026-12-31 20:02 UTC",
       "assistant": "Claude",
       "task": "MOBILE-37",
@@ -3248,17 +3268,6 @@
       "checks": "Android unit tests (WalkTest), 84 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check. No order was sent.",
       "blockers": "none.",
       "next_action": "read the newest website commits (E-08 and on, from PRO-12) and bring the next one the app lacks."
-    },
-    {
-      "at": "2026-12-31 14:15 UTC",
-      "assistant": "Claude",
-      "task": "PRO-12",
-      "state": "active",
-      "last_sha": "6be9101 (X-08), 3cb953e (E-08), and this commit.",
-      "changed": "E-08 orders on a condition on the practice account; X-08 how orders filled, by month, broker, type and hour; E-10, E-11, E-13, E-14, E-18, X-01 and X-10 compared with the code and set to partial, each with what is missing. Choices: conditions are joined with \"and\" only; a limit order waits until that day's close; real money stays out of E-08 until X-05 has its safeguards.",
-      "checks": "npm test, clean-check, npm audit 0, Orders and Execution & routing at 1280, 390 (dark) and 360 px.",
-      "blockers": "none for PRO-12. SNAP-03 and PLAY-03 each wait for the owner's yes.",
-      "next_action": "E-18 with X-10: add a stop and target percentage, a size rule and the walking limit to saved orders (public/orderprefs.js, public/orderkit.js)."
     }
   ]
 }

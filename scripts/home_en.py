@@ -71,7 +71,7 @@ def index_en():
     <div class="shot-tabs" role="tablist" aria-label="Screens" hidden><button type="button" role="tab" aria-selected="true" data-shot="0">Portfolio</button><button type="button" role="tab" aria-selected="false" data-shot="1">Scanner</button><button type="button" role="tab" aria-selected="false" data-shot="2">Orders</button></div>
     <figcaption>Illustrative paper-trading account<span class="shot-note" data-shot="1" hidden> · Leveraged ETFs are high risk and reset daily; never a safe holding.</span></figcaption></figure>
 </div>
-<div class="wrap"><div class="logos"><span>Works with <span data-brokers="line">{BROKERS_LINE}</span></span></div></div>
+<div class="wrap"><div class="logos"><span>Works today with <span data-brokers="line">{BROKERS_LINE}</span></span></div></div>
 </section>
 
 <section id="platform"><div class="wrap">

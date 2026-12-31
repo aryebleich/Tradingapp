@@ -48,6 +48,11 @@ const adapter = () => { try { const a = getAdapter(); return a.configured() ? a 
 export const lineOn = () => settings().enabled && !!lineNumber() && !!adapter();
 /** The number members see, or null. */
 export const shownNumber = () => (lineOn() && settings().carrierOk ? lineNumber() : null);
+// MEMBER-02: what the plans and the home page say about trading by text and phone, so they never promise more than the two pages do.
+const PLAN_LINE = 'Trading and alerts by text and phone';
+export const planNote = () => (process.env.TWILIO_FROM ? '' : shownNumber() ? 'phone coming soon' : 'coming soon');
+export const planText = t => { const n = planNote(); return n && typeof t === 'string' ? t.replaceAll(PLAN_LINE, () => `${PLAN_LINE} (${n})`) : t; };
+export const planTexts = plans => Object.fromEntries(Object.entries(plans).map(([k, p]) => [k, { ...p, features: (p.features || []).map(planText) }]));
 export const liveByText = () => legalGate('liveByText');
 // What still stops the line, in the order to fix it (Admin → Calls, texts & email shows the list).
 export const missing = () => [

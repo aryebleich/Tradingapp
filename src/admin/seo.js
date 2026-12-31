@@ -15,6 +15,7 @@ import { requireUser, requireAdmin } from '../core/auth.js';
 import { audit as auditLog } from '../core/db.js';
 import { randomToken } from '../core/crypto.js';
 import { PLANS } from '../trading/fees.js';
+import { planNote, planText } from '../messaging/textline.js';
 import { ON_SALE } from '../billing/sale.js';
 import { fromRoot } from '../core/paths.js';
 
@@ -101,14 +102,19 @@ const descOf = html => /<meta name="description" content="([^"]*)"/.exec(html)?.
 // What the owner sets in Admin → SEO, written into the page: who runs Brightolio, the contact address, and which brokers
 // can be linked today ("Coming soon" beside the others).
 export function publicFacts(html, lang = 'en', s = settings()) {
-  const soonText = lang === 'yi' ? 'קומט באלד' : 'Coming soon', ids = Object.keys(BROKER_NAMES), and = l => (l.length > 1 ? `${l.slice(0, -1).join(', ')} and ${l.at(-1)}` : l[0] || '');
+  const soonText = lang === 'yi' ? 'קומט באלד' : 'Not open yet', ids = Object.keys(BROKER_NAMES), and = l => (l.length > 1 ? `${l.slice(0, -1).join(', ')} and ${l.at(-1)}` : l[0] || '');
   const live = ids.filter(k => brokerLive(k, s)), soon = ids.filter(k => !live.includes(k)), short = k => (k === 'schwab' ? 'Schwab' : BROKER_NAMES[k]);
-  const line = [...live.map(k => `<b>${short(k)}</b>`), ...soon.map(k => `<b>${short(k)}</b> <em class="soon">${soonText}</em>`)].join(' · ');
-  const text = [live.length ? `${and(live.map(k => BROKER_NAMES[k]))}.` : '', soon.length ? `${and(soon.map(k => BROKER_NAMES[k]))} ${soon.length > 1 ? 'are' : 'is'} coming soon.` : ''].filter(Boolean).join(' ');
+  // MEMBER-02: "works today" and "not open yet" are two groups, so nobody reads a broker as ready that members can't link.
+  const line = live.map(k => `<b>${short(k)}</b>`).join(' · ') + (soon.length ? ` <em class="soon">${soonText}: ${soon.map(short).join(', ')}</em>` : '');
+  const text = [live.length ? `Today: ${and(live.map(k => BROKER_NAMES[k]))}.` : '', soon.length ? `Linking is not open yet for ${and(soon.map(k => BROKER_NAMES[k]))}.` : ''].filter(Boolean).join(' ');
   const a = { ...DEFAULTS.about, ...s.about }, who = [a.who && `<p>${esc(a.who)}</p>`, a.company && `<p>Brightolio is a product of ${esc(a.company)}.</p>`].filter(Boolean).join('');
+  // Trading by text and phone: the same words as the two pages in the app, until each opens.
+  const tn = planNote(), yn = lang === 'yi';
+  if (tn) html = planText(html).replaceAll('דורך טעקסט און טעלעפאן', m => `${m} (${soonText})`);
+  if (tn === 'coming soon' && !yn) html = html.replaceAll('Texts only work from the phone number you verified', 'Trading by text is not open yet. When it opens, texts only work from the phone number you verified');
   return html.replace(/<span data-brokers="line">[\s\S]*?<\/span>/g, () => `<span data-brokers="line">${line}</span>`)
     .replace(/<span data-brokers="text">[\s\S]*?<\/span>/g, () => text)
-    .replace(/(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/g, (m, x, j, y) => x + j.replace('Alpaca, tastytrade and Tradier. Charles Schwab and TradeStation are coming soon.', () => text) + y)
+    .replace(/(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/g, (m, x, j, y) => x + j.replace('Today: Alpaca, tastytrade and Tradier. Linking is not open yet for Charles Schwab and TradeStation.', () => text) + y)
     .replace(/<div data-about="who" hidden><\/div>/g, () => (who ? `<h2>Who runs Brightolio</h2>${who}` : ''))
     .replace(/<a data-about="email"[^>]*>[^<]*<\/a>/g, () => `<a href="mailto:${esc(a.email)}">${esc(a.email)}</a>`);
 }

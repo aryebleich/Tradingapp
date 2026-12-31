@@ -1927,7 +1927,7 @@ function positionsTable(rows, equity, sort) {
   const head = POS_COLS.map(([c, t]) => `<th${nc(c)} aria-sort="${c === k ? (dir === 1 ? 'ascending' : 'descending') : 'none'}"><button type="button" class="sortbtn${c === k ? ' on' : ''}" data-sort="${c}">${t}<span aria-hidden="true">${c === k ? (dir === 1 ? '▲' : '▼') : ''}</span></button></th>`).join('');
   const body = shown.map(p => `<tr><td data-c="symbol"><a href="#/trade?symbol=${encodeURIComponent(p.symbol)}" data-no-tr><b>${esc(p.symbol)}</b></a><small class="mu pos-sub">${Number.isInteger(+p.qty) ? (+p.qty).toLocaleString('en-US') : num(p.qty, 4)} · avg ${money(p.avg)}</small></td><td class="num" data-c="price">${money(p.price)}</td><td class="num" data-c="value">${money(p.value)}</td>
     <td class="num" data-c="weight">${p.weight == null ? '-' : pct(p.weight, 1).replace(/^\+/, '')}</td><td class="num ${cls(p.day)}" data-c="day">${p.day == null ? '-' : money(p.day)}</td><td class="num ${cls(p.pl)}" data-c="pl">${money(p.pl)}${p.plPct == null ? '' : `<small class="mu pos-sub">${pct(p.plPct, 2)}</small>`}</td></tr>`).join('');
-  return `<div class="tablewrap"><table class="postable dash-pt"><tr>${head}</tr>${body || `<tr><td colspan="${POS_COLS.length}"><div class="empty"><b>No positions yet.</b><a href="#/dashboard" data-go="#ticket">${state.account === 'paper' ? 'Place a practice trade' : 'Place a trade with the ticket'}</a></div></td></tr>`}</table></div>
+  return `<div class="tablewrap"><table class="postable dash-pt"><tr>${head}</tr>${body || `<tr><td colspan="${POS_COLS.length}"><div class="empty"><b>No positions yet.</b><a href="#/trade">${state.account === 'paper' ? 'Place a practice trade' : 'Place a trade with the ticket'}</a></div></td></tr>`}</table></div>
     ${list.length > shown.length ? `<p class="mu small-print" style="margin:8px 0 0"><a href="#/positions">All ${list.length} positions →</a></p>` : ''}`;
 }
 // GROW-02: after the first practice trade, one quiet card about the free trial, for free members who have not
@@ -2052,7 +2052,7 @@ routes.dashboard = async (view, q) => {
   if ($('#reset', view)) act($('#reset', view), async () => { if (confirm('Reset paper account to $100,000?')) { await api('/paper/reset', { body: {} }); render(); } });
   const orders = (await api('/orders?account=' + state.account).catch(() => [])).slice(0, 10);
   if (!$('#orders', view)) return;
-  $('#orders', view).innerHTML = `<table class="dash-ot"><tr><th>Time</th><th>Symbol</th><th>Side</th><th>Qty</th><th>Price</th><th>Status</th><th>Source</th></tr>${orders.map(o => `<tr><td data-c="time">${date(o.at)}</td><td data-c="symbol">${o.spread ? `${o.spread > 1 ? `${o.spread}-leg` : 'Options'} spread` : esc(o.symbol)}</td><td data-c="side">${o.side || '-'}</td><td data-c="qty">${o.qty ? num(o.qty, 4) : money(o.notional)}</td><td data-c="price">${o.price ? money(o.price) : '-'}</td><td data-c="status">${OK.pill(o.status)}${o.orderId && state.account === 'paper' ? ` <button class="small ghost" data-pedit="${o.orderId}">Change</button> <button class="small ghost" data-pcancel="${o.orderId}">Cancel</button>` : ''}</td><td data-c="source">${esc(o.source || '')}</td></tr>`).join('') || `<tr><td colspan="7"><div class="empty"><b>No orders yet.</b><a href="#/dashboard" data-go="#ticket">${state.account === 'paper' ? 'Place a practice trade' : 'Place a trade with the ticket'}</a></div></td></tr>`}</table>`;
+  $('#orders', view).innerHTML = `<table class="dash-ot"><tr><th>Time</th><th>Symbol</th><th>Side</th><th>Qty</th><th>Price</th><th>Status</th><th>Source</th></tr>${orders.map(o => `<tr><td data-c="time">${date(o.at)}</td><td data-c="symbol">${o.spread ? `${o.spread > 1 ? `${o.spread}-leg` : 'Options'} spread` : esc(o.symbol)}</td><td data-c="side">${o.side || '-'}</td><td data-c="qty">${o.qty ? num(o.qty, 4) : money(o.notional)}</td><td data-c="price">${o.price ? money(o.price) : '-'}</td><td data-c="status">${OK.pill(o.status)}${o.orderId && state.account === 'paper' ? ` <button class="small ghost" data-pedit="${o.orderId}">Change</button> <button class="small ghost" data-pcancel="${o.orderId}">Cancel</button>` : ''}</td><td data-c="source">${esc(o.source || '')}</td></tr>`).join('') || `<tr><td colspan="7"><div class="empty"><b>No orders yet.</b><a href="#/trade">${state.account === 'paper' ? 'Place a practice trade' : 'Place a trade with the ticket'}</a></div></td></tr>`}</table>`;
   $$('[data-pedit]', view).forEach(b => (b.onclick = async () => { const o = orders.find(x => String(x.orderId) === b.dataset.pedit); if (await OK.editOrder(api, 'paper', { ...o, id: o.orderId })) render(); }));
   $$('[data-pcancel]', view).forEach(b => act(b, async () => { await api('/paper/orders/' + b.dataset.pcancel, { method: 'DELETE' }); render(); return ''; }));
 };
@@ -2072,13 +2072,14 @@ function preBuyCard(box, symbol, { compact = false } = {}) {
   const draw = c => {
     if (box.dataset.sym !== symbol) return;
     if (!c || c.hidden || c.error) { box.innerHTML = c?.hidden ? '' : ''; return; }
-    const m = v => (v == null ? '-' : v >= 1e12 ? `$${(v / 1e12).toFixed(2)}T` : v >= 1e9 ? `$${(v / 1e9).toFixed(1)}B` : `$${(v / 1e6).toFixed(0)}M`);
-    const ne = c.nextEarnings ? `${esc(c.nextEarnings.date)}${c.nextEarnings.estimated ? ' (estimated)' : ''}` : '-';
+    const m = v => (v >= 1e12 ? `$${(v / 1e12).toFixed(2)}T` : v >= 1e9 ? `$${(v / 1e9).toFixed(1)}B` : `$${(v / 1e6).toFixed(0)}M`);
+    // Only the figures we have: an empty one is left out, never shown as a dash (MEMBER-02).
+    const facts = c.etf ? [] : [['Market value', c.marketCap != null && m(c.marketCap)], ['P/E', c.pe != null && `${c.pe}${c.sectorPE ? ` <small>vs sector ${c.sectorPE}</small>` : ''}`], ['Dividend', c.dividendYield != null && (c.dividendYield ? c.dividendYield + '%' : 'none')],
+      ['52-week', c.range52 && `${money(c.range52.low)}–${money(c.range52.high)}`], ['Last earnings', c.lastEarnings && esc(c.lastEarnings)], ['Next earnings', c.nextEarnings && `${esc(c.nextEarnings.date)}${c.nextEarnings.estimated ? ' (estimated)' : ''}`]].filter(f => f[1]);
     box.innerHTML = `<aside class="precard" aria-label="About ${esc(symbol)}"><div class="pc-head"><b data-no-tr>${esc(symbol)}</b> <span>${esc(c.name || '')}</span><button type="button" class="link small pc-hide" title="Don't show this card for ${esc(symbol)}">Don't show for this stock</button></div>
       ${c.about ? `<p class="pc-about">${esc(c.about)}</p>` : ''}
       ${c.category || c.today ? `<p class="pc-today">${c.category ? `<a class="pill" href="#/categories?c=${encodeURIComponent(c.category)}">${esc(c.category)}</a> ` : ''}${c.today ? `<b>Today:</b> ${esc(c.today.text.replace(/^\S+ /, ''))}${c.today.news ? ` <a href="${esc(safeUrl(c.today.news.url))}" target="_blank" rel="noopener">${esc(c.today.news.source || 'News')} ↗</a>` : ''}` : ''}</p>` : ''}
-      ${c.etf ? '' : `<div class="pc-facts"><span><em>Market value</em> ${m(c.marketCap)}</span><span><em>P/E</em> ${c.pe ?? '-'}${c.sectorPE ? ` <small>vs sector ${c.sectorPE}</small>` : ''}</span><span><em>Dividend</em> ${c.dividendYield ? c.dividendYield + '%' : 'none'}</span>
-        <span><em>52-week</em> ${c.range52 ? `${money(c.range52.low)}–${money(c.range52.high)}` : '-'}</span><span><em>Last earnings</em> ${esc(c.lastEarnings || '-')}</span><span><em>Next earnings</em> ${ne}</span></div>`}
+      ${facts.length ? `<div class="pc-facts">${facts.map(([k, v]) => `<span><em>${k}</em> ${v}</span>`).join('')}</div>` : ''}
       ${c.rates ? `<p class="pc-rates"><em>Rates</em> 10-year Treasury ${c.rates.tenYear}%${c.rates.fed != null ? ` · Fed funds ${c.rates.fed}%` : ''}. ${esc(c.rates.text)} <a href="#/research/rates">Rates vs stocks →</a></p>` : ''}
       ${!compact && (c.strength || c.risk) ? `<p class="pc-sr">${c.strength ? `<span class="pos">+ ${esc(c.strength)}</span>` : ''}${c.risk ? `<span class="neg">− ${esc(c.risk)}</span>` : ''}</p>` : ''}
       ${!compact && c.headlines?.length ? `<ul class="pc-news">${c.headlines.map(h => `<li><a href="${esc(safeUrl(h.url))}" target="_blank" rel="noopener">${esc(h.title)}</a></li>`).join('')}</ul>` : ''}
@@ -2086,7 +2087,12 @@ function preBuyCard(box, symbol, { compact = false } = {}) {
     box.querySelector('.pc-hide').onclick = async () => { box.innerHTML = ''; CARD_CACHE.set(symbol, { hidden: true }); await api('/stock/card/hidden', { body: { symbol } }).catch(() => {}); };
   };
   if (CARD_CACHE.has(symbol)) return draw(CARD_CACHE.get(symbol));
-  api(`/stock/${encodeURIComponent(symbol)}/card`).then(c => { CARD_CACHE.set(symbol, c); draw(c); }, () => draw(null));
+  // A short card (the figures were still loading) is not kept: the page asks again, twice at most.
+  const ask = n => api(`/stock/${encodeURIComponent(symbol)}/card`, n ? { fresh: true } : {}).then(c => {
+    if (!c?.partial) CARD_CACHE.set(symbol, c); else if (n < 2) setTimeout(() => { if (box.isConnected && box.dataset.sym === symbol && box.firstElementChild) ask(n + 1); }, 8000);
+    if (!n || !c?.partial) draw(c);
+  }, () => { if (!n) draw(null); });
+  ask(0);
 }
 
 // The order ticket used on Home and on the simple Trade page (paper and the other brokerages).

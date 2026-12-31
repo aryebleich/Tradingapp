@@ -72,8 +72,8 @@ def layout(title, desc, body, lang='en', home='index.html', banner=''):
 
 # Which brokers can be linked today. The server fills these in from Admin → SEO (src/admin/seo.js publicFacts);
 # what is written here is what the static copy of the site shows.
-BROKERS_LINE = '<b>Alpaca</b> · <b>tastytrade</b> · <b>Tradier</b> · <b>Schwab</b> <em class="soon">Coming soon</em> · <b>TradeStation</b> <em class="soon">Coming soon</em>'
-BROKERS_TEXT = '<span data-brokers="text">Alpaca, tastytrade and Tradier. Charles Schwab and TradeStation are coming soon.</span>'
+BROKERS_LINE = '<b>Alpaca</b> · <b>tastytrade</b> · <b>Tradier</b> <em class="soon">Not open yet: Schwab, TradeStation</em>'
+BROKERS_TEXT = '<span data-brokers="text">Today: Alpaca, tastytrade and Tradier. Linking is not open yet for Charles Schwab and TradeStation.</span>'
 
 ICON = {
  'chart': '<path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/>',

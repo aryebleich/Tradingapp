@@ -43,11 +43,11 @@ test('W-05: About and Contact show the address, and who runs it once the owner w
 
 test('W-06: a broker that can\'t be linked yet says coming soon; the owner can choose', async () => {
   let h = await page('/');
-  assert.match(h, /<b>Alpaca<\/b> · /); assert.match(h, /<b>Schwab<\/b> <em class="soon">Coming soon/); assert.match(h, /Charles Schwab and TradeStation are coming soon/);
+  assert.match(h, /<b>Alpaca<\/b> · /); assert.match(h, /<em class="soon">Not open yet: Schwab, TradeStation<\/em>/); assert.match(h, /Linking is not open yet for Charles Schwab and TradeStation/);
   assert.doesNotMatch(h, /Automated trading on Alpaca, Schwab/);
   await SEO.saveSettings({ brokers: { schwab: 'live', tradier: 'soon', evil: 'live' } });
   h = await page('/');
-  assert.match(h, /<b>Schwab<\/b> · /); assert.match(h, /<b>Tradier<\/b> <em class="soon">/); assert.match(h, /Tradier and TradeStation are coming soon/);
+  assert.match(h, /<b>Schwab<\/b> · /); assert.match(h, /<em class="soon">Not open yet: Tradier, TradeStation<\/em>/); assert.match(h, /not open yet for Tradier and TradeStation/);
   assert.equal(SEO.settings().brokers.evil, undefined);
   for (const m of h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) JSON.parse(m[1]);
   await SEO.saveSettings({ brokers: {} });
@@ -69,4 +69,19 @@ test('W-07: every ticker has a name and a description without the SEC; charts on
 test('W-01: sign-in pages stand alone, and signing out leaves no email in the page', () => {
   const js = read('public/app.js');
   assert.match(js, /const solo = !ME \|\| AUTH_PAGES\.has\(route\)/); assert.match(js, /\$\('#nav'\)\.replaceChildren\(\)/); assert.match(js, /knownId && !AUTH_PAGES\.has/);
+});
+
+test('MEMBER-02: the plans and the home page say "coming soon" beside trading by text and phone until it opens', async () => {
+  const line = 'Trading and alerts by text and phone', get = async () => ({ h: await (await fetch(base + '/')).text(), c: await (await fetch(base + '/api/config')).json() });
+  const had = process.env.TWILIO_FROM; delete process.env.TWILIO_FROM;
+  try {
+    let { h, c } = await get(); assert.ok(h.includes(`${line} (coming soon)`)); assert.equal(h.split(line).length, h.split(`${line} (coming soon)`).length, 'every mention'); assert.match(h, /Trading by text is not open yet/);
+    assert.ok(c.plans.pro.features.some(f => f.startsWith(`${line} (coming soon)`))); assert.ok(c.compare.some(r => r[0] === `${line} (coming soon)`));
+    process.env.TWILIO_FROM = '+15550100'; ({ h, c } = await get());
+    assert.ok(c.compare.some(r => r[0] === line)); assert.ok(!h.includes(`${line} (`), 'open: no note'); assert.doesNotMatch(h, /Trading by text is not open yet/);
+  } finally { if (had === undefined) delete process.env.TWILIO_FROM; else process.env.TWILIO_FROM = had; }
+});
+test('MEMBER-02: the stock card tells "not known" from "none"', async () => {
+  const { buildCard } = await import('../src/market/stock.js'); const c = buildCard({ symbol: 'A', name: 'A' });
+  assert.equal(c.dividendYield, null); assert.equal(buildCard({ symbol: 'A', name: 'A', div: { pays: false } }).dividendYield, 0);
 });

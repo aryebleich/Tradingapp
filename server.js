@@ -1,4 +1,5 @@
 // Brightolio web server: JSON API + static single-page app.
+import { planText, planTexts } from './src/messaging/textline.js'; // MEMBER-02
 import { rankTasks } from './src/admin/setup-tasks.js';
 import { setMainAddressReaches, setMainAddressHost } from './src/admin/main-address.js';
 import './src/core/fetch-timeout.js'; // a time limit on every outside call (PERFORMANCE.md)
@@ -1205,7 +1206,7 @@ const needPlan = feature => (req, res, next) => (isPaid(req.user) ? next() : nex
 const publicPlans = () => Object.fromEntries(Object.entries(PLANS).map(([k, { perfFee, ...p }]) => [k, p]));
 api.get('/config', async (req, res) => res.json({
   // Performance-fee rates are private: only admins receive them (Admin → Upgrades, Money & fees).
-  plans: shownPlans(req.user?.role === 'admin' ? PLANS : publicPlans(), req.user?.plan), compare: COMPARE, growthCompare: GROWTH_COMPARE, tiers: TIERS, institutional: ONE_PLAN ? null : INSTITUTIONAL, trialDays: TRIAL_DAYS, presets: PRESETS, twilio: N.twilioEnabled(), stripe: N.stripeEnabled(), ai: llmEnabled(), aiModel: llmInfo(), email: N.emailEnabled(),
+  plans: planTexts(shownPlans(req.user?.role === 'admin' ? PLANS : publicPlans(), req.user?.plan)), compare: COMPARE.map(r => [planText(r[0]), ...r.slice(1)]), growthCompare: GROWTH_COMPARE, tiers: TIERS, institutional: ONE_PLAN ? null : INSTITUTIONAL, trialDays: TRIAL_DAYS, presets: PRESETS, twilio: N.twilioEnabled(), stripe: N.stripeEnabled(), ai: llmEnabled(), aiModel: llmInfo(), email: N.emailEnabled(),
   marketData: dataEnabled(), hotline: process.env.TWILIO_FROM || null, ...(await import('./src/messaging/textline.js').then(TL => ({ textLine: TL.shownNumber(), textLineLive: TL.liveByText() }))), broker: brokerEnabled(), oauth: oauthEnabled(), google: googleEnabled(), github: githubEnabled(), assistant: aiEnabled(), adviser: adviserFor(req.user), version: version(),
   // The Google Play listing, once the app is published there (ANDROID_PLAY_URL, or ANDROID_PLAY=1 for the standard address).
   androidPlay: playUrl(),

@@ -1299,6 +1299,8 @@ export default {
  "Reset by text message": "ריסעט דורך א טעקסט מעסעדזש",
  "Reset emails are not available right now. Use a text message code, or write to support from the Contact page.": "די אימעילס צו ריסעטן די פאסווארד זענען צייטווייליג נישט אוועילעבל. ביטע ניצט אנשטאט דעם א וועריפיקאציע קאוד דורך טעקסט מעסעדזש, אדער פארבינדט זיך מיט אונזער סאפארט טיעם דורך די קאנטאקט פעידזש.",
  "If that email has an account, a reset link is on its way. Check your spam folder too.": "אויב עס איז דא אן אקאונט פארבונדן מיט דעם אימעיל אדרעס, איז א ריסעט לינק ארויסגעשיקט געווארן. מאכט זיכער איבערצוגוקן אייער ספעם פאלדער אויך.",
+ "Trading and alerts by text and phone (coming soon), QuantConnect and bank-card linking": "טרעידן און אלערטס דורך טעקסט און טעלעפאן (קומט באלד), QuantConnect און פארבינדן א באנק קארטל",
+ "Trading and alerts by text and phone (coming soon)": "טרעידינג און אלערטס דורך טעקסט און טעלעפאן (קומט באלד)",
  "Trading and alerts by text and phone, QuantConnect and bank-card linking": "האנדלען און באקומען אלערטס דורך טעקסט מעסעדזשעס און טעלעפאן, פולע אינטעגראציע מיט QuantConnect, און די מעגליכקייט צו קאנעקטן די באנק קארטל.",
  "Texting and calling Brightolio is part of Pro. You can try the commands below here in the app;": "טעקסטן און קאלן Brightolio איז שוין אריינגערעכנט אין די 'פרא' (Pro) פעקעדזש. איר קענט אויספרובירן די קאמענדס וואס שטייען אונטן, ממש דא אינעם עפפ;",
  "to use them from your phone and get alerts by text.": "האבט צוטריט צו דעם דירעקט פון אייער סעלפאן, און באקומט טעקסט מעסעדזש אלערטס.",

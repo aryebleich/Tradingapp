@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-31 · Claude · The site promises only what members can use (MEMBER-02)
+
+- Home page: "Works today with Alpaca, tastytrade, Tradier", and "Not open yet: Schwab, TradeStation" apart from them. The FAQ says the same.
+- Plans, the comparison table and the home page say "(coming soon)" beside trading and alerts by text and phone. The note goes away by itself when a number is open to members.
+- Stock card: only the figures we have. When they are slow, the card asks again instead of staying empty, and an unknown dividend is no longer shown as "none".
+- Credits: no "Buy credits" part while no pack has a price. "Place a practice trade" on Home opens the Trade page.
+
 ## 2026-12-31 · Claude · The longer leveraged ETF card is on for members (LETF-02)
 
 - Members see 71 funds in 4 pages on Market overview, with the high-risk note on every page. The owner approved it; Admin → Brokerage accounts → Tools across brokers still turns it off.
