@@ -12,7 +12,7 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 415 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 416 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 415 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 26 | 8 | 1 |
-| **All** | **266** | **109** | **40** |
+| **All** | **266** | **110** | **40** |
 
 ### The 20 biggest gaps
 
@@ -50,19 +50,19 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | 5 | I-05 | SEC filings monitor | partial | 4/2 |
 | 6 | I-16 | Economic intelligence dashboard | partial | 4/2 |
 | 7 | P-22 | Investments at other firms, view only (Akoya, AKO-01) | partial | 4/2 |
-| 8 | P-23 | Brightolio Visa debit card, test build on Stripe Issuing (CARD-01): virtual cards, a real-time check of every purchase, test bank transfers in, refills from Bright Cash practice positions | partial | 4/2 |
-| 9 | P-25 | What your brokers offer (BRK-01): interest on cash, IRA match, currencies, foreign exchanges | partial | 4/2 |
-| 10 | N-03 | Economic calendars | partial | 4/2 |
-| 11 | F-02 | Balance sheets | partial | 4/2 |
-| 12 | F-03 | Income statements | partial | 4/2 |
-| 13 | F-04 | Cash flow statements | partial | 4/2 |
-| 14 | AC-08 | AI financial tutor | partial | 4/2 |
-| 15 | E-33 | Creator program (GROW-08): rules, draft check, approved creators' links, a record of posts | partial | 4/2 |
-| 16 | E-44 | Licensed news stream and economic forecasts (PRO-10; L-NEWS1) | partial | 4/2 |
-| 17 | E-46 | News emails to members who asked for them (MAIL-01; L-MAIL1) | partial | 4/2 |
-| 18 | AP-02 | iPhone application | partial | 4/2 |
-| 19 | AP-03 | Windows application | partial | 4/2 |
-| 20 | AP-04 | Mac application | partial | 4/2 |
+| 8 | P-26 | Plans through Google Play in the Android app (OWN-23): each purchase is checked with Google, renewals and endings are read from Google, and nobody is charged twice | partial | 4/2 |
+| 9 | P-23 | Brightolio Visa debit card, test build on Stripe Issuing (CARD-01): virtual cards, a real-time check of every purchase, test bank transfers in, refills from Bright Cash practice positions | partial | 4/2 |
+| 10 | P-25 | What your brokers offer (BRK-01): interest on cash, IRA match, currencies, foreign exchanges | partial | 4/2 |
+| 11 | N-03 | Economic calendars | partial | 4/2 |
+| 12 | F-02 | Balance sheets | partial | 4/2 |
+| 13 | F-03 | Income statements | partial | 4/2 |
+| 14 | F-04 | Cash flow statements | partial | 4/2 |
+| 15 | AC-08 | AI financial tutor | partial | 4/2 |
+| 16 | E-33 | Creator program (GROW-08): rules, draft check, approved creators' links, a record of posts | partial | 4/2 |
+| 17 | E-44 | Licensed news stream and economic forecasts (PRO-10; L-NEWS1) | partial | 4/2 |
+| 18 | E-46 | News emails to members who asked for them (MAIL-01; L-MAIL1) | partial | 4/2 |
+| 19 | AP-02 | iPhone application | partial | 4/2 |
+| 20 | AP-03 | Windows application | partial | 4/2 |
 <!-- summary:end -->
 
 ## 1. Professional trading terminal
