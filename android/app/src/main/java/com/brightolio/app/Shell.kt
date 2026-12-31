@@ -144,6 +144,7 @@ sealed interface Screen {
     data class LinkedOrders(val symbol: String? = null) : Screen
     data object Plans : Screen
     data class WalkOrder(val symbol: String? = null) : Screen
+    data class Conditional(val symbol: String? = null) : Screen
     /** A page of the website inside the app, signed in (WebScreen.kt). */
     data class Web(val path: String) : Screen
 }
@@ -334,6 +335,7 @@ fun MainShell(app: AppState) {
                             is Screen.LinkedOrders -> LinkedOrdersScreen(s.symbol)
                             Screen.Plans -> PlansScreen()
                             is Screen.WalkOrder -> WalkOrderScreen(s.symbol)
+                            is Screen.Conditional -> ConditionalScreen(s.symbol)
                             Screen.Accounts -> AccountsScreen()
                             is Screen.Research -> ResearchScreen(s.symbol)
                             is Screen.Analyze -> AnalyzeScreen(s.symbol)

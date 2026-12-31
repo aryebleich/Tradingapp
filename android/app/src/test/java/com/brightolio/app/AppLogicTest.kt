@@ -1259,3 +1259,17 @@ class WalkTest {
         val b = Walk.body("nvda", "buy", 10.0, p); assertEquals("NVDA", b.getString("symbol")); assertEquals(100.1, b.getDouble("worst"), 1e-9)
     }
 }
+
+class CondTest {
+    @Test fun requestAndAnswers() {
+        val b = Cond.body("aapl", "buy", "10", null, listOf(Cond.C("price", "", "above", "215"), Cond.C("indicator", "SPY", "below", "", "sma", "50"), Cond.C("time", at = "10:00")), "30")
+        assertEquals("market", b.getJSONObject("order").getString("type")); assertFalse(b.getJSONObject("order").has("limit_price"))
+        val c = b.getJSONArray("conds"); assertEquals("AAPL", c.getJSONObject(0).getString("symbol")); assertEquals(215.0, c.getJSONObject(0).getDouble("value"), 1e-9)
+        assertFalse(c.getJSONObject(1).has("value")); assertEquals(50, c.getJSONObject(1).getInt("n")); assertEquals("10:00", c.getJSONObject(2).getString("at")); assertEquals(30, b.getInt("days"))
+        assertEquals(150.0, Cond.body("NVDA", "sell", "5", "150", listOf(Cond.C()), "").getJSONObject("order").getDouble("limit_price"), 1e-9)
+        val p = Cond.preview(JSONObject("""{"orderText":"Buy 10 AAPL at the market price","rows":[{"text":"AAPL is above $215.00","now":"AAPL $210.00","met":false}],"readyNow":false}"""))
+        assertEquals(1, p.rows.size); assertFalse(p.rows[0].met)
+        val i = Cond.items(JSONObject("""{"orders":[{"id":3,"orderText":"x","conds":["a","b"],"status":"waiting","note":null}]}""")); assertEquals(listOf("a", "b"), i[0].conds); assertEquals("", i[0].note)
+        assertEquals("Waiting", Cond.status("waiting"))
+    }
+}

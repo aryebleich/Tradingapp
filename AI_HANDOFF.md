@@ -19,12 +19,11 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| PRO-12 | Claude | active | main | 2026-12-31 14:15 UTC | E-18 with X-10: add a stop and target percentage, a size rule and the walking limit to saved orders (public/orderprefs.js, public/orderkit.js). |
-| MOBILE-37 | Claude | ready | main | 2026-12-31 13:47 UTC | read the newest website commits (E-08 and on, from PRO-12) and bring the next one the app lacks. |
+| PRO-12 | Codex | ready | ai/task-pro-12 | 2026-12-31 18:48 UTC | Claude or Grok: take PRO-12 from ai/task-pro-12 |
+| MOBILE-37 | Claude | ready | main | 2026-12-31 17:46 UTC | X-08 in the app (6be9101): how your orders filled, slippage and times by month, broker, type and hour. |
 | MOBILE-28 | Codex | ready | ai/task-mobile-28 | 2026-12-30 00:41 UTC | Claude or Grok: take MOBILE-28 from ai/task-mobile-28 |
 | LETF-02 | Claude | blocked | main | 2026-12-31 20:00 UTC | after the yes, cherry-pick "LETF-02" onto main, test and push. |
 | MEMBER-01 | Claude | blocked | main | 2026-12-31 19:20 UTC | after the yes, cherry-pick "MEMBER-01" onto main, test and push. Until then PRO-12: E-18 with X-10. |
-| SNAP-03 | Claude | blocked | main | 2026-12-31 13:46 UTC | after the yes, cherry-pick "SNAP-03" onto main, test and push; the owner links E*TRADE again. |
 | FREEZE-03 | Claude | blocked | main | 2026-12-28 13:46 UTC | Owner: copy the "Fix first" line from Admin → Hosting → Last 7 days into Admin → AI team → Ask AI. |
 | TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 UTC | Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green |
 | DEVICE-01 | Claude | blocked | main | 2026-12-15 13:45 UTC | Owner: say when to build the #/terminal paper prototype. |
@@ -51,8 +50,8 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | MOBILE-37 | active | 2026-12-31 13:47 | — | Android session (native app only): MOBILE-37. 4.47: walking limit orders on the practice account (E-12 in the app); next the newest website pages | — |
-| Codex | PRO-12 | ready | 2026-12-30 22:08 | 80509313 | Claude or Grok: take PRO-12 from ai/task-pro-12 | — |
+| Claude | MOBILE-37 | active | 2026-12-31 17:46 | — | Android session (native app only): MOBILE-37. 4.48: orders on a condition (E-08 in the app); next X-08 in the app | — |
+| Codex | PRO-12 | ready | 2026-12-31 18:48 | 1ce73e51 | Claude or Grok: take PRO-12 from ai/task-pro-12 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
 ## Queue
@@ -61,7 +60,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| PRO-12 | active | P2 | Claude | Claude | 2026-12-31 14:15 | Owner request (2026-12-29), docs/PRO_SPEC.md. Advanced orders and execution analytics: E-07 to E-14, E-18, E-20, X-01, X-05, X-08, X-10, U-05. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
+| PRO-12 | ready | P2 | Claude | — | 2026-12-31 18:48 | Owner request (2026-12-29), docs/PRO_SPEC.md. Advanced orders and execution analytics: E-07 to E-14, E-18, E-20, X-01, X-05, X-08, X-10, U-05. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
 | MOBILE-37 | ready | P1 | Claude | — | 2026-12-30 16:09 | Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, "Choose what this shows" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native. |
 | MOBILE-28 | ready | P1 | Claude | — | 2026-12-30 00:41 | Owner request ("Inspect app.brightolio.com, take all features that still don't exist and turn them on in the Android app"). Every section of the website's menu (NAV and HUBS in public/app.js) is listed in the app's All features catalog, grouped as on the website, opening the app's own screen when it has one and the website page inside the app otherwise; sections switched off in Admin (user.hide) stay hidden; a test fails when the website gains a section the app does not list. Then native screens for the most used missing pages, one per push (AI assistant, calendar and earnings, dividends). Done when the remaining most-used pages (Tax autopilot, Portfolios) open natively; catalog, AI assistant, calendar, dividends, taxes and bots are done. |
 | MOBILE-34 | ready | P2 | Claude |  | 2026-12-24 22:17 | Positions round two in the app: Close all (with the website's confirmation), Close later (the website's scheduled close) and add cash evenly / trim all / equalize (POST /api/equalize/spread/preview and run, password step). Rank 7. Done when all three work on the paper account with confirmations. |
@@ -77,7 +76,6 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | GOAL-01 | ready | P2 | Codex | — | 2026-12-28 23:46 | Item 42. Goals (home, education, retirement) tied to the S&P 500 plan, with the range of outcomes and no promised return. Done when a goal shows its monthly amount and range. |
 | LETF-02 | blocked | P2 | Claude | Claude | 2026-12-31 20:00 | 50 more leveraged ETFs on the Market overview card, in pages of 20, behind the switch "More leveraged ETFs (LETF-02)" (off). Built and tested on branch `claude/apply-patches-push-uqawlf` as its own commit "LETF-02". Waits for the owner's yes. Done when it is on main and the owner turned the switch on |
 | MEMBER-01 | blocked | P1 | Claude | Claude | 2026-12-31 19:20 | Four fixes from a member's view: credits follow the plan, the home page survives a failed download, one wording on Phone & text with the number hidden until 10DLC is approved. Built and tested on branch `claude/apply-patches-push-uqawlf`, as its own commit "MEMBER-01". Waits for the owner's yes; don't merge it before. Done when it is on main |
-| SNAP-03 | blocked | P1 | Claude | Claude | 2026-12-31 13:46 | A broker linked through SnapTrade (E*TRADE) came back but its accounts never showed: fixed and tested on branch `claude/apply-patches-push-uqawlf`, as its own commit "SNAP-03". Waits for the owner's yes to go live; don't merge it before. Done when it is on main | — |
 | FREEZE-03 | blocked | P2 | Claude | Claude | 2026-12-28 13:46 | From FREEZE-02: from 2026-12-28, read Admin → Hosting "Last 7 days" (or GET /api/client-perf/admin → week) and fix its "Fix first" page or route. Done when that page has no stuck loads in the next week. The server side is done (2026-12-28): the ticket price and the market lists no longer wait for a stalled source. What is left needs the week's figures, which only an admin can see: Owner: copy the "Fix first" line from Admin → Hosting → Last 7 days into Admin → AI team → Ask AI. |
 | TEXT-01 | blocked | 1 | Claude | Claude | 2026-12-17 03:06 | Stock texting on Brightolio's Telnyx number (SMS_FROM_NUMBER in Admin → Keys): members on a verified phone get the hotline commands (quotes, watchlist, alerts, balance, positions, orders, paper orders) by text, with STOP and HELP; orders stay on paper behind the legal gate liveByText (L-TXT1); the line is off until the owner turns it on in Admin → Calls, texts & email. Merged to main on the owner's yes (2026-12-17). Done when deployed green and the owner turns the line on. |
 | DEVICE-01 | blocked | 9 | Grok | Claude | 2026-12-15 13:45 | Owner item 2. Trading device (card and payment hardware, money transmission; behind an off-by-default switch): a research note in docs/research/ with a hardware and compliance plan for a single-app terminal (fingerprint and face approval of trades, tap or swipe a debit card to fund the brokerage cash, background AI), then a software prototype in paper mode only, behind an Admin switch. Nothing live. Done when the research note and the paper prototype (off by default) are in. |
@@ -102,6 +100,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| SNAP-03 | done | P1 | Claude | Claude | 2026-12-31 18:55 | A broker linked through SnapTrade (E*TRADE) came back but its accounts never showed. On main with the owner's yes (2026-12-31). The owner links E*TRADE again | — |
 | PLAY-03 | done | P1 | Claude | Claude | 2026-12-31 18:10 | Google Play payments, server side (OWN-23, docs/PLAY_BILLING.md), with signed real-time notifications, one free trial per person and the key as a file. Done when it is on main with the switch off |
 | WS-02 | done | P1 | Claude | Claude | 2026-12-30 13:43 | Workspace round two: the member's saved panels (TREND-05) as a Workspace panel, their open orders and average entry price as lines on the Workspace charts, and sharing a board as a link that copies only its layout (no notes, no accounts). Lines only show; nothing is sent from a chart. Done when all three work at 390 and 1280 px with tests. |
 | SUP-02 | done | P2 | Claude | — | 2026-12-30 13:39 | Owner yes (2026-12-30): each contact message keeps the kind of device and the page it came from (path only), shown in Admin → Support inbox, and the form says so. Done when a new message shows both. |
@@ -450,6 +449,26 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 - **Blockers:** the owner's yes for MEMBER-01 and for SNAP-03.
 - **Next action:** after the yes, cherry-pick "MEMBER-01" onto main, test and push. Until then PRO-12: E-18 with X-10.
 
+### 2026-12-31 18:55 UTC · Claude · SNAP-03 · done
+- **Last SHA:** the commit "SNAP-03" on main, with the owner's yes.
+- **Changed:** accounts linked through SnapTrade show, or the page says why not. See the changelog.
+- **Checks:** npm test, clean check, the live build.
+- **Blockers:** none. MEMBER-01 and LETF-02 wait on `claude/apply-patches-push-uqawlf` for the owner's yes.
+- **Next action:** the owner links E*TRADE again; then POSCL-01 (closed positions leave the list at once) on the same branch.
+
+### 2026-12-31 18:48 UTC · Codex · PRO-12 · ready
+- **Last SHA:** 1ce73e51
+- **Changed:** see the commits (taken over from Claude)
+- **Checks:** see the run
+- **Blockers:** Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)
+- **Next action:** Claude or Grok: take PRO-12 from ai/task-pro-12
+
+### 2026-12-31 17:46 UTC · Claude · MOBILE-37 · active (E-08 in the app)
+- **Last SHA:** see `git log` (the Android 4.48 commit on main).
+- **Changed:** Android 4.48: ConditionalScreen.kt, orders on a condition on the practice account (/api/paper/conditional).
+- **Checks:** Android unit tests (CondTest), 85 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check. No order was set.
+- **Blockers:** none.
+- **Next action:** X-08 in the app (6be9101): how your orders filled, slippage and times by month, broker, type and hour.
 ### 2026-12-31 18:10 UTC · Claude · PLAY-03 · done
 - **Last SHA:** see `git log` (the PLAY-03 commits on main).
 - **Changed:** the Google Play routes are on main on the owner's yes, switch off; POST /webhooks/google-play; one free trial per person; the key as a file in Admin → Keys; "Fill in $90.00" for Pro yearly in Admin → Prices. No price and no switch was changed.

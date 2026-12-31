@@ -4,6 +4,11 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-31 · Claude · Orders on a condition in the Android app (Android 4.48)
+
+- Scheduled run. The website's E-08 (public/cond-core.js, pages/conditional.js) as ConditionalScreen.kt (Markets → Orders on a condition): the member's orders with their conditions in words, status, last check and the check log; cancelling a waiting one; and a new order (market or limit) with up to three conditions: a price, an indicator (RSI, simple or exponential average), another symbol's move today or a time of day. The server checks it first (POST /api/paper/conditional/preview) and the read-back shows each condition's value now, with a warning when all are true already. Practice money.
+- CondTest; shot 85.
+
 ## 2026-12-31 · Claude · More leveraged ETFs (LETF-02, on a branch, switch off)
 
 - 50 more funds for the Leveraged ETFs card on Market overview: 71 in all, in pages of 20, with bonds, commodities, international, other sectors and single stocks. Both orders use the pages, and the risk note is on every page.
