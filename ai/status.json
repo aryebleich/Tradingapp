@@ -3137,7 +3137,7 @@
     },
     {
       "id": "OWN-23",
-      "task": "Google Play Billing (chosen 2026-12-30): the app side is in 4.45 and the server side is on the live site, switch off. Left for the owner, step by step in docs/PLAY_BILLING.md: the two products in Play Console, the service account key file in Admin → Keys, the Pub/Sub push to https://app.brightolio.com/webhooks/google-play, Pro yearly in Admin → Prices, a test purchase, then the Admin switch."
+      "task": "Google Play Billing (chosen 2026-12-30): the app side is in 4.45 and the server side is on the live site, switch off. Left for the owner: (1) Admin → Prices: Pro, yearly, \"Fill in $90.00\" and save; (2) Play Console → Monetization setup: Send test notification; (3) one plan bought in the app with the admin account, as a license tester; (4) Admin → Security → Legal gates → Check Google Play: when every line says Works, turn the switch on."
     },
     {
       "id": "OWN-22",
