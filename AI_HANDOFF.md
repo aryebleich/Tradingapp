@@ -20,7 +20,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
 | PRO-12 | Claude | active | main | 2026-12-31 14:15 UTC | E-18 with X-10: add a stop and target percentage, a size rule and the walking limit to saved orders (public/orderprefs.js, public/orderkit.js). |
-| MOBILE-37 | Claude | ready | main | 2026-12-31 13:47 UTC | read the newest website commits (E-08 and on, from PRO-12) and bring the next one the app lacks. |
+| MOBILE-37 | Claude | ready | main | 2026-12-31 17:46 UTC | X-08 in the app (6be9101): how your orders filled, slippage and times by month, broker, type and hour. |
 | MOBILE-28 | Codex | ready | ai/task-mobile-28 | 2026-12-30 00:41 UTC | Claude or Grok: take MOBILE-28 from ai/task-mobile-28 |
 | PLAY-03 | Claude | blocked | main | 2026-12-30 20:02 UTC | after the yes, merge the branch into main, test and push. Until then PRO-12 goes on with E-08. |
 | SNAP-03 | Claude | blocked | main | 2026-12-31 13:46 UTC | after the yes, cherry-pick "SNAP-03" onto main, test and push; the owner links E*TRADE again. |
@@ -50,7 +50,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | MOBILE-37 | active | 2026-12-31 13:47 | — | Android session (native app only): MOBILE-37. 4.47: walking limit orders on the practice account (E-12 in the app); next the newest website pages | — |
+| Claude | MOBILE-37 | active | 2026-12-31 17:46 | — | Android session (native app only): MOBILE-37. 4.48: orders on a condition (E-08 in the app); next X-08 in the app | — |
 | Codex | PRO-12 | ready | 2026-12-30 22:08 | 80509313 | Claude or Grok: take PRO-12 from ai/task-pro-12 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -431,6 +431,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-31 14:15 UTC | E-08 (practice) and X-08 done | PRO-12: E-18 and X-10 |
 
 ## Hand-offs
+
+### 2026-12-31 17:46 UTC · Claude · MOBILE-37 · active (E-08 in the app)
+- **Last SHA:** see `git log` (the Android 4.48 commit on main).
+- **Changed:** Android 4.48: ConditionalScreen.kt, orders on a condition on the practice account (/api/paper/conditional).
+- **Checks:** Android unit tests (CondTest), 85 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check. No order was set.
+- **Blockers:** none.
+- **Next action:** X-08 in the app (6be9101): how your orders filled, slippage and times by month, broker, type and hour.
 
 ### 2026-12-31 13:47 UTC · Claude · MOBILE-37 · active (E-12 in the app)
 - **Last SHA:** see `git log` (the Android 4.47 commit on main).

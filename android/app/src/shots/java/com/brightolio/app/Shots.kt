@@ -322,6 +322,10 @@ class Shots {
         app(true) { it.open(Screen.WalkOrder("NVDA")) }; rule.waitUntil(8000) { rule.onAllNodesWithText("NVDA: bid", substring = true).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Shares").performTextInput("10"); rule.onNodeWithText("Review the order").performScrollTo().performClick(); rule.waitForIdle(); shot("84-walk-order")
     }
+    @Test fun conditional() {
+        app(true) { it.open(Screen.Conditional()) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Buy 10 AAPL at the market price").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitForIdle(); shot("85-conditional")
+    }
     @Test fun earn() { app(true) { it.open(Screen.Earn) }; rule.waitUntil(8000) { rule.onAllNodesWithText("How investing can earn money").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("65-how-to-earn") }
     @Test fun admin() { app(true) { it.open(Screen.Admin) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Monthly recurring").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("59-admin") }
     @Test fun adminUsers() { app(true) { it.open(Screen.AdminUsers) }; rule.waitUntil(8000) { rule.onAllNodesWithText("REAL PERSON").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("60-admin-users") }
@@ -417,6 +421,9 @@ object Fake {
             .put("losers", JSONArray(listOf("META" to -2.9, "GOOGL" to -1.7, "AMZN" to -1.1).map { (s, p) -> JSONObject().put("symbol", s).put("price", price(s)).put("change", price(s) * p / 100).put("percent_change", p) }))
         path == "/alpaca/data/most-actives" -> JSONObject().put("most_actives", JSONArray(listOf("NVDA", "TSLA", "AAPL", "PLTR", "AMD").map { JSONObject().put("symbol", it) }))
         path == "/alpaca/data/news" -> news()
+        path == "/paper/conditional" -> JSONObject().put("max", 10).put("orders", JSONArray()
+            .put(JSONObject().put("id", 1).put("orderText", "Buy 10 AAPL at the market price").put("conds", JSONArray().put("AAPL is above \$215.00").put("it is 10:00 a.m. or later, New York time")).put("status", "waiting").put("checkedAt", 1798468200000L).put("expiresAt", 1801060200000L))
+            .put(JSONObject().put("id", 2).put("orderText", "Sell 5 NVDA at \$150.00 or better").put("conds", JSONArray().put("RSI (14 days) of NVDA is above 70")).put("status", "placed").put("note", "Placed on 12/22").put("checkedAt", 1798468200000L)))
         path.startsWith("/orders/chart") -> JSONObject().put("position", JSONObject().put("qty", 40).put("avgPrice", 141.2))
             .put("orders", JSONArray().put(JSONObject().put("side", "sell").put("qty", 40).put("type", "limit").put("limitPrice", 142.3)))
         path.startsWith("/desk/quote/") -> path.removePrefix("/desk/quote/").let { s ->

@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": "MOBILE-37",
       "state": "active",
-      "updated": "2026-12-31 13:47",
+      "updated": "2026-12-31 17:46",
       "lastSha": null,
-      "next": "Android session (native app only): MOBILE-37. 4.47: walking limit orders on the practice account (E-12 in the app); next the newest website pages",
+      "next": "Android session (native app only): MOBILE-37. 4.48: orders on a condition (E-08 in the app); next X-08 in the app",
       "reset": null
     },
     {
@@ -3132,6 +3132,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-31 17:46 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-37",
+      "state": "active (E-08 in the app)",
+      "last_sha": "see git log (the Android 4.48 commit on main).",
+      "changed": "Android 4.48: ConditionalScreen.kt, orders on a condition on the practice account (/api/paper/conditional).",
+      "checks": "Android unit tests (CondTest), 85 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check. No order was set.",
+      "blockers": "none.",
+      "next_action": "X-08 in the app (6be9101): how your orders filled, slippage and times by month, broker, type and hour."
+    },
+    {
       "at": "2026-12-31 13:47 UTC",
       "assistant": "Claude",
       "task": "MOBILE-37",
@@ -3229,17 +3240,6 @@
       "checks": "Android unit tests (PlayPlansTest), 83 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check. Nothing was bought.",
       "blockers": "the server routes GET /api/billing/play/config and POST /api/billing/play/verify (website session) and the owner's Play Console set-up (OWN-23).",
       "next_action": "WS-02 on the app's charts (fdc4ef3): the average price and open orders drawn on the asset chart."
-    },
-    {
-      "at": "2026-12-30 19:19 UTC",
-      "assistant": "Claude",
-      "task": "BROK-03",
-      "state": "done",
-      "last_sha": "see git log (the commit that turns the notes on).",
-      "changed": "the owner approved the setup notes for members, so \"Broker setup notes (SnapTrade)\" is on unless it is turned off in Admin (live in src/admin/brokertools.js). SnapTrade's own switch is unchanged.",
-      "checks": "npm test, clean-check.",
-      "blockers": "none.",
-      "next_action": "PRO-12, E-08. With the SnapTrade keys saved, \"Check the keys\" names any note that matches no broker."
     }
   ]
 }

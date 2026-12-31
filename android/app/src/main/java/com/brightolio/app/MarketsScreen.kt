@@ -50,6 +50,7 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Link
+import androidx.compose.material.icons.outlined.Rule
 import androidx.compose.material.icons.outlined.DirectionsWalk
 import androidx.compose.material.icons.outlined.CandlestickChart
 import androidx.compose.material.icons.outlined.ViewQuilt
@@ -113,6 +114,7 @@ private val TOOLS = listOf(
     Tool(Icons.Outlined.CandlestickChart, "Chart types", "", Screen.ChartTypes()),
     Tool(Icons.Outlined.Link, "Two linked orders", "", Screen.LinkedOrders()),
     Tool(Icons.Outlined.DirectionsWalk, "Walk a limit order", "", Screen.WalkOrder()),
+    Tool(Icons.Outlined.Rule, "Orders on a condition", "", Screen.Conditional()),
     Tool(Icons.Outlined.Category, "Sectors", "", Screen.Sectors),
     Tool(Icons.Outlined.Insights, "Options", "/app#/options"),
     Tool(Icons.Outlined.PersonSearch, "Insiders", "", Screen.Insiders),
