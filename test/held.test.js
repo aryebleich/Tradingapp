@@ -61,3 +61,16 @@ test('the watcher: rows leave once, a purchase made meanwhile stays, and it stop
   rows.push({ symbol: 'NEW' }); hold = null; go(); await new Promise(r => setTimeout(r, 50)); assert.ok(rows.some(r => r.symbol === 'NEW'), 'bought after the question was sent');
   held.NEW = 1; el.isConnected = false; wrote(); await new Promise(r => setTimeout(r, 50)); const end = asks; await new Promise(r => setTimeout(r, 1200)); assert.equal(asks, end, 'the page is gone, so nothing asks any more');
 });
+
+test('POSCL-01: after an order every copy is read again, in this process and the others, and the screens are told', async () => {
+  const HC = await import('../src/trading/holdings-changed.js'), got = []; HC.onHoldings((u, a) => got.push(u + a));
+  const t0 = (await ann('/positions/held?accounts=paper')).body.every; assert.equal(t0, 3000);
+  assert.equal(HC.isHot(A, 'snap:9'), false);
+  process.emit('message', { qpBus: 1, type: 'holdings', data: { userId: A, account: 'snap:9' } }); // what a helper hears from the leader
+  assert.equal(HC.isHot(A, 'snap:9'), true); assert.deepEqual(got, [A + 'snap:9']); assert.equal(HC.isHot(A + 1, 'snap:9'), false, 'only this member');
+  assert.equal((await ann('/positions/held?accounts=snap:9')).body.every, 4000, 'asked more often for a minute');
+  const ac = new AbortController(), r = await fetch(srv.base + '/api/sync/stream?screen=abcdef123456', { headers: { cookie: ann.cookie() }, signal: ac.signal }), rd = r.body.getReader(); let text = '';
+  await run("UPDATE paper_accounts SET cash = 100000 WHERE user_id = ?", A); await ann('/orders', { account: 'paper', symbol: 'MSFT', side: 'buy', qty: 1 });
+  for (let i = 0; i < 20 && !/"topic":"holdings"/.test(text); i++) text += new TextDecoder().decode((await rd.read()).value);
+  assert.match(text, /"topic":"holdings"/); ac.abort();
+});

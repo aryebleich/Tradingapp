@@ -31,6 +31,7 @@ let wroteAt = -1e9; const kicks = new Set();
 export function wrote() { wroteAt = Date.now(); kicks.forEach(k => k()); }
 if (typeof document !== 'undefined') {
   document.addEventListener('qp:orders', wrote);
+  document.addEventListener('bo:holdings', wrote); // an order ran on the server: a schedule, a bot, a text, another device
   document.addEventListener('visibilitychange', () => { if (!document.hidden) kicks.forEach(k => k()); });
 }
 
