@@ -32,19 +32,18 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "PRO-12",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-31 23:38",
-        "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Advanced orders and execution analytics: E-07 to E-14, E-18, E-20, X-01, X-05, X-08, X-10, U-05. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
+      {
+        "id": "PRO-12",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-31 23:53",
+        "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Advanced orders and execution analytics: E-07 to E-14, E-18, E-20, X-01, X-05, X-08, X-10, U-05. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
+      },
       {
         "id": "MOBILE-37",
         "state": "ready",
@@ -3151,6 +3150,19 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-31 23:53 UTC",
+      "assistant": "Claude",
+      "task": "PRO-12",
+      "state": "ready",
+      "last_sha": "34e5379.",
+      "changed": "X-05: safeguards for automatic orders in Risk controls (orders a day, largest order, dry run, for all or one automation). E-20 marked done with it. LOCK-01, found on the way: orders and other writes in the same moment failed with \"database is locked\"; they take turns now (src/core/db.js).",
+      "security": "the options income bot now passes the account lock and every risk rule; the daily limit is counted in one statement, so a burst can't pass it. npm audit: 0 vulnerabilities.",
+      "checks": "npm test (1,748 pass), clean-check, the page at 1280, 390 dark and 360 px.",
+      "choices_made": "all limits start off, so nothing that runs today changes; a refused order counts toward the limit; closing a position is never held back.",
+      "blockers": "none for PRO-12. MEMBER-02 is built on its branch and waits for the owner's yes.",
+      "next_action": "PRO-12: E-09. Compare the options lab's one-order send (public/pages/optionslab.js, up to 4 legs) with the spec and set its status; then U-05 and E-10 (default size for a symbol)."
+    },
+    {
       "at": "2026-12-31 20:02 UTC",
       "assistant": "Claude",
       "task": "MOBILE-37",
@@ -3249,17 +3261,6 @@
       "checks": "Android unit tests (WalkTest), 84 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check. No order was sent.",
       "blockers": "none.",
       "next_action": "read the newest website commits (E-08 and on, from PRO-12) and bring the next one the app lacks."
-    },
-    {
-      "at": "2026-12-31 14:15 UTC",
-      "assistant": "Claude",
-      "task": "PRO-12",
-      "state": "active",
-      "last_sha": "6be9101 (X-08), 3cb953e (E-08), and this commit.",
-      "changed": "E-08 orders on a condition on the practice account; X-08 how orders filled, by month, broker, type and hour; E-10, E-11, E-13, E-14, E-18, X-01 and X-10 compared with the code and set to partial, each with what is missing. Choices: conditions are joined with \"and\" only; a limit order waits until that day's close; real money stays out of E-08 until X-05 has its safeguards.",
-      "checks": "npm test, clean-check, npm audit 0, Orders and Execution & routing at 1280, 390 (dark) and 360 px.",
-      "blockers": "none for PRO-12. SNAP-03 and PLAY-03 each wait for the owner's yes.",
-      "next_action": "E-18 with X-10: add a stop and target percentage, a size rule and the walking limit to saved orders (public/orderprefs.js, public/orderkit.js)."
     }
   ]
 }

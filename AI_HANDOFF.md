@@ -19,7 +19,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| PRO-12 | Claude | active | main | 2026-12-31 19:27 UTC | build X-05, the safeguards every automatic order passes, and set its status in docs/PRO_SPEC.md; then E-09, E-10, E-11, E-13, E-14, E-20 and U-05. |
+| PRO-12 | Claude | ready | main | 2026-12-31 23:53 UTC | PRO-12: E-09. Compare the options lab's one-order send (public/pages/optionslab.js, up to 4 legs) with the spec and set its status; then U-05 and E-10 (default size for a symbol). |
 | MOBILE-37 | Claude | ready | main | 2026-12-31 20:02 UTC | X-08 in the app (6be9101): how your orders filled, slippage and times by month, broker, type and hour. |
 | MOBILE-28 | Codex | ready | ai/task-mobile-28 | 2026-12-30 00:41 UTC | Claude or Grok: take MOBILE-28 from ai/task-mobile-28 |
 | FREEZE-03 | Claude | blocked | main | 2026-12-28 13:46 UTC | Owner: copy the "Fix first" line from Admin → Hosting → Last 7 days into Admin → AI team → Ask AI. |
@@ -58,7 +58,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| PRO-12 | active | P2 | Claude | Claude | 2026-12-31 23:38 | Owner request (2026-12-29), docs/PRO_SPEC.md. Advanced orders and execution analytics: E-07 to E-14, E-18, E-20, X-01, X-05, X-08, X-10, U-05. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
+| PRO-12 | ready | P2 | Claude | — | 2026-12-31 23:53 | Owner request (2026-12-29), docs/PRO_SPEC.md. Advanced orders and execution analytics: E-07 to E-14, E-18, E-20, X-01, X-05, X-08, X-10, U-05. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
 | MOBILE-37 | ready | P1 | Claude | — | 2026-12-30 16:09 | Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, "Choose what this shows" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native. |
 | MOBILE-28 | ready | P1 | Claude | — | 2026-12-30 00:41 | Owner request ("Inspect app.brightolio.com, take all features that still don't exist and turn them on in the Android app"). Every section of the website's menu (NAV and HUBS in public/app.js) is listed in the app's All features catalog, grouped as on the website, opening the app's own screen when it has one and the website page inside the app otherwise; sections switched off in Admin (user.hide) stay hidden; a test fails when the website gains a section the app does not list. Then native screens for the most used missing pages, one per push (AI assistant, calendar and earnings, dividends). Done when the remaining most-used pages (Tax autopilot, Portfolios) open natively; catalog, AI assistant, calendar, dividends, taxes and bots are done. |
 | MOBILE-34 | ready | P2 | Claude |  | 2026-12-24 22:17 | Positions round two in the app: Close all (with the website's confirmation), Close later (the website's scheduled close) and add cash evenly / trim all / equalize (POST /api/equalize/spread/preview and run, password step). Rank 7. Done when all three work on the paper account with confirmations. |
@@ -429,9 +429,18 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-31 19:27 UTC | E-18, X-10 and X-01 done | PRO-12: X-05 |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-31 23:53 UTC | X-05 and LOCK-01 done | PRO-12: E-09 |
 
 ## Hand-offs
+
+### 2026-12-31 23:53 UTC · Claude · PRO-12 · ready
+- **Last SHA:** 34e5379.
+- **Changed:** X-05: safeguards for automatic orders in Risk controls (orders a day, largest order, dry run, for all or one automation). E-20 marked done with it. LOCK-01, found on the way: orders and other writes in the same moment failed with "database is locked"; they take turns now (src/core/db.js).
+- **Security:** the options income bot now passes the account lock and every risk rule; the daily limit is counted in one statement, so a burst can't pass it. npm audit: 0 vulnerabilities.
+- **Checks:** npm test (1,748 pass), clean-check, the page at 1280, 390 dark and 360 px.
+- **Choices made:** all limits start off, so nothing that runs today changes; a refused order counts toward the limit; closing a position is never held back.
+- **Blockers:** none for PRO-12. MEMBER-02 is built on its branch and waits for the owner's yes.
+- **Next action:** PRO-12: E-09. Compare the options lab's one-order send (public/pages/optionslab.js, up to 4 legs) with the spec and set its status; then U-05 and E-10 (default size for a symbol).
 
 ### 2026-12-31 20:02 UTC · Claude · MOBILE-37 · active (POSCL-01 in the app)
 - **Last SHA:** see `git log` (the Android 4.49 commit on main).
