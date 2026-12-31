@@ -15,7 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { encrypt, tryDecrypt } from './crypto.js';
 import { describe, isSecret, CATALOG, GROUPS } from './keys-catalog.js';
-import { checkFormat, misfileTarget, openAIWarnings } from './key-format.js';
+import { checkFormat, misfileTarget, openAIWarnings, FILE_KEYS, oneLine } from './key-format.js';
 // Set when a value was moved out of the wrong key name at start (the warning stays until the key is fixed).
 let openAIMovedFrom = false;
 
@@ -89,7 +89,7 @@ function check(name) {
 }
 export async function setSecret(name, value, user = null) {
   check(name);
-  const v = String(value ?? '');
+  const v = oneLine(name, String(value ?? ''));
   if (!v.trim()) throw bad('Enter a value');
   if (v.length > 20000) throw bad('That value is too long');
   if (v.includes('•')) throw bad('That looks like a masked value, not the key itself');
@@ -161,7 +161,7 @@ export function report() {
   const rows = [...names].map(name => {
     const d = describe(name), m = meta.get(name), src = source(name), sec = isSecret(name), v = secret(name);
     return {
-      name, group: d.group, what: d.what, need: d.need, url: d.url, secret: sec, source: src, envOnly: ENV_ONLY.has(name),
+      name, group: d.group, what: d.what, need: d.need, url: d.url, secret: sec, file: FILE_KEYS[name] || null, source: src, envOnly: ENV_ONLY.has(name),
       last4: src === 'missing' ? null : sec ? (m?.last4 || last4(v)) : null, value: !sec && src !== 'missing' ? v.slice(0, 200) : null,
       changedAt: m?.updatedAt || null, changedBy: m?.updatedBy || null, testable: !!d.test, tested: m?.testedAt ? { at: m.testedAt, ok: m.testOk, message: m.testMsg } : null,
       alsoInEnv: src === 'admin' && BOOT[name] !== undefined && BOOT[name] !== '',

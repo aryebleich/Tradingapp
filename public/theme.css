@@ -568,6 +568,7 @@ body.popout main { padding: 10px; }
 .adminlist + form.row input { margin: 0; }
 .adminlist + form.row button { margin: 0; flex: 0 0 auto; }
 table.keys td { vertical-align: middle; }
+table.keys td:first-child { white-space: normal; overflow-wrap: anywhere; min-width: 240px; }
 table.keys td.val { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: var(--t-xs); max-width: 240px; overflow: hidden; text-overflow: ellipsis; }
 .keyset { display: flex; gap: 6px; align-items: center; min-width: 260px; }
 .keyset input { margin: 0; padding: 6px 9px; }
@@ -575,6 +576,7 @@ table.keys td.val { font-family: ui-monospace, Menlo, Consolas, monospace; font-
 @media (max-width: 640px) {
   table.keys tr { display: grid; grid-template-columns: 1fr auto; gap: 6px; padding: 10px 0; border-bottom: 1px solid var(--bd); }
   table.keys td { border: 0; padding: 0; white-space: normal; }
+  table.keys td:first-child { min-width: 0; }
   table.keys td.val { grid-column: 1 / -1; max-width: none; }
   table.keys td:last-child { grid-column: 1 / -1; }
   .keyset { min-width: 0; }

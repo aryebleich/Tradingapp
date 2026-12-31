@@ -4,6 +4,15 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-31 · Claude · Google Play payments on the live site, switch off (PLAY-03, OWN-23)
+
+- The server routes for Google Play payments are on main on the owner's yes. "Google Play payments in the Android app" stays off, so members see no change.
+- **Products:** pro_month (base plan monthly) and pro_year (base plan yearly), each with a 14-day trial for new customers. Another base plan is refused.
+- **Real-time notifications:** POST /webhooks/google-play takes only pushes signed by Google for this address and our own service account, and then reads the purchase from Google. The job stays as the safety net.
+- **One free trial per person:** a member whose trial is used, on the website or in the app, gets none through Google Play. Older app versions send them to the website.
+- **Admin → Keys:** the Google Play key is a file to choose, checked before it is saved, with a Test button. Long descriptions wrap, so the tables no longer scroll sideways at 1280 and 390 px.
+- **Admin → Prices:** "Fill in $90.00" next to Pro, yearly. It only fills in the form; no price was changed.
+
 ## Claude: OWN-23: the server side of Google Play payments, switch off
 
 - GET /api/billing/play/config and POST /api/billing/play/verify for the Android app. Each purchase is checked with Google and acknowledged; a job reads renewals, cancellations and refunds.

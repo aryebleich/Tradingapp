@@ -165,15 +165,6 @@
     ],
     "blocked": [
       {
-        "id": "PLAY-03",
-        "state": "blocked",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-30 20:02",
-        "task": "Google Play payments, server side (OWN-23, docs/PLAY_BILLING.md): built and tested on branch claude/apply-patches-push-uqawlf, switch off. Waits for the owner's yes to put it on the live site; don't merge it before. Done when it is on main with the switch off"
-      },
-      {
         "id": "SNAP-03",
         "state": "blocked",
         "priority": null,
@@ -402,6 +393,15 @@
       }
     ],
     "done": [
+      {
+        "id": "PLAY-03",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-31 18:10",
+        "task": "Google Play payments, server side (OWN-23, docs/PLAY_BILLING.md), with signed real-time notifications, one free trial per person and the key as a file. Done when it is on main with the switch off"
+      },
       {
         "id": "WS-02",
         "state": "done",
@@ -3016,10 +3016,6 @@
   },
   "blockers": [
     {
-      "id": "PLAY-03",
-      "task": "Google Play payments, server side (OWN-23, docs/PLAY_BILLING.md): built and tested on branch claude/apply-patches-push-uqawlf, switch off. Waits for the owner's yes to put it on the live site; don't merge it before. Done when it is on main with the switch off"
-    },
-    {
       "id": "SNAP-03",
       "task": "A broker linked through SnapTrade (E*TRADE) came back but its accounts never showed: fixed and tested on branch claude/apply-patches-push-uqawlf, as its own commit \"SNAP-03\". Waits for the owner's yes to go live; don't merge it before. Done when it is on main"
     },
@@ -3119,7 +3115,7 @@
     },
     {
       "id": "OWN-23",
-      "task": "Google Play Billing (chosen 2026-12-30): the app side is in 4.45. Left for the owner: the subscription products in Play Console, a service account for the Play Developer API saved in Admin → Keys, Real-time developer notifications, then the Admin switch (docs/PLAY_BILLING.md). The server routes are for the website session."
+      "task": "Google Play Billing (chosen 2026-12-30): the app side is in 4.45 and the server side is on the live site, switch off. Left for the owner, step by step in docs/PLAY_BILLING.md: the two products in Play Console, the service account key file in Admin → Keys, the Pub/Sub push to https://app.brightolio.com/webhooks/google-play, Pro yearly in Admin → Prices, a test purchase, then the Admin switch."
     },
     {
       "id": "OWN-22",
@@ -3131,6 +3127,18 @@
     }
   ],
   "handoffs": [
+    {
+      "at": "2026-12-31 18:10 UTC",
+      "assistant": "Claude",
+      "task": "PLAY-03",
+      "state": "done",
+      "last_sha": "see git log (the PLAY-03 commits on main).",
+      "changed": "the Google Play routes are on main on the owner's yes, switch off; POST /webhooks/google-play; one free trial per person; the key as a file in Admin → Keys; \"Fill in $90.00\" for Pro yearly in Admin → Prices. No price and no switch was changed.",
+      "for_the_android_session_mobile_": "ask GET /api/billing/play/config?trial=1. When a product has trial: 0, offer the base plan without the free phase; when it is above 0, pick the trial offer as today. Until then a member whose trial is used is sent to the website. Show the message of a 409 from /verify.",
+      "checks": "npm test, clean check; Admin → Keys and Prices at 1280, 390 (dark) and 360 px.",
+      "blockers": "OWN-23 is the owner's. SNAP-03 waits for the owner's yes to go live.",
+      "next_action": "PRO-12: E-18 with X-10 (stop and target percentage, size rule and walking limit in saved orders)."
+    },
     {
       "at": "2026-12-31 13:47 UTC",
       "assistant": "Claude",
@@ -3229,17 +3237,6 @@
       "checks": "Android unit tests (PlayPlansTest), 83 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check. Nothing was bought.",
       "blockers": "the server routes GET /api/billing/play/config and POST /api/billing/play/verify (website session) and the owner's Play Console set-up (OWN-23).",
       "next_action": "WS-02 on the app's charts (fdc4ef3): the average price and open orders drawn on the asset chart."
-    },
-    {
-      "at": "2026-12-30 19:19 UTC",
-      "assistant": "Claude",
-      "task": "BROK-03",
-      "state": "done",
-      "last_sha": "see git log (the commit that turns the notes on).",
-      "changed": "the owner approved the setup notes for members, so \"Broker setup notes (SnapTrade)\" is on unless it is turned off in Admin (live in src/admin/brokertools.js). SnapTrade's own switch is unchanged.",
-      "checks": "npm test, clean-check.",
-      "blockers": "none.",
-      "next_action": "PRO-12, E-08. With the SnapTrade keys saved, \"Check the keys\" names any note that matches no broker."
     }
   ]
 }

@@ -249,13 +249,24 @@ function keyDialog(k) {
     const d = document.createElement('dialog'); d.className = 'keydlg';
     d.innerHTML = `<form method="dialog"><h2>${k.source === 'admin' ? 'Replace' : 'Add'} <code data-no-tr>${H.esc(k.name)}</code></h2>
       <p class="mu" style="margin-top:0">${H.esc(k.what)}</p>
-      <label>${k.secret ? 'New value (it is not shown again after saving)' : 'Value'}<input name="value" ${k.secret ? 'type="password" autocomplete="new-password"' : 'autocomplete="off"'} spellcheck="false" required data-no-tr ${!k.secret && k.value ? `value="${H.esc(k.value)}"` : ''}></label>
+      ${k.file ? `<label>Choose ${H.esc(k.file)}<input name="file" type="file" required></label><p class="mu small-print" data-fst role="status">Only the content of the file is saved.</p><input name="value" type="hidden">` : `<label>${k.secret ? 'New value (it is not shown again after saving)' : 'Value'}<input name="value" ${k.secret ? 'type="password" autocomplete="new-password"' : 'autocomplete="off"'} spellcheck="false" required data-no-tr ${!k.secret && k.value ? `value="${H.esc(k.value)}"` : ''}></label>`}
       ${k.url ? `<p class="mu small-print">Get one: <a href="${H.safeUrl(k.url)}" target="_blank" rel="noopener">${H.esc(new URL(k.url).host)} ↗</a></p>` : ''}
       <p class="mu small-print">Saved encrypted on this server and live at once, with no restart.${k.source === 'env' ? ' It takes over from the server .env value, which stays as the fallback.' : ''}</p>
       <div class="row" style="justify-content:flex-end;gap:8px"><button class="ghost" value="no" formnovalidate>Cancel</button><button value="yes">Save</button></div></form>`;
     document.body.append(d);
     d.onclose = () => { const v = d.querySelector('[name=value]').value; resolve(d.returnValue === 'yes' && v ? v : null); d.remove(); };
-    d.showModal(); setTimeout(() => d.querySelector('[name=value]').focus(), 30);
+    // A key that is a file (OWN-23): read here, checked by the server when it is saved.
+    const f = d.querySelector('[name=file]');
+    if (f) {
+      const st = d.querySelector('[data-fst]'), v = d.querySelector('[name=value]'), yes = d.querySelector('[value=yes]'); let n = 0; yes.disabled = true;
+      f.onchange = async () => {
+        const x = f.files[0], my = ++n; let bad = '', t = ''; v.value = ''; yes.disabled = true; st.className = 'mu small-print'; st.textContent = ''; if (!x) return;
+        if (x.size > 15000) bad = 'That file is too big to be a key file.'; else try { t = await x.text(); JSON.parse(t); } catch { bad = "That file can't be read as a .json key file."; }
+        if (my !== n) return; if (bad) { st.className = 'err'; st.textContent = bad; return; }
+        v.value = t; yes.disabled = false; st.textContent = `${x.name} is ready to save.`;
+      };
+    }
+    d.showModal(); setTimeout(() => d.querySelector(f ? '[name=file]' : '[name=value]').focus(), 30);
   });
 }
 async function keys(view) {
@@ -265,7 +276,7 @@ async function keys(view) {
     <td data-label="Key"><code data-no-tr>${H.esc(k.name)}</code><div class="mu small">${H.esc(k.what)}</div>${k.url ? `<a class="small" href="${H.safeUrl(k.url)}" target="_blank" rel="noopener">Get one ↗</a>` : ''}</td>
     <td data-label="Needed"><span class="pill ${NEED[k.need][0]}">${NEED[k.need][1]}</span></td>
     <td data-label="From"><span class="pill ${SRC[k.source][0]}">${SRC[k.source][1]}</span>${k.alsoInEnv ? '<div class="mu small">also in .env</div>' : ''}</td>
-    <td data-label="Value" data-no-tr>${k.source === 'missing' ? '<span class="mu">-</span>' : k.secret ? `<code>••••${H.esc(k.last4)}</code>` : `<code>${H.esc(k.value)}</code>`}</td>
+    <td data-label="Value" data-no-tr>${k.source === 'missing' ? '<span class="mu">-</span>' : k.file ? "File saved" : k.secret ? `<code>••••${H.esc(k.last4)}</code>` : `<code>${H.esc(k.value)}</code>`}</td>
     <td data-label="Changed">${k.changedAt ? `${when(k.changedAt)}<div class="mu small" data-no-tr>${H.esc(k.changedBy || '')}</div>` : '<span class="mu">-</span>'}</td>
     <td data-label="Check">${k.tested ? `<span class="pill ${k.tested.ok ? 'pos' : k.tested.ok === false ? 'neg' : ''}" title="${H.esc(k.tested.message || '')}">${k.tested.ok ? 'OK' : k.tested.ok === false ? 'Failed' : 'Unclear'}</span><div class="mu small">${when(k.tested.at)}</div>` : '<span class="mu">-</span>'}</td>
     <td data-label="" class="keyacts">${k.envOnly ? '<span class="mu small">Server .env only</span>' : `<button class="small" data-set>${k.source === 'admin' ? 'Replace' : 'Add'}</button>
@@ -576,7 +587,7 @@ async function prices(view) {
   const day = t => new Date(t).toLocaleDateString(), label = i => PRICE_LABELS[i] || (i.startsWith('credits:') ? `Credit pack ${i.slice(8)}` : i);
   view.innerHTML = `<h1>Admin</h1>${H.adminTabs('admin-prices')}
   <div class="card"><h2>Prices</h2><p class="mu" style="margin-top:0">You set every price here, in its currency, with the date it takes effect. A plan or credit pack without a price shows "Price not set yet" and can't be bought. Stripe stays in test mode until you switch it live; after a change, run Money & fees → Stripe → Finish setup so test checkout uses the new price.</p>
-    <div class="tablewrap" tabindex="0" role="region" aria-label="Prices"><table><thead><tr><th>What</th><th>Price now</th><th>Since</th><th>Next change</th></tr></thead><tbody>${d.prices.map(p => `<tr><td>${H.esc(label(p.item))}</td><td data-no-fig>${H.esc(fmt(p.current))}</td><td data-no-fig>${p.current ? H.esc(day(p.current.effectiveAt)) : '—'}</td><td data-no-fig>${p.upcoming.length ? H.esc(`${fmt(p.upcoming[0])} from ${day(p.upcoming[0].effectiveAt)}`) : '—'}</td></tr>`).join('')}</tbody></table></div></div>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Prices"><table><thead><tr><th>What</th><th>Price now</th><th>Since</th><th>Next change</th></tr></thead><tbody>${d.prices.map(p => `<tr><td>${H.esc(label(p.item))}</td><td data-no-fig>${H.esc(fmt(p.current))}${!p.current && !p.upcoming.length && d.suggested?.[p.item] ? ` <button type="button" class="small ghost" data-sug="${H.esc(p.item)}">Fill in ${H.esc(fmt(d.suggested[p.item]))}</button>` : ''}</td><td data-no-fig>${p.current ? H.esc(day(p.current.effectiveAt)) : '—'}</td><td data-no-fig>${p.upcoming.length ? H.esc(`${fmt(p.upcoming[0])} from ${day(p.upcoming[0].effectiveAt)}`) : '—'}</td></tr>`).join('')}</tbody></table></div></div>
   <form class="card" id="priceForm"><h2>Set a price</h2>
     <div class="row"><label>What<select name="item">${d.prices.map(p => `<option value="${H.esc(p.item)}">${H.esc(label(p.item))}</option>`).join('')}</select></label>
       <label>Price<input name="amount" type="number" min="0.01" step="0.01" required></label>
@@ -592,6 +603,7 @@ async function prices(view) {
     try { await H.api('/admin/prices/stripe-live', { method: 'PUT', body: { on: sl.checked } }); await prices(view); } catch (err) { sl.checked = !sl.checked; H.$('#stripeLive .err', view).textContent = err.message; }
   };
   const f = H.$('#priceForm', view);
+  H.$$('[data-sug]', view).forEach(b => (b.onclick = () => { const s = d.suggested[b.dataset.sug]; f.item.value = b.dataset.sug; f.amount.value = s.amount.toFixed(2); f.currency.value = s.currency; H.$('.ok', f).textContent = 'Filled in, not saved yet. Once saved, the website offers it too.'; H.$('button', f).focus(); }));
   f.onsubmit = async e => {
     e.preventDefault(); H.$('.err', f).textContent = '';
     const v = H.form(f);
