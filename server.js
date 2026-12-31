@@ -82,6 +82,7 @@ import { statScanRouter } from './src/market/statscan.js';
 import { searchRouter } from './src/market/search.js';
 import { bracketsRouter } from './src/trading/brackets.js';
 import { stagingRouter } from './src/trading/staging.js';
+import { conditionalRouter } from './src/trading/conditional.js';
 import { paperOrdersRouter, place as placePaperOrder, cancelAll as cancelPaperOrders, TYPES as PAPER_TYPES } from './src/trading/paperorders.js';
 import { startCheckout } from './src/billing/checkout.js';
 import { answer as payAnswer, onPageReady, showsForm, withStripe } from './src/billing/onpage.js'; // PAY-05
@@ -1055,6 +1056,7 @@ api.use('/tools', toolsRouter);          // planning tools and the AI explainers
 api.use('/statscan', statScanRouter);
 api.use('/search', searchRouter);
 api.use('/paper/orders', paperOrdersRouter);
+api.use('/paper/conditional', conditionalRouter); // E-08
 api.use('/brackets', bracketsRouter);
 api.use('/staging', stagingRouter); // order lists: several orders, one review (STAGE-01)
 api.use('/addons', addonsRouter);

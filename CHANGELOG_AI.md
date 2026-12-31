@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-31 · Claude · Orders on a condition, on the practice account (PRO-12, E-08)
+
+- **Orders → Order on a condition:** a practice order that is sent when up to three conditions are all true: a price, an indicator (RSI, or the price against its simple or exponential average), another symbol's move today, or a time of day in New York. The review shows how each condition reads right now before it is set.
+- **Checked on the server** every minute while the market is open (src/trading/conditional.js; crypto around the clock). Every check is written down and shown under the order. A missing price never counts as true.
+- **Limits:** at most 10 waiting, 1 to 90 days, sent once even with two server processes. The kill switch, account lock, pause days, risk limits and price band are checked again when it is sent; the member is told when it is sent, refused or ended. A send that broke off is never repeated by itself.
+- Practice account only. Brokerage accounts wait for the automation safeguards of X-05 and an Admin switch that starts off.
+
 ## Claude: ws update and a test that depended on the date
 
 - ws 8.23.4 closes four advisories (memory use and crashes from bad WebSocket frames). npm audit: 0.
