@@ -20,7 +20,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
 | PRO-12 | Claude | ready | main | 2026-12-31 19:27 UTC | build X-05, the safeguards every automatic order passes, and set its status in docs/PRO_SPEC.md; then E-09, E-10, E-11, E-13, E-14, E-20 and U-05. |
-| MOBILE-37 | Claude | ready | main | 2026-12-31 17:46 UTC | X-08 in the app (6be9101): how your orders filled, slippage and times by month, broker, type and hour. |
+| MOBILE-37 | Claude | ready | main | 2026-12-31 20:02 UTC | X-08 in the app (6be9101): how your orders filled, slippage and times by month, broker, type and hour. |
 | MOBILE-28 | Codex | ready | ai/task-mobile-28 | 2026-12-30 00:41 UTC | Claude or Grok: take MOBILE-28 from ai/task-mobile-28 |
 | FREEZE-03 | Claude | blocked | main | 2026-12-28 13:46 UTC | Owner: copy the "Fix first" line from Admin → Hosting → Last 7 days into Admin → AI team → Ask AI. |
 | TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 UTC | Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green |
@@ -48,7 +48,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | MOBILE-37 | active | 2026-12-31 17:46 | — | Android session (native app only): MOBILE-37. 4.48: orders on a condition (E-08 in the app); next X-08 in the app | — |
+| Claude | MOBILE-37 | active | 2026-12-31 20:02 | — | Android session (native app only): MOBILE-37. 4.49: POSCL-01 in the app; next X-08 in the app | — |
 | Codex | PRO-12 | ready | 2026-12-31 18:48 | 1ce73e51 | Idle. PRO-12 was taken over by Claude; see its newest hand-off. | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -432,6 +432,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-31 19:27 UTC | E-18, X-10 and X-01 done | PRO-12: X-05 |
 
 ## Hand-offs
+
+### 2026-12-31 20:02 UTC · Claude · MOBILE-37 · active (POSCL-01 in the app)
+- **Last SHA:** see `git log` (the Android 4.49 commit on main).
+- **Changed:** Android 4.49: HeldSync.kt, the app reloads when an order ran elsewhere (/api/sync/stream, topic holdings). Also: the Android release and Admin → Hosting name the app version.
+- **Checks:** Android unit tests (HeldSyncTest), screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.
+- **Blockers:** none.
+- **Next action:** X-08 in the app (6be9101): how your orders filled, slippage and times by month, broker, type and hour.
 
 ### 2026-12-31 19:43 UTC · Claude · MEMBER-01 and POSCL-01 · done
 - **Last SHA:** the commits "MEMBER-01" and "POSCL-01" on main, with the owner's yes.

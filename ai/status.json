@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": "MOBILE-37",
       "state": "active",
-      "updated": "2026-12-31 17:46",
+      "updated": "2026-12-31 20:02",
       "lastSha": null,
-      "next": "Android session (native app only): MOBILE-37. 4.48: orders on a condition (E-08 in the app); next X-08 in the app",
+      "next": "Android session (native app only): MOBILE-37. 4.49: POSCL-01 in the app; next X-08 in the app",
       "reset": null
     },
     {
@@ -3150,6 +3150,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-31 20:02 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-37",
+      "state": "active (POSCL-01 in the app)",
+      "last_sha": "see git log (the Android 4.49 commit on main).",
+      "changed": "Android 4.49: HeldSync.kt, the app reloads when an order ran elsewhere (/api/sync/stream, topic holdings). Also: the Android release and Admin → Hosting name the app version.",
+      "checks": "Android unit tests (HeldSyncTest), screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
+      "blockers": "none.",
+      "next_action": "X-08 in the app (6be9101): how your orders filled, slippage and times by month, broker, type and hour."
+    },
+    {
       "at": "2026-12-31 19:43 UTC",
       "assistant": "Claude",
       "task": "MEMBER-01 and POSCL-01",
@@ -3248,17 +3259,6 @@
       "checks": "npm test, clean-check, npm audit 0, Orders and Execution & routing at 1280, 390 (dark) and 360 px.",
       "blockers": "none for PRO-12. SNAP-03 and PLAY-03 each wait for the owner's yes.",
       "next_action": "E-18 with X-10: add a stop and target percentage, a size rule and the walking limit to saved orders (public/orderprefs.js, public/orderkit.js)."
-    },
-    {
-      "at": "2026-12-31 13:46 UTC",
-      "assistant": "Claude",
-      "task": "PRO-12",
-      "state": "active",
-      "last_sha": "see git log (\"handoff: claim PRO-12\").",
-      "changed": "taken over from Codex, whose branch ai/task-pro-12 holds only the brief. Also: ws 8.23.4 (four advisories), and the replay test no longer picks a half trading day (it failed CI on main today).",
-      "checks": "npm test, clean-check, npm audit 0.",
-      "blockers": "none.",
-      "next_action": "E-08, conditional orders on the practice account, on main."
     }
   ]
 }

@@ -4,6 +4,11 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-31 · Claude · Closed elsewhere leaves the app's lists at once (Android 4.49)
+
+- The other session's POSCL-01 (90054a2) in the app: HeldSync.kt follows GET /api/sync/stream while the app is in front (screen id "androidapp") and, on `changed` with topic "holdings", reloads the screens (at most every 1.5 seconds). It reconnects with the live prices' backoff and stops on 401 or 403.
+- HeldSyncTest.
+
 ## 2026-12-31 · Claude · Admin and GitHub name the Android version
 
 - The owner asked that Brightolio Admin and GitHub point at the latest app. Checked: main holds 4.48; the GitHub release android-latest is build 89 (4.48), and the file app.brightolio.com/download/android hands out has the same SHA-256 as that release. Admin → Hosting showed only "build 89".
