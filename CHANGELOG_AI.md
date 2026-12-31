@@ -8,6 +8,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 - ws 8.23.4 closes four advisories (memory use and crashes from bad WebSocket frames). npm audit: 0.
 - The market replay test skips half trading days; on December 31 it picked December 24 and failed CI.
+## Claude: SNAP-03: a broker linked through SnapTrade (E*TRADE) always shows, or says why
+
+- A second try with the same broker login gets the first connection back from SnapTrade. Finishing it deleted that connection when the first try was over half an hour old. It is kept now.
+- Accounts that are not there yet: "Your accounts are still loading from E*TRADE", read again by the page for three minutes and then by the job every 30 minutes instead of every six hours. Errors are logged. When SnapTrade's list of all accounts lags, the list of that connection is read.
+- The result stands at the top of Brokers, and the account list is drawn again. Before, it was at the bottom of the page.
+- In the Android app the sign-in opens in a browser tab. If the tab stays there, it offers "Open the Brightolio app"; before, it asked for a sign-in and the link was never finished.
+- Another login in that browser, or a broker login with only bank accounts, is said plainly. A sign-in at the broker may take 30 minutes instead of 10.
 
 ## Claude: SEC-34: Remove admin works for every admin
 
