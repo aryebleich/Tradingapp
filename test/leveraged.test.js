@@ -36,7 +36,7 @@ test('the route: groups with each price\'s source and time; the card on #/market
   assert.match(t, /let mode = 'move';/, 'ranked is the default');
 });
 
-// LETF-02: 50 more funds in numbered pages, behind the switch "More leveraged ETFs" (off).
+// LETF-02: 50 more funds in numbered pages, behind the switch "More leveraged ETFs" (on for members since 2026-12-31).
 test('the longer list: 71 funds, each once, every one in a group; a symbol added twice keeps its first entry', () => {
   assert.equal(L.MORE.length, 50); assert.equal(L.ALL.length, 71); assert.equal(new Set([...L.LEVERAGED, ...L.MORE].map(x => x[0])).size, 71, 'no duplicates');
   for (const [s, name, lev, und, g] of L.MORE) { assert.ok([2, 3, -2, -3].includes(lev), s); assert.ok(und.length > 3 && name.length > 8, s); assert.ok(L.GROUPS.includes(g), s); assert.equal(lev < 0, /Bear|Short/.test(name), `${s}: the name and the sign agree`); }
@@ -47,6 +47,8 @@ test('the longer list: 71 funds, each once, every one in a group; a symbol added
 
 test('the switch: off is the card as it was; on gives every fund in order of the move, with prices for the first page', async () => {
   const m = srv.client(); await m.signup('letf-member@example.com');
+  assert.equal((await m('/market/overview/leveraged')).body.groups.flatMap(g => g.funds).length, 71, 'on for members until the owner turns it off');
+  assert.equal((await c('/admin/broker-tools/moreLetfs', { on: false }, 'PUT')).status, 200);
   const off = (await m('/market/overview/leveraged')).body; assert.equal(off.groups.flatMap(g => g.funds).length, 21); assert.equal(off.order, undefined); assert.equal(off.risk, L.RISK_NOTE_INDEX);
   assert.ok((await c('/market/overview/leveraged')).body.order, 'the owner can try it first');
   assert.equal((await m('/admin/broker-tools/moreLetfs', { on: true }, 'PUT')).status, 403);

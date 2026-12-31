@@ -408,7 +408,7 @@
         "suggested": "Claude",
         "claimedBy": "Claude",
         "updated": "2026-12-31 19:30",
-        "task": "50 more leveraged ETFs on the Market overview card, in pages of 20, behind the switch \"More leveraged ETFs (LETF-02)\". On main with the owner's yes; the switch stays off until the owner turns it on. Done when it is on main"
+        "task": "50 more leveraged ETFs on the Market overview card, in pages of 20, behind the switch \"More leveraged ETFs (LETF-02)\". On main, and on for members since 2026-12-31 20:10 with the owner's yes. Done when it is on main"
       },
       {
         "id": "SNAP-03",
@@ -3179,7 +3179,7 @@
       "last_sha": "the commits \"LETF-02\" on main, with the owner's yes.",
       "changed": "the longer leveraged ETF card; members keep the 21-fund card while the switch is off, admins see the new one.",
       "checks": "npm test, clean check.",
-      "blockers": "none. The owner turns the switch on when they choose. MEMBER-01 and POSCL-01 still wait on claude/apply-patches-push-uqawlf for the owner's yes.",
+      "blockers": "none. On for members since 2026-12-31 20:10. MEMBER-01 and POSCL-01 still wait on claude/apply-patches-push-uqawlf for the owner's yes.",
       "next_action": "PRO-12: X-05."
     },
     {

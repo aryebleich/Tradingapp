@@ -771,3 +771,4 @@ Risk accepted: an order placed while the database is being copied could miss the
 - 2026-12-30 (Claude, Android, OWN-23): the owner chose Google Play Billing for the Play Store app. The app never grants a plan: every purchase goes to the server, which checks it with Google and acknowledges it (docs/PLAY_BILLING.md). The website keeps Stripe.
 - 2026-12-30 (Claude, BROK-03): notes on a broker's keys link only to the broker's own site or snaptrade.com, and Brightolio has no key field for a SnapTrade broker. Vanguard UK is no longer taken for Vanguard (US).
 - 2026-12-30 (Claude, BROK-03): the owner approved the broker setup notes for members. They are on by default in the code, and the Admin switch still turns them off. Every other tool across brokers still starts off.
+- 2026-12-31 (Claude, LETF-02): the owner turned on the longer leveraged ETF card for members. It is on by default in the code, like the broker setup notes, and the Admin switch still turns it off.

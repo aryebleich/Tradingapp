@@ -4,6 +4,10 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-31 · Claude · The longer leveraged ETF card is on for members (LETF-02)
+
+- Members see 71 funds in 4 pages on Market overview, with the high-risk note on every page. The owner approved it; Admin → Brokerage accounts → Tools across brokers still turns it off.
+
 ## 2026-12-31 · Claude · Closed elsewhere leaves the app's lists at once (Android 4.49)
 
 - The other session's POSCL-01 (90054a2) in the app: HeldSync.kt follows GET /api/sync/stream while the app is in front (screen id "androidapp") and, on `changed` with topic "holdings", reloads the screens (at most every 1.5 seconds). It reconnects with the live prices' backoff and stops on 401 or 403.

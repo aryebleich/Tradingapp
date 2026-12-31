@@ -98,7 +98,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
 | MEMBER-01 | done | P1 | Claude | Claude | 2026-12-31 19:43 | Fixes from a member's view: credits follow the plan, the home page survives a failed download, one wording on Phone & text with the number hidden until the owner ticks "10DLC is approved". On main with the owner's yes. Done when it is on main |
 | POSCL-01 | done | P1 | Claude | Claude | 2026-12-31 19:43 | A position closed by a schedule, a bot or a text leaves the list at once, and a scheduled close tries again when the broker didn't answer. On main with the owner's yes. Done when it is on main |
-| LETF-02 | done | P2 | Claude | Claude | 2026-12-31 19:30 | 50 more leveraged ETFs on the Market overview card, in pages of 20, behind the switch "More leveraged ETFs (LETF-02)". On main with the owner's yes; the switch stays off until the owner turns it on. Done when it is on main |
+| LETF-02 | done | P2 | Claude | Claude | 2026-12-31 19:30 | 50 more leveraged ETFs on the Market overview card, in pages of 20, behind the switch "More leveraged ETFs (LETF-02)". On main, and on for members since 2026-12-31 20:10 with the owner's yes. Done when it is on main |
 | SNAP-03 | done | P1 | Claude | Claude | 2026-12-31 18:55 | A broker linked through SnapTrade (E*TRADE) came back but its accounts never showed. On main with the owner's yes (2026-12-31). The owner links E*TRADE again | — |
 | PLAY-03 | done | P1 | Claude | Claude | 2026-12-31 18:10 | Google Play payments, server side (OWN-23, docs/PLAY_BILLING.md), with signed real-time notifications, one free trial per person and the key as a file. Done when it is on main with the switch off |
 | WS-02 | done | P1 | Claude | Claude | 2026-12-30 13:43 | Workspace round two: the member's saved panels (TREND-05) as a Workspace panel, their open orders and average entry price as lines on the Workspace charts, and sharing a board as a link that copies only its layout (no notes, no accounts). Lines only show; nothing is sent from a chart. Done when all three work at 390 and 1280 px with tests. |
@@ -451,7 +451,7 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 - **Last SHA:** the commits "LETF-02" on main, with the owner's yes.
 - **Changed:** the longer leveraged ETF card; members keep the 21-fund card while the switch is off, admins see the new one.
 - **Checks:** npm test, clean check.
-- **Blockers:** none. The owner turns the switch on when they choose. MEMBER-01 and POSCL-01 still wait on `claude/apply-patches-push-uqawlf` for the owner's yes.
+- **Blockers:** none. On for members since 2026-12-31 20:10. MEMBER-01 and POSCL-01 still wait on `claude/apply-patches-push-uqawlf` for the owner's yes.
 - **Next action:** PRO-12: X-05.
 
 ### 2026-12-31 19:27 UTC · Claude · PRO-12 · ready
