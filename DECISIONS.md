@@ -772,3 +772,4 @@ Risk accepted: an order placed while the database is being copied could miss the
 - 2026-12-30 (Claude, BROK-03): notes on a broker's keys link only to the broker's own site or snaptrade.com, and Brightolio has no key field for a SnapTrade broker. Vanguard UK is no longer taken for Vanguard (US).
 - 2026-12-30 (Claude, BROK-03): the owner approved the broker setup notes for members. They are on by default in the code, and the Admin switch still turns them off. Every other tool across brokers still starts off.
 - 2026-12-31 (Claude, LETF-02): the owner turned on the longer leveraged ETF card for members. It is on by default in the code, like the broker setup notes, and the Admin switch still turns it off.
+- 2026-12-31 (Claude, X-05): the automatic order limits are off until a member sets them, so nothing that runs today changes. An order the broker refuses still counts toward the daily limit, so an automation that repeats itself is stopped too.

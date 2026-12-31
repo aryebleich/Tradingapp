@@ -313,7 +313,7 @@ export async function stepBot(b, deps, t = now(), { save = true } = {}) {
   // Regular buys and grids have no protective exit: they wait out a paused day. Scalping and rule bots go on, so their stops work.
   if (b.kind === 'dca' || b.kind === 'grid') { const p = await pausedFor(b.user_id, { t, symbol: b.symbol }); if (p) return `paused today: ${p.why}`; }
   const plus = b.kind === 'dca' && (cfg.mix || cfg.method === 'value'), price = plus ? null : await deps.lastPrice(b.symbol, b.user_id);
-  const order = async (side, o) => { const r = await deps.placeOrder(b.user_id, b.account, { symbol: b.symbol, side, ...o, why: `"${b.name}": ${o.why}.` }, 'aibot'); return r; };
+  const order = async (side, o) => { const r = await deps.placeOrder(b.user_id, b.account, { autoId: 'aibot:' + b.id, symbol: b.symbol, side, ...o, why: `"${b.name}": ${o.why}.` }, 'aibot'); return r; };
   let note = 'no trade';
   if (plus) {
     // Value averaging and/or a whole model mix: each period the gap to the target (or the set amount),
@@ -328,11 +328,11 @@ export async function stepBot(b, deps, t = now(), { save = true } = {}) {
         const d = whole ? Math.sign(d0) * Math.floor(Math.abs(d0) / px[x]) * px[x] : d0;
         if (Math.abs(d) < 1) continue;
         if (d > 0) {
-          await deps.placeOrder(b.user_id, b.account, { symbol: x, side: 'buy', ...(whole ? { qty: Math.round(d / px[x]) } : { notional: +d.toFixed(2) }), why: `"${b.name}": the regular buy, every ${cfg.everyDays} days${r.target != null ? `, up to its target of $${r.target.toFixed(0)}` : ''}.` }, 'aibot');
+          await deps.placeOrder(b.user_id, b.account, { autoId: 'aibot:' + b.id, symbol: x, side: 'buy', ...(whole ? { qty: Math.round(d / px[x]) } : { notional: +d.toFixed(2) }), why: `"${b.name}": the regular buy, every ${cfg.everyDays} days${r.target != null ? `, up to its target of $${r.target.toFixed(0)}` : ''}.` }, 'aibot');
           st.u[x] = (st.u[x] || 0) + d / px[x]; st.spent = (st.spent || 0) + d; done.push(`$${d.toFixed(0)} ${x}`);
         } else {
           const q0 = +Math.min(st.u[x] || 0, -d / px[x]).toFixed(4), q = whole ? Math.floor(q0) : q0; if (q <= 0) continue;
-          await deps.placeOrder(b.user_id, b.account, { symbol: x, side: 'sell', qty: q, why: `"${b.name}": worth $${(r.value ?? 0).toFixed(0)}, above its target of $${(r.target ?? 0).toFixed(0)}, or ${x} was above its share.` }, 'aibot');
+          await deps.placeOrder(b.user_id, b.account, { autoId: 'aibot:' + b.id, symbol: x, side: 'sell', qty: q, why: `"${b.name}": worth $${(r.value ?? 0).toFixed(0)}, above its target of $${(r.target ?? 0).toFixed(0)}, or ${x} was above its share.` }, 'aibot');
           st.u[x] -= q; st.spent = (st.spent || 0) - q * px[x]; done.push(`${q} ${x}`);
         }
       }

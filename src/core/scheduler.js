@@ -207,10 +207,10 @@ export async function runBots(t = now()) {
       const sig = latestSignal(bars.closes, b);
       const s = await accountSummary(b.user_id, b.deployed);
       const pos = s.positions.find(p => p.symbol === b.symbol);
-      if (pos && sig.exit) { await placeOrder(b.user_id, b.deployed, { symbol: b.symbol, side: 'sell', qty: pos.qty, why: `Rule bot "${b.name}": ${ruleValues(b.exit, bars.closes)}.` }, 'bot'); action = 'sold'; }
+      if (pos && sig.exit) { await placeOrder(b.user_id, b.deployed, { symbol: b.symbol, side: 'sell', qty: pos.qty, why: `Rule bot "${b.name}": ${ruleValues(b.exit, bars.closes)}.`, autoId: `bot:${b.id}` }, 'bot'); action = 'sold'; }
       else if (!pos && sig.enter) {
         const notional = +(s.cash * Math.min(b.size, 100) / 100 * 0.98).toFixed(2);
-        if (notional >= 1) { await placeOrder(b.user_id, b.deployed, { symbol: b.symbol, side: 'buy', notional, why: `Rule bot "${b.name}": ${ruleValues(b.entry, bars.closes)}.` }, 'bot'); action = `bought $${notional}`; }
+        if (notional >= 1) { await placeOrder(b.user_id, b.deployed, { symbol: b.symbol, side: 'buy', notional, why: `Rule bot "${b.name}": ${ruleValues(b.entry, bars.closes)}.`, autoId: `bot:${b.id}` }, 'bot'); action = `bought $${notional}`; }
       }
     } catch (e) { action = e.paused ? 'hold: ' + e.message : 'error: ' + e.message; }
     await run('UPDATE strategies SET last_action = ? WHERE id = ?', action, b.id);

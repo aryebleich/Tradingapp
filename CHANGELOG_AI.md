@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-31 · Claude · Safeguards for automatic orders (X-05), and orders in the same moment take turns (LOCK-01)
+
+- **LOCK-01, a bug fix:** practice orders, card holds and other saved changes that arrived in the same moment could fail with "database is locked". Writes in one process now wait their turn, a lock held by the other process is waited for without stopping the server, and the wait is set on every connection (it was set on one of them). src/core/db.js, test/db-lock.test.js.
+- **X-05:** Risk controls has a card for orders nobody presses a button for: orders a day for all automations together, for each one, and for one of them; the largest automatic order; and a dry run that writes down what would have been sent and sends nothing new. Closing a position is never held back. A rebalance in a dry run sells nothing either, so it can't end up in cash.
+- **Security:** the daily limit is counted in one statement as the order leaves, so a burst of webhooks can't pass it. The options income bot checked only the kill switch and paused days; it now passes the account lock and every other rule before it sells a contract.
+
 ## 2026-12-31 · Claude · The longer leveraged ETF card is on for members (LETF-02)
 
 - Members see 71 funds in 4 pages on Market overview, with the high-risk note on every page. The owner approved it; Admin → Brokerage accounts → Tools across brokers still turns it off.

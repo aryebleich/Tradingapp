@@ -67,6 +67,7 @@ async function send(userId, order) {
   const { needConfirmed } = await import('../core/email-confirm.js'); await needConfirmed(userId);
   const chk = await checkOrder(userId, 'paper', order, 'conditional', riskDeps(userId)), qty = chk?.resize?.qty || order.qty;
   await (await import('./protect.js')).protectOrder(userId, 'paper', { symbol: order.symbol, side: order.side, type: 'limit', limit: order.limit_price }, 'conditional', { last: await lastPrice(order.symbol, userId).catch(() => null) });
+  if (chk?.auto) await (await import('./autosafe.js')).countAuto(userId, chk.auto, { account: 'paper', symbol: order.symbol, side: order.side });
   const o = await (await import('./paperorders.js')).place(userId, { ...order, qty, time_in_force: 'day', source: 'conditional' }); return { ...o, price: o.fillPrice ?? o.price };
 }
 /** One waiting order: looks, writes the check down, and sends it when every condition is true. */

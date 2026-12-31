@@ -131,7 +131,7 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 | E-17 | Trade execution history | done | Fees are an estimate |
 | E-18 | Advanced order templates | done | Saved orders with side, amount, type, trail, and a stop and target as percentages (public/orderprefs.js, public/orderkit.js, test/orderprefs.test.js) |
 | E-19 | Position entry and exit visualization | done |  |
-| E-20 | Automatic trade execution | to check | |
+| E-20 | Automatic trade execution | done | Strategies, bots, scanners and webhooks place orders through one checked path (src/trading/brokers.js placeOrder) with the X-05 safeguards; paper by default |
 
 ## Market intelligence and research
 
@@ -216,7 +216,7 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 | X-02 | Automatic position sizing | done |  |
 | X-03 | Visual options builder | done |  |
 | X-04 | Easy order modification | done |  |
-| X-05 | Advanced automation | to check | |
+| X-05 | Advanced automation | done | Risk controls → Safeguards for automatic orders: orders a day (all, each automation, one automation), largest automatic order, a dry run that lists what would have been sent, and the kill switch (src/trading/autosafe.js). Holds for strategies, bots, scanners, webhooks, conditional and scheduled orders and the options income bot |
 | X-06 | Transparent order status | done |  |
 | X-07 | Volatility protection | done | The halt list is not tried against a real halt yet |
 | X-08 | Execution quality analytics | done | src/trading/execquality.js, public/pages/execquality.js, #/execution, test/exec-quality.test.js. Next to what orders paid in spread (EXEC-02) |
