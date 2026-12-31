@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-31 · Claude · Four fixes from a member's view (MEMBER-01, on a branch)
+
+- **Credits:** the month's credits follow the plan. An account that lost a plan, a trial or admin access kept the old amount ("10,000 of 100"). Used credits never come back by changing plans, and bought credits stay.
+- **Home page:** one script file that failed to download once stopped the whole page (no Google buttons, no price, no demo). Nothing is loaded up front any more, small requests are tried again, and the service worker asks again for a file that fails during a restart.
+- **Phone & text:** one wording for what every plan and what Pro can text. The texting number is hidden until the owner ticks "10DLC is approved" in Admin → Calls, texts & email. Set-up words are gone from the member's page.
+
 ## 2026-12-31 · Claude · Google Play payments on the live site, switch off (PLAY-03, OWN-23)
 
 - The server routes for Google Play payments are on main on the owner's yes. "Google Play payments in the Android app" stays off, so members see no change.

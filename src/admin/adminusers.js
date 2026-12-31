@@ -65,7 +65,7 @@ export const adminUsersRouter = (() => {
     const [accounts, sessions, lastLogin, credits, paper] = await Promise.all([
       accountsFor(u.id, { manual: true }).catch(() => []), one('SELECT COUNT(*) n FROM sessions WHERE user_id = ?', u.id),
       one("SELECT * FROM audit_log WHERE user_id = ? AND event LIKE 'login%' AND event != 'login_failed' ORDER BY id DESC LIMIT 1", u.id).catch(() => null),
-      one('SELECT monthly_left + bought AS balance FROM credit_state WHERE user_id = ?', u.id).catch(() => null),
+      import('../billing/credits.js').then(C => C.balance(u)).then(b => ({ balance: b.total })).catch(() => null),
       accountSummary(u.id, 'paper').catch(() => null),
     ]);
     res.json({ ...u, accounts: accounts.filter(a => a.connected).map(a => ({ id: a.id, name: a.name, live: a.live })), sessions: sessions?.n || 0, lastLogin, credits: credits?.balance ?? null,

@@ -1610,6 +1610,7 @@ const MIGRATIONS = [
   'ALTER TABLE scripts ADD COLUMN shared TEXT', // C-10: the copy a link shows; later changes don't reach it
   'CREATE UNIQUE INDEX IF NOT EXISTS scripts_share ON scripts (share_code)',
   'ALTER TABLE scanners ADD COLUMN share_code TEXT',
+  'ALTER TABLE credit_state ADD COLUMN allowance INTEGER', 'ALTER TABLE credit_state ADD COLUMN used INTEGER', // CRED-01: what this month's credits were worked out from
   'CREATE UNIQUE INDEX IF NOT EXISTS scanners_share ON scanners (share_code)',
   // DEP-01: member deposits are written down as off (Admin → Security → Legal gates). Runs on every start but
   // only adds the switch when it is missing, so the owner's later choice is never overwritten.

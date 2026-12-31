@@ -165,6 +165,15 @@
     ],
     "blocked": [
       {
+        "id": "MEMBER-01",
+        "state": "blocked",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-31 19:20",
+        "task": "Four fixes from a member's view: credits follow the plan, the home page survives a failed download, one wording on Phone & text with the number hidden until 10DLC is approved. Built and tested on branch claude/apply-patches-push-uqawlf, as its own commit \"MEMBER-01\". Waits for the owner's yes; don't merge it before. Done when it is on main"
+      },
+      {
         "id": "SNAP-03",
         "state": "blocked",
         "priority": null,
@@ -3016,6 +3025,10 @@
   },
   "blockers": [
     {
+      "id": "MEMBER-01",
+      "task": "Four fixes from a member's view: credits follow the plan, the home page survives a failed download, one wording on Phone & text with the number hidden until 10DLC is approved. Built and tested on branch claude/apply-patches-push-uqawlf, as its own commit \"MEMBER-01\". Waits for the owner's yes; don't merge it before. Done when it is on main"
+    },
+    {
       "id": "SNAP-03",
       "task": "A broker linked through SnapTrade (E*TRADE) came back but its accounts never showed: fixed and tested on branch claude/apply-patches-push-uqawlf, as its own commit \"SNAP-03\". Waits for the owner's yes to go live; don't merge it before. Done when it is on main"
     },
@@ -3128,6 +3141,18 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-31 19:20 UTC",
+      "assistant": "Claude",
+      "task": "MEMBER-01",
+      "state": "blocked",
+      "last_sha": "the commit \"MEMBER-01\" on branch claude/apply-patches-push-uqawlf (not on main). The same branch has SNAP-03, updated to today's main.",
+      "changed": "see the changelog. New columns credit_state.allowance and used; textLine setting carrierOk (off).",
+      "found": "members see \"Linking not open yet\" because \"More brokers (SnapTrade)\" is off in Legal gates; with it on, a Starter member sees \"Links with Pro\". Schwab stays closed until its own app keys are saved.",
+      "checks": "npm test, clean check; Phone & text and the Admin card at 1280, 390 (dark) and 360 px; the home page with each file failing once.",
+      "blockers": "the owner's yes for MEMBER-01 and for SNAP-03.",
+      "next_action": "after the yes, cherry-pick \"MEMBER-01\" onto main, test and push. Until then PRO-12: E-18 with X-10."
+    },
+    {
       "at": "2026-12-31 18:10 UTC",
       "assistant": "Claude",
       "task": "PLAY-03",
@@ -3226,17 +3251,6 @@
       "checks": "npm test, clean-check, Plans & billing at 320, 390 and 1280 px. Tried against a stand-in for Google, not the real service.",
       "blockers": "the owner said a production release waits for a separate yes, and a push to main is one.",
       "next_action": "after the yes, merge the branch into main, test and push. Until then PRO-12 goes on with E-08."
-    },
-    {
-      "at": "2026-12-30 19:13 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-37",
-      "state": "active (Google Play Billing, app side)",
-      "last_sha": "see git log (the Android 4.45 commit on main).",
-      "changed": "Android 4.45: PlayBilling.kt (Play Billing Library 8.3, native Plans screen, dormant until the server says on); docs/PLAY_BILLING.md with the server contract and the owner's steps.",
-      "checks": "Android unit tests (PlayPlansTest), 83 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check. Nothing was bought.",
-      "blockers": "the server routes GET /api/billing/play/config and POST /api/billing/play/verify (website session) and the owner's Play Console set-up (OWN-23).",
-      "next_action": "WS-02 on the app's charts (fdc4ef3): the average price and open orders drawn on the asset chart."
     }
   ]
 }

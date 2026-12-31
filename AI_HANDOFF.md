@@ -22,6 +22,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 | PRO-12 | Claude | active | main | 2026-12-31 14:15 UTC | E-18 with X-10: add a stop and target percentage, a size rule and the walking limit to saved orders (public/orderprefs.js, public/orderkit.js). |
 | MOBILE-37 | Claude | ready | main | 2026-12-31 13:47 UTC | read the newest website commits (E-08 and on, from PRO-12) and bring the next one the app lacks. |
 | MOBILE-28 | Codex | ready | ai/task-mobile-28 | 2026-12-30 00:41 UTC | Claude or Grok: take MOBILE-28 from ai/task-mobile-28 |
+| MEMBER-01 | Claude | blocked | main | 2026-12-31 19:20 UTC | after the yes, cherry-pick "MEMBER-01" onto main, test and push. Until then PRO-12: E-18 with X-10. |
 | SNAP-03 | Claude | blocked | main | 2026-12-31 13:46 UTC | after the yes, cherry-pick "SNAP-03" onto main, test and push; the owner links E*TRADE again. |
 | FREEZE-03 | Claude | blocked | main | 2026-12-28 13:46 UTC | Owner: copy the "Fix first" line from Admin → Hosting → Last 7 days into Admin → AI team → Ask AI. |
 | TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 UTC | Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green |
@@ -73,6 +74,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TREND-08 | ready | P3 | Codex | — | 2026-12-28 18:53 | Speak a panel: a microphone button beside the sentence box on the Scanner, using the browser's own speech input, hidden where it is missing; the text is shown to edit first. Done when it works at 390 and 1280 px and nothing is sent without a tap. |
 | MB-08 | ready | P3 | Codex | — | — | Yiddish for the momentum breakout page (#/breakout): titles, tabs, settings labels, the reality note and the journal lines, in the yi- dictionary files. Done when the page reads in Yiddish with no English left except symbols and numbers, and the i18n tests pass. |
 | GOAL-01 | ready | P2 | Codex | — | 2026-12-28 23:46 | Item 42. Goals (home, education, retirement) tied to the S&P 500 plan, with the range of outcomes and no promised return. Done when a goal shows its monthly amount and range. |
+| MEMBER-01 | blocked | P1 | Claude | Claude | 2026-12-31 19:20 | Four fixes from a member's view: credits follow the plan, the home page survives a failed download, one wording on Phone & text with the number hidden until 10DLC is approved. Built and tested on branch `claude/apply-patches-push-uqawlf`, as its own commit "MEMBER-01". Waits for the owner's yes; don't merge it before. Done when it is on main |
 | SNAP-03 | blocked | P1 | Claude | Claude | 2026-12-31 13:46 | A broker linked through SnapTrade (E*TRADE) came back but its accounts never showed: fixed and tested on branch `claude/apply-patches-push-uqawlf`, as its own commit "SNAP-03". Waits for the owner's yes to go live; don't merge it before. Done when it is on main | — |
 | FREEZE-03 | blocked | P2 | Claude | Claude | 2026-12-28 13:46 | From FREEZE-02: from 2026-12-28, read Admin → Hosting "Last 7 days" (or GET /api/client-perf/admin → week) and fix its "Fix first" page or route. Done when that page has no stuck loads in the next week. The server side is done (2026-12-28): the ticket price and the market lists no longer wait for a stalled source. What is left needs the week's figures, which only an admin can see: Owner: copy the "Fix first" line from Admin → Hosting → Last 7 days into Admin → AI team → Ask AI. |
 | TEXT-01 | blocked | 1 | Claude | Claude | 2026-12-17 03:06 | Stock texting on Brightolio's Telnyx number (SMS_FROM_NUMBER in Admin → Keys): members on a verified phone get the hotline commands (quotes, watchlist, alerts, balance, positions, orders, paper orders) by text, with STOP and HELP; orders stay on paper behind the legal gate liveByText (L-TXT1); the line is off until the owner turns it on in Admin → Calls, texts & email. Merged to main on the owner's yes (2026-12-17). Done when deployed green and the owner turns the line on. |
@@ -430,6 +432,14 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-31 14:15 UTC | E-08 (practice) and X-08 done | PRO-12: E-18 and X-10 |
 
 ## Hand-offs
+
+### 2026-12-31 19:20 UTC · Claude · MEMBER-01 · blocked
+- **Last SHA:** the commit "MEMBER-01" on branch `claude/apply-patches-push-uqawlf` (not on main). The same branch has SNAP-03, updated to today's main.
+- **Changed:** see the changelog. New columns credit_state.allowance and used; textLine setting carrierOk (off).
+- **Found:** members see "Linking not open yet" because "More brokers (SnapTrade)" is off in Legal gates; with it on, a Starter member sees "Links with Pro". Schwab stays closed until its own app keys are saved.
+- **Checks:** npm test, clean check; Phone & text and the Admin card at 1280, 390 (dark) and 360 px; the home page with each file failing once.
+- **Blockers:** the owner's yes for MEMBER-01 and for SNAP-03.
+- **Next action:** after the yes, cherry-pick "MEMBER-01" onto main, test and push. Until then PRO-12: E-18 with X-10.
 
 ### 2026-12-31 18:10 UTC · Claude · PLAY-03 · done
 - **Last SHA:** see `git log` (the PLAY-03 commits on main).

@@ -1205,7 +1205,7 @@ const publicPlans = () => Object.fromEntries(Object.entries(PLANS).map(([k, { pe
 api.get('/config', async (req, res) => res.json({
   // Performance-fee rates are private: only admins receive them (Admin → Upgrades, Money & fees).
   plans: shownPlans(req.user?.role === 'admin' ? PLANS : publicPlans(), req.user?.plan), compare: COMPARE, growthCompare: GROWTH_COMPARE, tiers: TIERS, institutional: ONE_PLAN ? null : INSTITUTIONAL, trialDays: TRIAL_DAYS, presets: PRESETS, twilio: N.twilioEnabled(), stripe: N.stripeEnabled(), ai: llmEnabled(), aiModel: llmInfo(), email: N.emailEnabled(),
-  marketData: dataEnabled(), hotline: process.env.TWILIO_FROM || null, ...(await import('./src/messaging/textline.js').then(TL => ({ textLine: TL.lineOn() ? TL.lineNumber() : null, textLineLive: TL.liveByText() }))), broker: brokerEnabled(), oauth: oauthEnabled(), google: googleEnabled(), github: githubEnabled(), assistant: aiEnabled(), adviser: adviserFor(req.user), version: version(),
+  marketData: dataEnabled(), hotline: process.env.TWILIO_FROM || null, ...(await import('./src/messaging/textline.js').then(TL => ({ textLine: TL.shownNumber(), textLineLive: TL.liveByText() }))), broker: brokerEnabled(), oauth: oauthEnabled(), google: googleEnabled(), github: githubEnabled(), assistant: aiEnabled(), adviser: adviserFor(req.user), version: version(),
   // The Google Play listing, once the app is published there (ANDROID_PLAY_URL, or ANDROID_PLAY=1 for the standard address).
   androidPlay: playUrl(),
   // ALP-SIGNUP: "Open a brokerage account" sends people to Alpaca's sign-up, then Connect.
@@ -1595,7 +1595,7 @@ api.post('/command', U, wrap(async (req, res) => res.json({ reply: await smsRepl
 // Without the Twilio number, the help shown is the text line's (practice orders unless the owner's gate is on).
 api.get('/command/help', U, async (req, res) => {
   const TL = await import('./src/messaging/textline.js');
-  res.json({ help: !N.twilioEnabled() && TL.lineOn() ? helpText({ live: TL.liveByText(), line: true }) : HELP });
+  res.json({ help: N.twilioEnabled() ? HELP : helpText({ live: TL.liveByText(), line: !!TL.shownNumber() }) });
 });
 
 // Push notifications on this device (src/messaging/webpush.js; Settings → Notifications). Opt-in, free, per device.
