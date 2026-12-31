@@ -164,15 +164,6 @@
     ],
     "blocked": [
       {
-        "id": "SNAP-03",
-        "state": "blocked",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-31 13:46",
-        "task": "A broker linked through SnapTrade (E*TRADE) came back but its accounts never showed: fixed and tested on branch claude/apply-patches-push-uqawlf, as its own commit \"SNAP-03\". Waits for the owner's yes to go live; don't merge it before. Done when it is on main"
-      },
-      {
         "id": "FREEZE-03",
         "state": "blocked",
         "priority": null,
@@ -392,6 +383,15 @@
       }
     ],
     "done": [
+      {
+        "id": "SNAP-03",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-31 18:55",
+        "task": "A broker linked through SnapTrade (E*TRADE) came back but its accounts never showed. On main with the owner's yes (2026-12-31). The owner links E*TRADE again"
+      },
       {
         "id": "PLAY-03",
         "state": "done",
@@ -3015,10 +3015,6 @@
   },
   "blockers": [
     {
-      "id": "SNAP-03",
-      "task": "A broker linked through SnapTrade (E*TRADE) came back but its accounts never showed: fixed and tested on branch claude/apply-patches-push-uqawlf, as its own commit \"SNAP-03\". Waits for the owner's yes to go live; don't merge it before. Done when it is on main"
-    },
-    {
       "id": "FREEZE-03",
       "task": "From FREEZE-02: from 2026-12-28, read Admin → Hosting \"Last 7 days\" (or GET /api/client-perf/admin → week) and fix its \"Fix first\" page or route. Done when that page has no stuck loads in the next week. The server side is done (2026-12-28): the ticket price and the market lists no longer wait for a stalled source. What is left needs the week's figures, which only an admin can see: Owner: copy the \"Fix first\" line from Admin → Hosting → Last 7 days into Admin → AI team → Ask AI."
     },
@@ -3127,6 +3123,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-31 18:55 UTC",
+      "assistant": "Claude",
+      "task": "SNAP-03",
+      "state": "done",
+      "last_sha": "the commit \"SNAP-03\" on main, with the owner's yes.",
+      "changed": "accounts linked through SnapTrade show, or the page says why not. See the changelog.",
+      "checks": "npm test, clean check, the live build.",
+      "blockers": "none. MEMBER-01 and LETF-02 wait on claude/apply-patches-push-uqawlf for the owner's yes.",
+      "next_action": "the owner links E*TRADE again; then POSCL-01 (closed positions leave the list at once) on the same branch."
+    },
+    {
       "at": "2026-12-31 18:48 UTC",
       "assistant": "Codex",
       "task": "PRO-12",
@@ -3225,17 +3232,6 @@
       "checks": "Android unit tests (ChartLayerTest), 83 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
       "blockers": "none.",
       "next_action": "E-12 in the app (ad39b1b): the price-walking limit order on the practice account, as an order type in the trade ticket."
-    },
-    {
-      "at": "2026-12-30 20:11 UTC",
-      "assistant": "Claude",
-      "task": "SEC-34",
-      "state": "done",
-      "last_sha": "see git log (\"SEC-34\").",
-      "changed": "Remove admin in Admin → Users works for accounts on an admin list too, and shows its answer next to the button (src/core/auth.js removeAdmin, src/admin/site.js adminsRemoved). One former owner address is removed once at start (retireOwner).",
-      "checks": "npm test, clean-check, Admin → Users at 390 and 1280 px.",
-      "blockers": "none.",
-      "next_action": "PRO-12 goes on with E-08."
     }
   ]
 }
