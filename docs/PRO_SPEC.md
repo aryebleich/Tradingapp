@@ -129,7 +129,7 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 | E-15 | Order modification and cancellation | done | Practice and Alpaca accounts; other brokerages: in their own app |
 | E-16 | Real-time order status | done | Not tried with a real brokerage account yet |
 | E-17 | Trade execution history | done | Fees are an estimate |
-| E-18 | Advanced order templates | partial | Saved orders with side, amount, type and trail (public/orderprefs.js). Missing: stop and target percentages |
+| E-18 | Advanced order templates | done | Saved orders with side, amount, type, trail, and a stop and target as percentages (public/orderprefs.js, public/orderkit.js, test/orderprefs.test.js) |
 | E-19 | Position entry and exit visualization | done |  |
 | E-20 | Automatic trade execution | to check | |
 
@@ -212,7 +212,7 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 
 | ID | Feature | Status | Notes |
 | --- | --- | --- | --- |
-| X-01 | Custom hotkeys | partial | public/pages/hotkeys.js: buy, sell, cancel all, close all, open a ticket; off by default, set per device, never while typing. Missing: close one symbol, reverse, change size, a list of keys on ? |
+| X-01 | Custom hotkeys | done | public/pages/hotkeys.js, test/hotkeys.test.js: buy, sell, close or reverse the stock on screen, cancel all, close all, double or halve the size, open a ticket, ? lists every key; off by default, set per device, never while typing. Reverse is for practice and test money only |
 | X-02 | Automatic position sizing | done |  |
 | X-03 | Visual options builder | done |  |
 | X-04 | Easy order modification | done |  |
@@ -221,7 +221,7 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 | X-07 | Volatility protection | done | The halt list is not tried against a real halt yet |
 | X-08 | Execution quality analytics | done | src/trading/execquality.js, public/pages/execquality.js, #/execution, test/exec-quality.test.js. Next to what orders paid in spread (EXEC-02) |
 | X-09 | One-click position closing | done |  |
-| X-10 | Custom order templates | partial | With E-18: also a size rule (percent of the account at risk) and the walking limit as a style |
+| X-10 | Custom order templates | done | With E-18: a size rule (percent of the account at risk) and a limit that walks (practice account, like E-12) |
 
 ## Mobile app
 

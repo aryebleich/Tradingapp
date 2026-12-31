@@ -235,6 +235,8 @@ fun MainShell(app: AppState) {
     LaunchedEffect(owner) {
         owner.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) { try { app.loadAccounts() } catch (_: ApiException) {}; try { app.syncWatch() } catch (_: Exception) {}; AccountWidget.refresh(ctxForWidget) }
     }
+    // POSCL-01: an order that ran elsewhere (a schedule, a bot, the website, another phone) reloads the screens at once.
+    LaunchedEffect(owner) { owner.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) { HeldSync.follow { app.version++ } } }
     // An app shortcut (long-press the icon) once the app is signed in and unlocked.
     val shortcut = Shortcuts.pending.value
     LaunchedEffect(shortcut) { shortcut?.let { Shortcuts.pending.value = null; Shortcuts.run(app, it) } }

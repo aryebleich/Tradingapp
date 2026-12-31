@@ -73,10 +73,12 @@ export function wirePresets(el, api, get, use) {
     el.querySelectorAll('[data-use]').forEach(b => (b.onclick = () => use(MINE.presets[+b.dataset.use])));
     el.querySelector('[data-oset]').onclick = () => settings(api);
     el.querySelector('[data-savepre]').onclick = async () => {
-      const p = { ...get(), name: 'x' }, ok = OP.cleanPreset(p); if (!ok) return ask({ title: 'Nothing to save yet', html: '<p>Enter how many shares or dollars first.</p>', ok: '', cancel: 'Close' });
-      const f = await ask({ title: 'Save this order', ok: 'Save', html: `<p class="mu">${esc(OP.presetText(ok))}</p><label>Name<input name="name" maxlength="24" required autocomplete="off" placeholder="Small buy"></label><p class="mu small-print">Works for any symbol. The price is not kept: a limit starts at the middle of the bid and ask. A name you already use is replaced.</p>` }); if (!f?.name?.trim()) return;
+      const p = { ...get(), name: 'x' }, ok = OP.cleanPreset(p); if (!ok) return ask({ title: 'Nothing to save yet', html: `<p>${p.stopPct || p.targetPct ? 'Enter a whole number of shares, and a target above and a stop below the price.' : 'Enter how many shares or dollars first.'}</p>`, ok: '', cancel: 'Close' });
+      const more = ok.stopPct ? `<label>Size by risk, % of the account (optional)<input name="riskPct" type="number" step="any" min="0.05" max="10" inputmode="decimal" placeholder="1"></label><p class="mu small-print">With a percent, the shares are worked out each time from the distance to the stop, never more than your cash allows. After a gap a stop can fill at a worse price, so the loss can be larger.</p>`
+        : ok.type === 'limit' && p.canWalk ? '<label class="check"><input type="checkbox" name="walk"> Walk the price: start in the middle and move in small steps until it fills (practice account)</label>' : '';
+      const f = await ask({ title: 'Save this order', ok: 'Save', html: `<p class="mu">${esc(OP.presetText(ok))}</p><label>Name<input name="name" maxlength="24" required autocomplete="off" placeholder="Small buy"></label>${more}<p class="mu small-print">Works for any symbol. The price is not kept: a limit starts at the middle of the bid and ask. A name you already use is replaced.</p>` }); if (!f?.name?.trim()) return;
       const name = f.name.trim(), rest = MINE.presets.filter(x => x.name.toLowerCase() !== name.toLowerCase()); if (rest.length >= OP.MAX_PRESETS) return ask({ title: `You have ${OP.MAX_PRESETS} saved orders`, html: '<p>Remove one in Order settings first.</p>', ok: '', cancel: 'Close' });
-      try { await saveMine(api, { presets: [...rest, { ...p, name }] }); } catch (e) { ask({ title: 'Not saved', html: `<p>${esc(e.message)}</p>`, ok: '', cancel: 'Close' }); }
+      try { await saveMine(api, { presets: [...rest, OP.cleanPreset({ ...p, name, riskPct: +f.riskPct || undefined, walk: !!f.walk }) || { ...ok, name }] }); } catch (e) { ask({ title: 'Not saved', html: `<p>${esc(e.message)}</p>`, ok: '', cancel: 'Close' }); }
     };
   };
   loadMine(api).then(draw); document.addEventListener('qp:orderprefs', draw);

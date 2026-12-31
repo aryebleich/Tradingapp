@@ -4,7 +4,26 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
-## 2026-12-31 · Claude · POSCL-01: a position closed by a schedule leaves the list at once (on a branch)
+## 2026-12-31 · Claude · The longer leveraged ETF card is on for members (LETF-02)
+
+- Members see 71 funds in 4 pages on Market overview, with the high-risk note on every page. The owner approved it; Admin → Brokerage accounts → Tools across brokers still turns it off.
+
+## 2026-12-31 · Claude · Closed elsewhere leaves the app's lists at once (Android 4.49)
+
+- The other session's POSCL-01 (90054a2) in the app: HeldSync.kt follows GET /api/sync/stream while the app is in front (screen id "androidapp") and, on `changed` with topic "holdings", reloads the screens (at most every 1.5 seconds). It reconnects with the live prices' backoff and stops on 401 or 403.
+- HeldSyncTest.
+
+## 2026-12-31 · Claude · Admin and GitHub name the Android version
+
+- The owner asked that Brightolio Admin and GitHub point at the latest app. Checked: main holds 4.48; the GitHub release android-latest is build 89 (4.48), and the file app.brightolio.com/download/android hands out has the same SHA-256 as that release. Admin → Hosting showed only "build 89".
+- The Android workflow now writes the version into the release title and notes ("version 4.48.90, build 90"); src/core/androidapp.js reads it, also when the file is unchanged, and Admin → Hosting shows "version …, build …". test/androidapp.test.js covers it.
+## 2026-12-31 · Claude · "Check Google Play" in Admin (OWN-23)
+
+- Admin → Security → Legal gates, under "Google Play payments in the Android app": one button checks the prices, the key, the right to read purchases, the products and their prices in Google Play, the last notification from Google, and whether a purchase went through. It changes nothing.
+- The last notification is now kept, so it shows after a restart. The switch itself stays off until the owner turns it on.
+- Tests: test/play-push.test.js.
+
+## 2026-12-31 · Claude · POSCL-01: a position closed by a schedule leaves the list at once
 
 - **Why it lingered:** an order runs in one server process and the positions list is usually read in another, which kept its own copy of a linked broker's account for up to about half a minute. An open page also didn't know that a schedule, a bot or a text had just closed something.
 - **Now:** every order tells all processes to drop their copies and the member's open screens to look right away. For a minute after an order the copies are at most 3 seconds old, and GET /api/positions/held asks the app to look every 4 seconds.
@@ -25,12 +44,40 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 - Switch: Admin → Brokerage accounts → Tools across brokers → "More leveraged ETFs (LETF-02)", off. Admins see the longer card, to try it.
 - The high-risk note and the fund's multiple in order checks now cover all 71 funds, whatever the switch says. The note also covers single stocks.
 
-## 2026-12-31 · Claude · Four fixes from a member's view (MEMBER-01, on a branch)
+## 2026-12-31 · Claude · Four fixes from a member's view (MEMBER-01)
 
 - **Credits:** the month's credits follow the plan. An account that lost a plan, a trial or admin access kept the old amount ("10,000 of 100"). Used credits never come back by changing plans, and bought credits stay.
 - **Home page:** one script file that failed to download once stopped the whole page (no Google buttons, no price, no demo). Nothing is loaded up front any more, small requests are tried again, and the service worker asks again for a file that fails during a restart.
 - **Phone & text:** one wording for what every plan and what Pro can text. The texting number is hidden until the owner ticks "10DLC is approved" in Admin → Calls, texts & email. Set-up words are gone from the member's page.
 
+## 2026-12-31 · Claude · More leveraged ETFs (LETF-02, on the live site, switch off)
+
+- 50 more funds for the Leveraged ETFs card on Market overview: 71 in all, in pages of 20, with bonds, commodities, international, other sectors and single stocks. Both orders use the pages, and the risk note is on every page.
+- Names, multiples and indexes were checked against Direxion's, ProShares' and GraniteShares' own pages through search results; the sites themselves are blocked from the build machine.
+- One request ranks all funds by today's move; prices are fetched only for the page that is open.
+- Switch: Admin → Brokerage accounts → Tools across brokers → "More leveraged ETFs (LETF-02)", off. Admins see the longer card, to try it.
+- The high-risk note and the fund's multiple in order checks now cover all 71 funds, whatever the switch says. The note also covers single stocks.
+
+## 2026-12-31 · Claude · PRO-12: X-01, more hotkeys
+
+- New keys (hotkeys stay off until a member turns them on): close the stock on screen (Shift+C), reverse it (Shift+R), double or halve the shares per order (Shift+U, Shift+D). Press ? to see every key.
+- Close and Reverse always ask first. Reverse is for practice and test money only, waits until the close has filled, and checks margin and whole shares before it closes anything. If the position changed in the meantime, the second order isn't sent.
+- A key a member already gave to an action never starts a new one: the new action has no key until they pick one.
+- public/app.js `api(path, { fresh: true })` skips the page's remembered copies; decisions about an order use it.
+- Tests: test/hotkeys.test.js and a browser run at 1280 and 390 px.
+
+## 2026-12-31 · Claude · PRO-12: E-18 and X-10, saved orders with a stop, a target and a size rule
+
+- "Save this order" on a ticket now keeps a stop and a target as percentages. One tap fills them in from the current price of any symbol.
+- Such an order can be sized by risk (0.05 to 10% of the account): the shares are worked out each time from the distance to the stop, never more than the cash allows.
+- A saved limit order can walk its price on the practice account (E-12): the button opens that dialog filled in.
+- An account that can't take a stop and a target from here says so, and nothing is filled in. A saved order is never kept or used with less protection than it was made with. Every order still goes through the ticket's review.
+- Tests: test/orderprefs.test.js, and a browser run at 1280, 390 (dark) and 360 px.
+
+## 2026-12-31 · Claude · Orders on a condition in the Android app (Android 4.48)
+
+- Scheduled run. The website's E-08 (public/cond-core.js, pages/conditional.js) as ConditionalScreen.kt (Markets → Orders on a condition): the member's orders with their conditions in words, status, last check and the check log; cancelling a waiting one; and a new order (market or limit) with up to three conditions: a price, an indicator (RSI, simple or exponential average), another symbol's move today or a time of day. The server checks it first (POST /api/paper/conditional/preview) and the read-back shows each condition's value now, with a warning when all are true already. Practice money.
+- CondTest; shot 85.
 ## 2026-12-31 · Claude · Google Play payments on the live site, switch off (PLAY-03, OWN-23)
 
 - The server routes for Google Play payments are on main on the owner's yes. "Google Play payments in the Android app" stays off, so members see no change.

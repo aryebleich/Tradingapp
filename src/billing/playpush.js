@@ -5,6 +5,7 @@
 // The message only says which purchase to look at. What it means is always read from Google (play.js), so a replay changes nothing.
 import crypto from 'node:crypto';
 import { now } from '../core/db.js';
+import { siteSet } from '../admin/site.js';
 import { publicUrl } from '../core/origin.js';
 import { account, lookNow, PACKAGE } from './play.js';
 
@@ -41,7 +42,7 @@ export const lastPush = () => seen;
 export async function playPush(req, res) {
   let c; try { c = await checkToken(req.headers.authorization); } catch { return res.status(503).end(); } // Pub/Sub sends it again
   if (!c.ok) { console.warn('google play push refused:', c.why); return res.status(401).end(); }
-  const p = readPush(Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0)); seen = { at: now(), test: !!p.test };
+  const p = readPush(Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0)); seen = { at: now(), test: !!p.test }; if (p.test || p.token) await siteSet('playPush', seen).catch(() => {}); // for "Check Google Play": kept over a restart, whichever process took it
   if (p.token) { const known = await lookNow(p.token).catch(() => null); if (known === null) return res.status(503).end(); } if (p.test) console.log('google play push: the test notification arrived');
   res.status(204).end();
 }

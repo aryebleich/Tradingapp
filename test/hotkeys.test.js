@@ -10,7 +10,7 @@ const ev = (key, code, mods = {}) => ({ key, code, ctrlKey: false, metaKey: fals
 test('settings: off by default, quantity and keys checked', () => {
   const d = HK.clean(null);
   assert.equal(d.on, false); assert.equal(d.live, false); assert.equal(d.qty, 1);
-  assert.deepEqual(d.keys, { buy: 'Shift+B', sell: 'Shift+S', cancel: 'Shift+X', flatten: 'Shift+F', ticket: 'Shift+T' });
+  assert.deepEqual(d.keys, { buy: 'Shift+B', sell: 'Shift+S', cancel: 'Shift+X', close: 'Shift+C', reverse: 'Shift+R', more: 'Shift+U', less: 'Shift+D', flatten: 'Shift+F', ticket: 'Shift+T' });
   assert.equal(HK.clean({ qty: -5 }).qty, 1); assert.equal(HK.clean({ qty: 1e9 }).qty, 1); assert.equal(HK.clean({ qty: 2.5 }).qty, 2.5);
   assert.equal(HK.clean({ on: 'yes' }).on, false, 'only true turns them on');
   assert.equal(HK.clean({ keys: { buy: 'Ctrl+W' } }).keys.buy, 'Shift+B', 'a refused key falls back');
@@ -87,4 +87,22 @@ test('wired in: the app starts them, both tickets show the hint, the Active desk
   const hk = fs.readFileSync('public/pages/hotkeys.js', 'utf8');
   assert.match(hk, /dialog\[open\]/); assert.match(hk, /INPUT\|TEXTAREA\|SELECT/); // never while typing or in a dialog
   assert.match(hk, /closeAllBtn/); // Close all uses the header's typed confirmation
+});
+
+test('X-01: a key the member already uses never starts a newer action; sizes double and halve', () => {
+  const c = HK.clean({ keys: { buy: 'Shift+C' } }); assert.equal(c.keys.close, ''); assert.equal(HK.actionFor(c, 'Shift+C'), 'buy'); assert.equal(HK.actionFor(c, ''), null, 'a lone Shift does nothing');
+  assert.deepEqual(HK.clean(c), c); assert.equal(HK.stepQty(3, true), 6); assert.equal(HK.stepQty(3, false), 1); assert.equal(HK.stepQty(0.5, false), 0.5); assert.equal(HK.stepQty(90000, true), 100000);
+});
+test('X-01: close asks first and sends one close; reverse waits for the close, and is never for real money', async () => {
+  const f = (acct, sizes, o = {}) => { const x = fake(acct, o), was = x.H.api, first = sizes[0]; x.H.api = async (p, b) => (p.startsWith('/account') ? { positions: [{ symbol: 'AAPL', qty: sizes.length > 1 ? sizes.shift() : sizes[0] }] } : p.startsWith('/shortdesk/margin') ? { status: o.margin || 'on' } : p.endsWith('/close-symbol') ? (await was(p, b), { closed: true, qty: o.closedQty || 5, side: first > 0 ? 'sell' : 'buy' }) : was(p, b)); return x; };
+  const go = async (act, x, cfg = {}) => { try { await HK.runHotkey(act, { on: true, live: true, ...cfg }, x.H); } finally { done(); } return x.calls; };
+  assert.deepEqual(await go('close', f({ id: 'paper', live: false }, [5])), [['review', 'Close position'], ['api', '/positions/close-symbol', { account: 'paper', symbol: 'AAPL' }]]);
+  assert.deepEqual(await go('close', f({ id: 'paper', live: false }, [5], { review: false })), [['review', 'Close position']]);
+  assert.deepEqual(await go('close', f({ id: 'paper', live: false }, [0])), [], 'nothing held, nothing sent');
+  assert.deepEqual((await go('reverse', f({ id: 'paper', live: false }, [5, 0]))).at(-1), ['api', '/orders', { account: 'paper', symbol: 'AAPL', side: 'sell', qty: 5, type: 'market', allowShort: true }]);
+  assert.deepEqual(await go('reverse', f({ id: 'paper', live: false }, [5], { margin: 'off' })), [], 'no margin: nothing is closed either');
+  assert.equal((await go('reverse', f({ id: 'paper', live: false }, [5, 0], { closedQty: 8 }))).at(-1)[1], '/positions/close-symbol', 'another size was closed than shown: no second order');
+  assert.deepEqual((await go('reverse', f({ id: 'paper', live: false }, [-5, -5, 0]))).at(-1), ['api', '/orders', { account: 'paper', symbol: 'AAPL', side: 'buy', qty: 5, type: 'market' }]);
+  assert.deepEqual(await go('reverse', f({ id: 'alpaca', live: true }, [5])), []); assert.deepEqual(await go('reverse', f({ id: 'unknown' }, [5])), [], 'unknown is not practice');
+  const slow = await go('reverse', f({ id: 'alpaca', live: false }, [5])); assert.equal(slow.filter(c => c[1] === '/orders').length, 0, 'the close did not fill: no second order'); assert.equal(slow.at(-1)[1], '/positions/close-symbol');
 });

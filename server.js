@@ -1022,6 +1022,7 @@ api.get('/admin/security/legal-gates', async (req, res) => {
   const log = await all("SELECT a.at, a.detail, u.email FROM audit_log a LEFT JOIN users u ON u.id = a.user_id WHERE a.event = 'legal_gate_changed' ORDER BY a.id DESC LIMIT 20").catch(() => []);
   res.json({ gates: G.legalGates(), adviser: (await import('./src/admin/site.js')).adviserMode(), unlocked: (await import('./src/admin/server-admin.js')).isUnlocked(req), log });
 });
+api.get('/admin/security/play-check', async (req, res) => { if (!auth.rateLimit('playcheck:' + req.user.id, 20, 10 * 60e3)) return res.status(429).json({ error: 'Too many checks; try again in a few minutes' }); res.json(await (await import('./src/billing/play.js')).playCheck()); });
 api.put('/admin/security/legal-gates/:id', async (req, res) => {
   if (!(await import('./src/admin/server-admin.js')).isUnlocked(req)) return res.status(403).json({ error: 'Confirm your password to change a legal gate.', adminUnlock: true });
   const G = await import('./src/core/legal-gates.js');
