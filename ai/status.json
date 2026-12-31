@@ -384,6 +384,15 @@
     ],
     "done": [
       {
+        "id": "LETF-02",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-31 19:30",
+        "task": "50 more leveraged ETFs on the Market overview card, in pages of 20, behind the switch \"More leveraged ETFs (LETF-02)\". On main with the owner's yes; the switch stays off until the owner turns it on. Done when it is on main"
+      },
+      {
         "id": "SNAP-03",
         "state": "done",
         "priority": null,
@@ -3123,6 +3132,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-31 19:30 UTC",
+      "assistant": "Claude",
+      "task": "LETF-02",
+      "state": "done",
+      "last_sha": "the commits \"LETF-02\" on main, with the owner's yes.",
+      "changed": "the longer leveraged ETF card; members keep the 21-fund card while the switch is off, admins see the new one.",
+      "checks": "npm test, clean check.",
+      "blockers": "none. The owner turns the switch on when they choose. MEMBER-01 and POSCL-01 still wait on claude/apply-patches-push-uqawlf for the owner's yes.",
+      "next_action": "PRO-12: X-05."
+    },
+    {
       "at": "2026-12-31 19:27 UTC",
       "assistant": "Claude",
       "task": "PRO-12",
@@ -3221,17 +3241,6 @@
       "checks": "npm test, clean-check, Brokers at 390 and 1280 px, against a stand-in for SnapTrade.",
       "blockers": "the owner's yes to go live.",
       "next_action": "after the yes, cherry-pick \"SNAP-03\" onto main, test and push; the owner links E*TRADE again."
-    },
-    {
-      "at": "2026-12-30 22:08 UTC",
-      "assistant": "Codex",
-      "task": "PRO-12",
-      "state": "ready",
-      "last_sha": "80509313",
-      "changed": "see the commits (taken over from Claude)",
-      "checks": "see the run",
-      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take PRO-12 from ai/task-pro-12"
     }
   ]
 }

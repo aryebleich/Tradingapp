@@ -15,7 +15,7 @@ import { tradingFor } from '../alpaca/connections.js';
 import { notifyUser } from '../messaging/notify-user.js';
 import { nyTime } from '../core/time.js';
 import { getSetting, setSetting } from '../core/settings.js';
-import { symbols as leveragedSymbols, RISK_NOTE as LEVERAGED_NOTE } from './leveraged.js';
+import { ALL as LEV_ALL, symbols as leveragedSymbols, RISK_NOTE as LEVERAGED_NOTE } from './leveraged.js';
 
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });
 const r2 = x => +(+x || 0).toFixed(2);
@@ -183,7 +183,7 @@ export function planSpread(row, { side = 'buy', mode = 'pct', amount, minTrade =
     }
   }
   // Leveraged and inverse ETFs always carry their risk note (never called safe).
-  const lev = new Set(leveragedSymbols());
+  const lev = new Set(leveragedSymbols(LEV_ALL));
   const leveraged = orders.filter(o => lev.has(String(o.symbol).toUpperCase())).map(o => o.symbol);
   return { side, mode, amount: amt, minTrade: min, leveraged, leveragedNote: leveraged.length ? LEVERAGED_NOTE : null, account: row.id, label: row.label, cash: r2(cash), usable: r2(usable), equity: r2(row.equity),
     total: r2(total), each: each == null ? null : r2(each), orders, skipped, sum: r2(orders.reduce((s, o) => s + o.dollars, 0)),

@@ -5,7 +5,7 @@ import { run, now } from '../core/db.js';
 import { accountSummary } from '../trading/brokers.js';
 import { makePlan, onSent, ownAccounts, fitCash, LATER, SHORT } from '../trading/orderplan.js';
 import { isSnap } from '../ext/snaptrade.js';
-import { RISK_NOTE, symbols } from '../trading/leveraged.js';
+import { ALL, RISK_NOTE, symbols } from '../trading/leveraged.js';
 import { strategyWhy } from '../trading/why.js';
 import { mine, walkdown, nyNow } from './runner.js';
 
@@ -33,7 +33,7 @@ export async function reviewStrategy(s, userId, { overrides } = {}) {
   if (!list.length) throw bad('No change today: your shares already match the strategy.', 409);
   const { orders, later } = fitCash(list.map(o => ({ account: s.account, ...o })), { [s.account]: sum.cash });
   if (!orders.length) throw bad('This account has no free cash for the buys yet. Come back once your broker shows the money.', 409);
-  const lev = new Set(symbols()), wait = later.length > 0 && orders.some(o => o.side === 'sell');
+  const lev = new Set(symbols(ALL)), wait = later.length > 0 && orders.some(o => o.side === 'sell');
   return makePlan(userId, 'strategy', s.name, orders, { strategyId: s.id, weights, later: wait ? later.length : 0, note: [wait ? LATER : later.length ? SHORT : '', orders.some(o => lev.has(o.symbol)) ? RISK_NOTE : ''].filter(Boolean).join(' ') });
 }
 

@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-31 · Claude · More leveraged ETFs (LETF-02, on the live site, switch off)
+
+- 50 more funds for the Leveraged ETFs card on Market overview: 71 in all, in pages of 20, with bonds, commodities, international, other sectors and single stocks. Both orders use the pages, and the risk note is on every page.
+- Names, multiples and indexes were checked against Direxion's, ProShares' and GraniteShares' own pages through search results; the sites themselves are blocked from the build machine.
+- One request ranks all funds by today's move; prices are fetched only for the page that is open.
+- Switch: Admin → Brokerage accounts → Tools across brokers → "More leveraged ETFs (LETF-02)", off. Admins see the longer card, to try it.
+- The high-risk note and the fund's multiple in order checks now cover all 71 funds, whatever the switch says. The note also covers single stocks.
+
 ## 2026-12-31 · Claude · PRO-12: X-01, more hotkeys
 
 - New keys (hotkeys stay off until a member turns them on): close the stock on screen (Shift+C), reverse it (Shift+R), double or halve the shares per order (Shift+U, Shift+D). Press ? to see every key.

@@ -7,7 +7,8 @@ import { getSetting, setSetting } from '../core/settings.js';
 import { validSymbol } from '../trading/brokers.js';
 import * as DS from './datasources.js';
 import { session } from '../trading/desk.js';
-import { sharedSoon } from '../core/shared-cache.js';
+import { shared, sharedSoon } from '../core/shared-cache.js';
+import { toolFor } from '../admin/brokertools.js';
 
 const bad = (m, s = 400) => Object.assign(new Error(m), { status: s });
 export const INDEXES = [['SPY', 'S&P 500'], ['QQQ', 'Nasdaq-100'], ['DIA', 'Dow 30'], ['IWM', 'Small caps'], ['TLT', 'Long bonds'], ['GLD', 'Gold']];
@@ -58,6 +59,14 @@ export async function rows(symbols, userId) {
 }
 const named = (list, data) => list.map(([s, name]) => ({ name, ...(data.find(d => d.symbol === s) || { symbol: s }) }));
 
+// Symbols by today's move, biggest gain first; without a move they come last. One request with Alpaca's data; other sources
+// answer symbol by symbol.
+export async function rank(symbols, userId) {
+  const D = await import('../alpaca/data.js'), snaps = D.dataEnabled() ? await D.snapshots(symbols).catch(() => null) : null;
+  const move = new Map(snaps ? symbols.map(s => [s, snaps[s]?.changePct]) : (await rows(symbols, userId)).map(r => [r.symbol, r.changePct]));
+  if (![...move.values()].some(Number.isFinite)) throw Object.assign(new Error('No moves yet'), { status: 503 });
+  return symbols.slice().sort((a, b) => (move.get(b) ?? -1e9) - (move.get(a) ?? -1e9));
+}
 export const overviewRouter = (() => {
   const r = express.Router();
   r.use(requireUser);
@@ -77,7 +86,11 @@ export const overviewRouter = (() => {
   // Leveraged ETFs (src/trading/leveraged.js, LETF-01): grouped, one row per symbol, each price with its source and time.
   r.get('/leveraged', async (req, res) => {
     const L = await import('../trading/leveraged.js');
-    res.json({ groups: L.grouped(await rows(L.symbols(), req.user.id)), risk: L.RISK_NOTE });
+    if (!toolFor('moreLetfs', req.user)) return res.json({ groups: L.grouped(await rows(L.symbols(), req.user.id)), risk: L.RISK_NOTE_INDEX });
+    // LETF-02: the order of all funds by today's move, from one request for everyone; prices only for the first page. The
+    // page asks /quotes for the others as they are opened.
+    const all = L.symbols(L.ALL), order = await shared('overview:letf-order', 60e3, 240e3, () => rank(all, req.user.id)).catch(() => all);
+    res.json({ groups: L.grouped(await rows(order.slice(0, L.PAGE), req.user.id), L.ALL), risk: L.RISK_NOTE, order, page: L.PAGE });
   });
   r.get('/quotes', async (req, res) => {
     const syms = [...new Set(String(req.query.symbols || '').split(',').map(s => s.trim().toUpperCase()).filter(Boolean))].slice(0, 30);

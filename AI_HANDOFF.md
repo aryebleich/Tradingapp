@@ -96,6 +96,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| LETF-02 | done | P2 | Claude | Claude | 2026-12-31 19:30 | 50 more leveraged ETFs on the Market overview card, in pages of 20, behind the switch "More leveraged ETFs (LETF-02)". On main with the owner's yes; the switch stays off until the owner turns it on. Done when it is on main |
 | SNAP-03 | done | P1 | Claude | Claude | 2026-12-31 18:55 | A broker linked through SnapTrade (E*TRADE) came back but its accounts never showed. On main with the owner's yes (2026-12-31). The owner links E*TRADE again | — |
 | PLAY-03 | done | P1 | Claude | Claude | 2026-12-31 18:10 | Google Play payments, server side (OWN-23, docs/PLAY_BILLING.md), with signed real-time notifications, one free trial per person and the key as a file. Done when it is on main with the switch off |
 | WS-02 | done | P1 | Claude | Claude | 2026-12-30 13:43 | Workspace round two: the member's saved panels (TREND-05) as a Workspace panel, their open orders and average entry price as lines on the Workspace charts, and sharing a board as a link that copies only its layout (no notes, no accounts). Lines only show; nothing is sent from a chart. Done when all three work at 390 and 1280 px with tests. |
@@ -429,6 +430,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-31 19:27 UTC | E-18, X-10 and X-01 done | PRO-12: X-05 |
 
 ## Hand-offs
+
+### 2026-12-31 19:30 UTC · Claude · LETF-02 · done
+- **Last SHA:** the commits "LETF-02" on main, with the owner's yes.
+- **Changed:** the longer leveraged ETF card; members keep the 21-fund card while the switch is off, admins see the new one.
+- **Checks:** npm test, clean check.
+- **Blockers:** none. The owner turns the switch on when they choose. MEMBER-01 and POSCL-01 still wait on `claude/apply-patches-push-uqawlf` for the owner's yes.
+- **Next action:** PRO-12: X-05.
 
 ### 2026-12-31 19:27 UTC · Claude · PRO-12 · ready
 - **Last SHA:** 60dcb21 on main.
