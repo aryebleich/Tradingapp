@@ -69,7 +69,7 @@ test('renewed, canceled, ended: read from Google; an outage does not take the pl
   assert.equal((await one('SELECT ended FROM play_subs WHERE user_id = ?', J)).ended, 1);
 });
 test('a changed purchase replaces the old one; deleting the account cancels at Google', async () => {
-  const a = (await cfg(jane)).account; await send(jane, buy('j2', a)); await send(jane, buy('j3', a, { linkedPurchaseToken: T('j2') })); ends('j2', -1000, 'EXPIRED'); await run('UPDATE play_subs SET next_at = 0, checked_at = 0'); await P.runPlay(); assert.equal((await plan(J)).plan, 'pro');
+  const a = (await jane('/billing/play/config?trial=1')).body.account; await send(jane, buy('j2', a)); await send(jane, buy('j3', a, { linkedPurchaseToken: T('j2') })); ends('j2', -1000, 'EXPIRED'); await run('UPDATE play_subs SET next_at = 0, checked_at = 0'); await P.runPlay(); assert.equal((await plan(J)).plan, 'pro');
   await (await import('../src/core/auth.js')).deleteUserData(J); assert.deepEqual(G.cancels, [T('j3')]); assert.equal((await one('SELECT COUNT(*) n FROM play_subs WHERE user_id = ?', J)).n, 0);
 });
 test('a broken or wrong key file is no key', () => { for (const k of ['', 'x', '{}', JSON.stringify({ type: 'service_account', client_email: 'a@evil.com', private_key: 'x' })]) assert.equal(P.account(k), null); });

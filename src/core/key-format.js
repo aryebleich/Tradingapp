@@ -4,6 +4,12 @@
 //   "whsec_"   a webhook signing secret (Standard Webhooks, used by OpenAI and others)
 // Rules: a signing secret is refused in an API-key field, and an API key is refused in a signing-secret field.
 
+import { serviceAccount } from './google-key.js';
+
+// Keys that are a whole file: Admin → Keys offers a file picker for them, and they are kept on one line.
+export const FILE_KEYS = { PLAY_SERVICE_ACCOUNT_KEY: 'the .json key file' };
+export const oneLine = (name, v) => { if (!FILE_KEYS[name]) return v; try { return JSON.stringify(JSON.parse(v)); } catch { return v; } };
+
 export const kindOf = value => {
   const v = String(value ?? '').trim();
   if (/^whsec_/.test(v)) return 'whsec';
@@ -16,6 +22,7 @@ const isSecretField = name => /_WEBHOOK_SECRET$/.test(name);
 
 // { ok: true } or { ok: false, message } for a value being saved under a name.
 export function checkFormat(name, value) {
+  if (FILE_KEYS[name] && !serviceAccount(value)) return { ok: false, message: 'That is not a Google service account key file. In Google Cloud: IAM & Admin → Service accounts → your account → Keys → Add key → Create new key → JSON. Then choose the file it downloads.' };
   if (name === 'TELEGRAM_BOT_TOKEN' && !/^\d+:[\w-]{20,}$/.test(String(value ?? '').trim())) return { ok: false, message: 'That does not look like a Telegram bot token. It is numbers, a colon, then a long code, from BotFather.' };
   if (name === 'VONAGE_PRIVATE_KEY' && !/-----BEGIN (RSA )?PRIVATE KEY-----[\s\S]{200,}-----END (RSA )?PRIVATE KEY-----/.test(String(value ?? ''))) return { ok: false, message: 'That does not look like a private key. Open the private.key file and paste all of it, from BEGIN to END.' };
   if (name === 'VONAGE_APPLICATION_ID' && !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(String(value ?? '').trim())) return { ok: false, message: 'That does not look like a Vonage application ID. It is letters and numbers in five parts joined by dashes.' };
