@@ -32,18 +32,19 @@
     }
   ],
   "queue": {
-    "active": [],
-    "paused": [],
-    "ready": [
+    "active": [
       {
         "id": "PRO-12",
-        "state": "ready",
+        "state": "active",
         "priority": null,
         "suggested": "Claude",
-        "claimedBy": null,
-        "updated": "2026-12-30 22:08",
+        "claimedBy": "Claude",
+        "updated": "2026-12-31 13:46",
         "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Advanced orders and execution analytics: E-07 to E-14, E-18, E-20, X-01, X-05, X-08, X-10, U-05. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
-      },
+      }
+    ],
+    "paused": [],
+    "ready": [
       {
         "id": "MOBILE-37",
         "state": "ready",
@@ -171,6 +172,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-30 20:02",
         "task": "Google Play payments, server side (OWN-23, docs/PLAY_BILLING.md): built and tested on branch claude/apply-patches-push-uqawlf, switch off. Waits for the owner's yes to put it on the live site; don't merge it before. Done when it is on main with the switch off"
+      },
+      {
+        "id": "SNAP-03",
+        "state": "blocked",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-31 13:46",
+        "task": "A broker linked through SnapTrade (E*TRADE) came back but its accounts never showed: fixed and tested on branch claude/apply-patches-push-uqawlf, as its own commit \"SNAP-03\". Waits for the owner's yes to go live; don't merge it before. Done when it is on main"
       },
       {
         "id": "FREEZE-03",
@@ -3010,6 +3020,10 @@
       "task": "Google Play payments, server side (OWN-23, docs/PLAY_BILLING.md): built and tested on branch claude/apply-patches-push-uqawlf, switch off. Waits for the owner's yes to put it on the live site; don't merge it before. Done when it is on main with the switch off"
     },
     {
+      "id": "SNAP-03",
+      "task": "A broker linked through SnapTrade (E*TRADE) came back but its accounts never showed: fixed and tested on branch claude/apply-patches-push-uqawlf, as its own commit \"SNAP-03\". Waits for the owner's yes to go live; don't merge it before. Done when it is on main"
+    },
+    {
       "id": "FREEZE-03",
       "task": "From FREEZE-02: from 2026-12-28, read Admin → Hosting \"Last 7 days\" (or GET /api/client-perf/admin → week) and fix its \"Fix first\" page or route. Done when that page has no stuck loads in the next week. The server side is done (2026-12-28): the ticket price and the market lists no longer wait for a stalled source. What is left needs the week's figures, which only an admin can see: Owner: copy the \"Fix first\" line from Admin → Hosting → Last 7 days into Admin → AI team → Ask AI."
     },
@@ -3118,6 +3132,28 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-31 13:46 UTC",
+      "assistant": "Claude",
+      "task": "PRO-12",
+      "state": "active",
+      "last_sha": "see git log (\"handoff: claim PRO-12\").",
+      "changed": "taken over from Codex, whose branch ai/task-pro-12 holds only the brief. Also: ws 8.23.4 (four advisories), and the replay test no longer picks a half trading day (it failed CI on main today).",
+      "checks": "npm test, clean-check, npm audit 0.",
+      "blockers": "none.",
+      "next_action": "E-08, conditional orders on the practice account, on main."
+    },
+    {
+      "at": "2026-12-31 13:46 UTC",
+      "assistant": "Claude",
+      "task": "SNAP-03",
+      "state": "blocked",
+      "last_sha": "the commit \"SNAP-03\" on branch claude/apply-patches-push-uqawlf (not on main).",
+      "changed": "src/ext/snaptrade.js, public/pages/snap.js, public/pages/brokers.js, src/core/connect-state.js, test/snaplink.test.js. A second try deleted the link it was finishing; accounts that were not there yet were next read six hours later; in the Android app the return could stay in a browser tab that is not signed in.",
+      "checks": "npm test, clean-check, Brokers at 390 and 1280 px, against a stand-in for SnapTrade.",
+      "blockers": "the owner's yes to go live.",
+      "next_action": "after the yes, cherry-pick \"SNAP-03\" onto main, test and push; the owner links E*TRADE again."
+    },
+    {
       "at": "2026-12-30 22:08 UTC",
       "assistant": "Codex",
       "task": "PRO-12",
@@ -3204,28 +3240,6 @@
       "checks": "npm test, clean-check, Orders at 320, 390 and 1280 px and dark, npm audit 0. Tried with made-up bid and ask prices, not with the live feed. No order was sent to a broker.",
       "blockers": "none.",
       "next_action": "E-08, conditional orders on the practice account: a price, an indicator, another symbol's move or a time of day, with a log of each check."
-    },
-    {
-      "at": "2026-12-30 17:48 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-37",
-      "state": "active (E-07 in the app)",
-      "last_sha": "see git log (the Android 4.44 commit on main).",
-      "changed": "Android 4.44: LinkedOrdersScreen.kt, two linked orders on the practice account (POST /api/paper/orders/pair). PAY-05/06 stays on the website in the app (OWN-23).",
-      "checks": "Android unit tests (LinkedTest), 82 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check. No order was sent.",
-      "blockers": "none.",
-      "next_action": "WS-02 on the app's charts (fdc4ef3): the average price and open orders drawn on the asset chart."
-    },
-    {
-      "at": "2026-12-30 16:09 UTC",
-      "assistant": "Codex",
-      "task": "MOBILE-37",
-      "state": "ready",
-      "last_sha": "61615972",
-      "changed": "see the commits",
-      "checks": "see the run",
-      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take MOBILE-37 from ai/task-mobile-37"
     }
   ]
 }

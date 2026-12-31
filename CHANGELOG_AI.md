@@ -4,6 +4,11 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## Claude: ws update and a test that depended on the date
+
+- ws 8.23.4 closes four advisories (memory use and crashes from bad WebSocket frames). npm audit: 0.
+- The market replay test skips half trading days; on December 31 it picked December 24 and failed CI.
+
 ## Claude: SEC-34: Remove admin works for every admin
 
 - Remove admin refused accounts on an admin list, and the reason stood under the whole user list where nobody saw it. It now takes the account off every list for good, and any answer stands next to the button.
