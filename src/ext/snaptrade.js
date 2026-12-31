@@ -100,11 +100,12 @@ async function register(userId) {
 }
 
 // ---------- connections and accounts ----------
-/** Reads the member's connections and accounts again and keeps them in step. */
-export async function sync(userId) {
+/** Reads the member's connections and accounts again and keeps them in step. finishing: the connection a member is
+ *  confirming right now. SnapTrade gives the same login its first connection back, so that one can be an old unfinished
+ *  try, and must not be cleaned up here. Returns how many accounts of another kind (a bank account) each connection has. */
+export async function sync(userId, finishing = null) {
   const u = await snapUser(userId); if (!u) return false;
   const conns = list(await call('GET', '/authorizations', { user: u })).filter(c => UUID.test(c?.id || '')), t = now();
-  await run('UPDATE snap_users SET synced_at = ? WHERE user_id = ?', t, userId);
   for (const c of conns) {
     const before = await one('SELECT * FROM snap_conns WHERE id = ?', c.id), off = c.disabled ? 1 : 0;
     if (before && before.user_id !== userId) continue;
@@ -116,12 +117,20 @@ export async function sync(userId) {
   const ids = new Set(conns.map(c => c.id));
   for (const r of await all('SELECT id FROM snap_conns WHERE user_id = ?', userId)) if (!ids.has(r.id)) await dropRows(userId, r.id);
   // A sign-in nobody finished in the member's own browser.
-  for (const r of await all('SELECT id FROM snap_conns WHERE user_id = ? AND confirmed = 0 AND created_at < ?', userId, t - PENDING_MS)) await removeConn(userId, r.id).catch(() => {});
+  for (const r of await all('SELECT id FROM snap_conns WHERE user_id = ? AND confirmed = 0 AND created_at < ?', userId, t - PENDING_MS)) if (r.id !== finishing) await removeConn(userId, r.id).catch(() => {});
   const mine = new Set((await all('SELECT id FROM snap_conns WHERE user_id = ? AND confirmed = 1', userId)).map(r => r.id));
-  if (!mine.size) return true;
-  const seen = new Set();
-  for (const a of list(await call('GET', '/accounts/all', { user: u }))) {
-    if (a?.kind !== 'investment' || !UUID.test(a.id || '') || !mine.has(a.connection_id)) continue;
+  const done = () => run('UPDATE snap_users SET synced_at = ? WHERE user_id = ?', now(), userId); // only when everything was read
+  const seen = new Set(), others = {};
+  if (!mine.size) { await done(); return { others }; }
+  const got = list(await call('GET', '/accounts/all', { user: u })).filter(a => mine.has(a?.connection_id));
+  // That list can lag behind a new connection, so one without accounts is asked for its own.
+  for (const c of conns) if (mine.has(c.id) && !c.disabled && !got.some(a => a.connection_id === c.id)) {
+    const own = await call('GET', `/connections/${encodeURIComponent(c.id)}/accounts`, { user: u }).catch(e => { console.warn('snaptrade accounts of a connection:', e.http || e.message); return []; });
+    got.push(...list(own).map(a => ({ ...a, connection_id: c.id })));
+  }
+  for (const a of got) {
+    if (!UUID.test(a.id || '')) continue;
+    if (a.kind !== 'investment') { others[a.connection_id] = (others[a.connection_id] || 0) + 1; continue; }
     seen.add(a.id);
     await run(`INSERT INTO snap_accounts (user_id, conn_id, account_id, name, mask, paper, created_at) VALUES (?,?,?,?,?,?,?)
       ON CONFLICT(user_id, account_id) DO UPDATE SET conn_id = excluded.conn_id, name = excluded.name, mask = excluded.mask, paper = excluded.paper`,
@@ -130,7 +139,7 @@ export async function sync(userId) {
   // An empty list right after linking only means SnapTrade is still reading the broker.
   if (seen.size) for (const r of await all('SELECT id, account_id FROM snap_accounts WHERE user_id = ?', userId)) if (!seen.has(r.account_id)) await run('DELETE FROM snap_accounts WHERE id = ?', r.id);
   await run('INSERT INTO snap_months (month, member) VALUES (?,?) ON CONFLICT DO NOTHING', new Date(t).toISOString().slice(0, 7), userId);
-  return true;
+  await done(); return { others };
 }
 const tell = (userId, msg) => import('../messaging/notify-user.js').then(m => m.notifyUser(userId, msg)).catch(e => console.warn('snaptrade notice', e.message));
 async function dropRows(userId, connId) {
@@ -325,7 +334,7 @@ export async function snapWebhook(req, res) {
   res.send('ok');
   if (!first || !/^(CONNECTION_|NEW_ACCOUNT|ACCOUNT_)/.test(d.eventType || '')) return;
   const u = await one('SELECT user_id FROM snap_users WHERE uid = ?', text(d.userId, 80));
-  if (u) { for (const a of await all('SELECT id FROM snap_accounts WHERE user_id = ?', u.user_id)) clear('snap:' + a.id); if (!/HOLDINGS/.test(d.eventType)) await sync(u.user_id).catch(() => {}); }
+  if (u) { for (const a of await all('SELECT id FROM snap_accounts WHERE user_id = ?', u.user_id)) clear('snap:' + a.id); if (!/HOLDINGS/.test(d.eventType)) await sync(u.user_id).catch(e => console.warn('snaptrade webhook sync', e.message)); }
 }
 
 // ---------- upkeep (src/core/jobs.js, every 30 minutes) ----------
@@ -339,7 +348,9 @@ export async function snapUpkeep(t = now()) {
       if (isPaid(r)) {
         if (r.unpaid_at) await run('UPDATE snap_users SET unpaid_at = NULL WHERE user_id = ?', r.user_id);
         const waiting = await one('SELECT 1 x FROM snap_conns WHERE user_id = ? AND confirmed = 0 AND created_at < ?', r.user_id, t - PENDING_MS);
-        if (waiting || t - (r.synced_at || 0) > SYNC_MS) { await sync(r.user_id); n++; }
+        // Linked in the last days and still without accounts: read again every time, not only every six hours.
+        const empty = await one('SELECT 1 x FROM snap_conns c WHERE c.user_id = ? AND c.confirmed = 1 AND c.disabled = 0 AND c.created_at > ? AND NOT EXISTS (SELECT 1 FROM snap_accounts a WHERE a.conn_id = c.id)', r.user_id, t - 3 * 864e5);
+        if (waiting || empty || t - (r.synced_at || 0) > SYNC_MS) { await sync(r.user_id); n++; }
       } else if (!r.unpaid_at) await run('UPDATE snap_users SET unpaid_at = ? WHERE user_id = ?', t, r.user_id);
       else if (t - r.unpaid_at > GRACE_MS) {
         const had = await one('SELECT 1 x FROM snap_conns WHERE user_id = ? AND confirmed = 1', r.user_id);
@@ -352,12 +363,12 @@ export async function snapUpkeep(t = now()) {
 }
 
 // ---------- pages ----------
-async function view(user) {
+async function view(user, others = {}) {
   if (!snapFor(user)) return { on: false };
   const paid = isPaid(user), conns = paid ? await all('SELECT * FROM snap_conns WHERE user_id = ? AND confirmed = 1 ORDER BY created_at', user.id) : [], rows = paid ? await all(ROW + ' AND a.user_id = ? ORDER BY a.id', user.id) : [];
   let offered = [], down = false; try { offered = await brokers(); } catch { down = true; }
   return { on: true, paid, down, brokers: offered.map(({ slug, name, trade }) => ({ slug, name, trade })), ...(user.role === 'admin' && !legalGate('snapTrade') ? { note: 'Only admins see this card until "More brokers (SnapTrade)" is on in Admin → Security → Legal gates.' } : {}),
-    links: conns.map(c => ({ id: c.id, broker: c.broker, slug: c.slug, trade: !!c.trade, broken: !!c.disabled, accounts: rows.filter(r => r.conn_id === c.id).map(r => ({ id: 'snap:' + r.id, name: r.name, mask: r.mask, paper: !!r.paper })) })) };
+    links: conns.map(c => ({ id: c.id, broker: c.broker, slug: c.slug, trade: !!c.trade, broken: !!c.disabled, ...(rows.some(r => r.conn_id === c.id) || c.disabled ? {} : { loading: !others[c.id], other: others[c.id] || 0 }), accounts: rows.filter(r => r.conn_id === c.id).map(r => ({ id: 'snap:' + r.id, name: r.name, mask: r.mask, paper: !!r.paper })) })) };
 }
 export const snapRouter = (() => { // mounted under /api/snaptrade
   const r = express.Router(); r.use(requireUser);
@@ -370,19 +381,30 @@ export const snapRouter = (() => { // mounted under /api/snaptrade
     const trade = req.body?.access === 'trade'; if (trade && !b.trade) throw bad(`${b.name} can be viewed here, not traded.`);
     if ((await one('SELECT COUNT(*) n FROM snap_conns WHERE user_id = ? AND confirmed = 1', req.user.id)).n >= MAX_CONNS) throw bad(`Up to ${MAX_CONNS} linked brokers`);
     const u = await register(req.user.id), state = await startState(req.user.id, 'snap');
+    // An earlier try with the same login comes back as the same connection: it counts as new again.
+    await run('UPDATE snap_conns SET created_at = ? WHERE user_id = ? AND confirmed = 0', now(), req.user.id);
+    // The Android app opens the sign-in in a browser tab, which may not be signed in here: the page there hands it back.
+    const app = /Brightolio(?:App|Android)\//.test(req.get('user-agent') || '') ? '&from=app' : '';
     const site = (env('PUBLIC_URL') || 'http://localhost:3000').replace(/\/$/, '');
-    const d = await call('POST', '/snapTrade/login', { user: u, body: { broker: b.slug, connectionType: trade ? 'trade' : 'read', immediateRedirect: true, customRedirect: `${site}/app?snap=${state}`, darkMode: true } });
+    const d = await call('POST', '/snapTrade/login', { user: u, body: { broker: b.slug, connectionType: trade ? 'trade' : 'read', immediateRedirect: true, customRedirect: `${site}/app?snap=${state}${app}`, darkMode: true } });
     let url; try { url = new URL(d?.redirectURI); } catch { throw bad(BUSY, 502); }
     if (url.protocol !== 'https:' && !env('SNAPTRADE_API_URL')) throw bad(BUSY, 502);
+    await audit(req.user.id, 'brokerage_link_started', { broker: 'snaptrade', name: b.name, app: !!app }, req.ip);
     res.json({ url: url.href });
   });
   r.post('/finish', async (req, res) => {
     open(req);
     if (!rateLimit('snapf:' + req.user.id, 60, 3600e3)) throw bad('Too many tries. Wait a little and try again.', 429);
     const id = String(req.body?.connection || ''), good = String(req.body?.status || '').toUpperCase() === 'SUCCESS' && UUID.test(id);
-    // Not listed there yet: the page asks again, and the one-time state is still unused.
-    if (good) { await sync(req.user.id); if (!(await one('SELECT 1 x FROM snap_conns WHERE id = ? AND user_id = ?', id, req.user.id))) return res.status(202).json({ wait: true }); }
-    const s = await finishState(String(req.body?.state || ''), req.user.id, ['snap']);
+    const no = why => audit(req.user.id, 'brokerage_link_unfinished', { broker: 'snaptrade', why }, req.ip);
+    const state = String(req.body?.state || ''); let s = await finishState(state, req.user.id, ['snap'], { peek: true });
+    // Not listed there yet, or no answer: the page asks again, and the one-time state is still unused.
+    if (good && !s.why) {
+      try { await sync(req.user.id, id); } catch (e) { console.warn('snaptrade finish: reading the connections:', e.message); return res.status(202).json({ wait: true }); }
+      if (!(await one('SELECT 1 x FROM snap_conns WHERE id = ? AND user_id = ?', id, req.user.id))) return res.status(202).json({ wait: true });
+    }
+    if (!s.why) s = await finishState(state, req.user.id, ['snap']);
+    if (s.why || !good) await no(s.why || `not finished at the broker (${text(req.body?.status, 20).replace(/[^a-z_]/gi, '') || 'no status'}${id ? '' : ', no connection'})`);
     if (s.why) throw bad(s.why === 'other' ? 'This sign-in was started from a different Brightolio login. Nothing was linked.' : 'That sign-in took too long or was already used. Please link the broker again.', 409);
     if (!good) throw bad('The sign-in at the broker was not finished, so nothing was linked. You can try again any time.', 409);
     await run('UPDATE snap_conns SET confirmed = 1 WHERE id = ? AND user_id = ?', id, req.user.id);
@@ -390,11 +412,12 @@ export const snapRouter = (() => { // mounted under /api/snaptrade
     // Signing in again after a broken link makes a new one, so the broken one goes. (SnapTrade's own "reconnect" would
     // repair the old link, whose ID the member knows: a link sent to somebody else could then be finished by the sender.)
     for (const old of await all('SELECT id FROM snap_conns WHERE user_id = ? AND slug = ? AND disabled = 1 AND id <> ?', req.user.id, c.slug, id)) await removeConn(req.user.id, old.id).catch(() => {});
-    await sync(req.user.id).catch(() => {});
-    await audit(req.user.id, 'brokerage_connected', { broker: 'snaptrade', name: c.broker, trade: !!c.trade }, req.ip);
-    res.json({ ok: true, broker: c.broker, trade: !!c.trade });
+    let others = {}; try { ({ others } = await sync(req.user.id)); } catch (e) { console.warn('snaptrade finish: reading the accounts:', e.message); } // the page and the job read them again
+    const accounts = (await one('SELECT COUNT(*) n FROM snap_accounts WHERE user_id = ? AND conn_id = ?', req.user.id, id)).n;
+    await audit(req.user.id, 'brokerage_connected', { broker: 'snaptrade', name: c.broker, trade: !!c.trade, accounts }, req.ip);
+    res.json({ ok: true, broker: c.broker, trade: !!c.trade, accounts, other: others[id] || 0 });
   });
-  r.post('/refresh', async (req, res) => { open(req); if (rateLimit('snapr:' + req.user.id, 30, 3600e3)) await sync(req.user.id); res.json(await view(req.user)); });
+  r.post('/refresh', async (req, res) => { open(req); let got; if (rateLimit('snapr:' + req.user.id, 40, 3600e3)) got = await sync(req.user.id); res.json(await view(req.user, got?.others)); });
   r.post('/cancel', async (req, res) => {
     const account = String(req.body?.account || ''), id = String(req.body?.id || '').slice(0, 120), a = await need(req.user.id, account);
     if (!id) throw bad('Pick an order');
