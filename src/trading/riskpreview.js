@@ -6,10 +6,10 @@
 //  - weight of the position before and after, and the effective exposure of the whole account, which counts a
 //    3x fund at three times its value;
 //  - a dry run of the member's own risk rules (checkOrder), so a refusal is seen before the order is sent.
-import { LEVERAGED, RISK_NOTE } from './leveraged.js';
+import { ALL, RISK_NOTE } from './leveraged.js';
 import { shortBy } from './ordererrors.js';
 
-const LEV = new Map(LEVERAGED.map(x => [x[0], x[2]]));
+const LEV = new Map(ALL.map(x => [x[0], x[2]]));
 export const leverageOf = s => LEV.get(String(s || '').toUpperCase()) || 1;
 const r2 = x => (x == null || !Number.isFinite(x) ? null : Math.round(x * 100) / 100);
 const pos = v => (Number.isFinite(+v) && +v > 0 ? +v : null);

@@ -1287,10 +1287,10 @@ api.get('/asset-profile/:sym', U, wrap(async (req, res) => {
   const sym = String(req.params.sym || '').trim().toUpperCase();
   if (!/^[A-Z][A-Z0-9.\-]{0,11}$/.test(sym)) return res.status(400).json({ error: 'Not a ticker' });
   const A = await import('./src/market/asset-profiles.js'), p = A.profileFor(sym);
-  const risk = p?.assetType === 'Leveraged ETF' ? (await import('./src/trading/leveraged.js')).RISK_NOTE : null;
+  const L = await import('./src/trading/leveraged.js'), risk = p?.assetType === 'Leveraged ETF' || L.ALL.some(x => x[0] === sym) ? L.RISK_NOTE : null;
   if (p) return res.json({ profile: p, risk, reviewed: A.REVIEWED });
   const card = await (await import('./src/market/stock.js')).cardFor(sym, req.user.id).catch(() => null);
-  res.json({ profile: null, fallback: { ticker: sym, name: card?.name && card.name !== sym ? String(card.name).slice(0, 120) : null } });
+  res.json({ profile: null, ...(risk ? { risk } : {}), fallback: { ticker: sym, name: card?.name && card.name !== sym ? String(card.name).slice(0, 120) : null } });
 }));
 api.get('/account', U, wrap(async (req, res) => {
   const a = acct(req), s = a === 'paper' ? await snapshotEquity(req.user.id) : await accountSummary(req.user.id, a);

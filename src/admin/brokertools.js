@@ -23,6 +23,7 @@ export const TOOLS = {
   textTrade: { name: 'Orders by text, confirmed twice', open: '#/settings', orders: true, what: 'BUY 5 AAPL WEBULL by text answers with the broker\'s estimate. Only CONFIRM and the PIN, within four minutes, sends it. On the Telnyx line it also needs "Real-money orders by text" on under Security.' },
   telegramTrade: { name: 'Brightolio in Telegram', open: '#/settings', orders: true, what: 'Members link their own Telegram chat in Settings and use the same commands there, free. Needs the bot token in Keys. Real orders also need "Real-money orders by text" on under Security. After a new bot token, turn this off and on again.' },
   journal: { name: 'Automatic journal', open: '#/insights?tab=journal', what: 'Pro members who switch it on get the trades from their linked brokers in the journal every day, and a review of the week on Sunday. The AI gets counts, never amounts.' },
+  moreLetfs: { name: 'More leveraged ETFs (LETF-02)', open: '#/markets', what: 'The Leveraged ETFs card on Market overview shows 71 funds in pages of 20 instead of 21, with bonds, commodities, international, more sectors and single stocks. Off: members see the card as it was.' },
   leaderboard: { name: 'Verified results', open: '#/traders', what: 'Members who join show percentages from all their real accounts together, with deposits taken out, three days late, under their alias. Needs 20 trading days before anyone appears.' },
 };
 const stored = () => { const v = siteGet(KEY, {}); return v && typeof v === 'object' ? v : {}; };

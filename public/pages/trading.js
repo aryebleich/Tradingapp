@@ -1062,13 +1062,33 @@ async function markets(view, q) {
         <span class="lf-chg ${H.cls(f.changePct)}">${f.changePct == null ? '-' : (f.changePct >= 0 ? '+' : '') + f.changePct.toFixed(2) + '%'}</span>
         <span class="lf-meta mu small-print">${mode === 'move' ? `${H.esc(f.group)} · ` : ''}Tracks ${H.esc(f.underlying)}${f.price == null ? '' : ` · ${fmt(f.price)} · ${freshBadge(f.freshness, f.source || '')} <span data-no-fig>${tm(f.at)}</span>`}</span></li>`;
     const ranked = () => L.groups.flatMap(g => g.funds.map(f => ({ ...f, group: g.name }))).sort(byMove);
+    // LETF-02 (L.order: the server sends it with its switch on): numbered pages; a page's prices are fetched when it is opened.
+    let at = 1, seq = 0; const size = L.page || 1e9, asked = new Map(), rank = new Map((L.order || []).map((s, i) => [s, i]));
+    const funds = L.order ? L.groups.flatMap(g => g.funds.map(f => ({ ...f, group: g.name }))).sort((a, b) => rank.get(a.symbol) - rank.get(b.symbol)) : [], pages = Math.ceil(funds.length / size);
+    funds.filter(f => f.at).forEach(f => asked.set(f.symbol, Date.now()));
+    const shown = () => (mode === 'move' ? funds : L.groups.flatMap(g => funds.filter(f => f.group === g.name))).slice((at - 1) * size, at * size);
+    const pageHtml = () => { const list = shown(); return mode === 'move' ? `<ul class="letflist" aria-label="Leveraged ETFs by today's move">${list.map(item).join('')}</ul>`
+      : L.groups.filter(g => list.some(f => f.group === g.name)).map(g => `<h3>${H.esc(g.name)}</h3><ul class="letflist" aria-label="${H.esc(g.name)} leveraged ETFs">${list.filter(f => f.group === g.name).map(item).join('')}</ul>`).join(''); };
+    const pager = () => `<nav class="lf-pager" aria-label="Leveraged ETFs, pages"><button type="button" class="ghost" data-lfp="${at - 1}" data-k="prev" aria-label="Previous page" ${at === 1 ? 'disabled' : ''}>‹</button>${Array.from({ length: pages }, (_, i) => `<button type="button" class="${i + 1 === at ? '' : 'ghost'}" data-lfp="${i + 1}" data-k="${i + 1}" aria-label="Page ${i + 1}" ${i + 1 === at ? 'aria-current="page"' : ''}>${i + 1}</button>`).join('')}<button type="button" class="ghost" data-lfp="${at + 1}" data-k="next" aria-label="Next page" ${at === pages ? 'disabled' : ''}>›</button></nav>`;
+    const fill = async () => {
+      const mine = ++seq, need = shown().filter(f => !(Date.now() - asked.get(f.symbol) < 60e3)).map(f => f.symbol); if (!need.length) return;
+      const got = await H.api('/market/overview/quotes?symbols=' + need.join(',')).catch(() => null); if (!got) return;
+      for (const r of got) { const f = funds.find(x => x.symbol === r.symbol); if (f && r.price != null) { Object.assign(f, { price: r.price, changePct: r.changePct, source: r.source, freshness: r.freshness, at: r.at }); asked.set(f.symbol, Date.now()); } }
+      if (mine === seq && el.isConnected) H.$('.lf-page', el).innerHTML = pageHtml();
+    };
     const draw = () => {
       el.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h2 style="margin:0">Leveraged ETFs</h2>
         <div class="chips" role="tablist" aria-label="Order">${[['move', "By today's move"], ['type', 'By type']].map(([k, t]) => `<button type="button" role="tab" aria-selected="${mode === k}" class="${mode === k ? 'on' : ''}" data-lfm="${k}">${t}</button>`).join('')}</div></div>
         <p class="banner warn" role="note"><b>High risk.</b> ${H.esc(L.risk)}</p>
-        ${mode === 'move' ? `<ul class="letflist" aria-label="Leveraged ETFs by today's move">${ranked().map(item).join('')}</ul>`
+        ${L.order ? `<div class="lf-page">${pageHtml()}</div>${pager()}` : mode === 'move' ? `<ul class="letflist" aria-label="Leveraged ETFs by today's move">${ranked().map(item).join('')}</ul>`
           : L.groups.map(g => `<h3>${H.esc(g.name)}</h3><ul class="letflist" aria-label="${H.esc(g.name)} leveraged ETFs">${g.funds.map(f => ({ ...f, group: g.name })).sort(byMove).map(item).join('')}</ul>`).join('')}`;
-      H.$$('[data-lfm]', el).forEach(b => (b.onclick = () => { mode = b.dataset.lfm; try { localStorage.setItem('qp_letf', mode); } catch {} draw(); }));
+      H.$$('[data-lfm]', el).forEach(b => (b.onclick = () => { mode = b.dataset.lfm; at = 1; try { localStorage.setItem('qp_letf', mode); } catch {} draw(); }));
+      H.$$('[data-lfp]', el).forEach(b => (b.onclick = () => {
+        const k = b.dataset.k; at = +b.dataset.lfp; draw();
+        const same = H.$(`[data-k="${k}"]`, el); (same.disabled ? H.$('[aria-current="page"]', el) : same).focus({ preventScroll: true });
+        if (el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: 'start' });
+      }));
+      if (L.order) fill();
     };
     draw();
     letfSlot.replaceWith(el);

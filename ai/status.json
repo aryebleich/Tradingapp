@@ -165,6 +165,15 @@
     ],
     "blocked": [
       {
+        "id": "LETF-02",
+        "state": "blocked",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-31 20:00",
+        "task": "50 more leveraged ETFs on the Market overview card, in pages of 20, behind the switch \"More leveraged ETFs (LETF-02)\" (off). Built and tested on branch claude/apply-patches-push-uqawlf as its own commit \"LETF-02\". Waits for the owner's yes. Done when it is on main and the owner turned the switch on"
+      },
+      {
         "id": "MEMBER-01",
         "state": "blocked",
         "priority": null,
@@ -3025,6 +3034,10 @@
   },
   "blockers": [
     {
+      "id": "LETF-02",
+      "task": "50 more leveraged ETFs on the Market overview card, in pages of 20, behind the switch \"More leveraged ETFs (LETF-02)\" (off). Built and tested on branch claude/apply-patches-push-uqawlf as its own commit \"LETF-02\". Waits for the owner's yes. Done when it is on main and the owner turned the switch on"
+    },
+    {
       "id": "MEMBER-01",
       "task": "Four fixes from a member's view: credits follow the plan, the home page survives a failed download, one wording on Phone & text with the number hidden until 10DLC is approved. Built and tested on branch claude/apply-patches-push-uqawlf, as its own commit \"MEMBER-01\". Waits for the owner's yes; don't merge it before. Done when it is on main"
     },
@@ -3141,6 +3154,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-31 20:00 UTC",
+      "assistant": "Claude",
+      "task": "LETF-02",
+      "state": "blocked",
+      "last_sha": "the commit \"LETF-02\" on branch claude/apply-patches-push-uqawlf (not on main).",
+      "changed": "see the changelog.",
+      "checks": "npm test, clean check; the card at 1280, 390 (dark) and 360 px, both orders, all four pages, keyboard.",
+      "blockers": "the owner's yes to go live, then their switch.",
+      "next_action": "after the yes, cherry-pick \"LETF-02\" onto main, test and push."
+    },
+    {
       "at": "2026-12-31 19:20 UTC",
       "assistant": "Claude",
       "task": "MEMBER-01",
@@ -3240,17 +3264,6 @@
       "checks": "npm test, clean-check, Admin → Users at 390 and 1280 px.",
       "blockers": "none.",
       "next_action": "PRO-12 goes on with E-08."
-    },
-    {
-      "at": "2026-12-30 20:02 UTC",
-      "assistant": "Claude",
-      "task": "PLAY-03",
-      "state": "blocked",
-      "last_sha": "73cf212 on branch claude/apply-patches-push-uqawlf (not on main).",
-      "changed": "src/billing/play.js with GET /api/billing/play/config and POST /api/billing/play/verify, as docs/PLAY_BILLING.md describes, a job that reads renewals and endings from Google, and the switch \"Google Play payments in the Android app\" (Legal gates, off).",
-      "checks": "npm test, clean-check, Plans & billing at 320, 390 and 1280 px. Tried against a stand-in for Google, not the real service.",
-      "blockers": "the owner said a production release waits for a separate yes, and a push to main is one.",
-      "next_action": "after the yes, merge the branch into main, test and push. Until then PRO-12 goes on with E-08."
     }
   ]
 }

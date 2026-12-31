@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-31 · Claude · More leveraged ETFs (LETF-02, on a branch, switch off)
+
+- 50 more funds for the Leveraged ETFs card on Market overview: 71 in all, in pages of 20, with bonds, commodities, international, other sectors and single stocks. Both orders use the pages, and the risk note is on every page.
+- Names, multiples and indexes were checked against Direxion's, ProShares' and GraniteShares' own pages through search results; the sites themselves are blocked from the build machine.
+- One request ranks all funds by today's move; prices are fetched only for the page that is open.
+- Switch: Admin → Brokerage accounts → Tools across brokers → "More leveraged ETFs (LETF-02)", off. Admins see the longer card, to try it.
+- The high-risk note and the fund's multiple in order checks now cover all 71 funds, whatever the switch says. The note also covers single stocks.
+
 ## 2026-12-31 · Claude · Four fixes from a member's view (MEMBER-01, on a branch)
 
 - **Credits:** the month's credits follow the plan. An account that lost a plan, a trial or admin access kept the old amount ("10,000 of 100"). Used credits never come back by changing plans, and bought credits stay.
