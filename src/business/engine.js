@@ -7,7 +7,7 @@
 //   inventory  average cost, cost of goods sold, reorder alerts
 //   bank       categorising transactions by rules and matching them to the books
 // Estimates for running a small business; not tax, legal or accounting advice.
-import { federalTable } from '../wealth/taxrates.js';
+import { federalTable, thisYear } from '../wealth/taxrates.js';
 
 export const r2 = x => Math.round((+x || 0) * 100) / 100;
 export const TYPES = ['asset', 'liability', 'equity', 'income', 'expense'];
@@ -123,7 +123,7 @@ export function sellStock(item, qty) {
 export const needsReorder = item => item.reorderPoint != null && item.reorderPoint !== '' && (item.qty || 0) <= +item.reorderPoint;
 
 // ---------- payroll (United States, estimates) ----------
-export const PAYROLL = { ssRate: 0.062, ssWageBase: { 2025: 176100, 2026: 184500 }, medicare: 0.0145, addlMedicare: 0.009, addlMedicareOver: 200000, futa: 0.006, futaBase: 7000 };
+export const PAYROLL = { ssRate: 0.062, ssWageBase: { 2025: 176100, 2026: 184500, 2027: 192300 }, medicare: 0.0145, addlMedicare: 0.009, addlMedicareOver: 200000, futa: 0.006, futaBase: 7000 };
 export const PERIODS = { weekly: 52, biweekly: 26, semimonthly: 24, monthly: 12 };
 const bracketTax = (taxable, t) => {
   const rates = [0.10, 0.12, 0.22, 0.24, 0.32, 0.35, 0.37], edges = [0, ...t.b];
@@ -133,16 +133,16 @@ const bracketTax = (taxable, t) => {
 };
 // Federal income tax withheld for one paycheck: wages annualized, less the standard deduction
 // (a 2020-or-later Form W-4 with no adjustments), through the year's brackets, per period.
-export function federalWithholding(gross, frequency, filing = 'single', year = new Date().getFullYear(), extra = 0) {
+export function federalWithholding(gross, frequency, filing = 'single', year = thisYear(), extra = 0) {
   const n = PERIODS[frequency] || 26, t = federalTable(year)[filing] || federalTable(year).single;
   const taxable = Math.max(0, gross * n - t.std);
   return r2(bracketTax(taxable, t) / n + (+extra || 0));
 }
 // One paycheck. ytd: wages already paid this year (for the Social Security and FUTA limits).
-export function paycheck(emp, { hours = 0, overtime = 0, bonus = 0, ytd = 0, year = new Date().getFullYear() } = {}) {
+export function paycheck(emp, { hours = 0, overtime = 0, bonus = 0, ytd = 0, year = thisYear() } = {}) {
   const n = PERIODS[emp.frequency] || 26;
   const gross = r2(emp.payType === 'hourly' ? (+hours || 0) * emp.rate + (+overtime || 0) * emp.rate * 1.5 + (+bonus || 0) : emp.rate / n + (+bonus || 0));
-  const base = PAYROLL.ssWageBase[year] || PAYROLL.ssWageBase[2026];
+  const base = PAYROLL.ssWageBase[year] || Math.max(...Object.values(PAYROLL.ssWageBase));
   const ssWages = Math.max(0, Math.min(gross, base - ytd));
   const ss = r2(ssWages * PAYROLL.ssRate);
   const medicare = r2(gross * PAYROLL.medicare + Math.max(0, ytd + gross - Math.max(ytd, PAYROLL.addlMedicareOver)) * PAYROLL.addlMedicare);

@@ -163,7 +163,7 @@ export async function rateNews() {
 }
 // Local view: approximate effective property tax rate by state (percent of home value a year).
 export const PROPERTY_TAX = { AL: 0.38, AK: 1.0, AZ: 0.51, AR: 0.57, CA: 0.71, CO: 0.49, CT: 1.79, DE: 0.51, DC: 0.56, FL: 0.8, GA: 0.81, HI: 0.27, ID: 0.53, IL: 2.07, IN: 0.77, IA: 1.43, KS: 1.34, KY: 0.77, LA: 0.51, ME: 1.09, MD: 0.99, MA: 1.04, MI: 1.24, MN: 1.02, MS: 0.67, MO: 0.88, MT: 0.68, NE: 1.54, NV: 0.48, NH: 1.77, NJ: 2.23, NM: 0.67, NY: 1.4, NC: 0.7, ND: 0.88, OH: 1.41, OK: 0.81, OR: 0.82, PA: 1.36, RI: 1.32, SC: 0.51, SD: 1.08, TN: 0.56, TX: 1.58, UT: 0.52, VT: 1.71, VA: 0.75, WA: 0.84, WV: 0.53, WI: 1.51, WY: 0.55 };
-export const CONFORMING_LIMIT = 832750; // 2026 one-unit baseline (higher in high-cost counties, Alaska and Hawaii)
+export const CONFORMING_LIMIT = 855400; // 2027 one-unit baseline (higher in high-cost counties, Alaska and Hawaii)
 export function mortgageMonthly(price, downPct, ratePct, years = 30) {
   const loan = price * (1 - downPct / 100), r = ratePct / 1200, n = years * 12;
   return r2(r ? loan * r / (1 - (1 + r) ** -n) : loan / n);

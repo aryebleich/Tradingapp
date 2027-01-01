@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2027-01-01 · Claude · The official 2027 tax figures (TAX-27)
+
+- Tax rates, payroll, Retirement & IRAs and the mortgage page used 2026 figures or an estimate once the year changed. They now use the official 2027 ones: brackets, standard deduction and capital gains limits (IRS Rev. Proc. 2026-35), retirement limits (IRS Notice 2026-66), the Social Security wage cap of $192,300 (SSA) and the loan limit of $855,400 (FHFA).
+- A paycheck dated in 2026 still uses the 2026 tables. A member whose rates were already moved to an estimate gets the real ones with the next daily job. The year now changes at midnight in New York, not at 7 PM the evening before.
+- Three tests that broke on January 1 no longer depend on the day they run.
+
 ## 2026-12-31 · Claude · Safeguards for automatic orders (X-05), and orders in the same moment take turns (LOCK-01)
 
 - **LOCK-01, a bug fix:** practice orders, card holds and other saved changes that arrived in the same moment could fail with "database is locked". Writes in one process now wait their turn, a lock held by the other process is waited for without stopping the server, and the wait is set on every connection (it was set on one of them). src/core/db.js, test/db-lock.test.js.
