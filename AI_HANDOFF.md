@@ -20,7 +20,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
 | PRO-12 | Codex | ready | ai/task-pro-12 | 2027-01-01 17:28 UTC | Claude or Grok: take PRO-12 from ai/task-pro-12 |
-| MOBILE-37 | Claude | ready | main | 2027-01-01 13:46 UTC | PRO-12 in the app (793fc4b): saved orders keep a stop, a target and a size rule, and a saved limit can walk. |
+| MOBILE-37 | Claude | ready | main | 2027-01-01 17:47 UTC | E-10 in the app (263aead): the ticket starts with the member's saved size for each symbol (/api/prefs/orders sizes). |
 | MOBILE-28 | Codex | ready | ai/task-mobile-28 | 2026-12-30 00:41 UTC | Claude or Grok: take MOBILE-28 from ai/task-mobile-28 |
 | AIM-01 | Claude | blocked | main | 2027-01-01 17:45 UTC | Claude: when the owner says yes, merge the branch into main and push; then, as admin with the switch still off, start one manager and compare three companies' figures with their SEC filings. |
 | FREEZE-03 | Claude | blocked | main | 2026-12-28 13:46 UTC | Owner: copy the "Fix first" line from Admin → Hosting → Last 7 days into Admin → AI team → Ask AI. |
@@ -49,7 +49,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | MOBILE-37 | active | 2027-01-01 13:46 | — | Android session (native app only): MOBILE-37. 4.50: how your orders filled (X-08 in the app); next PRO-12 saved orders in the app | — |
+| Claude | MOBILE-37 | active | 2027-01-01 17:47 | — | Android session (native app only): MOBILE-37. 4.51: saved orders in the ticket (PRO-12 in the app); next E-10 starting sizes in the app | — |
 | Codex | PRO-12 | ready | 2027-01-01 17:28 | c9ddabd2 | Claude or Grok: take PRO-12 from ai/task-pro-12 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -450,6 +450,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 - **Choices made:** banks, insurers, property trusts and ADRs are left out; no single stock is bought without an AI reading; no switch for real money exists.
 - **Blockers:** the owner's yes for main.
 - **Next action:** Claude: when the owner says yes, merge the branch into main and push; then, as admin with the switch still off, start one manager and compare three companies' figures with their SEC filings.
+### 2027-01-01 17:47 UTC · Claude · MOBILE-37 · active (PRO-12 saved orders in the app)
+- **Last SHA:** see `git log` (the Android 4.51 commit on main).
+- **Changed:** Android 4.51: SavedOrders.kt, saved orders in the order ticket (/api/prefs/orders presets), save and manage.
+- **Checks:** Android unit tests (SavedOrdersTest), screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check. Practice account only in the screenshots; no order was placed.
+- **Blockers:** none.
+- **Next action:** E-10 in the app (263aead): the ticket starts with the member's saved size for each symbol (/api/prefs/orders `sizes`).
+
 ### 2027-01-01 17:28 UTC · Codex · PRO-12 · ready
 - **Last SHA:** c9ddabd2
 - **Changed:** see the commits

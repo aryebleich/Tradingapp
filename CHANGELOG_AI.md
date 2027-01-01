@@ -4,6 +4,11 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2027-01-01 · Claude · Saved orders in the Android ticket (Android 4.51)
+
+- Scheduled run. The other session's PRO-12 saved orders (793fc4b, E-18, X-10) in the app: SavedOrders.kt reads and writes the website's saved orders (GET/PUT /api/prefs/orders, `presets`, other keys kept). The order ticket shows them under Buy and Sell; a tap fills side, type, shares or dollars, time in force and trail, and for a buy with a stop and target sets both from their percentages of the price, with the shares from the percent of the account at risk (capped at the cash). A saved order the account can't take, or can't protect, is not used. A walking limit opens Walk a limit order (practice account). "Save this order" (optional risk percent, optional walk) and "Manage" (remove) follow cleanPreset's rules.
+- SavedOrdersTest; shot 87.
+
 ## 2027-01-01 · Claude · A save no longer gets stuck after the database was busy (LOCK-02)
 
 - **A bug fix:** when the other server process held the database for a moment, a refused save could keep its connection on the old view of the data. Every new try on it was then refused too, and after 5 seconds the save failed with "database is locked". Each new try now starts on a fresh connection, and reads go on meanwhile.

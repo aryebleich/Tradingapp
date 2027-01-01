@@ -99,6 +99,21 @@ class Shots {
         }
         shot("8-trade")
     }
+    @Test fun ticketSaved() {
+        val prefs = Prefs.of(RuntimeEnvironment.getApplication()).apply { account = "paper" }
+        bare {
+            val app = remember { AppState(prefs, JSONObject(), {}, {}) }
+            CompositionLocalProvider(LocalApp provides app) {
+                Backdrop {
+                    androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.statusBarsPadding().padding(top = 16.dp)) { OrderTicket("NVDA", "buy", onChange = {}, onClose = {}) }
+                }
+            }
+        }
+        rule.waitUntil(8000) { rule.onAllNodesWithText("Risk 1%").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(8000) { rule.onAllNodesWithText("Loading the price…").fetchSemanticsNodes().isEmpty() }
+        rule.onNodeWithText("Risk 1%").performScrollTo().performClick()
+        rule.waitForIdle(); shot("87-ticket-saved")
+    }
     @Test fun ticketBracket() {
         val prefs = Prefs.of(RuntimeEnvironment.getApplication()).apply { account = "paper" }
         bare {
@@ -425,6 +440,7 @@ object Fake {
             .put("losers", JSONArray(listOf("META" to -2.9, "GOOGL" to -1.7, "AMZN" to -1.1).map { (s, p) -> JSONObject().put("symbol", s).put("price", price(s)).put("change", price(s) * p / 100).put("percent_change", p) }))
         path == "/alpaca/data/most-actives" -> JSONObject().put("most_actives", JSONArray(listOf("NVDA", "TSLA", "AAPL", "PLTR", "AMD").map { JSONObject().put("symbol", it) }))
         path == "/alpaca/data/news" -> news()
+        path == "/prefs/orders" -> JSONObject().put("value", JSONObject("""{"oneTap":false,"mute":[],"presets":[{"name":"Small buy","side":"buy","type":"market","notional":500},{"name":"Risk 1%","side":"buy","type":"limit","riskPct":1,"stopPct":5,"targetPct":10,"tif":"day"}]}"""))
         path.startsWith("/exec/quality") -> JSONObject("""{"month":"2026-12","months":["2026-12","2026-11"],"practice":true,"partial":false,
             "total":{"orders":14,"measured":13,"cost":-3.42,"bps":-1.85,"better":8,"worse":5,"ackMs":180,"fillMs":420},
             "byBroker":[{"name":"Practice account","orders":14,"measured":13,"cost":-3.42,"bps":-1.85,"better":8,"worse":5,"ackMs":180,"fillMs":420}],
