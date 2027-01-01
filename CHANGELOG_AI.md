@@ -8,6 +8,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 - Scheduled run. The website's X-08 (6be9101) as ExecQualityScreen.kt (Markets → How your orders filled): brokerage or practice, a month at a time, the orders filled, the difference against the price expected when each was sent (in dollars and basis points, better or worse), the usual time to fill and to answer, sums by broker, order type and time of day, and the latest fills with the price expected and where it came from. What the server could not measure stays "-". GET /api/exec/quality.
 - ExecQTest; shot 86.
+## 2027-01-01 · Claude · A starting size for each symbol (E-10)
+
+- "Starting size" under the Buy and Sell buttons keeps a number of shares or dollars for that symbol, and the ticket opens with it. It never replaces something already typed, and it leaves when the symbol changes. Order settings lists them, with Remove.
+- Turning on one-tap orders now asks first and says what it does. Real-money orders still always open the review.
+- Enter saves in the two small settings dialogs (it pressed Cancel before). Dialogs that change an order are as they were.
+
 ## 2027-01-01 · Claude · Your own limits now hold for options and for orders by shares (RISK-03)
 
 - **A bug fix:** the largest order, daily and weekly buying limits read an options order without its 100 shares a contract, and read an order of several legs as almost nothing. They now count what the order can lose at expiry. An options order without a limit price is asked to use one when such a limit is set.
