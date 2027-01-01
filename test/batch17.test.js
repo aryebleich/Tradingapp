@@ -145,14 +145,14 @@ test('sign up by text: welcome, email with a 5-digit referral code, commands for
 });
 
 test('Retirement & IRAs: limits, phase-outs, planner, IRA accounts on the tax page', async () => {
-  assert.equal(R.LIMITS.ira, 7500); assert.equal(R.LIMITS.k401, 24500);
+  assert.equal(R.limitsFor(2026).ira, 7500); assert.equal(R.limitsFor(2026).k401, 24500); assert.equal(R.limitsFor(2027).k401, 25500); assert.equal(R.limitsFor(2099).year, 2027);
   assert.equal(R.phaseOut(7500, 100000, [153000, 168000]), 7500);
   assert.equal(R.phaseOut(7500, 160500, [153000, 168000]), 3750);
   assert.equal(R.phaseOut(7500, 167990, [153000, 168000]), 200); // the $200 floor
   assert.equal(R.phaseOut(7500, 170000, [153000, 168000]), 0);
-  const e = R.eligibility({ age: 55, filing: 'single', magi: 85000, covered: true });
+  const e = R.eligibility({ age: 55, filing: 'single', magi: 85000, covered: true, year: 2026 });
   assert.equal(e.limit, 8600); assert.equal(e.rothMax, 8600); assert.ok(e.traditionalDeductible < 8600 && e.traditionalDeductible > 0);
-  assert.equal(R.eligibility({ age: 61 }).k401Max, 35750);
+  assert.equal(R.eligibility({ age: 61, year: 2026 }).k401Max, 35750); assert.equal(R.eligibility({ age: 61, year: 2027 }).k401Max, 37250);
   assert.equal(R.eligibility({ age: 30, earned: 3000 }).limit, 3000);
   const p = R.plan({ age: 30, retireAge: 65, saved: 0, monthly: 500, returnPct: 6, inflationPct: 0 });
   assert.equal(p.paidIn, 210000); assert.ok(p.balance > 600000 && p.balance < 800000); assert.equal(p.path.length, 36);
@@ -161,7 +161,7 @@ test('Retirement & IRAs: limits, phase-outs, planner, IRA accounts on the tax pa
   assert.throws(() => R.plan({ age: 60, retireAge: 50 }), /retirement age after/);
 
   const u = client(); await u('/auth/register', { email: 'ira@example.com', password: 'Str0ngPassword1', agree: true });
-  assert.equal((await u('/retirement')).body.limits.year, 2026);
+  assert.equal((await u('/retirement')).body.limits.year, R.limitsFor().year);
   assert.equal((await u('/retirement/eligibility', { age: 40, filing: 'married', magi: 300000 })).body.rothMax, 0);
   assert.equal((await u('/retirement/plan', { age: 40, retireAge: 30 })).status, 400);
   assert.equal((await u('/retirement/accounts', { accounts: { paper: 'roth_ira' } }, 'PUT')).status, 200);

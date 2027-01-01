@@ -120,7 +120,7 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 | E-06 | Bracket orders | done | Editing the entry moves both exits on the practice account; at Alpaca each part is edited on its own |
 | E-07 | OCO orders | done | Practice account: public/pages/linked.js, src/trading/paperorders.js `placePair`; Alpaca: the Trade page's OCO order class |
 | E-08 | Conditional orders | partial | Practice account done: src/trading/conditional.js, public/cond-core.js, public/pages/conditional.js, test/conditional.test.js. Real money waits for the X-05 safeguards and an Admin switch |
-| E-09 | Multi-leg options orders | to check | |
+| E-09 | Multi-leg options orders | done | Up to 4 legs as one order at a net price, from the strategy builder (public/pages/optbuild.js) or by hand from the chain; never sent leg by leg. Needs a connected Alpaca account (its paper account counts): the built-in practice account holds no options. The limits count what the order can lose (RISK-03) |
 | E-10 | One-click trading | partial | Practice and test money done: one-tap orders in Order settings, off by default (public/orderprefs.js). Missing: a default size per symbol. Real money always opens the review (owner rule) |
 | E-11 | Price ladder | partial | public/pages/ladder.js: bid and ask sizes, a click fills the ticket. Missing: working orders and the position on their rows, dragging an order; stock depth needs the M-09 license |
 | E-12 | Price-walking limit orders | partial | Practice account done: src/trading/walk.js, public/pages/walk.js. Brokerage accounts wait for their own limits and an Admin switch |
@@ -186,7 +186,7 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 | U-02 | Simplified navigation | done | Nine groups: the eight listed and Invest |
 | U-03 | Beginner mode | to check | |
 | U-04 | Universal search | done | Recent items are kept per device |
-| U-05 | One-click actions | to check | |
+| U-05 | One-click actions | done | Trade from a watchlist row (the quick ticket), an alert from a right-click on the chart, close from the positions list (public/pages/posactions.js). Each follows the one-tap setting of E-10 |
 | U-06 | Smart order entry | done | Options tickets show their own check; Smart route picks the account first, so no buying power is shown |
 | U-07 | Flexible workspace | done |  |
 | U-08 | Window management | done | Browsers open several windows only after a press, so closed ones come back with a Reopen button |

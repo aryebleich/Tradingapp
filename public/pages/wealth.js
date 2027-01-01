@@ -184,7 +184,7 @@ function tax(el) {
     <div class="row"><label>Age<input name="age" type="number" value="35"></label><label>Yearly salary ($)<input name="sal" type="number" value="90000"></label><label>Employer match (% of salary)<input name="match" type="number" value="4" step="0.5"></label>
       <label>You can invest a year ($)<input name="budget" type="number" value="15000"></label><label>Tax bracket (%)<input name="br" type="number" value="22"></label></div>
     <div id="txOut"></div>
-    <p class="mu small-print">2026 limits: 401(k) $24,500 (+$8,000 from age 50, +$11,250 at 60-63 instead); IRA $7,500 (+$1,100 from age 50). Check irs.gov for your income limits (Roth IRA) and current numbers. Outside the US: ISAs (UK), TFSA/RRSP (Canada) work the same way.</p></form>`;
+    <p class="mu small-print">2027 limits: 401(k) $25,500 (+$8,500 from age 50, +$11,750 at 60-63 instead); IRA $7,500 (+$1,100 from age 50). Check irs.gov for your income limits (Roth IRA) and current numbers. Outside the US: ISAs (UK), TFSA/RRSP (Canada) work the same way.</p></form>`;
   const f = H.$('#tx', el);
   const draw = () => {
     const age = +f.age.value, sal = +f.sal.value, budget = +f.budget.value, br = +f.br.value / 100;

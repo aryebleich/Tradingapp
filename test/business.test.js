@@ -82,7 +82,7 @@ test('business: invoice, payment, stock, bank, payroll, reports always balance',
   // Payroll: preview, then commit (no password in Admin); the ACH file and the stub.
   const emp = await call('/biz/employees', { name: 'Jane Doe', payType: 'salary', rate: 78000, frequency: 'biweekly', stateRate: 5, routing: '011000015', account: '123456789' });
   assert.equal(emp.status, 200); assert.equal(emp.body.hasBank, true); assert.equal(emp.body.bank, undefined, 'bank details never sent back');
-  const pv = await call('/biz/payruns', { payDate: today });
+  const pv = await call('/biz/payruns', { payDate: '2026-12-15' }); // a fixed year: each year has its own tables
   assert.equal(pv.body.preview, true); assert.equal(pv.body.totals.net, 2300.12);
   const pr = await call('/biz/payruns', { payDate: today, commit: true });
   assert.equal(pr.status, 200);
