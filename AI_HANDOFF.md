@@ -19,11 +19,14 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| AIM-01 | Claude | blocked | main | 2027-01-01 17:45 | — |
-| FREEZE-03 | Claude | blocked | main | 2026-12-28 13:46 | — |
-| TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 | — |
-| DEVICE-01 | Claude | blocked | main | 2026-12-15 13:45 | — |
-| DEV-CYD | Claude | blocked | main | 2026-12-06 18:45 | — |
+| PRO-12 | Codex | ready | ai/task-pro-12 | 2027-01-01 17:28 UTC | Claude or Grok: take PRO-12 from ai/task-pro-12 |
+| MOBILE-37 | Claude | ready | main | 2027-01-01 17:47 UTC | E-10 in the app (263aead): the ticket starts with the member's saved size for each symbol (/api/prefs/orders sizes). |
+| MOBILE-28 | Codex | ready | ai/task-mobile-28 | 2026-12-30 00:41 UTC | Claude or Grok: take MOBILE-28 from ai/task-mobile-28 |
+| AIM-01 | Claude | blocked | main | 2027-01-01 17:45 UTC | Claude: when the owner says yes, merge the branch into main and push; then, as admin with the switch still off, start one manager and compare three companies' figures with their SEC filings. |
+| FREEZE-03 | Claude | blocked | main | 2026-12-28 13:46 UTC | Owner: copy the "Fix first" line from Admin → Hosting → Last 7 days into Admin → AI team → Ask AI. |
+| TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 UTC | Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green |
+| DEVICE-01 | Claude | blocked | main | 2026-12-15 13:45 UTC | Owner: say when to build the #/terminal paper prototype. |
+| DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
 <!-- open:end -->
 
 ## Current phase and bug list
@@ -430,9 +433,6 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-
-## Hand-offs
-
 | Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2027-01-01 18:12 UTC | AIM-01 built on its branch, LOCK-02 done | PRO-12: E-13 and E-14 |
 
 ## Hand-offs
