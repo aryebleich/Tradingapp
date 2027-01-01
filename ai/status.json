@@ -15,10 +15,10 @@
     {
       "name": "Codex",
       "task": "PRO-12",
-      "state": "active",
+      "state": "ready",
       "updated": "2027-01-01 00:40",
-      "lastSha": "0ff0709",
-      "next": "Working on PRO-12 in GitHub Actions (run 53063662256).",
+      "lastSha": "438b3a89",
+      "next": "Claude or Grok: take PRO-12 from ai/task-pro-12",
       "reset": null
     },
     {
@@ -32,19 +32,18 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "PRO-12",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Codex",
-        "updated": "2027-01-01 00:40",
-        "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Advanced orders and execution analytics: E-07 to E-14, E-18, E-20, X-01, X-05, X-08, X-10, U-05. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
+      {
+        "id": "PRO-12",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2027-01-01 00:40",
+        "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Advanced orders and execution analytics: E-07 to E-14, E-18, E-20, X-01, X-05, X-08, X-10, U-05. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
+      },
       {
         "id": "MOBILE-37",
         "state": "ready",
@@ -3151,6 +3150,17 @@
   ],
   "handoffs": [
     {
+      "at": "2027-01-01 00:40 UTC",
+      "assistant": "Codex",
+      "task": "PRO-12",
+      "state": "ready",
+      "last_sha": "438b3a89",
+      "changed": "see the commits",
+      "checks": "see the run",
+      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
+      "next_action": "Claude or Grok: take PRO-12 from ai/task-pro-12"
+    },
+    {
       "at": "2026-12-31 23:53 UTC",
       "assistant": "Claude",
       "task": "PRO-12",
@@ -3251,17 +3261,6 @@
       "checks": "npm test, clean check; Admin → Keys and Prices at 1280, 390 (dark) and 360 px.",
       "blockers": "OWN-23 is the owner's. SNAP-03 waits for the owner's yes to go live.",
       "next_action": "PRO-12: E-18 with X-10 (stop and target percentage, size rule and walking limit in saved orders)."
-    },
-    {
-      "at": "2026-12-31 13:47 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-37",
-      "state": "active (E-12 in the app)",
-      "last_sha": "see git log (the Android 4.47 commit on main).",
-      "changed": "Android 4.47: WalkOrderScreen.kt, a walking limit order on the practice account (POST /api/paper/orders/walk).",
-      "checks": "Android unit tests (WalkTest), 84 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check. No order was sent.",
-      "blockers": "none.",
-      "next_action": "read the newest website commits (E-08 and on, from PRO-12) and bring the next one the app lacks."
     }
   ]
 }
