@@ -433,7 +433,7 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2027-01-01 19:30 UTC | LOCK-02, AIM-01 and AIM-02 (switches off), E-13 and E-14 on main | PRO-12: E-13 and E-14 |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2027-01-01 19:30 UTC | LOCK-02, AIM-01 and AIM-02 (switches off), E-13 and E-14 on main | PRO-12: E-11 (price ladder) |
 
 ## Hand-offs
 
