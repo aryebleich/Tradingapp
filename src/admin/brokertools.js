@@ -2,6 +2,7 @@
 // Brokerage accounts. Off until the owner turns one on; admins always see the tools, to test them.
 import { siteGet, siteSet } from './site.js';
 import { cardFor } from '../core/card-gate.js';
+import { aimFor } from '../aim/gate.js';
 import { audit } from '../core/db.js';
 
 const bad = (m, status = 400) => Object.assign(new Error(m), { status }), KEY = 'broker_tools';
@@ -32,7 +33,7 @@ export const toolOn = id => Object.hasOwn(TOOLS, id) && (stored()[id] ?? TOOLS[i
 export const toolFor = (id, user) => toolOn(id) || user?.role === 'admin';
 export const needTool = (id, user) => { if (!toolFor(id, user)) throw bad('This is not available yet.', 403); };
 /** Pages left out of the menu for this member (src/core/auth.js adds them to the sections that are off). */
-export const pagesHidden = user => { const by = {}; for (const [id, t] of Object.entries(TOOLS)) if (t.page) by[t.page] ||= toolFor(id, user); by.debitcard = cardFor(user); return Object.keys(by).filter(p => !by[p]); }; // debitcard: CARD-01
+export const pagesHidden = user => { const by = {}; for (const [id, t] of Object.entries(TOOLS)) if (t.page) by[t.page] ||= toolFor(id, user); by.debitcard = cardFor(user); by.aimanager = aimFor(user); return Object.keys(by).filter(p => !by[p]); }; // debitcard: CARD-01; aimanager: AIM-01
 export function toolsAdmin() {
   return { title: 'Tools across brokers', about: 'Each switch shows a tool to members. You always see them, so you can try each one first.',
     tools: Object.entries(TOOLS).map(([id, t]) => ({ id, name: t.name, what: t.what, on: toolOn(id), tag: t.orders ? 'Places orders' : null, page: t.open || '#/brokers/' + t.page })) };

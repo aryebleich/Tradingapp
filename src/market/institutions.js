@@ -44,7 +44,8 @@ export const FACT_CONCEPTS = new Set(['RevenueFromContractWithCustomerExcludingA
   'Assets', 'Liabilities', 'StockholdersEquity', 'StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest', 'AssetsCurrent', 'LiabilitiesCurrent',
   'CashAndCashEquivalentsAtCarryingValue', 'CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents', 'LongTermDebtNoncurrent', 'LongTermDebt', 'LongTermDebtAndCapitalLeaseObligations',
   'EarningsPerShareDiluted', 'EarningsPerShareBasic', 'CommonStockDividendsPerShareDeclared', 'CommonStockDividendsPerShareCashPaid',
-  'WeightedAverageNumberOfDilutedSharesOutstanding', 'WeightedAverageNumberOfSharesOutstandingBasic', 'RetainedEarningsAccumulatedDeficit']);
+  'WeightedAverageNumberOfDilutedSharesOutstanding', 'WeightedAverageNumberOfSharesOutstandingBasic', 'RetainedEarningsAccumulatedDeficit',
+  'InterestExpense', 'InterestExpenseNonoperating', 'InterestExpenseDebt', 'ShareBasedCompensation', 'PaymentsForRepurchaseOfCommonStock']); // AIM-01: interest, stock pay and buybacks
 const FACT_FIELDS = ['start', 'end', 'val', 'form', 'filed', 'fy', 'fp', 'frame'];
 export function trimFacts(doc, now = Date.now()) {
   const since = new Date(now - 12 * 365.25 * 864e5).toISOString().slice(0, 10), out = {};

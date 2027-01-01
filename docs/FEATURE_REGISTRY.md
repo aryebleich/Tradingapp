@@ -665,6 +665,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | #/backtest | AT-04 |
 | #/breakout | MB-01 |
 | #/levorb | LEV-01 |
+| #/aimanager | AIM-01 |
 | #/highdiv | T-43 |
 | #/inbox | AL-15 |
 | #/bots | AT-02 |
@@ -858,6 +859,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | playbooks.js | AT-01 |
 | breakout.js | MB-01 |
 | levorb.js | LEV-01 |
+| aimanager.js | AIM-01 |
 | highdiv.js | T-43 |
 | sections.js | SEC-22 |
 | accountcheck.js | SEC-24 |

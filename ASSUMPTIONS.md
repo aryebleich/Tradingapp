@@ -46,3 +46,10 @@ is shared.
 | B-16 | Emergency calling is not supported, and the dialer says so. | A web dialer on a business number does not meet E911 rules; legal list item 7. |
 | B-17 | No credits are charged for texts or calls sent through this module; the app's existing credit costs apply only to its own SMS features. | Pricing is an owner decision. |
 | B-18 | Work is on branch `feature/comms-module`, stacked on `feature/stripe-audit`. Not merged, not deployed. | Hard rule 6. |
+
+## AI Portfolio Manager (AIM-01, 2027-01-01)
+
+- Broad funds are VTI or SCHB, VXUS, BND or AGG, and SGOV. Single stocks come from the site's list of about 120 large US companies.
+- The mix by risk level and years, the exit price (8% to 20% below, by how much the stock moves), the cost of a trade (0.05%) and the tax rate (15%) are assumptions, shown on the page where they matter.
+- An earnings date that is only estimated blocks a purchase for 5 days instead of 2.
+- After a stop at -15% that the member approved, the next -15% counts from that day; the page still shows the fall from the true high.

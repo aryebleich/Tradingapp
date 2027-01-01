@@ -4,6 +4,18 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2027-01-01 · Claude · The AI Portfolio Manager, on its branch and switched off (AIM-01)
+
+- A new main page, #/aimanager: the owner's prompt with its [brackets] to fill in (amount, years, risk level, what to leave out, funds only or funds and stocks). It then runs a simulated portfolio every trading day by the 130 rules.
+- **The limits are code, not a prompt** (src/aim/rules.js). Every order passes one function that checks each limit, and one that fails any line is not sent. The member's settings choose inside the limits and can't widen them. The AI only reads a company that already passed: it explains, argues against and can stop a purchase. Without an AI provider no single stock is bought.
+- **No path to real money:** src/aim/ keeps its own book, imports no order code, and a test checks that. There is no "go live" switch.
+- Research from SEC filings, daily prices, at least two ways to value a company, a score of five parts, the funds looked through by sector. Missing data means no trade; records that don't match stop it.
+- Every decision is logged in the owner's format, the decisions not to trade included, with each check, source and time. Daily and weekly reports compare it with the S&P 500 with dividends, and show losses plainly.
+- Stops at a 15% fall, on a mismatch or when the member presses STOP; it goes on only when the member presses Resume.
+- Behind the new Legal gates switch "AI Portfolio Manager" (L-AIM1), off. Not on main until the owner says yes.
+- Honest gaps are on the page, rule by rule: no second source for company figures; banks, insurers, property trusts and ADRs are left out; SEC data could not be reached from here, so the research was tested on made-up figures only.
+- test/aim-rules.test.js and test/aim-engine.test.js. Checked in a browser at 1280, 390 (dark) and 360 pixels.
+
 ## 2027-01-01 · Claude · How your orders filled in the Android app (Android 4.50)
 
 - Scheduled run. The website's X-08 (6be9101) as ExecQualityScreen.kt (Markets → How your orders filled): brokerage or practice, a month at a time, the orders filled, the difference against the price expected when each was sent (in dollars and basis points, better or worse), the usual time to fill and to answer, sums by broker, order type and time of day, and the latest fills with the price expected and where it came from. What the server could not measure stays "-". GET /api/exec/quality.

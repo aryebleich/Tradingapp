@@ -2,6 +2,10 @@
 
 > **Update 2026-11-16:** the feature flag system was removed and the flagged features are permanently on (CHANGELOG_AI.md). Rows below that mention a flag describe the earlier design.
 
+## 2027-01-01 · The AI Portfolio Manager decides by code; the AI can only say no (AIM-01, Claude)
+
+The owner's 130 rules are limits, and a language model can't be trusted to keep a limit. So the plan, the score, the size and every check are arithmetic in src/aim/, and the AI reads only companies that already passed. It can stop a purchase and never make one. The book is simulated and has no code path to a broker, so a real-money version would be new work with its own review, not a switch.
+
 ## 2026-12-16 · The Oracle database only, Turso removed (owner)
 
 Turso refused every read from 2026-12-01 to 16, so the scheduled merge of the data from before November 22 never ran. The owner chose to go on with the Oracle database only. The Turso code is removed (the scheduled merge, the merge steps and scripts, the pending flag and banners); this supersedes OR-14's "the old data is merged in after Turso's reset", OR-17, and OR-19 to OR-26. Nothing is deleted at Turso: the old data stays there, unreadable. `@libsql/client` stays as the SQLite driver, and `DATABASE_URL` stays for a self-hosted libSQL server (deploy/k8s), but `oracle.yml settings` drops it on the Oracle server.

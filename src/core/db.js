@@ -1617,6 +1617,19 @@ const MIGRATIONS = [
   'ALTER TABLE scanners ADD COLUMN share_code TEXT',
   'ALTER TABLE credit_state ADD COLUMN allowance INTEGER', 'ALTER TABLE credit_state ADD COLUMN used INTEGER', // CRED-01: what this month's credits were worked out from
   'CREATE UNIQUE INDEX IF NOT EXISTS scanners_share ON scanners (share_code)',
+  // AIM-01: the AI Portfolio Manager (src/aim/engine.js). One simulated book per start; no table here can reach a broker.
+  `CREATE TABLE IF NOT EXISTS aim_managers (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, status TEXT NOT NULL DEFAULT 'on', reason TEXT,
+    settings TEXT NOT NULL, book TEXT NOT NULL, version INTEGER NOT NULL DEFAULT 1, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, closed_at INTEGER)`,
+  'CREATE INDEX IF NOT EXISTS aim_managers_user ON aim_managers (user_id, closed_at)',
+  `CREATE TABLE IF NOT EXISTS aim_orders (id TEXT PRIMARY KEY, manager_id INTEGER NOT NULL REFERENCES aim_managers(id) ON DELETE CASCADE, user_id INTEGER NOT NULL, day TEXT NOT NULL, symbol TEXT NOT NULL, side TEXT NOT NULL,
+    qty REAL NOT NULL, limit_price REAL NOT NULL, status TEXT NOT NULL DEFAULT 'open', detail TEXT NOT NULL DEFAULT '{}', price REAL, fee REAL, pl REAL, at INTEGER NOT NULL, done_at INTEGER)`,
+  'CREATE INDEX IF NOT EXISTS aim_orders_manager ON aim_orders (manager_id, status, day)',
+  'CREATE TABLE IF NOT EXISTS aim_decisions (id INTEGER PRIMARY KEY, manager_id INTEGER NOT NULL REFERENCES aim_managers(id) ON DELETE CASCADE, user_id INTEGER NOT NULL, day TEXT NOT NULL, symbol TEXT, action TEXT NOT NULL, detail TEXT NOT NULL, at INTEGER NOT NULL)',
+  'CREATE INDEX IF NOT EXISTS aim_decisions_manager ON aim_decisions (manager_id, id)',
+  'CREATE TABLE IF NOT EXISTS aim_days (manager_id INTEGER NOT NULL REFERENCES aim_managers(id) ON DELETE CASCADE, user_id INTEGER NOT NULL, day TEXT NOT NULL, equity REAL NOT NULL, cash REAL NOT NULL, spy REAL, PRIMARY KEY (manager_id, day))',
+  'CREATE TABLE IF NOT EXISTS aim_events (manager_id INTEGER NOT NULL REFERENCES aim_managers(id) ON DELETE CASCADE, user_id INTEGER NOT NULL, key TEXT NOT NULL, type TEXT NOT NULL, symbol TEXT NOT NULL, day TEXT NOT NULL, rate REAL NOT NULL, amount REAL NOT NULL DEFAULT 0, PRIMARY KEY (manager_id, key))',
+  'CREATE TABLE IF NOT EXISTS aim_reports (id INTEGER PRIMARY KEY, manager_id INTEGER NOT NULL REFERENCES aim_managers(id) ON DELETE CASCADE, user_id INTEGER NOT NULL, kind TEXT NOT NULL, day TEXT NOT NULL, detail TEXT NOT NULL, at INTEGER NOT NULL, UNIQUE (manager_id, kind, day))',
+  'CREATE TABLE IF NOT EXISTS aim_research (symbol TEXT PRIMARY KEY, json TEXT NOT NULL, at INTEGER NOT NULL, ai TEXT, ai_at INTEGER)',
   // DEP-01: member deposits are written down as off (Admin → Security → Legal gates). Runs on every start but
   // only adds the switch when it is missing, so the owner's later choice is never overwritten.
   `INSERT INTO site_settings (k, v, updated_at) VALUES ('legalGates', '{"memberDeposits":{"on":false}}', CAST(strftime('%s', 'now') AS INTEGER) * 1000)

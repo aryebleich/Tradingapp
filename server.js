@@ -1132,6 +1132,7 @@ api.use('/chart/drawings', chartDrawingsRouter);
 api.use('/sync', syncRouter); // A-10
 api.get('/aiplans', (req, res) => res.json(aiPlanTable()));
 api.use('/aifunds', aiFundsRouter);
+api.use('/aimanager', (req, res, next) => import('./src/aim/routes.js').then(m => m.aimRouter(req, res, next), next)); // AIM-01
 api.use('/admin/aiteam', aiTeamRouter);
 api.use('/admin/aichat', aiChatRouter); // AI team Chat job (flag ai_team_chat, off by default)
 api.use('/quickbooks', quickbooksRouter);

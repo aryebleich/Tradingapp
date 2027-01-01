@@ -164,6 +164,15 @@
     ],
     "blocked": [
       {
+        "id": "AIM-01",
+        "state": "blocked",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2027-01-01 17:45",
+        "task": "Owner request (2027-01-01): the AI Portfolio Manager, a main page that runs a simulated portfolio by the owner's 130 rules with adjustable settings. Built with tests on claude/apply-patches-push-uqawlf, switched off (Legal gates, L-AIM1). Waits for the owner's yes. Done when it is on main and the owner has turned it on"
+      },
+      {
         "id": "FREEZE-03",
         "state": "blocked",
         "priority": null,
@@ -3060,6 +3069,10 @@
   },
   "blockers": [
     {
+      "id": "AIM-01",
+      "task": "Owner request (2027-01-01): the AI Portfolio Manager, a main page that runs a simulated portfolio by the owner's 130 rules with adjustable settings. Built with tests on claude/apply-patches-push-uqawlf, switched off (Legal gates, L-AIM1). Waits for the owner's yes. Done when it is on main and the owner has turned it on"
+    },
+    {
       "id": "FREEZE-03",
       "task": "From FREEZE-02: from 2026-12-28, read Admin → Hosting \"Last 7 days\" (or GET /api/client-perf/admin → week) and fix its \"Fix first\" page or route. Done when that page has no stuck loads in the next week. The server side is done (2026-12-28): the ticket price and the market lists no longer wait for a stalled source. What is left needs the week's figures, which only an admin can see: Owner: copy the \"Fix first\" line from Admin → Hosting → Last 7 days into Admin → AI team → Ask AI."
     },
@@ -3168,6 +3181,19 @@
   ],
   "handoffs": [
     {
+      "at": "2027-01-01 17:45 UTC",
+      "assistant": "Claude",
+      "task": "AIM-01",
+      "state": "blocked (built, waits for the owner)",
+      "last_sha": "the commit \"AIM-01\" on claude/apply-patches-push-uqawlf.",
+      "changed": "src/aim/ (rules, research, engine, routes, rule list, switch), public/pages/aimanager.js, the menu, the job, seven tables, the switch \"AI Portfolio Manager\" in Legal gates.",
+      "security": "no code path to a broker, checked by a test; every limit is checked in code; a missing price change or day result now blocks a purchase instead of passing.",
+      "checks": "npm test, clean-check, a browser at 1280, 390 (dark) and 360 px. SEC filings and live prices could not be reached from here, so research ran on made-up figures only.",
+      "choices_made": "banks, insurers, property trusts and ADRs are left out; no single stock is bought without an AI reading; no switch for real money exists.",
+      "blockers": "the owner's yes for main.",
+      "next_action": "Claude: when the owner says yes, merge the branch into main and push; then, as admin with the switch still off, start one manager and compare three companies' figures with their SEC filings."
+    },
+    {
       "at": "2026-12-31 20:35 UTC",
       "assistant": "Claude",
       "task": "MEMBER-02",
@@ -3269,17 +3295,6 @@
       "checks": "npm test and the clean check before each push, browser runs at 1280, 390 and 360 px, npm audit: 0 vulnerabilities.",
       "blockers": "none. Separate from this row, MEMBER-01, LETF-02 and POSCL-01 are built on branch claude/apply-patches-push-uqawlf and wait for the owner's yes.",
       "next_action": "build X-05, the safeguards every automatic order passes, and set its status in docs/PRO_SPEC.md; then E-09, E-10, E-11, E-13, E-14, E-20 and U-05."
-    },
-    {
-      "at": "2026-12-31 18:55 UTC",
-      "assistant": "Claude",
-      "task": "SNAP-03",
-      "state": "done",
-      "last_sha": "the commit \"SNAP-03\" on main, with the owner's yes.",
-      "changed": "accounts linked through SnapTrade show, or the page says why not. See the changelog.",
-      "checks": "npm test, clean check, the live build.",
-      "blockers": "none. MEMBER-01 and LETF-02 wait on claude/apply-patches-push-uqawlf for the owner's yes.",
-      "next_action": "the owner links E*TRADE again; then POSCL-01 (closed positions leave the list at once) on the same branch."
     }
   ]
 }
