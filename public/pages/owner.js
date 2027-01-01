@@ -658,6 +658,21 @@ async function security(view) {
       catch (err) { c.checked = !c.checked; H.$('.err', box).textContent = err.message; }
     }));
   }
+  // AIM-02: the AI Portfolio Manager with real money: its limit, and the button that stops all of it.
+  const am = await H.api('/admin/aim').catch(() => null);
+  if (am) {
+    const at = H.$('#legalGates', view) || view.lastElementChild, draw = (v, msg = '') => {
+      H.$('#aimAdmin', view)?.remove(); at.insertAdjacentHTML('afterend', `<div class="card" id="aimAdmin"><h2>AI Portfolio Manager with real money <span class="pill ${v.stopped ? 'bad' : v.on ? 'warn' : ''}">${v.stopped ? 'All AI trading stopped' : v.on ? 'Switch on' : 'Switch off'}</span></h2>
+        <p class="mu" style="margin-top:0">The switch "AI Portfolio Manager with real money" is above, in Legal gates. ${v.page ? '' : '<b>Members also need the switch "AI Portfolio Manager", which is off.</b> '}Now: ${v.running} running in ${v.accounts} account${v.accounts === 1 ? '' : 's'} of ${v.members} member${v.members === 1 ? '' : 's'}, ${H.money(v.invested)} invested, ${v.openOrders} open order${v.openOrders === 1 ? '' : 's'}.</p>
+        <form id="aimCap" class="row"><label>The most it may manage in one account, in percent<input name="cap" type="number" inputmode="decimal" min="${v.limits.min}" max="${v.limits.max}" step="0.5" value="${v.cap}" required></label><button>Save</button></form>
+        <p class="mu small-print">A lower limit counts at once: on the next trading day it sells down to it.</p>
+        <div class="row">${v.stopped ? '<button type="button" id="aimGoOn">Let AI trading go on</button>' : '<button type="button" class="danger" id="aimStopAll">Stop all AI trading now</button>'}</div>
+        <p class="mu small-print">Stopping cancels every open AI order, real and simulated. It sells nothing.</p><div class="ok" role="status">${H.esc(msg)}</div><div class="err" role="alert"></div></div>`);
+      const b = H.$('#aimAdmin', view), act = async (fn, ok) => { H.$('.err', b).textContent = ''; try { const r = await fn(); draw(r, r.failed ? `Stopped. ${r.failed} account${r.failed === 1 ? '' : 's'} did not answer; canceling there is tried again every few minutes while the market is open.` : ok); } catch (e) { H.$('.err', b).textContent = e.message; } };
+      H.$('#aimCap', b).onsubmit = e => { e.preventDefault(); act(() => H.api('/admin/aim/cap', { method: 'PUT', body: { cap: +e.target.cap.value } }), 'Saved.'); };
+      const s = H.$('#aimStopAll', b), g = H.$('#aimGoOn', b); if (s) s.onclick = () => act(() => H.api('/admin/aim/stop', { body: {} }), 'Stopped. Every open order was canceled.'); if (g) g.onclick = () => act(() => H.api('/admin/aim/go', { body: {} }), 'AI trading goes on.');
+    }; draw(am);
+  }
   const f = H.$('#mfaForm', view), need = () => f.mode.value === 'required';
   H.$$('[name=mode]', f).forEach(r => (r.onchange = () => { H.$('#mfaWho', f).hidden = H.$('#mfaHow', f).hidden = !need(); }));
   f.onsubmit = async e => {

@@ -67,6 +67,7 @@ export function openaiError(status, d) {
 }
 export async function openaiModel(p) {
   if (p.model) return p.model;
+  if (p.own) { const d = await fetch(`${p.base}/models`, { headers: { Authorization: `Bearer ${p.apiKey}` }, signal: AbortSignal.timeout(15000) }).then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw openaiError(r.status, j); return j; }), m = pickOpenAIModel((d.data || []).map(x => x.id)); if (!m) throw Object.assign(new Error('This ChatGPT key lists no chat model.'), { status: 404 }); return m; }
   if (!openaiList.ids.length || Date.now() - openaiList.at > 6 * 3600e3) {
     const r = await fetch(`${p.base}/models`, { headers: { Authorization: `Bearer ${p.apiKey}` }, signal: AbortSignal.timeout(15000) });
     const d = await r.json().catch(() => ({}));
@@ -189,7 +190,8 @@ let claude;
 const anthropic = () => (claude ||= new Anthropic());
 // Every Claude call goes through here: the monthly cap is checked before it is sent and the tokens are counted
 // after (src/ai/usage.js, AI-01). A capped call fails with 402, so the chain moves on to the next provider.
-async function claudeCreate(params) {
+async function claudeCreate(params, p) {
+  if (p?.own) return (await ownClaude(p)).beta.messages.create(params); // the member's own key: never the site's cap or count
   await Usage.gate('anthropic');
   const res = await anthropic().beta.messages.create(params);
   await Usage.record('anthropic', Usage.tokensOf(res.usage));
@@ -221,6 +223,7 @@ export async function geminiModels(apiKey) {
 }
 // OpenAI-compatible calls, capped and counted like Claude's (src/ai/usage.js).
 async function completions(p, body) {
+  if (p.own) return completionsRaw(p, body);
   await Usage.gate(p.id);
   const d = await completionsRaw(p, body);
   await Usage.record(p.id, Usage.tokensOf(d?.usage));
@@ -238,7 +241,7 @@ async function completionsRaw(p, body) {
     if (e.status === 404 || /not found|not supported|is not available/i.test(e.message)) {
       const best = (await geminiModels(p.apiKey)).find(m => m !== p.model);
       if (!best) throw e;
-      picked.gemini = best; p.model = best;
+      if (!p.own) picked.gemini = best; p.model = best;
       return post(p, g).catch(e2 => (e2.status === 400 && /reasoning|thinking/i.test(e2.message) ? post(p, { ...body, max_tokens: g.max_tokens }) : Promise.reject(e2)));
     }
     throw e;
@@ -263,7 +266,7 @@ async function jsonCallOne({ system, user, schema, maxTokens = 3000 }, p) {
       const res = await claudeCreate({
         model: 'claude-opus-5-5', max_tokens: maxTokens, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
         output_config: { effort: 'low', format: { type: 'json_schema', schema } }, system, messages: [{ role: 'user', content: user }],
-      });
+      }, p);
       if (res.stop_reason === 'refusal') throw Object.assign(new Error('The AI declined this request'), { status: 422, refusal: true });
       return JSON.parse(res.content.find(b => b.type === 'text').text);
     }
@@ -400,6 +403,9 @@ async function viaChain(fn, args) {
   }
   throw last;
 }
+// A member's own provider (src/ai/memberkeys.js, AIM-02): that one only, never the next in the chain.
+const ownClaude = async p => new Anthropic({ apiKey: p.apiKey, baseURL: p.base, authToken: null, maxRetries: 1, timeout: 60000 });
+export const jsonWith = (args, p) => jsonCallOne(args, { ...p, own: true });
 export const jsonCall = args => viaChain(jsonCallOne, args);
 export const visionJson = args => viaChain(visionJsonOne, args);
 export const toolChat = args => viaChain(toolChatOne, args);

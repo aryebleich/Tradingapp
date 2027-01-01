@@ -425,6 +425,7 @@ async function sendOrder(userId, account, symbol, side, q, n, source, order) {
     const body = adv ? advancedBody(symbol, side, adv) : lim
       ? { symbol, side, type: 'limit', limit_price: String(lim.price), time_in_force: lim.extended ? (lim.tif === 'gtc' ? 'gtc' : 'day') : lim.tif, qty: String(q > 0 ? q : limQty), ...(lim.extended ? { extended_hours: true } : {}) }
       : { symbol, side, type: 'market', time_in_force: auction || 'day', ...(q > 0 ? { qty: String(q) } : { notional: n.toFixed(2) }) };
+    if (/^aimanager:/.test(source) && /^aim-[0-9a-f-]{36}$/.test(order.client_order_id || '')) body.client_order_id = order.client_order_id; // AIM-02: an order of its own can be found again, and never sent twice
     if (side === 'sell' && order.allowShort) {
       const held = +(await t.position(symbol).then(p => p.qty, () => 0)) || 0, want = q > 0 ? q : (lim ? limQty : n / (await lastPrice(symbol, userId)));
       if (want > Math.max(0, held) + 1e-9 && !(await marginOn(userId, account))) throw needMargin();

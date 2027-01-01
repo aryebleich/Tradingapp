@@ -799,6 +799,7 @@ app.get('/api/qbo/callback', auth.sessionMiddleware, auth.requireUser, async (re
     try { const { requireOwner } = await import('./src/business/ownerbooks.js'); await requireOwner(req, res, async () => (await import('./src/business/textbooks.js')).qboCallback(req, res)); } catch (e) { next(e); }
   });
 });
+app.get('/oauth/openrouter/:state', auth.sessionMiddleware, (req, res, next) => import('./src/ai/memberkeys.js').then(m => m.signInCallback(req, res), next)); // AIM-02
 app.get('/oauth/akoya/callback', auth.sessionMiddleware, akoyaCallback); // AKO-01
 // QuickBooks Online (Taxes → bookkeeping): connect, then come back to the tax page.
 app.get('/oauth/quickbooks/callback', auth.sessionMiddleware, auth.requireUser, (req, res) => memberQuickBooks(req, res));
@@ -1131,6 +1132,8 @@ api.use('/chart/drawings', chartDrawingsRouter);
 api.use('/sync', syncRouter); // A-10
 api.get('/aiplans', (req, res) => res.json(aiPlanTable()));
 api.use('/aifunds', aiFundsRouter);
+api.use('/admin/aim', (req, res, next) => import('./src/aim/routes.js').then(m => m.aimAdminRouter(req, res, next), next)); // AIM-02
+api.use('/ai-keys', (req, res, next) => import('./src/ai/memberkeys.js').then(m => m.aiKeysRouter(req, res, next), next)); // AIM-02
 api.use('/aimanager', (req, res, next) => import('./src/aim/routes.js').then(m => m.aimRouter(req, res, next), next)); // AIM-01
 api.use('/admin/aiteam', aiTeamRouter);
 api.use('/admin/aichat', aiChatRouter); // AI team Chat job (flag ai_team_chat, off by default)

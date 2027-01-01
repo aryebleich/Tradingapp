@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "AIM-01",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2027-01-01 18:40",
-        "task": "Owner request (2027-01-01): the AI Portfolio Manager. Part 1 (simulated money) is on main with its switch off. Part 2: real money on a member's own linked account, off for everyone, at most 10% of an account (an owner setting), a switch that stops it all, members' own AI keys, and sign-in where a provider allows it. Done when part 2 is on main, tested, with its switches off for the owner to turn on"
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -173,6 +163,15 @@
       }
     ],
     "blocked": [
+      {
+        "id": "AIM-01",
+        "state": "blocked",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2027-01-01 19:10",
+        "task": "Owner request (2027-01-01): the AI Portfolio Manager, simulated money and real money (AIM-02), on main with both switches off. Done when the owner turned the switches on (OWN-24) and the first trading day was checked"
+      },
       {
         "id": "FREEZE-03",
         "state": "blocked",
@@ -3061,6 +3060,10 @@
   },
   "blockers": [
     {
+      "id": "AIM-01",
+      "task": "Owner request (2027-01-01): the AI Portfolio Manager, simulated money and real money (AIM-02), on main with both switches off. Done when the owner turned the switches on (OWN-24) and the first trading day was checked"
+    },
+    {
       "id": "FREEZE-03",
       "task": "From FREEZE-02: from 2026-12-28, read Admin → Hosting \"Last 7 days\" (or GET /api/client-perf/admin → week) and fix its \"Fix first\" page or route. Done when that page has no stuck loads in the next week. The server side is done (2026-12-28): the ticket price and the market lists no longer wait for a stalled source. What is left needs the week's figures, which only an admin can see: Owner: copy the \"Fix first\" line from Admin → Hosting → Last 7 days into Admin → AI team → Ask AI."
     },
@@ -3155,6 +3158,10 @@
       "task": "Copy Stripe's publishable key (dashboard.stripe.com/apikeys, it starts with pk_live_) into Admin → Keys → STRIPE_PUBLISHABLE_KEY. It is a public key. With it, members pay inside Brightolio (PAY-05); without it Stripe's page opens"
     },
     {
+      "id": "OWN-24",
+      "task": "AI Portfolio Manager: in Admin → Security → Legal gates turn on \"AI Portfolio Manager\" (simulated money), and when you want it, \"AI Portfolio Manager with real money\" (owner only). Ask a lawyer first about investment adviser registration: it trades for members by itself. Then turn it on for your own Alpaca account and watch the first trading day"
+    },
+    {
       "id": "OWN-23",
       "task": "Google Play Billing (chosen 2026-12-30): the app side is in 4.45 and the server side is on the live site, switch off. Left for the owner: (1) Admin → Prices: Pro, yearly, \"Fill in $90.00\" and save; (2) Play Console → Monetization setup: Send test notification; (3) one plan bought in the app with the admin account, as a license tester; (4) Admin → Security → Legal gates → Check Google Play: when every line says Works, turn the switch on."
     },
@@ -3180,17 +3187,16 @@
       "next_action": "PRO-12: E-13 and E-14, practice limit orders before the open and after the close (src/trading/paperorders.js, extendedSession in src/core/time.js); then E-11."
     },
     {
-      "at": "2027-01-01 17:45 UTC",
+      "at": "2027-01-01 19:10 UTC",
       "assistant": "Claude",
       "task": "AIM-01",
-      "state": "blocked (built, waits for the owner)",
-      "last_sha": "the commit \"AIM-01\" on claude/apply-patches-push-uqawlf.",
-      "changed": "src/aim/ (rules, research, engine, routes, rule list, switch), public/pages/aimanager.js, the menu, the job, seven tables, the switch \"AI Portfolio Manager\" in Legal gates.",
-      "security": "no code path to a broker, checked by a test; every limit is checked in code; a missing price change or day result now blocks a purchase instead of passing.",
-      "checks": "npm test, clean-check, a browser at 1280, 390 (dark) and 360 px. SEC filings and live prices could not be reached from here, so research ran on made-up figures only.",
-      "choices_made": "banks, insurers, property trusts and ADRs are left out; no single stock is bought without an AI reading; no switch for real money exists.",
-      "blockers": "the owner's yes for main.",
-      "next_action": "Claude: when the owner says yes, merge the branch into main and push; then, as admin with the switch still off, start one manager and compare three companies' figures with their SEC filings."
+      "state": "blocked (on main, waits for the owner's switches)",
+      "last_sha": "see git log (\"AIM-02\").",
+      "changed": "AIM-01 (simulated) is on main. AIM-02: real money in a member's own Alpaca account (src/aim/live.js), the 10% limit and the stop for everyone in Admin → Security, members' own AI keys and the OpenRouter sign-in (src/ai/memberkeys.js).",
+      "checks": "npm test, clean-check, test/aim-live.test.js (14), a browser at 1280, 390 and 360 px.",
+      "choices_made": "Alpaca only; the real-money switch is the owner's and starts off; turning it off sells nothing.",
+      "blockers": "the owner's two switches (OWN-24). SEC filings and real prices can't be read from the coding session, so no real company was researched yet.",
+      "next_action": "Claude: after the switches are on, check the first trading day's decisions and fills in Admin → Security, and compare three companies' figures with their SEC filings."
     },
     {
       "at": "2027-01-01 17:47 UTC",

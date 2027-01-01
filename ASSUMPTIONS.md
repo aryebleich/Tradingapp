@@ -49,6 +49,8 @@ is shared.
 
 ## AI Portfolio Manager (AIM-01, 2027-01-01)
 
+- **Real money (AIM-02):** the cash it may use is the smallest of Alpaca's cash figures without borrowing. Fills are booked when the order has ended, at the average price Alpaca reports. Broker and exchange fees on sales (fractions of a cent) are not in its figures. Dividends are counted from the published amounts. When it sells a fund the member also holds, the broker decides which shares count as sold for tax.
+
 - Broad funds are VTI or SCHB, VXUS, BND or AGG, and SGOV. Single stocks come from the site's list of about 120 large US companies.
 - The mix by risk level and years, the exit price (8% to 20% below, by how much the stock moves), the cost of a trade (0.05%) and the tax rate (15%) are assumptions, shown on the page where they matter.
 - An earnings date that is only estimated blocks a purchase for 5 days instead of 2.

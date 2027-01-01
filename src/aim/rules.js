@@ -1,6 +1,7 @@
 // AIM-01: the AI Portfolio Manager's rules. Everything here is pure (no database, no network), so each limit can be
-// tested on its own. The numbers in LIMITS are fixed: a member's settings choose inside them and can never widen them,
-// and nothing in this folder can reach a brokerage account (src/aim/engine.js keeps a simulated book only).
+// tested on its own. The numbers in LIMITS are fixed: a member's settings choose inside them and can never widen them.
+// The same checks hold for simulated money and for real money (AIM-02), which adds its own: the limit of the account
+// (context.live, src/aim/live.js).
 import { INVERSE } from '../wealth/invest.js';
 import { LEVERAGED } from '../trading/leveraged.js';
 import { OPEN_MIN } from '../market/market-calendar.js';
@@ -32,18 +33,18 @@ const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 export const RISKS = { low: 'Low', medium: 'Medium', high: 'High' };
 export const DEFAULTS = Object.freeze({ amount: 10000, years: 10, risk: 'medium', excludeSymbols: [], excludeSectors: [], stocks: true, mode: 'paper', daily: false, weekly: true });
 export function cleanSettings(v = {}, old = DEFAULTS) {
-  const o = { ...DEFAULTS, ...old }, has = k => v[k] !== undefined;
-  const amount = has('amount') ? +v.amount : o.amount; if (!Number.isFinite(amount) || amount < 1000 || amount > 1e6) throw bad('Choose a starting amount from $1,000 to $1,000,000.');
+  const o = { ...DEFAULTS, ...old }, live = o.mode === 'live', has = k => v[k] !== undefined;
+  const amount = has('amount') ? +v.amount : o.amount; if (!Number.isFinite(amount) || amount < (live ? 0 : 1000) || amount > (live ? Infinity : 1e6)) throw bad('Choose a starting amount from $1,000 to $1,000,000.');
   const years = has('years') ? +v.years : o.years; if (!Number.isInteger(years) || years < 1 || years > 40) throw bad('Choose a time frame from 1 to 40 years.');
   const risk = has('risk') ? v.risk : o.risk; if (!Object.hasOwn(RISKS, risk)) throw bad('Choose low, medium or high risk.');
-  if (has('mode') && v.mode !== 'paper') throw bad('Only paper trading is available. It can\'t trade real money.');
+  if (has('mode') && v.mode !== o.mode) throw bad('Simulated and real money are two separate portfolios. This one can\'t be switched.');
   const list = x => (Array.isArray(x) ? x : String(x || '').split(/[\s,;]+/)).map(s => String(s).trim().toUpperCase()).filter(Boolean);
   const excludeSymbols = has('excludeSymbols') ? [...new Set(list(v.excludeSymbols))] : o.excludeSymbols;
   if (excludeSymbols.length > 100 || excludeSymbols.some(s => !/^[A-Z][A-Z0-9.\-]{0,9}$/.test(s))) throw bad('Write the symbols to leave out like this: XOM, TSLA (100 at most).');
   const excludeSectors = has('excludeSectors') ? [...new Set((Array.isArray(v.excludeSectors) ? v.excludeSectors : [v.excludeSectors]).filter(Boolean).map(String))] : o.excludeSectors;
   if (excludeSectors.some(s => !SECTORS.includes(s))) throw bad('Choose sectors from the list.');
   const flag = k => (has(k) ? v[k] === true : o[k] === true);
-  return { amount: r2(amount), years, risk, excludeSymbols, excludeSectors, stocks: flag('stocks'), mode: 'paper', daily: flag('daily'), weekly: flag('weekly') };
+  return { amount: r2(amount), years, risk, excludeSymbols, excludeSectors, stocks: flag('stocks'), mode: live ? 'live' : 'paper', ...(live ? { pct: o.pct } : {}), daily: flag('daily'), weekly: flag('weekly') };
 }
 
 // ---------- the plan: how much goes where ----------
@@ -111,7 +112,8 @@ export function checkOrder(o, c) {
   const L = LIMITS, out = [], ok = (rule, name, pass, note = '') => out.push({ rule, name, ok: pass === true, note });
   const b = c.book, px = c.prices[o.symbol], eq = equityOf(b), value = o.qty * (o.limit || 0), buy = o.side === 'buy', h = b.hold[o.symbol], f = c.facts?.[o.symbol] || {};
   const isEtf = isCore(o.symbol), S = c.settings;
-  ok('130', 'Paper trading only', S.mode === 'paper' && !o.account);
+  const V = c.live; // real money: what the broker said just now (src/aim/live.js)
+  if (V) ok('130', 'Real money: switched on, and you accepted the risks', S.mode === 'live' && V.allowed === true, V.why || ''); else ok('130', 'Paper trading only', S.mode === 'paper' && !o.account && !c.account);
   ok('119, 120', 'Running, not stopped or halted', c.status === 'on');
   ok('107, 108', 'Regular hours, away from the open and close', c.clock === true);
   ok('109', 'A limit order with a price and an amount', o.limit > 0 && o.qty > 0 && Number.isFinite(value) && ['buy', 'sell'].includes(o.side));
@@ -122,12 +124,18 @@ export function checkOrder(o, c) {
   ok('11, 15, 18', 'A US stock on the research list or a broad ETF, not leveraged or inverse', (isEtf || c.universe.has(o.symbol)) && !NEVER.has(o.symbol) && !/[\/ ]|\d{6}[CP]\d/.test(o.symbol));
   if (!buy) {
     ok('17', 'Sells only what it holds', h?.qty > 0 && o.qty <= h.qty + 1e-9);
+    if (V) ok('17', 'Your account holds them', (V.held?.[o.symbol] || 0) >= o.qty - 1e-9);
     return { ok: out.every(x => x.ok), checks: out, value: r2(value) };
   }
   const cost = value * (1 + COST), held = Object.fromEntries(Object.entries(b.hold).map(([s, x]) => [s, x.qty * x.px])), after = { ...held, [o.symbol]: (held[o.symbol] || 0) + value };
   const waiting = c.open.filter(x => x.side === 'buy').reduce((a, x) => a + x.qty * x.limit * (1 + COST), 0), share = v => v / eq * 100, slack = 0.05;
   const stockV = Object.entries(after).filter(([s]) => !isCore(s)).reduce((a, [, v]) => a + v, 0) + c.open.filter(x => x.side === 'buy' && !isCore(x.symbol)).reduce((a, x) => a + x.qty * x.limit, 0);
   ok('16, 98', 'Paid with settled cash, nothing borrowed', cost + waiting <= settledCash(b, c.day) + 1e-6);
+  if (V) {
+    const all = Object.values(after).reduce((a, v) => a + v, 0) + waiting;
+    ok('16, 98', 'Your account has the cash, nothing borrowed', Number.isFinite(V.cash) && cost <= V.cash + 1e-6, `$${r2(V.cash)} there`);
+    ok('cap', `It manages ${V.cap}% of your account at most`, V.equity > 0 && V.room > 0 && all <= V.room + 1e-6, `${r2(all / V.equity * 100, 1)}% after`);
+  }
   ok('23', `Cash stays at ${L.cashMin}% or more`, share(b.cash - cost - waiting) >= L.cashMin - slack, `${r2(share(b.cash - cost - waiting), 1)}% after`);
   ok('19', 'Not on your list to leave out', !S.excludeSymbols.includes(o.symbol) && !(f.sector && !isEtf && S.excludeSectors.includes(f.sector)));
   ok('116', `No buying after a ${L.dayLoss}% loss today`, Number.isFinite(c.dayPct) && c.dayPct > -L.dayLoss, `${r2(c.dayPct)}% today`);

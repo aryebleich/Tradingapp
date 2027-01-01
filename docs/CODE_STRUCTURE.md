@@ -27,7 +27,7 @@ Where code lives, so a new file has one obvious home. The server modules were 19
 | `src/messaging/` | Notifications, email, SMS, voice, push, the phone hotline | `notify.js`, `comms.js`, `webpush.js` |
 | `src/admin/` | Owner tools: admin pages' server side, analytics, SEO, hosting, backups, setup | `server-admin.js`, `analytics.js`, `backup.js` |
 | `src/core/` | Platform: database, settings, auth and security, jobs and scheduler, caches, keys, time | `db.js`, `auth.js`, `jobs.js`, `keystore.js` |
-| `src/aim/` | The AI Portfolio Manager (AIM-01): simulated money only, never imports order code | `rules.js` (the limits), `research.js`, `engine.js`, `routes.js`, `rulebook.js` |
+| `src/aim/` | The AI Portfolio Manager (AIM-01): and with real money (AIM-02) | `rules.js` (the limits), `live.js` (the only file there that reaches a broker), `research.js`, `engine.js`, `routes.js`, `rulebook.js` |
 | `src/alpaca/`, `src/ext/`, `src/rotation/`, `src/tradetools/`, `src/business/`, `src/aichat/`, `src/sms-voice/`, `src/routes/` | Existing feature folders, kept |
 
 Rules:

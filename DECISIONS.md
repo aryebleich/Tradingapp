@@ -2,6 +2,15 @@
 
 > **Update 2026-11-16:** the feature flag system was removed and the flagged features are permanently on (CHANGELOG_AI.md). Rows below that mention a flag describe the earlier design.
 
+## 2027-01-01 · Real money for the AI Portfolio Manager: Alpaca only, off until the owner turns it on (AIM-02, Claude)
+
+- The owner asked for it. It is a second, separate portfolio with its own book, so simulated and real results never mix.
+- **Alpaca only.** It needs shares in fractions, limit orders and an order ID of its own. The other linked brokers take whole shares only or report orders differently, and SnapTrade brokers need the member's confirmation for every order.
+- **The 10% is of the whole account** and counts what it holds plus its open orders. Above it by more than a twentieth, it sells down. It pays only with cash that is there.
+- **A difference between its records and the broker stops it** instead of being corrected by a guess.
+- **Turning it off sells nothing.** The member decides about the shares.
+- **AI sign-in:** only OpenRouter offers other sites a sign-in that gives a usable key. Claude doesn't allow it for other sites; no such offer was found for ChatGPT, Gemini, Groq or Grok. They use a key.
+
 ## 2027-01-01 · The AI Portfolio Manager decides by code; the AI can only say no (AIM-01, Claude)
 
 The owner's 130 rules are limits, and a language model can't be trusted to keep a limit. So the plan, the score, the size and every check are arithmetic in src/aim/, and the AI reads only companies that already passed. It can stop a purchase and never make one. The book is simulated and has no code path to a broker, so a real-money version would be new work with its own review, not a switch.

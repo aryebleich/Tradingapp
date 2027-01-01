@@ -26,8 +26,8 @@ test('closed to members until the Admin switch is on; an admin can try it', asyn
   assert.ok((await user('/auth/me')).body.user.hide.includes('aimanager')); assert.equal((await admin('/aimanager')).status, 200); assert.ok(!((await admin('/auth/me')).body.user.hide || []).includes('aimanager'));
   assert.equal((await srv.client()('/aimanager')).status, 401);
 });
-test('nothing in it can reach a broker', () => {
-  for (const f of fs.readdirSync('src/aim')) { const s = fs.readFileSync('src/aim/' + f, 'utf8'); assert.doesNotMatch(s, /^import .*(brokers|alpaca\/(?!data)|snaptrade|broker-)/m, f); assert.doesNotMatch(s, /import\([^)]*(brokers|snaptrade|trading\/orders)/, f); }
+test('only live.js can reach a broker', () => {
+  for (const f of fs.readdirSync('src/aim').filter(x => x !== 'live.js')) { const s = fs.readFileSync('src/aim/' + f, 'utf8'); assert.doesNotMatch(s, /^import .*(brokers|alpaca\/(?!data)|snaptrade|broker-)/m, f); assert.doesNotMatch(s, /import\([^)]*(brokers|snaptrade|trading\/orders)/, f); }
 });
 test('the first days: funds first, filled a look later, then it is complete', async () => {
   await (await import('../src/core/legal-gates.js')).setLegalGate({ id: aid, role: 'admin' }, 'aiManager', true);

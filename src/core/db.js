@@ -1629,6 +1629,11 @@ const MIGRATIONS = [
   'CREATE TABLE IF NOT EXISTS aim_days (manager_id INTEGER NOT NULL REFERENCES aim_managers(id) ON DELETE CASCADE, user_id INTEGER NOT NULL, day TEXT NOT NULL, equity REAL NOT NULL, cash REAL NOT NULL, spy REAL, PRIMARY KEY (manager_id, day))',
   'CREATE TABLE IF NOT EXISTS aim_events (manager_id INTEGER NOT NULL REFERENCES aim_managers(id) ON DELETE CASCADE, user_id INTEGER NOT NULL, key TEXT NOT NULL, type TEXT NOT NULL, symbol TEXT NOT NULL, day TEXT NOT NULL, rate REAL NOT NULL, amount REAL NOT NULL DEFAULT 0, PRIMARY KEY (manager_id, key))',
   'CREATE TABLE IF NOT EXISTS aim_reports (id INTEGER PRIMARY KEY, manager_id INTEGER NOT NULL REFERENCES aim_managers(id) ON DELETE CASCADE, user_id INTEGER NOT NULL, kind TEXT NOT NULL, day TEXT NOT NULL, detail TEXT NOT NULL, at INTEGER NOT NULL, UNIQUE (manager_id, kind, day))',
+  'ALTER TABLE aim_managers ADD COLUMN account TEXT', // AIM-02: null = simulated money, else the member's own linked account
+  'ALTER TABLE aim_managers ADD COLUMN agreed TEXT',
+  "CREATE UNIQUE INDEX IF NOT EXISTS aim_managers_one ON aim_managers (user_id, IFNULL(account, 'paper')) WHERE closed_at IS NULL",
+  `CREATE TABLE IF NOT EXISTS member_ai_keys (user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, provider TEXT NOT NULL, blob TEXT NOT NULL, hint TEXT NOT NULL, via TEXT NOT NULL DEFAULT 'key',
+    error TEXT, created_at INTEGER NOT NULL, chosen_at INTEGER NOT NULL, used_at INTEGER, PRIMARY KEY (user_id, provider))`,
   'CREATE TABLE IF NOT EXISTS aim_research (symbol TEXT PRIMARY KEY, json TEXT NOT NULL, at INTEGER NOT NULL, ai TEXT, ai_at INTEGER)',
   // DEP-01: member deposits are written down as off (Admin → Security → Legal gates). Runs on every start but
   // only adds the switch when it is missing, so the owner's later choice is never overwritten.
