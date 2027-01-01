@@ -115,6 +115,7 @@ private val TOOLS = listOf(
     Tool(Icons.Outlined.Link, "Two linked orders", "", Screen.LinkedOrders()),
     Tool(Icons.Outlined.DirectionsWalk, "Walk a limit order", "", Screen.WalkOrder()),
     Tool(Icons.Outlined.Rule, "Orders on a condition", "", Screen.Conditional()),
+    Tool(Icons.Outlined.Speed, "How your orders filled", "", Screen.ExecQuality),
     Tool(Icons.Outlined.Category, "Sectors", "", Screen.Sectors),
     Tool(Icons.Outlined.Insights, "Options", "/app#/options"),
     Tool(Icons.Outlined.PersonSearch, "Insiders", "", Screen.Insiders),

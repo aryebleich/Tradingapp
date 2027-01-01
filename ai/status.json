@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": "MOBILE-37",
       "state": "active",
-      "updated": "2026-12-31 20:02",
+      "updated": "2027-01-01 13:46",
       "lastSha": null,
-      "next": "Android session (native app only): MOBILE-37. 4.49: POSCL-01 in the app; next X-08 in the app",
+      "next": "Android session (native app only): MOBILE-37. 4.50: how your orders filled (X-08 in the app); next PRO-12 saved orders in the app",
       "reset": null
     },
     {
@@ -3160,6 +3160,17 @@
   ],
   "handoffs": [
     {
+      "at": "2027-01-01 13:46 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-37",
+      "state": "active (X-08 in the app)",
+      "last_sha": "see git log (the Android 4.50 commit on main).",
+      "changed": "Android 4.50: ExecQualityScreen.kt, how your orders filled (/api/exec/quality).",
+      "checks": "Android unit tests (ExecQTest), screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
+      "blockers": "none.",
+      "next_action": "PRO-12 in the app (793fc4b): saved orders keep a stop, a target and a size rule, and a saved limit can walk."
+    },
+    {
       "at": "2027-01-01 00:40 UTC",
       "assistant": "Codex",
       "task": "PRO-12",
@@ -3259,18 +3270,6 @@
       "checks": "Android unit tests (CondTest), 85 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check. No order was set.",
       "blockers": "none.",
       "next_action": "X-08 in the app (6be9101): how your orders filled, slippage and times by month, broker, type and hour."
-    },
-    {
-      "at": "2026-12-31 18:10 UTC",
-      "assistant": "Claude",
-      "task": "PLAY-03",
-      "state": "done",
-      "last_sha": "see git log (the PLAY-03 commits on main).",
-      "changed": "the Google Play routes are on main on the owner's yes, switch off; POST /webhooks/google-play; one free trial per person; the key as a file in Admin → Keys; \"Fill in $90.00\" for Pro yearly in Admin → Prices. No price and no switch was changed.",
-      "for_the_android_session_mobile_": "ask GET /api/billing/play/config?trial=1. When a product has trial: 0, offer the base plan without the free phase; when it is above 0, pick the trial offer as today. Until then a member whose trial is used is sent to the website. Show the message of a 409 from /verify.",
-      "checks": "npm test, clean check; Admin → Keys and Prices at 1280, 390 (dark) and 360 px.",
-      "blockers": "OWN-23 is the owner's. SNAP-03 waits for the owner's yes to go live.",
-      "next_action": "PRO-12: E-18 with X-10 (stop and target percentage, size rule and walking limit in saved orders)."
     }
   ]
 }

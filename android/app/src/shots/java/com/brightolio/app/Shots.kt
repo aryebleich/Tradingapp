@@ -326,6 +326,10 @@ class Shots {
         app(true) { it.open(Screen.Conditional()) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Buy 10 AAPL at the market price").fetchSemanticsNodes().isNotEmpty() }
         rule.waitForIdle(); shot("85-conditional")
     }
+    @Test fun execQuality() {
+        app(true) { it.open(Screen.ExecQuality) }; rule.waitUntil(8000) { rule.onAllNodesWithText("By broker").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitForIdle(); shot("86-exec-quality")
+    }
     @Test fun earn() { app(true) { it.open(Screen.Earn) }; rule.waitUntil(8000) { rule.onAllNodesWithText("How investing can earn money").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("65-how-to-earn") }
     @Test fun admin() { app(true) { it.open(Screen.Admin) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Monthly recurring").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("59-admin") }
     @Test fun adminUsers() { app(true) { it.open(Screen.AdminUsers) }; rule.waitUntil(8000) { rule.onAllNodesWithText("REAL PERSON").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("60-admin-users") }
@@ -421,6 +425,13 @@ object Fake {
             .put("losers", JSONArray(listOf("META" to -2.9, "GOOGL" to -1.7, "AMZN" to -1.1).map { (s, p) -> JSONObject().put("symbol", s).put("price", price(s)).put("change", price(s) * p / 100).put("percent_change", p) }))
         path == "/alpaca/data/most-actives" -> JSONObject().put("most_actives", JSONArray(listOf("NVDA", "TSLA", "AAPL", "PLTR", "AMD").map { JSONObject().put("symbol", it) }))
         path == "/alpaca/data/news" -> news()
+        path.startsWith("/exec/quality") -> JSONObject("""{"month":"2026-12","months":["2026-12","2026-11"],"practice":true,"partial":false,
+            "total":{"orders":14,"measured":13,"cost":-3.42,"bps":-1.85,"better":8,"worse":5,"ackMs":180,"fillMs":420},
+            "byBroker":[{"name":"Practice account","orders":14,"measured":13,"cost":-3.42,"bps":-1.85,"better":8,"worse":5,"ackMs":180,"fillMs":420}],
+            "byType":[{"name":"Market","orders":9,"measured":9,"cost":1.2,"bps":0.9,"better":3,"worse":6,"ackMs":150,"fillMs":300},{"name":"Limit","orders":5,"measured":4,"cost":-4.62,"bps":-4.1,"better":4,"worse":0,"ackMs":200,"fillMs":95000}],
+            "byHour":[{"name":"First half hour","orders":4,"measured":4,"cost":2.1,"bps":3.2,"better":1,"worse":3,"ackMs":210,"fillMs":500},{"name":"Midday to 3:30","orders":10,"measured":9,"cost":-5.52,"bps":-3.1,"better":7,"worse":2,"ackMs":170,"fillMs":400}],
+            "orders":[{"at":1798468200000,"symbol":"AAPL","side":"buy","venue":"Practice account","type":"Market","price":215.12,"expected":215.10,"from":"the ask","cents":2,"bps":0.93,"ackMs":150,"fillMs":310},
+              {"at":1798381800000,"symbol":"NVDA","side":"sell","venue":"Practice account","type":"Limit","price":150.40,"expected":150.00,"from":"its limit","cents":-40,"bps":-26.67,"ackMs":190,"fillMs":88000}]}""")
         path == "/paper/conditional" -> JSONObject().put("max", 10).put("orders", JSONArray()
             .put(JSONObject().put("id", 1).put("orderText", "Buy 10 AAPL at the market price").put("conds", JSONArray().put("AAPL is above \$215.00").put("it is 10:00 a.m. or later, New York time")).put("status", "waiting").put("checkedAt", 1798468200000L).put("expiresAt", 1801060200000L))
             .put(JSONObject().put("id", 2).put("orderText", "Sell 5 NVDA at \$150.00 or better").put("conds", JSONArray().put("RSI (14 days) of NVDA is above 70")).put("status", "placed").put("note", "Placed on 12/22").put("checkedAt", 1798468200000L)))

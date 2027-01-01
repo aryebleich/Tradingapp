@@ -4,6 +4,11 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2027-01-01 · Claude · How your orders filled in the Android app (Android 4.50)
+
+- Scheduled run. The website's X-08 (6be9101) as ExecQualityScreen.kt (Markets → How your orders filled): brokerage or practice, a month at a time, the orders filled, the difference against the price expected when each was sent (in dollars and basis points, better or worse), the usual time to fill and to answer, sums by broker, order type and time of day, and the latest fills with the price expected and where it came from. What the server could not measure stays "-". GET /api/exec/quality.
+- ExecQTest; shot 86.
+
 ## 2026-12-31 · Claude · Safeguards for automatic orders (X-05), and orders in the same moment take turns (LOCK-01)
 
 - **LOCK-01, a bug fix:** practice orders, card holds and other saved changes that arrived in the same moment could fail with "database is locked". Writes in one process now wait their turn, a lock held by the other process is waited for without stopping the server, and the wait is set on every connection (it was set on one of them). src/core/db.js, test/db-lock.test.js.
