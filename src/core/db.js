@@ -1752,13 +1752,21 @@ const inLine = fn => { const p = line.then(fn); line = p.then(() => {}, () => {}
 const isWrite = sql => !/^\s*(SELECT|EXPLAIN|PRAGMA)\b/i.test(sql) && !(/^\s*WITH\b/i.test(sql) && !/\b(INSERT|UPDATE|DELETE|REPLACE)\b/i.test(sql));
 const isLocked = e => /SQLITE_BUSY|database is locked/i.test(`${e?.code} ${e?.message}`);
 // The other process (src/core/bus.js) may hold the lock: a refused statement changed nothing, so it is safe to send again.
-async function patient(fn) {
-  for (const t0 = Date.now(); ;) { try { return await fn(); } catch (e) { if (!LOCAL || !isLocked(e) || Date.now() - t0 > LOCK_TRIES_MS) throw e; await new Promise(r => setTimeout(r, 10 + Math.random() * 40)); } }
+// LOCK-02: a refused statement keeps its connection on the data as it was then, until it is cleaned from memory, and once the
+// other process has written, every new try on that connection is refused too (SQLITE_BUSY_SNAPSHOT). So each new try of the
+// one writer starts on fresh connections. That happens inside the timer itself, when no read is between two steps, and
+// never while a transaction is open (`alone`).
+async function patient(fn, alone = false) {
+  for (const t0 = Date.now(); ;) {
+    try { return await fn(); } catch (e) { if (!LOCAL || !isLocked(e) || Date.now() - t0 > LOCK_TRIES_MS) throw e; }
+    await new Promise(r => setTimeout(() => { if (alone) db.reconnect(); r(); }, 10 + Math.random() * 40));
+    if (alone) await db.execute('PRAGMA synchronous = NORMAL').catch(() => {});
+  }
 }
 const exec = async (sql, args) => {
   await ready; const a = args.map(x => (x === undefined ? null : x)), go = () => db.execute({ sql, args: a });
   // Inside a transaction's own steps the line would wait for itself.
-  return timed(sql, a, () => (LOCAL && isWrite(sql) && !inTx.getStore()?.open ? inLine(() => patient(go)) : patient(go)));
+  return timed(sql, a, () => (LOCAL && isWrite(sql) && !inTx.getStore()?.open ? inLine(() => patient(go, true)) : patient(go)));
 };
 
 export const one = async (sql, ...a) => plain(await exec(sql, a))[0];
@@ -1789,10 +1797,10 @@ export async function audit(userId, event, detail, ip) {
 export async function tx(fn) {
   await ready;
   if (!LOCAL || inTx.getStore()?.open) return txNow(fn);
-  return inLine(() => { const s = { open: true }; return inTx.run(s, () => txNow(fn).finally(() => { s.open = false; })); });
+  return inLine(() => { const s = { open: true }; return inTx.run(s, () => txNow(fn, true).finally(() => { s.open = false; })); });
 }
-async function txNow(fn) {
-  const t = await patient(() => db.transaction('write'));
+async function txNow(fn, alone = false) {
+  const t = await patient(() => db.transaction('write'), alone);
   const q = async (sql, a) => { const args = a.map(x => (x === undefined ? null : x)); return timed(sql, args, () => t.execute({ sql, args })); };
   const h = {
     one: async (sql, ...a) => plain(await q(sql, a))[0],

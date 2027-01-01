@@ -19,14 +19,11 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| PRO-12 | Claude | ready | main | 2027-01-01 13:59 UTC | PRO-12: E-13 and E-14, practice limit orders before the open and after the close (src/trading/paperorders.js, extendedSession in src/core/time.js); then E-11. |
-| MOBILE-37 | Claude | ready | main | 2027-01-01 13:46 UTC | PRO-12 in the app (793fc4b): saved orders keep a stop, a target and a size rule, and a saved limit can walk. |
-| MOBILE-28 | Codex | ready | ai/task-mobile-28 | 2026-12-30 00:41 UTC | Claude or Grok: take MOBILE-28 from ai/task-mobile-28 |
-| AIM-01 | Claude | blocked | main | 2027-01-01 17:45 UTC | Claude: when the owner says yes, merge the branch into main and push; then, as admin with the switch still off, start one manager and compare three companies' figures with their SEC filings. |
-| FREEZE-03 | Claude | blocked | main | 2026-12-28 13:46 UTC | Owner: copy the "Fix first" line from Admin → Hosting → Last 7 days into Admin → AI team → Ask AI. |
-| TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 UTC | Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green |
-| DEVICE-01 | Claude | blocked | main | 2026-12-15 13:45 UTC | Owner: say when to build the #/terminal paper prototype. |
-| DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
+| AIM-01 | Claude | blocked | main | 2027-01-01 17:45 | — |
+| FREEZE-03 | Claude | blocked | main | 2026-12-28 13:46 | — |
+| TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 | — |
+| DEVICE-01 | Claude | blocked | main | 2026-12-15 13:45 | — |
+| DEV-CYD | Claude | blocked | main | 2026-12-06 18:45 | — |
 <!-- open:end -->
 
 ## Current phase and bug list
@@ -49,8 +46,8 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | MOBILE-37 | active | 2027-01-01 13:46 | — | Android session (native app only): MOBILE-37. 4.50: how your orders filled (X-08 in the app); next PRO-12 saved orders in the app | — |
-| Codex | PRO-12 | ready | 2027-01-01 00:40 | 438b3a89 | Claude or Grok: take PRO-12 from ai/task-pro-12 | — |
+| Claude | MOBILE-37 | active | 2027-01-01 17:47 | — | Android session (native app only): MOBILE-37. 4.51: saved orders in the ticket (PRO-12 in the app); next E-10 starting sizes in the app | — |
+| Codex | PRO-12 | ready | 2027-01-01 17:28 | c9ddabd2 | Claude or Grok: take PRO-12 from ai/task-pro-12 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
 ## Queue
@@ -59,7 +56,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| PRO-12 | ready | P2 | Claude | — | 2027-01-01 13:59 | Owner request (2026-12-29), docs/PRO_SPEC.md. Advanced orders and execution analytics: E-07 to E-14, E-18, E-20, X-01, X-05, X-08, X-10, U-05. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
+| PRO-12 | ready | P2 | Claude | — | 2027-01-01 17:28 | Owner request (2026-12-29), docs/PRO_SPEC.md. Advanced orders and execution analytics: E-07 to E-14, E-18, E-20, X-01, X-05, X-08, X-10, U-05. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
 | MOBILE-37 | ready | P1 | Claude | — | 2026-12-30 16:09 | Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, "Choose what this shows" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native. |
 | MOBILE-28 | ready | P1 | Claude | — | 2026-12-30 00:41 | Owner request ("Inspect app.brightolio.com, take all features that still don't exist and turn them on in the Android app"). Every section of the website's menu (NAV and HUBS in public/app.js) is listed in the app's All features catalog, grouped as on the website, opening the app's own screen when it has one and the website page inside the app otherwise; sections switched off in Admin (user.hide) stay hidden; a test fails when the website gains a section the app does not list. Then native screens for the most used missing pages, one per push (AI assistant, calendar and earnings, dividends). Done when the remaining most-used pages (Tax autopilot, Portfolios) open natively; catalog, AI assistant, calendar, dividends, taxes and bots are done. |
 | MOBILE-34 | ready | P2 | Claude |  | 2026-12-24 22:17 | Positions round two in the app: Close all (with the website's confirmation), Close later (the website's scheduled close) and add cash evenly / trim all / equalize (POST /api/equalize/spread/preview and run, password step). Rank 7. Done when all three work on the paper account with confirmations. |
@@ -433,10 +430,19 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2027-01-01 17:45 UTC | AIM-01 built on its branch | PRO-12: E-13 and E-14 |
 
 ## Hand-offs
 
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2027-01-01 18:12 UTC | AIM-01 built on its branch, LOCK-02 done | PRO-12: E-13 and E-14 |
+
+## Hand-offs
+
+### 2027-01-01 18:12 UTC · Claude · LOCK-02 · done
+- **Last SHA:** see `git log` ("LOCK-02").
+- **Changed:** src/core/db.js: a save that met a busy database tries again on a fresh connection, so it no longer stays refused after the lock is gone.
+- **Checks:** npm test, clean-check, test/db-lock.test.js 14 times under load.
+- **Blockers:** none.
+- **Next action:** PRO-12: E-13 and E-14, practice limit orders before the open and after the close (src/trading/paperorders.js, extendedSession in src/core/time.js); then E-11.
 ### 2027-01-01 17:45 UTC · Claude · AIM-01 · blocked (built, waits for the owner)
 - **Last SHA:** the commit "AIM-01" on `claude/apply-patches-push-uqawlf`.
 - **Changed:** src/aim/ (rules, research, engine, routes, rule list, switch), public/pages/aimanager.js, the menu, the job, seven tables, the switch "AI Portfolio Manager" in Legal gates.
@@ -451,6 +457,20 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 - **Checks:** npm test, the clean check, a browser at 1280 and 390 px.
 - **Blockers:** the owner's yes for main.
 - **Next action:** Claude: when the owner says yes, merge the branch into main, test and push.
+### 2027-01-01 17:47 UTC · Claude · MOBILE-37 · active (PRO-12 saved orders in the app)
+- **Last SHA:** see `git log` (the Android 4.51 commit on main).
+- **Changed:** Android 4.51: SavedOrders.kt, saved orders in the order ticket (/api/prefs/orders presets), save and manage.
+- **Checks:** Android unit tests (SavedOrdersTest), screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check. Practice account only in the screenshots; no order was placed.
+- **Blockers:** none.
+- **Next action:** E-10 in the app (263aead): the ticket starts with the member's saved size for each symbol (/api/prefs/orders `sizes`).
+
+### 2027-01-01 17:28 UTC · Codex · PRO-12 · ready
+- **Last SHA:** c9ddabd2
+- **Changed:** see the commits
+- **Checks:** see the run
+- **Blockers:** Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)
+- **Next action:** Claude or Grok: take PRO-12 from ai/task-pro-12
+
 ### 2027-01-01 13:46 UTC · Claude · MOBILE-37 · active (X-08 in the app)
 - **Last SHA:** see `git log` (the Android 4.50 commit on main).
 - **Changed:** Android 4.50: ExecQualityScreen.kt, how your orders filled (/api/exec/quality).
