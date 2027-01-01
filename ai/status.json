@@ -32,7 +32,17 @@
     }
   ],
   "queue": {
-    "active": [],
+    "active": [
+      {
+        "id": "TAX-27",
+        "state": "active",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2027-01-01 13:44",
+        "task": "The new year: the official 2027 tax brackets, capital gains limits, payroll wage cap, retirement limits and loan limit, and tests that broke on January 1. Done when every 2027 figure is the official one and npm test passes on any day of the year."
+      }
+    ],
     "paused": [],
     "ready": [
       {
