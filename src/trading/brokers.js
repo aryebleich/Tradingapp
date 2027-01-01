@@ -12,11 +12,13 @@ import { rng } from './engine.js';
 import { tradingForAccount, requireTradingFor, isExtraAlpaca } from '../alpaca/connections.js';
 import { EXT_IDS, withExt } from '../ext/brokers.js';
 import { checkOrder, logOrder } from './risk.js';
+import { countAuto } from './autosafe.js';
 import { breaker, chaos, isOutage, shedding } from '../core/reliability.js';
 import { enqueue, AUTOMATED } from './orderqueue.js';
 import { quoteAt, auditAppend, improvementBps, routePlan } from './execution.js';
 import crypto from 'node:crypto';
 import { needConfirmed } from '../core/email-confirm.js';
+import { holdingsChanged } from './holdings-changed.js';
 import { isSnap, gateOrder, review as snapReview, send as snapSend } from '../ext/snaptrade.js';
 import { tradingSession } from '../market/market-calendar.js';
 
@@ -238,6 +240,11 @@ const needMargin = () => Object.assign(new Error("Short selling needs margin. Sw
 // A push receipt for every real-money order (src/messaging/receipts.js); never blocks or fails the order.
 const receipt = (userId, o) => { if (o.account !== 'paper') import('../messaging/receipts.js').then(R => R.orderReceipt(userId, o)).catch(() => {}); };
 export async function placeOrder(userId, account, order, source = 'manual') {
+  const r = await placeNow(userId, account, order, source);
+  if (account !== 'smart') holdingsChanged(userId, account); // POSCL-01 (a smart order comes through here again with its broker)
+  return r;
+}
+async function placeNow(userId, account, order, source) {
   await needConfirmed(userId); // EMAIL-01: also covers orders that don't come through the site (phone, bots)
   // SNAP-01: these accounts take only an order the member reviewed and confirmed (src/ext/snaptrade.js).
   if (isSnap(account)) order = await gateOrder(userId, account, order, source);
@@ -255,7 +262,7 @@ export async function placeOrder(userId, account, order, source = 'manual') {
   const wash = order.allowWashSale ? null : await (await import('../wealth/taxpilot.js')).washBlock(userId, account, symbol, side);
   if (wash) throw Object.assign(new Error(`${symbol} was sold for a tax loss recently. Buying it back before ${new Date(wash).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} would be a wash sale and cancel the tax saving. Remove the guard under Taxes → Autopilot to buy anyway.`), { status: 409, washSale: true });
   // Guardrails first (account lock, limits, speed bumps, daily loss stop, kill switch), for every source.
-  const chk = await checkOrder(userId, account, { symbol, side, qty: q, notional: n, byHand: order.byHand === true, ...(order.order_class === 'bracket' ? { entry: +order.limit_price || 0, stopLoss: +order.stop_loss?.stop_price || 0, takeProfit: +order.take_profit?.limit_price || 0 } : {}) }, source, riskDeps(userId));
+  const chk = await checkOrder(userId, account, { symbol, side, qty: q, notional: n, limitPrice: order.type === 'limit' ? +order.limit_price || 0 : 0, byHand: order.byHand === true, autoId: order.autoId, counted: order._counted === true, why: order.why, ...(order.order_class === 'bracket' ? { entry: +order.limit_price || 0, stopLoss: +order.stop_loss?.stop_price || 0, takeProfit: +order.take_profit?.limit_price || 0 } : {}) }, source, riskDeps(userId));
   if (chk?.resize) { if (chk.resize.notional) { n = chk.resize.notional; q = 0; } else { q = chk.resize.qty; n = 0; } }
   if (isSnap(account)) {
     if (order.snapPreview && chk?.resize) throw Object.assign(new Error('Your risk limits now allow less than this order. Review it again.'), { status: 409 });
@@ -265,6 +272,7 @@ export async function placeOrder(userId, account, order, source = 'manual') {
   if (AUTOMATED(source) && !order._fromQueue && shedding()) return enqueue(userId, account, { ...order, symbol, side }, source, 'server under heavy load');
   const ref = crypto.randomUUID(), quote = await quoteAt(symbol, D_ENABLED() ? null : await lastPrice(symbol, userId).catch(() => null));
   await (await import('./protect.js')).protectOrder(userId, account, { symbol, side, type: order.type, limit: order.limit_price, confirmed: order.confirmPrice === true, byHand: order.byHand === true }, source, quote); // X-07
+  if (chk?.auto && !order._counted) { await countAuto(userId, chk.auto, { account, symbol, side }); order = { ...order, _counted: true }; } // X-05; an order that waited in the queue is counted once
   await auditAppend(userId, 'order', { event: 'sent', orderRef: ref, venue: account, symbol, side, qty: q || null, notional: n || null, ...sentAs(order, source), source, quote, at: now() });
   let r;
   try { r = await breaker(account).run(async () => { await chaos(); return sendOrder(userId, account, symbol, side, q, n, source, order); }); }

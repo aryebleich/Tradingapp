@@ -9,6 +9,7 @@ import { getSetting } from '../core/settings.js';
 import { entryRules } from './riskpreview.js';
 import { noticeBlocked, recentBlocks } from './blocked.js';
 import { checkPaused, pauseView, savePause } from './pausedays.js';
+import { checkAuto, autoView, saveAuto } from './autosafe.js';
 
 export const DEFAULTS = {
   maxOrderUsd: 0,        // largest single buy, $ (0 = no limit)
@@ -185,6 +186,8 @@ async function check(userId, account, order, source, { summarize, price, volatil
     }
     out.value = value;
   }
+  // X-05: the safeguards for automatic orders come last, so a dry run lists only what every other rule allows.
+  out.auto = await checkAuto(userId, account, { ...order, ...(out.resize ? { qty: 0, notional: 0, ...out.resize } : {}) }, source, { summarize, price });
   return out;
 }
 export async function logOrder(userId, account, order, source) {
@@ -252,6 +255,16 @@ export function riskRouter({ summarize, cancelAlpaca }) {
     if (!rateLimit(`pause:${req.user.id}`, 60, 60e3)) throw Object.assign(new Error('Too many requests; try again in a minute'), { status: 429 });
     const s = await savePause(req.user.id, req.body || {}); await audit(req.user.id, 'automation_pause', { dates: s.dates.length, fomc: s.fomc, earnings: s.earnings }, req.ip);
     res.json(await pauseView(req.user.id));
+  });
+  // Safeguards for automatic orders (X-05).
+  r.get('/auto', async (req, res) => {
+    if (!rateLimit(`autosafe:${req.user.id}`, 60, 60e3)) throw Object.assign(new Error('Too many requests; try again in a minute'), { status: 429 });
+    res.json(await autoView(req.user.id));
+  });
+  r.put('/auto', async (req, res) => {
+    if (!rateLimit(`autosafe:${req.user.id}`, 60, 60e3)) throw Object.assign(new Error('Too many requests; try again in a minute'), { status: 429 });
+    const s = await saveAuto(req.user.id, req.body || {}); await audit(req.user.id, 'automation_limits', { perDay: s.perDay, each: s.each, maxUsd: s.maxUsd, dry: s.dry, own: Object.keys(s.one).length }, req.ip);
+    res.json(await autoView(req.user.id));
   });
   r.post('/kill', async (req, res) => {
     const on = !!req.body?.on;

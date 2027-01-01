@@ -25,6 +25,11 @@ test('the server hands out the checked release itself, and Google Play once it i
   const seen = []; await refresh({ get: async u => { seen.push(u); return /api\.github/.test(u) ? new Response('', { status: 403 }) : new Response(apk(0)); } });
   assert.equal(seen.length, 3, 'asked with the key, then without it, then the file'); assert.match(seen[2], /^https:\/\/github\.com\/.*\/android-latest\/brightolio\.apk$/);
   const b = apk(1), m = await refresh({ get: release(b) }); assert.equal(m.build, '24');
+  // The same file, with the version now named in the release notes: the copy stays and the version is recorded.
+  const named = async u => { const r = await release(b)(u); if (!/api\.github\.com/.test(u)) return r; const j = await r.json(); return Response.json({ ...j, body: 'Native Brightolio app, version 4.48.89, build 89.' }); };
+  const m2 = await refresh({ get: named }); assert.equal(m2.version, '4.48.89'); assert.equal(m2.build, '89'); assert.equal(m2.file, m.file);
+  const back = async u => { const r = await release(b)(u); if (!/api\.github\.com/.test(u)) return r; const j = await r.json(); return Response.json({ ...j, body: 'Native Brightolio app, version 4.40.24, build 24.' }); };
+  assert.equal((await refresh({ get: back })).build, '24');
   const get = p => fetch(base + p, { redirect: 'manual' });
   let r = await get('/download/android');
   assert.equal(r.status, 200); assert.equal(r.headers.get('location'), null);

@@ -3,6 +3,7 @@
 import { createClient } from '@libsql/client';
 import { publish, on, isLeader } from './bus.js';
 import fs from 'node:fs';
+import { AsyncLocalStorage } from 'node:async_hooks';
 import path from 'node:path';
 
 const url = process.env.DATABASE_URL || 'file:' + (process.env.DB_FILE || path.resolve('data/quantpocket.db'));
@@ -18,7 +19,11 @@ export const dbKind = () => (dbFile ? 'file' : 'remote');
 export const needsHostedDb = () => process.env.REQUIRE_HOSTED_DB === '1' && !persistentDisk();
 if (!persistentDb && needsHostedDb() && process.env.REDIRECT_ONLY !== '1') console.error('DATABASE ERROR: DATABASE_URL is not set, so this server uses a local SQLite file that is lost on restart. Set PERSISTENT_DISK=1 on a server with a lasting disk, or DATABASE_URL for a shared database.');
 if (persistentDb && !process.env.DATABASE_AUTH_TOKEN && /^libsql:|^https:/.test(url)) console.error('DATABASE WARNING: DATABASE_URL is set but DATABASE_AUTH_TOKEN is empty; a libSQL server refuses connections without it.');
-export const db = createClient({ url, authToken: process.env.DATABASE_AUTH_TOKEN });
+// LOCK-01: SQLite waits for a lock without letting anything else run, so each try waits at most a quarter of a second
+// and `patient` below tries again without holding up the server. The client opens more connections when it needs them;
+// `timeout` is set on every one of them (a PRAGMA reaches only one).
+const LOCAL = url.startsWith('file:'), LOCK_WAIT = 250, LOCK_TRIES_MS = 5000;
+export const db = createClient({ url, authToken: process.env.DATABASE_AUTH_TOKEN, ...(LOCAL ? { timeout: LOCK_WAIT } : {}) });
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS users (
@@ -1610,6 +1615,7 @@ const MIGRATIONS = [
   'ALTER TABLE scripts ADD COLUMN shared TEXT', // C-10: the copy a link shows; later changes don't reach it
   'CREATE UNIQUE INDEX IF NOT EXISTS scripts_share ON scripts (share_code)',
   'ALTER TABLE scanners ADD COLUMN share_code TEXT',
+  'ALTER TABLE credit_state ADD COLUMN allowance INTEGER', 'ALTER TABLE credit_state ADD COLUMN used INTEGER', // CRED-01: what this month's credits were worked out from
   'CREATE UNIQUE INDEX IF NOT EXISTS scanners_share ON scanners (share_code)',
   // DEP-01: member deposits are written down as off (Admin → Security → Legal gates). Runs on every start but
   // only adds the switch when it is missing, so the owner's later choice is never overwritten.
@@ -1627,7 +1633,7 @@ export const ready = (async () => {
   // A local file: write-ahead log (readers never wait for the writer), wait up to 5 s for a lock
   // instead of failing, and fsync at checkpoints only (safe with WAL; a power cut loses at most the
   // last moments, never the file).
-  if (url.startsWith('file:')) { for (const p of ['journal_mode = WAL', 'busy_timeout = 5000', 'synchronous = NORMAL', 'foreign_keys = ON']) await db.execute('PRAGMA ' + p); }
+  if (url.startsWith('file:')) { for (const p of ['journal_mode = WAL', `busy_timeout = ${LOCK_WAIT}`, 'synchronous = NORMAL', 'foreign_keys = ON']) await db.execute('PRAGMA ' + p); }
   await db.executeMultiple(SCHEMA);
   for (const m of MIGRATIONS) await db.execute(m).catch(e => {
     if (alreadyApplied(e)) return;
@@ -1725,7 +1731,22 @@ const timed = async (sql, args, run0) => {
   return r;
 };
 
-const exec = async (sql, args) => { await ready; const a = args.map(x => (x === undefined ? null : x)); return timed(sql, a, () => db.execute({ sql, args: a })); };
+// LOCK-01: one writer at a time in this process. A transaction keeps the file locked while it waits for its own steps, so
+// two orders in the same moment used to fail with "database is locked" instead of taking turns. Reads never wait.
+let line = Promise.resolve();
+const inTx = new AsyncLocalStorage();
+const inLine = fn => { const p = line.then(fn); line = p.then(() => {}, () => {}); return p; };
+const isWrite = sql => !/^\s*(SELECT|EXPLAIN|PRAGMA)\b/i.test(sql) && !(/^\s*WITH\b/i.test(sql) && !/\b(INSERT|UPDATE|DELETE|REPLACE)\b/i.test(sql));
+const isLocked = e => /SQLITE_BUSY|database is locked/i.test(`${e?.code} ${e?.message}`);
+// The other process (src/core/bus.js) may hold the lock: a refused statement changed nothing, so it is safe to send again.
+async function patient(fn) {
+  for (const t0 = Date.now(); ;) { try { return await fn(); } catch (e) { if (!LOCAL || !isLocked(e) || Date.now() - t0 > LOCK_TRIES_MS) throw e; await new Promise(r => setTimeout(r, 10 + Math.random() * 40)); } }
+}
+const exec = async (sql, args) => {
+  await ready; const a = args.map(x => (x === undefined ? null : x)), go = () => db.execute({ sql, args: a });
+  // Inside a transaction's own steps the line would wait for itself.
+  return timed(sql, a, () => (LOCAL && isWrite(sql) && !inTx.getStore()?.open ? inLine(() => patient(go)) : patient(go)));
+};
 
 export const one = async (sql, ...a) => plain(await exec(sql, a))[0];
 export const all = async (sql, ...a) => plain(await exec(sql, a));
@@ -1754,7 +1775,11 @@ export async function audit(userId, event, detail, ip) {
 // Runs fn inside a write transaction; fn receives one/all/run bound to it.
 export async function tx(fn) {
   await ready;
-  const t = await db.transaction('write');
+  if (!LOCAL || inTx.getStore()?.open) return txNow(fn);
+  return inLine(() => { const s = { open: true }; return inTx.run(s, () => txNow(fn).finally(() => { s.open = false; })); });
+}
+async function txNow(fn) {
+  const t = await patient(() => db.transaction('write'));
   const q = async (sql, a) => { const args = a.map(x => (x === undefined ? null : x)); return timed(sql, args, () => t.execute({ sql, args })); };
   const h = {
     one: async (sql, ...a) => plain(await q(sql, a))[0],

@@ -6,7 +6,7 @@ import { nyTime } from '../core/time.js';
 import { pushToUser } from '../messaging/webpush.js';
 import { byPerson } from './pausedays.js';
 
-export const RULES = { lock: 'Account lock', kill: 'Kill switch', paused: 'Paused days', count: 'Buys per day', plan: 'Your day plan', trade: 'Rules for each trade', deny: 'Never-buy list', allow: 'Allowed symbols', size: 'Largest single buy', budget: 'New-buy budget', position: 'Largest position', loss: 'Daily loss limit', volatility: 'Graduated limits', band: 'Price protection', halt: 'Trading halts', other: 'Risk controls' };
+export const RULES = { lock: 'Account lock', kill: 'Kill switch', paused: 'Paused days', count: 'Buys per day', plan: 'Your day plan', trade: 'Rules for each trade', deny: 'Never-buy list', allow: 'Allowed symbols', size: 'Largest single buy', budget: 'New-buy budget', position: 'Largest position', loss: 'Daily loss limit', volatility: 'Graduated limits', band: 'Price protection', halt: 'Trading halts', auto: 'Automatic order limits', dry: 'Dry run', other: 'Risk controls' };
 const who = s => (/hook/.test(s) ? 'webhook alert' : /^ai|agent|mcp/.test(s) ? 'AI bot' : /^paper-/.test(s) ? 'waiting practice order' : /rule|basket|rebal|strateg/.test(s) ? 'automated portfolio' : 'automation');
 export const ruleOf = e => (RULES[e?.rule] ? e.rule : e?.locked ? 'lock' : e?.paused ? 'paused' : e?.plan ? 'plan' : 'other');
 

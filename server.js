@@ -1022,6 +1022,7 @@ api.get('/admin/security/legal-gates', async (req, res) => {
   const log = await all("SELECT a.at, a.detail, u.email FROM audit_log a LEFT JOIN users u ON u.id = a.user_id WHERE a.event = 'legal_gate_changed' ORDER BY a.id DESC LIMIT 20").catch(() => []);
   res.json({ gates: G.legalGates(), adviser: (await import('./src/admin/site.js')).adviserMode(), unlocked: (await import('./src/admin/server-admin.js')).isUnlocked(req), log });
 });
+api.get('/admin/security/play-check', async (req, res) => { if (!auth.rateLimit('playcheck:' + req.user.id, 20, 10 * 60e3)) return res.status(429).json({ error: 'Too many checks; try again in a few minutes' }); res.json(await (await import('./src/billing/play.js')).playCheck()); });
 api.put('/admin/security/legal-gates/:id', async (req, res) => {
   if (!(await import('./src/admin/server-admin.js')).isUnlocked(req)) return res.status(403).json({ error: 'Confirm your password to change a legal gate.', adminUnlock: true });
   const G = await import('./src/core/legal-gates.js');
@@ -1205,7 +1206,7 @@ const publicPlans = () => Object.fromEntries(Object.entries(PLANS).map(([k, { pe
 api.get('/config', async (req, res) => res.json({
   // Performance-fee rates are private: only admins receive them (Admin → Upgrades, Money & fees).
   plans: shownPlans(req.user?.role === 'admin' ? PLANS : publicPlans(), req.user?.plan), compare: COMPARE, growthCompare: GROWTH_COMPARE, tiers: TIERS, institutional: ONE_PLAN ? null : INSTITUTIONAL, trialDays: TRIAL_DAYS, presets: PRESETS, twilio: N.twilioEnabled(), stripe: N.stripeEnabled(), ai: llmEnabled(), aiModel: llmInfo(), email: N.emailEnabled(),
-  marketData: dataEnabled(), hotline: process.env.TWILIO_FROM || null, ...(await import('./src/messaging/textline.js').then(TL => ({ textLine: TL.lineOn() ? TL.lineNumber() : null, textLineLive: TL.liveByText() }))), broker: brokerEnabled(), oauth: oauthEnabled(), google: googleEnabled(), github: githubEnabled(), assistant: aiEnabled(), adviser: adviserFor(req.user), version: version(),
+  marketData: dataEnabled(), hotline: process.env.TWILIO_FROM || null, ...(await import('./src/messaging/textline.js').then(TL => ({ textLine: TL.shownNumber(), textLineLive: TL.liveByText() }))), broker: brokerEnabled(), oauth: oauthEnabled(), google: googleEnabled(), github: githubEnabled(), assistant: aiEnabled(), adviser: adviserFor(req.user), version: version(),
   // The Google Play listing, once the app is published there (ANDROID_PLAY_URL, or ANDROID_PLAY=1 for the standard address).
   androidPlay: playUrl(),
   // ALP-SIGNUP: "Open a brokerage account" sends people to Alpaca's sign-up, then Connect.
@@ -1287,10 +1288,10 @@ api.get('/asset-profile/:sym', U, wrap(async (req, res) => {
   const sym = String(req.params.sym || '').trim().toUpperCase();
   if (!/^[A-Z][A-Z0-9.\-]{0,11}$/.test(sym)) return res.status(400).json({ error: 'Not a ticker' });
   const A = await import('./src/market/asset-profiles.js'), p = A.profileFor(sym);
-  const risk = p?.assetType === 'Leveraged ETF' ? (await import('./src/trading/leveraged.js')).RISK_NOTE : null;
+  const L = await import('./src/trading/leveraged.js'), risk = p?.assetType === 'Leveraged ETF' || L.ALL.some(x => x[0] === sym) ? L.RISK_NOTE : null;
   if (p) return res.json({ profile: p, risk, reviewed: A.REVIEWED });
   const card = await (await import('./src/market/stock.js')).cardFor(sym, req.user.id).catch(() => null);
-  res.json({ profile: null, fallback: { ticker: sym, name: card?.name && card.name !== sym ? String(card.name).slice(0, 120) : null } });
+  res.json({ profile: null, ...(risk ? { risk } : {}), fallback: { ticker: sym, name: card?.name && card.name !== sym ? String(card.name).slice(0, 120) : null } });
 }));
 api.get('/account', U, wrap(async (req, res) => {
   const a = acct(req), s = a === 'paper' ? await snapshotEquity(req.user.id) : await accountSummary(req.user.id, a);
@@ -1595,7 +1596,7 @@ api.post('/command', U, wrap(async (req, res) => res.json({ reply: await smsRepl
 // Without the Twilio number, the help shown is the text line's (practice orders unless the owner's gate is on).
 api.get('/command/help', U, async (req, res) => {
   const TL = await import('./src/messaging/textline.js');
-  res.json({ help: !N.twilioEnabled() && TL.lineOn() ? helpText({ live: TL.liveByText(), line: true }) : HELP });
+  res.json({ help: N.twilioEnabled() ? HELP : helpText({ live: TL.liveByText(), line: !!TL.shownNumber() }) });
 });
 
 // Push notifications on this device (src/messaging/webpush.js; Settings → Notifications). Opt-in, free, per device.

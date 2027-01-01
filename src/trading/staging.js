@@ -6,12 +6,12 @@ import { requireUser, rateLimit } from '../core/auth.js';
 import { isOutage } from '../core/reliability.js';
 import { placeOrder, lastPrice, accountSummary, riskDeps } from './brokers.js';
 import { checkOrder } from './risk.js';
-import { LEVERAGED, RISK_NOTE } from './leveraged.js';
+import { ALL, RISK_NOTE } from './leveraged.js';
 import { leverageOf } from './riskpreview.js';
 import { cleanStaged, combine, lineOf, sendOrderOf, MAX_STAGED } from '../../public/staging-core.js';
 
 const bad = (m, status = 400) => Object.assign(new Error(m), { status });
-const LEV = new Set(LEVERAGED.map(x => x[0]));
+const LEV = new Set(ALL.map(x => x[0]));
 const parse = r => ({ id: r.id, order: JSON.parse(r.body), error: r.error || null, unsure: !!r.unsure });
 const listOf = async (userId, account) => (await all('SELECT * FROM staged_orders WHERE user_id = ? AND account = ? ORDER BY id', userId, account)).map(parse);
 const shown = rows => ({ max: MAX_STAGED, orders: rows.map(r => ({ id: r.id, symbol: r.order.symbol, side: r.order.side, text: lineOf(r.order), error: r.error, unsure: r.unsure })) });

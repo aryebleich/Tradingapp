@@ -1273,3 +1273,13 @@ class CondTest {
         assertEquals("Waiting", Cond.status("waiting"))
     }
 }
+
+class HeldSyncTest {
+    @Test fun holdingsReload() {
+        val r = LiveParse.Reader()
+        val evs = listOf("retry: 5000", "event: hello", "data: {}", "", ": ping", "", "event: changed", "data: {\"topic\":\"holdings\",\"at\":1}", "", "event: changed", "data: {\"topic\":\"watchlist\",\"at\":2}", "").mapNotNull { r.line(it) }
+        assertEquals(listOf(false, true, false), evs.map { HeldSync.reloads(it) })
+        assertTrue(HeldSync.due(0, 2000)); assertFalse(HeldSync.due(1000, 2000))
+        assertTrue(Regex("^[a-z0-9]{6,16}$").matches(HeldSync.SCREEN))
+    }
+}

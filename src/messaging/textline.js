@@ -37,14 +37,17 @@ export const STARTED = 'Texts from Brightolio are back on. Text HELP for the com
 
 // ---------- settings ----------
 export const lineNumber = () => { const n = normalizePhone(process.env.SMS_FROM_NUMBER || ''); return isE164(n) ? n : null; };
-export const settings = () => ({ enabled: siteGet('textLine', { enabled: false })?.enabled === true });
-export async function saveSettings({ enabled } = {}) {
-  if (typeof enabled !== 'boolean') throw Object.assign(new Error('Say on or off'), { status: 400 });
-  await siteSet('textLine', { enabled });
+// carrierOk: the owner says the carriers approved the number (10DLC). Until then members don't see it, because their texts would not arrive.
+export const settings = () => { const s = siteGet('textLine', {}) || {}; return { enabled: s.enabled === true, carrierOk: s.carrierOk === true }; };
+export async function saveSettings({ enabled, carrierOk } = {}) {
+  if ([enabled, carrierOk].every(v => v === undefined) || [enabled, carrierOk].some(v => v !== undefined && typeof v !== 'boolean')) throw Object.assign(new Error('Say on or off'), { status: 400 });
+  const s = settings(); await siteSet('textLine', { enabled: enabled ?? s.enabled, carrierOk: carrierOk ?? s.carrierOk });
   return status();
 }
 const adapter = () => { try { const a = getAdapter(); return a.configured() ? a : null; } catch { return null; } };
 export const lineOn = () => settings().enabled && !!lineNumber() && !!adapter();
+/** The number members see, or null. */
+export const shownNumber = () => (lineOn() && settings().carrierOk ? lineNumber() : null);
 export const liveByText = () => legalGate('liveByText');
 // What still stops the line, in the order to fix it (Admin → Calls, texts & email shows the list).
 export const missing = () => [

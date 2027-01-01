@@ -6,10 +6,11 @@ import { pausedFor } from './pausedays.js';
 import express from 'express';
 import { all, run, now, audit } from '../core/db.js';
 import { requireUser, rateLimit } from '../core/auth.js';
-import { saveIntent, lastPrice, accountSummary } from './brokers.js';
+import { saveIntent, lastPrice, accountSummary, riskDeps } from './brokers.js';
 import { tradingFor } from '../alpaca/connections.js';
 import { nyTime, stockSession } from '../core/time.js';
-import { killed, getRisk } from './risk.js';
+import { killed, getRisk, checkOrder } from './risk.js';
+import { countAuto } from './autosafe.js';
 import { notifyUser } from '../messaging/notify-user.js';
 import * as D from '../alpaca/data.js';
 import * as C from '../../public/options-core.js';
@@ -124,6 +125,11 @@ export async function stepIncomeBot(b) {
   const r = await getRisk(b.user_id);
   if (r.maxOrderUsd && kind === 'cash_secured_put' && best.legs[0].strike * 100 * cfg.contracts > r.maxOrderUsd) return 'hold: over your per-order limit';
   const l = best.legs[0];
+  // Every rule in Risk controls also holds for this order: the account lock, paused days and the automatic order limits (X-05).
+  try {
+    const c = await checkOrder(b.user_id, 'alpaca', { symbol: l.symbol, side: 'sell', qty: cfg.contracts, limitPrice: l.premium * 100, autoId: `income:${b.id}`, why: `Options income on ${b.underlying}: would sell the ${kind.replaceAll('_', ' ')}.` }, 'income', riskDeps(b.user_id));
+    if (c.auto) await countAuto(b.user_id, c.auto, { account: 'alpaca', symbol: l.symbol, side: 'sell' });
+  } catch (e) { if (e.risk) return 'hold: ' + e.message; throw e; }
   const o = await t.placeOrder({ symbol: l.symbol, qty: String(cfg.contracts), side: 'sell', type: 'limit', limit_price: l.premium.toFixed(2), time_in_force: 'day', position_intent: 'sell_to_open' });
   await saveIntent(b.user_id, 'alpaca', o.id, { symbol: l.symbol, side: 'sell', source: 'income', why: `Options income on ${b.underlying}: this ${kind.replaceAll('_', ' ')} was the best match for your delta and expiry settings (strike $${l.strike}, expires ${l.expiration}).` });
   state.pending = { symbol: l.symbol, expiration: l.expiration, strike: l.strike, kind, qty: cfg.contracts, credit: l.premium, orderId: o.id, at: Date.now() };

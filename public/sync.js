@@ -30,7 +30,8 @@ async function catchUp() {
 function connect() {
   if (es || Date.now() < refused || !signedIn() || document.hidden || offline() || typeof EventSource !== 'function') return;
   es = new EventSource(`/api/sync/stream?screen=${SCREEN}`); es.addEventListener('hello', catchUp);
-  es.addEventListener('changed', e => { try { const m = JSON.parse(e.data); tell(m.topic, m.about || '', m.at, m.device); since = Math.max(since, m.at); } catch { /* not ours */ } });
+  es.addEventListener('changed', e => { try { const m = JSON.parse(e.data); if (m.topic === 'holdings') { document.dispatchEvent(new CustomEvent('bo:holdings')); return; } // POSCL-01: an order ran somewhere
+    tell(m.topic, m.about || '', m.at, m.device); since = Math.max(since, m.at); } catch { /* not ours */ } });
   es.addEventListener('news', e => { try { const l = JSON.parse(e.data); document.dispatchEvent(new CustomEvent('bo:news', { detail: l })); } catch { /* not ours */ } });
   es.onerror = () => { if (es?.readyState === 2) { drop(); refused = Date.now() + 15e3; setTimeout(connect, 15100); } }; // the browser tries again by itself unless the server refused
 }

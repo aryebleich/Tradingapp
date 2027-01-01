@@ -52,7 +52,7 @@ export async function openAssetProfile(H, symbol, opener = document.activeElemen
   const body = d.querySelector('.ap-body');
   if (r.error) { body.innerHTML = `<p class="err">${H.esc(r.error)}</p>`; return; }
   if (!p) {
-    body.innerHTML = `<section class="ap-sec"><p>Profile coming soon. ${r.fallback?.name ? `This is <b>${H.esc(r.fallback.name)}</b>.` : ''}</p>
+    body.innerHTML = `${r.risk ? `<div class="banner warn ap-risk" role="note"><b>High risk.</b> ${H.esc(r.risk)}</div>` : ''}<section class="ap-sec"><p>Profile coming soon. ${r.fallback?.name ? `This is <b>${H.esc(r.fallback.name)}</b>.` : ''}</p>
       <p class="mu small-print">The full stock page has its price history, figures from filings where there are any, and news.</p></section>${posHtml}
       <div class="ap-actions"><a class="btn-link" href="#/analyze?symbol=${encodeURIComponent(sym)}">Full stock page →</a><a class="btn-link" href="#/trade?symbol=${encodeURIComponent(sym)}">Trade</a></div>`;
   } else {

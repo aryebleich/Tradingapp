@@ -19,6 +19,13 @@ const fromOffline = async key => {
   const h = new Headers(hit.headers); h.set('X-QP-Offline', '1');
   return new Response(await hit.blob(), { status: hit.status, headers: h });
 };
+// HOME-01: a file that fails (no answer, or a server error during a restart) is asked for again before giving up.
+const steady = async req => {
+  for (const wait of [500, 1500, 4000, 0]) {
+    try { const r = await fetch(req); if (r.status < 500 || !wait) return r; } catch (err) { if (!wait) throw err; }
+    await new Promise(done => setTimeout(done, wait));
+  }
+};
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
@@ -44,7 +51,7 @@ self.addEventListener('fetch', e => {
   if (!/\.(js|css|svg|png|webp|woff2?)$/.test(u.pathname) || u.pathname === '/sw.js' || u.pathname === '/config.js') return;
   e.respondWith(caches.open(CACHE).then(async c => {
     const hit = await c.match(e.request);
-    const fresh = fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; }).catch(() => hit);
+    const fresh = (hit ? fetch(e.request) : steady(e.request)).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; }).catch(() => hit || Response.error());
     return hit || fresh;
   }));
 });

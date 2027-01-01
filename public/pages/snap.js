@@ -1,33 +1,85 @@
 // SNAP-01: more brokers for Pro members, linked on SnapTrade's own page (src/ext/snaptrade.js), and the review that
 // every order in those accounts needs before it is sent.
 const KEY = 'qp_snap';
+const APP = () => /BrightolioApp\//.test(navigator.userAgent), wait = ms => new Promise(ok => setTimeout(ok, ms));
 /** Back from the broker's sign-in: /app?snap=…&status=…&connection_id=… becomes a tidy address, finished below. */
-export function takeReturn() {
-  const q = new URLSearchParams(location.search); if (!q.get('snap')) return;
-  try { sessionStorage.setItem(KEY, JSON.stringify({ state: q.get('snap'), status: q.get('status') || '', connection: q.get('connection_id') || '', at: Date.now() })); } catch { /* the page says it was not linked */ }
+export async function takeReturn() {
+  const raw = location.search.slice(1).replace(/\?/g, '&'), q = new URLSearchParams(raw); if (!q.get('snap')) return; // a second "?" where "&" belongs
+  const v = { state: q.get('snap'), status: q.get('status') || '', connection: q.get('connection_id') || '', at: Date.now() };
+  // Started in the Android app, but this is a browser tab: only the app is surely signed in as the member.
+  if (q.get('from') === 'app' && !APP() && /Android/i.test(navigator.userAgent)) await handBack(raw);
+  try { sessionStorage.setItem(KEY, JSON.stringify(v)); } catch { /* the page says it was not linked */ }
   // In the Android app, #/brokers alone opens the app's own screen, and the link would never be finished here.
-  history.replaceState(null, '', /BrightolioApp\//.test(navigator.userAgent) ? '/app#/brokers?web=1' : '/app#/brokers');
+  history.replaceState(null, '', APP() ? '/app#/brokers?web=1' : '/app#/brokers');
 }
-async function finish(H, box) {
-  let v = null; try { v = JSON.parse(sessionStorage.getItem(KEY)); sessionStorage.removeItem(KEY); } catch { /* nothing waiting */ }
-  if (!v || Date.now() - v.at > 10 * 60e3) return;
-  box.innerHTML = '<div class="banner" role="status">Finishing the link with your broker…</div>';
-  try {
-    let r; for (let i = 0; i < 5; i++) { r = await H.api('/snaptrade/finish', { body: { state: v.state, status: v.status, connection: v.connection } }); if (!r.wait) break; await new Promise(ok => setTimeout(ok, 2500)); }
-    if (r.wait) throw new Error('The broker has not confirmed the link yet. Please link it again in a few minutes.');
-    box.innerHTML = `<div class="banner" role="status">${H.esc(r.broker)} is linked${r.trade ? '' : ', to view'}. Balances can take a few minutes to appear.</div>`;
-  } catch (e) { box.innerHTML = `<div class="banner err" role="alert">${H.esc(e.message)}</div>`; }
+/** Chrome opens an app only after a tap, so the tab asks for one. Resolves when the member would rather go on here. */
+function handBack(raw) {
+  return new Promise(go => {
+    const d = document.createElement('dialog'); d.className = 'secure snapback';
+    d.innerHTML = '<h2>One more step</h2><p>Go back to the Brightolio app to finish linking your broker.</p><p><a class="btnlink"><button type="button">Open the Brightolio app</button></a></p><p class="mu small-print">Until you do, the account is not linked.</p><button type="button" class="ghost">Finish in this browser instead</button>';
+    const q = [...new URLSearchParams(raw)].filter(([k]) => /^[a-z_]{1,30}$/i.test(k)).sort((a, b) => (b[0] === 'snap') - (a[0] === 'snap')).map(([k, x]) => `${k}=${encodeURIComponent(x)}`).join('&'); // the app looks for "snap=" first
+    d.querySelector('a').href = `intent://${location.host}/app?${q}#Intent;scheme=https;package=com.brightolio.app;end`;
+    d.querySelector('button.ghost').onclick = () => d.close(); d.oncancel = e => e.preventDefault();
+    d.onclose = () => { d.remove(); go(); };
+    document.body.append(d); d.showModal();
+  });
 }
+// What happened stands at the top of Brokers (#snapMsg), where the member lands, and survives the page being drawn again.
+let note = null, busy = false;
+const put = () => { const b = document.getElementById('snapMsg'); if (b) b.innerHTML = note && Date.now() - note.at < 120e3 ? note.html : ''; };
+const say = (html, err = false) => { note = html && { at: Date.now(), html: `<div class="banner${err ? ' err' : ''}"${err ? ' role="alert"' : ''}>${html}</div>` }; put(); };
+const here = () => /^#\/brokers/.test(location.hash);
+async function finish(H) {
+  let v = null; try { v = JSON.parse(sessionStorage.getItem(KEY)); } catch { /* nothing waiting */ }
+  const forget = () => { try { sessionStorage.removeItem(KEY); } catch { /* private mode */ } };
+  if (!v) return null;
+  if (Date.now() - v.at > 25 * 60e3) { forget(); return null; }
+  say('Finishing the link with your broker…');
+  for (let i = 0; i < 12; i++) {
+    try {
+      const r = await H.api('/snaptrade/finish', { body: { state: v.state, status: v.status, connection: v.connection } });
+      if (!r.wait) { forget(); return r; }
+    } catch (e) { if ([400, 402, 403, 409].includes(e.status)) { forget(); say(H.esc(e.message), true); return null; } } // no answer: asked again
+    if (!here()) return null; // finished when the member comes back to the page
+    if (i === 3) say('Your broker is still confirming the link. This can take a minute…');
+    await wait(3000);
+  }
+  say('Your broker has not confirmed the link yet. Your sign-in is kept for a few minutes. <button type="button" class="small ghost" id="snapAgain">Try again</button>', true);
+  const b = document.getElementById('snapAgain'); if (b) b.onclick = () => H.render();
+  return null;
+}
+/** A link without accounts yet: the page reads again by itself for three minutes; after that the server does. */
+async function follow(H, name) {
+  const loading = () => say(`Your accounts are still loading from ${H.esc(name)}. This page checks again by itself, so there is nothing to do.`);
+  loading();
+  for (let i = 0; i < 18; i++) {
+    await wait(i < 3 ? 5000 : 10000); if (!here()) return;
+    const d = await H.api('/snaptrade/refresh', { body: {} }).catch(() => null), l = d?.links?.find(x => x.broker === name);
+    if (d && !l) { say(''); return; }
+    if (l?.accounts.length) { say(`${H.esc(name)} is linked. Your accounts are below. Balances can take a few minutes to appear.`); H.render(); return; }
+    if (l && !l.loading) { say(l.broken ? `${H.esc(name)} needs you to sign in again. Use Reconnect below.` : none(H, name), true); return; }
+  }
+  say(`${H.esc(name)} is linked, but it has not sent your accounts yet. We keep checking, and they show up here as soon as they arrive.`);
+}
+const none = (H, name) => `${H.esc(name)} shared no investment account, only another kind, such as a bank account. Sign in with the login that has your investment account, or choose it when ${H.esc(name)} asks what to share.`;
 export async function snapCard(slot, H) {
-  const msg = document.createElement('div'), body = document.createElement('div'); slot.replaceChildren(msg, body);
-  await finish(H, msg);
-  const d = await H.api('/snaptrade').catch(() => null); if (!d?.on || !slot.isConnected) { if (!msg.innerHTML) slot.replaceChildren(); return; }
-  draw(body, d, H); // new links start in the finder (addbroker.js, BROK-02)
+  put();
+  const mine = !busy; if (mine) busy = true;
+  try {
+    const r = mine ? await finish(H) : null;
+    if (r) {
+      if (r.accounts) { say(`${H.esc(r.broker)} is linked${r.trade ? '' : ', to view'}. ${r.accounts === 1 ? 'Your account is' : 'Your accounts are'} below. Balances can take a few minutes to appear.`); busy = false; H.render(); return; }
+      if (r.other) say(none(H, r.broker), true);
+    }
+    const d = await H.api('/snaptrade').catch(() => null); if (!d?.on || !slot.isConnected) { slot.replaceChildren(); return; }
+    draw(slot, d, H); // new links start in the finder (addbroker.js, BROK-02)
+    const l = mine && !r?.other && d.links.find(x => x.loading); if (l) await follow(H, l.broker);
+  } finally { if (mine) busy = false; }
 }
 function draw(box, d, H) {
   if (!d.links.length) { box.replaceChildren(); return; }
   const { esc, money } = H, link = l => `<div class="snaplink" data-l="${esc(l.id)}"><div class="libhead"><h3>${esc(l.broker)}</h3><span class="pill ${l.broken ? 'warn' : l.trade ? 'pos' : 'viewonly'}">${l.broken ? 'Sign in again' : l.trade ? 'View and trade' : 'View only'}</span></div>
-      ${l.accounts.map(a => `<div class="snapacct" data-a="${esc(a.id)}"><div class="row" style="justify-content:space-between;gap:8px"><span>${esc(a.name)}${a.mask ? ` <span class="mu">…${esc(a.mask)}</span>` : ''}${a.paper ? ' <span class="pill">Practice</span>' : ''}</span><b class="snapsum">${l.broken ? '-' : '…'}</b></div><div class="snapord"></div></div>`).join('') || '<p class="mu">Your broker is still sending the accounts. Tap Refresh in a minute.</p>'}
+      ${l.accounts.map(a => `<div class="snapacct" data-a="${esc(a.id)}"><div class="row" style="justify-content:space-between;gap:8px"><span>${esc(a.name)}${a.mask ? ` <span class="mu">…${esc(a.mask)}</span>` : ''}${a.paper ? ' <span class="pill">Practice</span>' : ''}</span><b class="snapsum">${l.broken ? '-' : '…'}</b></div><div class="snapord"></div></div>`).join('') || `<p class="mu">Your accounts are still loading from ${esc(l.broker)}.</p>`}
       <div class="row" style="gap:8px;flex-wrap:wrap">${l.broken ? `<button type="button" data-again="${esc(l.slug)}" data-access="${l.trade ? 'trade' : 'read'}">Reconnect</button>` : ''}<button type="button" class="ghost" data-off>Remove</button></div><div class="err"></div></div>`;
   box.innerHTML = `<section class="card snapcard"><div class="row" style="justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">Linked through SnapTrade</h2><button type="button" class="ghost small" id="snapRef">Refresh</button></div>
     ${d.note ? `<p class="mu small-print">${esc(d.note)}</p>` : ''}

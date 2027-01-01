@@ -98,8 +98,8 @@ commsAdminRouter.put('/numbers', route(async (req, res) => res.json(await core.a
 // The members' text line (src/messaging/textline.js): on or off. Real texts start once it is on.
 commsAdminRouter.put('/line', route(async (req, res) => {
   const TL = await import('../messaging/textline.js'), { audit } = await import('../core/db.js');
-  const s = await TL.saveSettings({ enabled: req.body?.enabled });
-  await audit(req.user.id, 'text_line_settings', { enabled: s.enabled }, req.ip);
+  const s = await TL.saveSettings({ enabled: req.body?.enabled, carrierOk: req.body?.carrierOk });
+  await audit(req.user.id, 'text_line_settings', { enabled: s.enabled, carrierOk: s.carrierOk }, req.ip);
   res.json(s);
 }));
 // FIX-TEXT02: a test text from the line to the admin's own verified phone, with Telnyx's delivery result.
