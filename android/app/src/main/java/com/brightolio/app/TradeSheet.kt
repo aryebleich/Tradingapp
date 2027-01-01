@@ -290,6 +290,21 @@ internal fun OrderTicket(symbol: String, side0: String, onChange: () -> Unit, on
                 Step.Edit -> {
                     val upC = Pal.up; val downC = Pal.down
                     Segmented(listOf("buy", "sell"), side, { it.replaceFirstChar { c -> c.uppercase() } }, accent = { if (it == "buy") upC else downC }) { side = it; err = null }
+                    // PRO-12: the website's saved orders; tap one to fill the ticket, or save this one.
+                    SavedOrdersRow(app.version, canWalk = app.account == "paper", exitsNow = bracket && side == "buy", walkable = type == "limit" && !bracket,
+                        onUse = { p ->
+                            val f = SavedOrders.apply(p, price, acctLight.data?.num("equity") ?: 0.0, types, OrderForm.bracketFor(app.account, p.side), cashNow)
+                            if (f.note != null && f.amount.isEmpty() && f.tp.isEmpty()) f.note
+                            else if (f.walk) { onClose(); app.open(Screen.WalkOrder(symbol)); null }
+                            else {
+                                side = f.side; type = f.type; dollars = f.dollars; amount = f.amount; gtc = f.gtc; err = null
+                                if (f.trail.isNotEmpty()) trail = f.trail
+                                bracket = f.bracket; if (f.bracket) { tp = f.tp; sl = f.sl }
+                                if (f.type == "limit" || f.type == "stop_limit") price?.let { limit = fmt2(it) }
+                                f.note ?: SavedOrders.text(p)
+                            }
+                        },
+                        draft = { name, risk, walk -> SavedOrders.fromTicket(name, side, type, byDollars, amt, trl, gtc, bracket, if (type == "limit") lim ?: price else price, tpv, slv, risk, walk) })
                     Spacer(Modifier.height(if (LocalCompact.current) 6.dp else 12.dp))
                     // Order type: every type the account takes, in one swipeable row.
                     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

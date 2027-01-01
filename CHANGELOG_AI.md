@@ -4,6 +4,11 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2027-01-01 · Claude · Saved orders in the Android ticket (Android 4.51)
+
+- Scheduled run. The other session's PRO-12 saved orders (793fc4b, E-18, X-10) in the app: SavedOrders.kt reads and writes the website's saved orders (GET/PUT /api/prefs/orders, `presets`, other keys kept). The order ticket shows them under Buy and Sell; a tap fills side, type, shares or dollars, time in force and trail, and for a buy with a stop and target sets both from their percentages of the price, with the shares from the percent of the account at risk (capped at the cash). A saved order the account can't take, or can't protect, is not used. A walking limit opens Walk a limit order (practice account). "Save this order" (optional risk percent, optional walk) and "Manage" (remove) follow cleanPreset's rules.
+- SavedOrdersTest; shot 87.
+
 ## 2027-01-01 · Claude · How your orders filled in the Android app (Android 4.50)
 
 - Scheduled run. The website's X-08 (6be9101) as ExecQualityScreen.kt (Markets → How your orders filled): brokerage or practice, a month at a time, the orders filled, the difference against the price expected when each was sent (in dollars and basis points, better or worse), the usual time to fill and to answer, sums by broker, order type and time of day, and the latest fills with the price expected and where it came from. What the server could not measure stays "-". GET /api/exec/quality.

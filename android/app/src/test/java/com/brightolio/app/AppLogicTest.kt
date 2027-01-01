@@ -4,6 +4,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -1294,5 +1295,31 @@ class ExecQTest {
         assertEquals("420 ms", ExecQ.dur(420)); assertEquals("1.5 s", ExecQ.dur(1500)); assertEquals("2 min", ExecQ.dur(120_000)); assertEquals("-", ExecQ.dur(null))
         assertEquals("December 2026", ExecQ.month("2026-12"))
         assertEquals("/exec/quality?practice=1&month=2026-11", ExecQ.path("2026-11", true)); assertEquals("/exec/quality?practice=0", ExecQ.path("bad", false))
+    }
+}
+
+class SavedOrdersTest {
+    private val all = listOf("market", "limit", "stop", "stop_limit", "trailing_stop")
+    @Test fun parseTextApply() {
+        val l = SavedOrders.parse(JSONObject("""{"presets":[{"name":"Small buy","side":"buy","type":"market","notional":500},{"name":"Risk 1","side":"buy","type":"limit","riskPct":1,"stopPct":5,"targetPct":10,"tif":"day"},{"name":"Walk","side":"buy","type":"limit","qty":10,"walk":true,"tif":"day"},{"name":"bad","type":"weird","qty":1}]}"""))
+        assertEquals(3, l.size)
+        assertEquals("Buy $500 · market", SavedOrders.text(l[0])); assertEquals("Buy with 1% of the account at risk · limit · stop 5%, target 10%", SavedOrders.text(l[1])); assertEquals("Buy 10 shares · limit that walks", SavedOrders.text(l[2]))
+        val a = SavedOrders.apply(l[0], 100.0, 10_000.0, all, true); assertTrue(a.dollars); assertEquals("500", a.amount); assertFalse(a.bracket)
+        val b = SavedOrders.apply(l[1], 100.0, 10_000.0, all, true); assertTrue(b.bracket); assertEquals("95.00", b.sl); assertEquals("110.00", b.tp); assertEquals("20", b.amount) // $100 at risk, $5 a share
+        assertEquals("", SavedOrders.apply(l[1], 100.0, 10_000.0, all, false).amount) // never used without its stop
+        assertEquals("", SavedOrders.apply(l[1], 100.0, 10_000.0, listOf("market"), true).amount)
+        assertTrue(SavedOrders.apply(l[2], 100.0, 0.0, all, true).walk)
+        assertEquals("10", SavedOrders.apply(l[1], 100.0, 10_000.0, all, true, cash = 1_050.0).amount) // capped to the cash
+    }
+    @Test fun fromTicketRules() {
+        val (m, e0) = SavedOrders.fromTicket("Small", "buy", "market", true, 500.0, null, false, false, 100.0, null, null, null, false); assertNull(e0); assertEquals(500.0, m!!.getDouble("notional"), 0.0); assertFalse(m.has("tif"))
+        val (b, _) = SavedOrders.fromTicket("Br", "buy", "limit", false, 10.0, null, true, true, 100.0, 110.0, 95.0, 1.0, false)
+        assertEquals(5.0, b!!.getDouble("stopPct"), 1e-9); assertEquals(10.0, b.getDouble("targetPct"), 1e-9); assertEquals(1.0, b.getDouble("riskPct"), 1e-9); assertFalse(b.has("qty")); assertEquals("gtc", b.getString("tif"))
+        assertNotNull(SavedOrders.fromTicket("Br", "buy", "market", false, 2.5, null, false, true, 100.0, 110.0, 95.0, null, false).second) // whole shares with a stop
+        assertNotNull(SavedOrders.fromTicket("Sb", "sell", "market", false, 2.0, null, false, true, 100.0, 90.0, 105.0, null, false).second) // a sell never keeps exits
+        assertNotNull(SavedOrders.fromTicket("", "buy", "market", true, 5.0, null, false, false, 1.0, null, null, null, false).second)
+        val v = JSONObject("""{"oneTap":true,"presets":[{"name":"small","type":"market","qty":1}]}""")
+        val (w, _) = SavedOrders.withPreset(v, m); assertEquals(1, w!!.getJSONArray("presets").length()); assertTrue(w.getBoolean("oneTap"))
+        assertEquals(0, SavedOrders.without(w, "Small").getJSONArray("presets").length())
     }
 }

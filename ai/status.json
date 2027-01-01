@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": "MOBILE-37",
       "state": "active",
-      "updated": "2027-01-01 13:46",
+      "updated": "2027-01-01 17:47",
       "lastSha": null,
-      "next": "Android session (native app only): MOBILE-37. 4.50: how your orders filled (X-08 in the app); next PRO-12 saved orders in the app",
+      "next": "Android session (native app only): MOBILE-37. 4.51: saved orders in the ticket (PRO-12 in the app); next E-10 starting sizes in the app",
       "reset": null
     },
     {
@@ -3159,6 +3159,17 @@
   ],
   "handoffs": [
     {
+      "at": "2027-01-01 17:47 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-37",
+      "state": "active (PRO-12 saved orders in the app)",
+      "last_sha": "see git log (the Android 4.51 commit on main).",
+      "changed": "Android 4.51: SavedOrders.kt, saved orders in the order ticket (/api/prefs/orders presets), save and manage.",
+      "checks": "Android unit tests (SavedOrdersTest), screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check. Practice account only in the screenshots; no order was placed.",
+      "blockers": "none.",
+      "next_action": "E-10 in the app (263aead): the ticket starts with the member's saved size for each symbol (/api/prefs/orders sizes)."
+    },
+    {
       "at": "2027-01-01 17:28 UTC",
       "assistant": "Codex",
       "task": "PRO-12",
@@ -3260,17 +3271,6 @@
       "checks": "npm test and the clean check before each push, browser runs at 1280, 390 and 360 px, npm audit: 0 vulnerabilities.",
       "blockers": "none. Separate from this row, MEMBER-01, LETF-02 and POSCL-01 are built on branch claude/apply-patches-push-uqawlf and wait for the owner's yes.",
       "next_action": "build X-05, the safeguards every automatic order passes, and set its status in docs/PRO_SPEC.md; then E-09, E-10, E-11, E-13, E-14, E-20 and U-05."
-    },
-    {
-      "at": "2026-12-31 18:55 UTC",
-      "assistant": "Claude",
-      "task": "SNAP-03",
-      "state": "done",
-      "last_sha": "the commit \"SNAP-03\" on main, with the owner's yes.",
-      "changed": "accounts linked through SnapTrade show, or the page says why not. See the changelog.",
-      "checks": "npm test, clean check, the live build.",
-      "blockers": "none. MEMBER-01 and LETF-02 wait on claude/apply-patches-push-uqawlf for the owner's yes.",
-      "next_action": "the owner links E*TRADE again; then POSCL-01 (closed positions leave the list at once) on the same branch."
     }
   ]
 }
