@@ -2119,7 +2119,15 @@ function wireQuickTicket(t, view, a) {
   const st = { side: 'buy', type: 'market', last: null };
   FX.wireTicket(t, FX.orderReady); // the ticket glows while in use and when the order is ready
   let tmr = null, seq = 0;
+  // E-10: the member's own starting size for this symbol, only into an empty ticket; it leaves with the symbol.
+  const startSize = sym => {
+    if (st.sizeSym === sym) return; const mineNow = `${t.qty.value}|${t.notional.value}`; if (st.sized && st.sized === mineNow) t.qty.value = t.notional.value = '';
+    st.sizeSym = sym; st.sized = null; const z = OK.sizeFor(sym); if (!z || +t.qty.value > 0 || +t.notional.value > 0) return;
+    if (z.qty) t.qty.value = z.qty; else if (!$('.qnot', t).hidden) t.notional.value = z.notional; else return;
+    st.sized = `${t.qty.value}|${t.notional.value}`; $('#qMaxNote', t).textContent = `Your starting size for ${sym}.`; schedule();
+  };
   const refresh = async () => {
+    await OK.loadMine(api); if (!t.isConnected) return;
     const f = form(t), sym = f.symbol.trim().toUpperCase(); if (!sym) return;
     for (const l of $$('.tkstrip a[data-sym]', t)) l.href = l.dataset.base + encodeURIComponent(sym); // the tools follow the symbol
     const my = ++seq;
@@ -2130,7 +2138,7 @@ function wireQuickTicket(t, view, a) {
     if (d.error) { $('#deskStrip', t).innerHTML = `<p class="err">${esc(d.error)}</p>`; return; }
     // A price filled in for the last symbol never stays for the next one.
     if (st.auto && st.auto !== sym) { if (st.type === 'limit') t.limit_price.value = OK.startPrice(d) ?? ''; else t.limit_price.value = ''; st.auto = sym; f.limit_price = t.limit_price.value; }
-    st.last = d.price; st.hold = d.holding; st.desk = { ...d, at: Date.now(), sym }; st.stale = false;
+    st.last = d.price; st.hold = d.holding; st.desk = { ...d, at: Date.now(), sym }; st.stale = false; startSize(sym);
     $('#deskStrip', t).innerHTML = OD.deskStrip(d, { session: !t.closest('#view')?.querySelector('#homeClock') });
     $('#qHold', t).innerHTML = OD.holdingLine(d.holding, sym, st.side);
     const ov = $('#qOvn', t); if (ov && ov.dataset.k !== sym + '|' + state.account) { ov.dataset.k = sym + '|' + state.account; ov.innerHTML = ''; OD.fillOvernight(ov, api, sym, state.account); }
@@ -2183,7 +2191,7 @@ function wireQuickTicket(t, view, a) {
       if (!plan) { t.brk_on.checked = false; layout(); }
     }
     schedule();
-  });
+  }, () => t.symbol.value);
   const word = () => { if (t.isConnected) $('#qPlace', t).textContent = W.isNow() && canTap(OK.mine(), { live: !!a.live }) ? `${st.side === 'sell' ? 'Sell' : 'Buy'} now` : 'Review order'; else document.removeEventListener('qp:orderprefs', word); };
   OK.loadMine(api).then(word); document.addEventListener('qp:orderprefs', word); t.addEventListener('click', () => setTimeout(word)); t.addEventListener('change', () => setTimeout(word));
   layout(); refresh();

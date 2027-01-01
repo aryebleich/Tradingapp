@@ -32,19 +32,18 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "PRO-12",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2027-01-01 13:51",
-        "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Advanced orders and execution analytics: E-07 to E-14, E-18, E-20, X-01, X-05, X-08, X-10, U-05. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
+      {
+        "id": "PRO-12",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2027-01-01 13:59",
+        "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Advanced orders and execution analytics: E-07 to E-14, E-18, E-20, X-01, X-05, X-08, X-10, U-05. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
+      },
       {
         "id": "MOBILE-37",
         "state": "ready",
@@ -3160,6 +3159,19 @@
   ],
   "handoffs": [
     {
+      "at": "2027-01-01 13:59 UTC",
+      "assistant": "Claude",
+      "task": "PRO-12",
+      "state": "ready",
+      "last_sha": "see git log (\"E-10: a starting size for each symbol\").",
+      "changed": "TAX-27: the official 2027 tax, payroll, retirement and loan figures, and three tests that broke on January 1. RISK-03: the member's own limits now hold for options orders and for Alpaca orders by shares. E-10: a starting size per symbol, and a confirmation before one-tap is turned on. E-09 and U-05 checked and marked done.",
+      "security": "RISK-03 closes a gap: options orders and orders by shares could pass the daily and largest-order limits. npm audit: 0 vulnerabilities.",
+      "checks": "npm test, clean-check, the ticket at 1280, 390 dark and 360 px, Retirement at 1280 and 390.",
+      "choices_made": "an order with an uncovered sold call counts as the stock behind it; with a limit set, an options market order is refused with a reason.",
+      "blockers": "none for PRO-12. MEMBER-02 is built on its branch and waits for the owner's yes.",
+      "next_action": "PRO-12: E-13 and E-14, practice limit orders before the open and after the close (src/trading/paperorders.js, extendedSession in src/core/time.js); then E-11."
+    },
+    {
       "at": "2027-01-01 00:40 UTC",
       "assistant": "Codex",
       "task": "PRO-12",
@@ -3259,18 +3271,6 @@
       "checks": "Android unit tests (CondTest), 85 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check. No order was set.",
       "blockers": "none.",
       "next_action": "X-08 in the app (6be9101): how your orders filled, slippage and times by month, broker, type and hour."
-    },
-    {
-      "at": "2026-12-31 18:10 UTC",
-      "assistant": "Claude",
-      "task": "PLAY-03",
-      "state": "done",
-      "last_sha": "see git log (the PLAY-03 commits on main).",
-      "changed": "the Google Play routes are on main on the owner's yes, switch off; POST /webhooks/google-play; one free trial per person; the key as a file in Admin → Keys; \"Fill in $90.00\" for Pro yearly in Admin → Prices. No price and no switch was changed.",
-      "for_the_android_session_mobile_": "ask GET /api/billing/play/config?trial=1. When a product has trial: 0, offer the base plan without the free phase; when it is above 0, pick the trial offer as today. Until then a member whose trial is used is sent to the website. Show the message of a 409 from /verify.",
-      "checks": "npm test, clean check; Admin → Keys and Prices at 1280, 390 (dark) and 360 px.",
-      "blockers": "OWN-23 is the owner's. SNAP-03 waits for the owner's yes to go live.",
-      "next_action": "PRO-12: E-18 with X-10 (stop and target percentage, size rule and walking limit in saved orders)."
     }
   ]
 }
