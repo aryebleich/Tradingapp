@@ -178,6 +178,7 @@ test('tax rates: set from state, filing status and income, and the new year\'s t
   assert.equal(T.ratesFor({ state: 'TX', filing: 'mfj', income: 120000 }, 2026).federal, 0.12);
   assert.equal(T.ratesFor({ state: 'TX', filing: 'mfj', income: 120000 }, 2026).stateRate, 0);
   assert.equal(T.ratesFor({ state: 'CA', filing: 'single', income: 600000 }, 2026).niit, 0.038);
+  const n27 = T.ratesFor({ state: 'TX', filing: 'hoh', income: 130000 }, 2027); assert.deepEqual([n27.taxable, n27.federal, n27.longTerm, n27.estimated], [105075, 0.22, 0.15, false]);
   const e = T.federalTable(2028);
   assert.equal(e.estimated, true); assert.ok(e.single.b[0] > 12400, 'indexed for inflation');
   const s = await serve();
@@ -189,7 +190,12 @@ test('tax rates: set from state, filing status and income, and the new year\'s t
     const { one } = await import('../src/core/db.js');
     const row = await one('SELECT tax_bracket, state_tax FROM users WHERE id = ?', me.id);
     assert.equal(row.tax_bracket, 0.22); assert.equal(row.state_tax, 0.0495);
-    assert.ok((await T.yearlyUpdate(Date.parse('2027-01-02T12:00:00Z'))) >= 1);
+    const next = T.thisYear() + 1;
+    assert.ok((await T.yearlyUpdate(Date.parse(`${next}-01-02T12:00:00Z`))) >= 1);
+    // Someone moved on an estimate gets the real table once it is here, and only once.
+    const { getSetting, setSetting } = await import('../src/core/settings.js'), p2 = await getSetting(me.id, 'taxProfile'), jan = Date.parse('2027-01-05T12:00:00Z');
+    await setSetting(me.id, 'taxProfile', { ...p2, appliedYear: 2027, applied: { ...p2.applied, estimated: true } });
+    assert.ok((await T.yearlyUpdate(jan)) >= 1); assert.equal((await getSetting(me.id, 'taxProfile')).applied.estimated, false); assert.equal(await T.yearlyUpdate(jan), 0);
   } finally { s.close(); }
 });
 

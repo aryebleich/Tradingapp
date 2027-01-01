@@ -1283,3 +1283,16 @@ class HeldSyncTest {
         assertTrue(Regex("^[a-z0-9]{6,16}$").matches(HeldSync.SCREEN))
     }
 }
+
+class ExecQTest {
+    @Test fun parseAndWords() {
+        val r = ExecQ.parse(JSONObject("""{"month":"2026-12","months":["2026-12"],"total":{"orders":2,"measured":1,"cost":-1.5,"bps":null,"ackMs":120,"fillMs":null},"byBroker":[{"name":"Alpaca","orders":2}],"orders":[{"at":1,"symbol":"AAPL","side":"buy","price":10,"expected":null,"why":"no usable price was recorded when it was sent","cents":null}]}"""))
+        assertEquals(2, r.total.orders); assertEquals(-1.5, r.total.cost!!, 1e-9); assertNull(r.total.bps); assertNull(r.total.fillMs)
+        assertEquals("Alpaca", r.groups[0].second[0].name); assertTrue(r.groups[1].second.isEmpty())
+        assertNull(r.fills[0].expected); assertEquals("no usable price was recorded when it was sent", r.fills[0].from)
+        assertEquals(" better", ExecQ.word(-1.0)); assertEquals(" worse", ExecQ.word(0.5)); assertEquals("Same", ExecQ.money(0.001)); assertEquals("0.93 bps worse", ExecQ.bps(0.93))
+        assertEquals("420 ms", ExecQ.dur(420)); assertEquals("1.5 s", ExecQ.dur(1500)); assertEquals("2 min", ExecQ.dur(120_000)); assertEquals("-", ExecQ.dur(null))
+        assertEquals("December 2026", ExecQ.month("2026-12"))
+        assertEquals("/exec/quality?practice=1&month=2026-11", ExecQ.path("2026-11", true)); assertEquals("/exec/quality?practice=0", ExecQ.path("bad", false))
+    }
+}

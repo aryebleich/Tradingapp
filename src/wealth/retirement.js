@@ -1,23 +1,30 @@
 // Retirement & IRAs: this year's limits, Traditional vs Roth in plain words, who can put how much
 // into each, a planner (what savings grow to and what monthly income they could give), and which
 // of the user's accounts are IRAs (the tax page then treats them as tax-sheltered).
-// Figures: IRS Notice 2025-67 (2026 limits). Estimates only; not tax advice.
+// Figures: the IRS notice of each year. Estimates only; not tax advice.
 import express from 'express';
 import { requireUser } from '../core/auth.js';
 import { getSetting, setSetting } from '../core/settings.js';
+import { thisYear } from './taxrates.js';
 
 const bad = (m, s = 400) => Object.assign(new Error(m), { status: s });
 const r0 = x => Math.round(+x || 0), r2 = x => Math.round((+x || 0) * 100) / 100;
 
-export const LIMITS = {
-  year: 2026, source: 'IRS Notice 2025-67',
-  ira: 7500, iraCatchUp: 1100, // age 50 and over
-  k401: 24500, k401CatchUp: 8000, k401CatchUp6063: 11250, // the higher catch-up for ages 60 to 63
-  roth: { single: [153000, 168000], married: [242000, 252000], separate: [0, 10000] }, // modified AGI phase-out
-  // Traditional IRA deduction phase-out when covered by a workplace plan (or the spouse is).
-  deduct: { single: [81000, 91000], married: [129000, 149000], separate: [0, 10000], spouseCovered: [242000, 252000] },
-  rmdAge: 73, rmdAgeFrom1960: 75, penaltyAge: 59.5,
+// Every year's own figures. The newest year here is used until the next one is added.
+const AGES = { rmdAge: 73, rmdAgeFrom1960: 75, penaltyAge: 59.5 };
+const YEARS = {
+  2026: { year: 2026, source: 'IRS Notice 2025-67', ...AGES,
+    ira: 7500, iraCatchUp: 1100, // age 50 and over
+    k401: 24500, k401CatchUp: 8000, k401CatchUp6063: 11250, // the higher catch-up for ages 60 to 63
+    roth: { single: [153000, 168000], married: [242000, 252000], separate: [0, 10000] }, // modified AGI phase-out
+    // Traditional IRA deduction phase-out when covered by a workplace plan (or the spouse is).
+    deduct: { single: [81000, 91000], married: [129000, 149000], separate: [0, 10000], spouseCovered: [242000, 252000] } },
+  2027: { year: 2027, source: 'IRS Notice 2026-66', ...AGES,
+    ira: 7500, iraCatchUp: 1100, k401: 25500, k401CatchUp: 8500, k401CatchUp6063: 11750,
+    roth: { single: [158000, 173000], married: [250000, 260000], separate: [0, 10000] },
+    deduct: { single: [83000, 93000], married: [133000, 153000], separate: [0, 10000], spouseCovered: [250000, 260000] } },
 };
+export function limitsFor(year = thisYear()) { const k = Object.keys(YEARS).map(Number); return YEARS[Math.min(Math.max(year, Math.min(...k)), Math.max(...k))]; }
 export const ACCOUNT_TYPES = { taxable: 'Taxable (regular brokerage)', traditional_ira: 'Traditional IRA', roth_ira: 'Roth IRA', rollover_ira: 'Rollover IRA', sep_ira: 'SEP IRA' };
 export const isIra = t => /_ira$/.test(String(t || ''));
 // Business accounts: an entity owns the account. Metadata only (entity name and type); taxes on the
@@ -49,7 +56,8 @@ export function phaseOut(limit, magi, [lo, hi]) {
 }
 
 // Who can put how much where, for one person.
-export function eligibility({ age = 40, filing = 'single', magi = 0, covered = false, spouseCovered = false, earned = null } = {}) {
+export function eligibility({ age = 40, filing = 'single', magi = 0, covered = false, spouseCovered = false, earned = null, year = thisYear() } = {}) {
+  const LIMITS = limitsFor(year);
   const f = ['single', 'married', 'separate'].includes(filing) ? filing : 'single';
   const base = LIMITS.ira + (age >= 50 ? LIMITS.iraCatchUp : 0);
   const limit = earned != null ? Math.min(base, Math.max(0, earned)) : base; // can't put in more than you earned
@@ -91,7 +99,7 @@ export function plan({ age = 35, retireAge = 65, saved = 0, monthly = 500, retur
 export const retirementRouter = (() => {
   const r = express.Router();
   r.use(requireUser);
-  r.get('/', async (req, res) => res.json({ limits: LIMITS, types: ACCOUNT_TYPES, businessTypes: BUSINESS_TYPES, support: BROKER_SUPPORT, accounts: await getSetting(req.user.id, 'accountTax', {}) || {}, entities: await getSetting(req.user.id, 'accountEntity', {}) || {} }));
+  r.get('/', async (req, res) => res.json({ limits: limitsFor(), types: ACCOUNT_TYPES, businessTypes: BUSINESS_TYPES, support: BROKER_SUPPORT, accounts: await getSetting(req.user.id, 'accountTax', {}) || {}, entities: await getSetting(req.user.id, 'accountEntity', {}) || {} }));
   r.get('/support/:account', (req, res) => res.json(supportFor(String(req.params.account))));
   r.post('/eligibility', (req, res) => {
     const b = req.body || {}, num = (v, lo, hi) => { const n = +v; if (!Number.isFinite(n) || n < lo || n > hi) throw bad('Check the numbers'); return n; };

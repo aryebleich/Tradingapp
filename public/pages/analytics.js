@@ -168,6 +168,27 @@ function pauseCard(box, P) {
   auto.onchange = () => save({ fomc: auto.fomc.checked, earnings: auto.earnings.value }, e2);
 }
 
+// ---------- safeguards for automatic orders (X-05) ----------
+function autoCard(box, A) {
+  if (!box) return; const s = A.settings, own = A.list.filter(x => s.one[x.key]), free = A.list.filter(x => !s.one[x.key]), money = v => H.money(v);
+  const line = x => { const o = s.one[x.key], t = [o.dry && 'dry run', o.perDay && `${o.perDay} order${o.perDay === 1 ? '' : 's'} a day`, o.maxUsd && `up to ${money(o.maxUsd)} each`].filter(Boolean).join(', '); return `<li class="row" style="align-items:center;justify-content:space-between;flex-wrap:nowrap"><span><b data-no-tr>${H.esc(x.name)}</b> <span class="mu">${t} · ${x.today} today</span></span><button type="button" class="ghost small" data-un="${H.esc(x.key)}" aria-label="Remove the limits of ${H.esc(x.name)}">Remove</button></li>`; };
+  box.innerHTML = `<div class="card" id="autoCard"><h2>Safeguards for automatic orders ${s.dry ? '<span class="pill warn">Dry run</span>' : ''}</h2>
+    <p class="mu">For every order nobody presses a button for: strategies, bots, scanners, webhooks, conditional and scheduled orders. An order that closes a position always goes through. ${A.today} automatic order${A.today === 1 ? '' : 's'} today${s.perDay ? ` of ${s.perDay} allowed` : ''}.</p>
+    <form id="asAll"><label class="chk"><input type="checkbox" name="dry" ${s.dry ? 'checked' : ''}> Dry run: write down what my automations would do, and send nothing new</label>
+      <div class="row"><label>Automatic orders a day, all together<input name="perDay" type="number" min="0" step="1" value="${s.perDay}"></label><label>A day for each automation<input name="each" type="number" min="0" step="1" value="${s.each}"></label><label>Largest automatic order ($)<input name="maxUsd" type="number" min="0" step="any" value="${s.maxUsd}"></label></div>
+      <p class="mu small-print">0 means no limit. An order your broker refuses also counts. A rebalance that needs more buys than the limit keeps the rest in cash.</p>
+      <button>Save safeguards</button><div class="err" role="status"></div></form>
+    <h3>Limits for one automation</h3>${own.length ? `<ul class="plain" id="asOwn">${own.map(line).join('')}</ul>` : ''}
+    ${free.length ? `<form id="asOne"><div class="row" style="align-items:flex-end"><label style="flex:1 1 220px">Automation<select name="key" data-no-tr>${free.map(x => `<option value="${H.esc(x.key)}">${H.esc(x.name)}</option>`).join('')}</select></label><label>Orders a day<input name="perDay" type="number" min="0" step="1" value="0"></label><label>Largest order ($)<input name="maxUsd" type="number" min="0" step="any" value="0"></label></div>
+      <label class="chk"><input type="checkbox" name="dry"> Dry run for this one only</label><button class="ghost">Add</button><div class="err" role="status"></div></form>` : own.length ? '' : '<p class="mu">Your strategies, bots and scanners appear here once you have one.</p>'}
+    ${A.dry.length ? `<h3>What would have been sent</h3><p class="mu small-print">Each automation, symbol and side once a day. Your other limits had already allowed these orders.</p><div class="tablewrap" tabindex="0" role="region" aria-label="Dry run list"><table id="asDry"><tr><th>When</th><th>Automation</th><th>Order</th><th>About</th><th>Why</th></tr>${A.dry.map(d => `<tr><td>${H.date(d.at)}</td><td data-no-tr>${H.esc(d.name)}</td><td>${d.side === 'sell' ? 'Sell' : 'Buy'} ${d.qty ? +(+d.qty).toFixed(4) + ' ' : ''}<span data-no-tr>${H.esc(d.symbol)}</span></td><td>${d.value == null ? '' : money(d.value)}</td><td>${H.esc(d.why)}</td></tr>`).join('')}</table></div>` : s.dry ? '<p class="mu">Nothing yet. Orders your automations would have sent appear here.</p>' : ''}</div>`;
+  const all = H.$('#asAll', box), one = H.$('#asOne', box), put = async next => H.api('/risk/auto', { method: 'PUT', body: { ...s, ...next } });
+  const save = async (next, err, said) => { err.className = 'err'; err.textContent = ''; try { autoCard(box, await put(next)); const e2 = H.$('#asAll [role=status]', box); e2.className = 'ok'; e2.textContent = said; } catch (e) { err.textContent = e.message; } };
+  all.onsubmit = e => { e.preventDefault(); save({ dry: all.dry.checked, perDay: all.perDay.value, each: all.each.value, maxUsd: all.maxUsd.value }, H.$('[role=status]', all), 'Saved'); };
+  if (one) one.onsubmit = e => { e.preventDefault(); const err = H.$('[role=status]', one), v = { perDay: +one.perDay.value || 0, maxUsd: +one.maxUsd.value || 0, dry: one.dry.checked }; if (!v.perDay && !v.maxUsd && !v.dry) { err.textContent = 'Enter a limit, or tick dry run.'; return; } save({ one: { ...s.one, [one.key.value]: v } }, err, 'Saved'); };
+  H.$$('[data-un]', box).forEach(b => (b.onclick = () => { const { [b.dataset.un]: _, ...rest } = s.one; save({ one: rest }, H.$('[role=status]', all), 'Removed'); }));
+}
+
 // ---------- account alerts and the daily report (WATCH-01) ----------
 function watchCard(box, w) {
   if (!box) return; const s = w.settings, one = w.accounts.length === 1;
@@ -189,6 +210,7 @@ async function risk(view) {
   <div class="card killcard ${s.kill ? 'on' : ''}"><div><h2>Kill switch ${s.kill ? '<span class="pill warn">ON</span>' : ''}</h2>
     <p class="mu">${s.kill ? 'All automated trading and all new buys are stopped. You can still sell to close positions.' : 'One tap stops every bot, scanner, portfolio and mirrored signal, blocks new buys and cancels open Alpaca orders.'}</p></div>
     <button id="kill" class="${s.kill ? 'ghost' : 'danger'}">${s.kill ? 'Turn trading back on' : 'Stop all trading'}</button></div>
+  <div id="as"></div>
   <div id="pz"></div>
   <div id="aw"></div>
   <form class="card" id="rk"><h2>Limits</h2>
@@ -214,6 +236,7 @@ async function risk(view) {
     ${d.blocked?.length ? `<h3>Automated orders your rules stopped</h3><p class="mu small-print">The first stop by each rule every day. You get one inbox message for it.</p><div class="tablewrap"><table><tr><th>When</th><th>Rule</th><th>Order</th><th>Why</th></tr>${d.blocked.map(b => `<tr><td>${H.date(b.at)}</td><td>${H.esc(b.rule)}</td><td>${b.side === 'sell' ? 'Sell' : 'Buy'} <span data-no-tr>${H.esc(b.symbol)}</span></td><td>${H.esc(b.why)}</td></tr>`).join('')}</table></div>` : ''}
     <h3>Recent automatic sells</h3><div class="tablewrap"><table><tr><th>When</th><th>Account</th><th>Symbol</th><th>Result</th></tr>${d.guardRecent.map(g => `<tr><td>${H.date(g.at)}</td><td>${H.esc(g.account)}</td><td>${H.esc(g.symbol)}</td><td>${H.esc(g.result || '')}</td></tr>`).join('') || '<tr><td colspan="4" class="mu">None</td></tr>'}</table></div></div>`;
   pauseCard(H.$('#pz', view), P);
+  H.api('/risk/auto', { fresh: true }).then(a => autoCard(H.$('#as', view), a)).catch(() => {});
   H.api('/account-watch').then(w => watchCard(H.$('#aw', view), w)).catch(() => {});
   H.act(H.$('#kill', view), async () => {
     const on = !s.kill;
