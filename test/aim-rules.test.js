@@ -72,7 +72,7 @@ test('earnings of the last year, and a split inside the yearly figures', () => {
 });
 test('a fund is looked through; what can\'t be sorted stays unknown', () => {
   const w = [['x', 40, 'Apple Inc', 'AAPL'], ['y', 30, 'Exxon Mobil Corp', 'XOM'], ['z', 30, 'Nobody', null]], x = Q.fundSectors(w, { AAPL: 3571, XOM: 2911 }); assert.equal(x.unknown, 0); assert.equal(Math.round(Object.values(x.sectors).reduce((a, b) => a + b, 0)), 100);
-  const y = Q.fundSectors([['x', 10, 'Apple Inc', 'AAPL'], ['z', 90, 'Nobody', null]], { AAPL: 3571 }); assert.equal(y.unknown, 90);
+  const y = Q.fundSectors([['x', 10, 'Apple Inc', 'AAPL'], ['z', 90, 'Nobody', null]], { AAPL: 3571 }); assert.equal(y.unknown, 36);
 });
 test('the rule list: all 130, in order, each with an honest label', () => {
   const l = RULEBOOK.flatMap(g => g.rules); assert.deepEqual(l.map(r => r.n), Array.from({ length: 130 }, (_, i) => i + 1)); for (const r of l) { assert.ok(['code', 'ai', 'part', 'left'].includes(r.how)); if (r.how === 'part') assert.ok(r.note, `rule ${r.n}`); }

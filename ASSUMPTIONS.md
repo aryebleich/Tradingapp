@@ -53,3 +53,4 @@ is shared.
 - The mix by risk level and years, the exit price (8% to 20% below, by how much the stock moves), the cost of a trade (0.05%) and the tax rate (15%) are assumptions, shown on the page where they matter.
 - An earnings date that is only estimated blocks a purchase for 5 days instead of 2.
 - After a stop at -15% that the member approved, the next -15% counts from that day; the page still shows the fall from the true high.
+- Most foreign companies in the world fund have no US industry code. 40% of what can't be sorted counts toward every sector, which is more than the largest sector of a broad index fund.

@@ -38,7 +38,7 @@ export function fill(book, o, price, day) {
 // Dividends and splits since the last look; the exit, the estimates and the tax lots follow a split too.
 export function events(book, ca, day) {
   const x = applyEvents(book, ca, book.evDay, day), b = x.book;
-  for (const e of x.events) if (e.type === 'split' && b.hold[e.symbol]) { const h = b.hold[e.symbol]; for (const k of ['exit', 'bull', 'fair']) if (h[k]) h[k] /= e.rate; for (const l of h.lots) { l.qty *= e.rate; l.cost /= e.rate; } }
+  for (const e of x.events) if (e.type === 'split' && b.hold[e.symbol]) { const h = b.hold[e.symbol]; for (const k of ['exit', 'bull', 'fair']) if (h[k]) h[k] /= e.rate; if (h.target) h.target *= e.rate; for (const l of h.lots) { l.qty *= e.rate; l.cost /= e.rate; } }
   b.evDay = day; return { book: b, events: x.events };
 }
 // The records, counted again from the first day: every fill, dividend and split must give the same cash and shares (119).

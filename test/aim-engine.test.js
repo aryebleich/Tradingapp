@@ -46,8 +46,8 @@ test('a stock that qualifies is bought in steps, and only with the AI\'s reading
   await dayOf('2027-01-07', '10:05', '10:10'); assert.equal((await mine()).book.hold.CAT.stage, 1, 'not the next day'); await dayOf('2027-01-13', '10:05', '10:10'); assert.equal((await mine()).book.hold.CAT.stage, 2);
 });
 test('a split changes shares, exit and records together', async () => {
-  const b = (await mine()).book.hold.CAT; state.ca = { forward_splits: [{ symbol: 'CAT', ex_date: '2027-01-14', old_rate: 1, new_rate: 2 }] }; P.CAT = 50; state.rows = []; await dayOf('2027-01-14', '09:50'); state.ca = {};
-  const m = await mine(), h = m.book.hold.CAT; assert.ok(Math.abs(h.qty - b.qty * 2) < 1e-6 && Math.abs(h.exit - b.exit / 2) < 1e-6 && Math.abs(h.lots.reduce((a, l) => a + l.qty, 0) - h.qty) < 1e-6); assert.equal(m.status, 'on');
+  const b = (await mine()).book.hold.CAT; state.ca = { forward_splits: [{ symbol: 'CAT', ex_date: '2027-01-14', old_rate: 1, new_rate: 2 }], cash_dividends: [{ symbol: 'SPY', ex_date: '2027-01-14', rate: 1.8 }, { symbol: 'BND', ex_date: '2027-01-14', rate: 0.25 }] }; const was = (await mine()).book; P.CAT = 50; state.rows = []; await dayOf('2027-01-14', '09:50'); state.ca = {};
+  const m = await mine(), h = m.book.hold.CAT; assert.ok(Math.abs(m.book.cash - was.cash - was.hold.BND.qty * 0.25) < 0.01, 'a dividend goes to cash'); assert.ok(m.book.bench.SPY.qty > was.bench.SPY.qty, 'the S&P 500 puts its dividends back in'); assert.ok(Math.abs(h.target - b.target * 2) < 1e-6); assert.ok(Math.abs(h.qty - b.qty * 2) < 1e-6 && Math.abs(h.exit - b.exit / 2) < 1e-6 && Math.abs(h.lots.reduce((a, l) => a + l.qty, 0) - h.qty) < 1e-6); assert.equal(m.status, 'on');
 });
 test('the exit price sells the same day, even after the day\'s decision', async () => {
   await at('2027-01-15', '10:05'); P.CAT = 40; await at('2027-01-15', '11:00'); assert.ok(await one("SELECT 1 x FROM aim_orders WHERE symbol = 'CAT' AND side = 'sell' AND status = 'open'")); await at('2027-01-15', '11:05'); const m = await mine(); assert.equal(m.book.hold.CAT, undefined); assert.ok(m.book.washes.CAT > '2027-02-01'); await at('2027-01-15', '16:20');

@@ -179,14 +179,15 @@ export async function aiRead(r, deps = {}) {
 
 // ---------- the funds, looked through (26, 71) ----------
 const plain = s => ' ' + String(s || '').toUpperCase().replace(/&/g, ' AND ').replace(/[^A-Z0-9 ]/g, ' ').replace(/\b(THE|INC|INCORPORATED|CORP|CORPORATION|CO|COMPANY|COS|LTD|LIMITED|PLC|HLDGS|HOLDINGS|HOLDING|GROUP|CLASS|CL|COM|NEW|SA|NV|AG|SE|ADR|SHS|ORD|A|B|C)\b/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
-export const MIN_SORTED = 50;
+export const MIN_SORTED = 50, UNSORTED = 0.4;
 /** Sector shares of a fund from its largest holdings. When half or more of them could be sorted, the rest is assumed to
- *  follow the same split; with less, the rest is unknown and the sector limit counts it against every sector. Pure. */
+ *  follow the same split. With less (foreign companies have no US industry code), 40% of the rest counts toward every
+ *  sector: more than the largest sector of any broad index fund it uses. Pure. */
 export function fundSectors(weights, sicBy, names = {}, top = 150) {
   const rows = weights.slice(0, top).map(([, pct, name, ticker]) => ({ pct, sector: sectorOf(sicBy[ticker || names[plain(name)]]) })), total = rows.reduce((a, r) => a + r.pct, 0), by = {}; let known = 0;
   for (const r of rows) if (r.sector) { by[r.sector] = (by[r.sector] || 0) + r.pct; known += r.pct; }
   const part = total ? known / total * 100 : 0, scale = part >= MIN_SORTED ? 100 / known : 1;
-  return { sectors: Object.fromEntries(Object.entries(by).map(([k, v]) => [k, r2(v * scale)])), unknown: part >= MIN_SORTED ? 0 : r2(100 - known), sortedPct: r2(part, 0) };
+  return { sectors: Object.fromEntries(Object.entries(by).map(([k, v]) => [k, r2(v * scale)])), unknown: part >= MIN_SORTED ? 0 : r2((100 - known) * UNSORTED), sortedPct: r2(part, 0) };
 }
 export async function coreFacts(symbols) {
   const funds = {}, missing = [];
@@ -196,7 +197,7 @@ export async function coreFacts(symbols) {
       funds[s] = await dbCached('aim:fund:' + s, 20 * DAY, async () => {
         const h = await fundHoldings(s), names = {}; for (const [t, x] of Object.entries(await tickerCiks())) names[plain(x.name)] ||= t;
         const list = h.weights.slice(0, 150).map(([, , name, t]) => t || names[plain(name)]).filter(Boolean), out = fundSectors(h.weights, await sicFor([...new Set(list)]), names);
-        if (!Object.keys(out.sectors).length) throw new Error('No holdings could be sorted'); return { ...out, asOf: h.reportDate, source: h.source };
+        if (!Object.keys(out.sectors).length && s !== 'VXUS') throw new Error('No holdings could be sorted'); return { ...out, asOf: h.reportDate, source: h.source };
       });
     } catch (e) { missing.push(s); console.warn('aim fund', s, e.message); }
   }

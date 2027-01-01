@@ -56,6 +56,7 @@ object Catalog {
             P("earn", "How to earn"),
             P("trade", "Trade"),
             P("positions", "Positions"),
+            P("aimanager", "AI Portfolio Manager"),
             P("orders", "Orders"),
             P("watchlists", "Watchlists"),
             P("markets", "Market overview"),
