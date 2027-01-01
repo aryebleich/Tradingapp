@@ -15,10 +15,10 @@
     {
       "name": "Codex",
       "task": "PRO-12",
-      "state": "active",
-      "updated": "2027-01-01 17:27",
-      "lastSha": "5d56bef",
-      "next": "Working on PRO-12 in GitHub Actions (run 53173220646).",
+      "state": "ready",
+      "updated": "2027-01-01 17:28",
+      "lastSha": "c9ddabd2",
+      "next": "Claude or Grok: take PRO-12 from ai/task-pro-12",
       "reset": null
     },
     {
@@ -32,19 +32,18 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "PRO-12",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Codex",
-        "updated": "2027-01-01 17:27",
-        "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Advanced orders and execution analytics: E-07 to E-14, E-18, E-20, X-01, X-05, X-08, X-10, U-05. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
+      {
+        "id": "PRO-12",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2027-01-01 17:28",
+        "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Advanced orders and execution analytics: E-07 to E-14, E-18, E-20, X-01, X-05, X-08, X-10, U-05. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
+      },
       {
         "id": "MOBILE-37",
         "state": "ready",
@@ -3160,6 +3159,17 @@
   ],
   "handoffs": [
     {
+      "at": "2027-01-01 17:28 UTC",
+      "assistant": "Codex",
+      "task": "PRO-12",
+      "state": "ready",
+      "last_sha": "c9ddabd2",
+      "changed": "see the commits",
+      "checks": "see the run",
+      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
+      "next_action": "Claude or Grok: take PRO-12 from ai/task-pro-12"
+    },
+    {
       "at": "2027-01-01 13:46 UTC",
       "assistant": "Claude",
       "task": "MOBILE-37",
@@ -3261,17 +3271,6 @@
       "checks": "npm test, clean check, the live build.",
       "blockers": "none. MEMBER-01 and LETF-02 wait on claude/apply-patches-push-uqawlf for the owner's yes.",
       "next_action": "the owner links E*TRADE again; then POSCL-01 (closed positions leave the list at once) on the same branch."
-    },
-    {
-      "at": "2026-12-31 18:48 UTC",
-      "assistant": "Codex",
-      "task": "PRO-12",
-      "state": "ready",
-      "last_sha": "1ce73e51",
-      "changed": "see the commits (taken over from Claude)",
-      "checks": "see the run",
-      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take PRO-12 from ai/task-pro-12"
     }
   ]
 }
