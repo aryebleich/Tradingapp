@@ -15,10 +15,10 @@
     {
       "name": "Codex",
       "task": "PRO-12",
-      "state": "ready",
-      "updated": "2026-12-31 18:48",
-      "lastSha": "1ce73e51",
-      "next": "Idle. PRO-12 was taken over by Claude; see its newest hand-off.",
+      "state": "active",
+      "updated": "2027-01-01 00:40",
+      "lastSha": "0ff0709",
+      "next": "Working on PRO-12 in GitHub Actions (run 53063662256).",
       "reset": null
     },
     {
@@ -32,18 +32,19 @@
     }
   ],
   "queue": {
-    "active": [],
-    "paused": [],
-    "ready": [
+    "active": [
       {
         "id": "PRO-12",
-        "state": "ready",
+        "state": "active",
         "priority": null,
         "suggested": "Claude",
-        "claimedBy": null,
-        "updated": "2026-12-31 23:53",
+        "claimedBy": "Codex",
+        "updated": "2027-01-01 00:40",
         "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Advanced orders and execution analytics: E-07 to E-14, E-18, E-20, X-01, X-05, X-08, X-10, U-05. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
-      },
+      }
+    ],
+    "paused": [],
+    "ready": [
       {
         "id": "MOBILE-37",
         "state": "ready",
