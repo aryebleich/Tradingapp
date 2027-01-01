@@ -702,6 +702,12 @@ function renderTicket(box, symbol, kind, acct, lastPx, q, onPlaced) {
     OK.wirePresets(H.$('.okpre', box), H.api, () => ({ side: st.side, type: st.type, qty: f.qty?.value, notional: f.notional?.value, trail: f.trail_percent?.value, tif: f.time_in_force.value }), p => {
       st.side = p.side; st.type = p.type; st.cls = 'simple'; st.mode = p.qty ? 'qty' : 'notional'; draw(); const n = H.$('#tk', box);
       if (n.qty) n.qty.value = p.qty || ''; if (n.notional) n.notional.value = p.notional || ''; if (p.trail) n.trail_percent.value = p.trail; if (p.tif && [...n.time_in_force.options].some(o => o.value === p.tif)) n.time_in_force.value = p.tif; n.oninput();
+    }, () => symbol);
+    // E-10: the member's own starting size, once, into an empty ticket.
+    if (kind === 'stock' && !st.sized && !st.fill && !(+q.get('qty') > 0)) OK.loadMine(H.api).then(() => {
+      const z = OK.sizeFor(symbol); if (!z || st.sized || !f.isConnected || +f.qty?.value > 0 || +f.notional?.value > 0) return; st.sized = true;
+      if (z.qty && f.qty) f.qty.value = z.qty; else if (z.notional && f.notional) f.notional.value = z.notional; else if (f.type.value === 'market' && f.order_class?.value === 'simple') { st.mode = z.qty ? 'qty' : 'notional'; draw(); const n = H.$('#tk', box); (n.qty || n.notional).value = z.qty || z.notional; return n.oninput(); } else return;
+      f.oninput();
     });
     f.type.onchange = () => { st.type = f.type.value; draw(); };
     if (f.order_class) f.order_class.onchange = () => { st.cls = f.order_class.value; draw(); };

@@ -1,5 +1,5 @@
 // Tax rates set automatically from where the user lives and what they earn: the federal bracket
-// (2025 and 2026 IRS tables, by filing status), the long-term capital gains rate, the 3.8% net
+// (the 2025 to 2027 IRS tables, by filing status), the long-term capital gains rate, the 3.8% net
 // investment income tax, and the state's rate. Each January the new year's tables apply on their
 // own; a year whose tables are not here yet is estimated by indexing the latest one for inflation
 // (as the IRS does) and marked as estimated until the tables are added. Estimates only.
@@ -7,6 +7,7 @@ import express from 'express';
 import { all, run } from '../core/db.js';
 import { requireUser } from '../core/auth.js';
 import { getSetting, setSetting } from '../core/settings.js';
+import { nyTime } from '../core/time.js';
 
 // Upper limits of the 10, 12, 22, 24, 32 and 35% brackets (37% above), standard deduction, and the
 // top of the 0% and 15% long-term capital gains rates.
@@ -22,6 +23,12 @@ export const FEDERAL = {
     mfj: { b: [24800, 100800, 211400, 403550, 512450, 768700], std: 32200, lt: [98900, 613700] },
     hoh: { b: [17700, 67450, 105700, 201750, 256200, 640600], std: 24150, lt: [66200, 579600] },
     mfs: { b: [12400, 50400, 105700, 201775, 256225, 384350], std: 16100, lt: [49450, 306850] },
+  },
+  2027: { // Rev. Proc. 2026-35
+    single: { b: [12800, 52025, 109125, 208325, 264550, 661375], std: 16600, lt: [51050, 563200] },
+    mfj: { b: [25600, 104050, 218250, 416650, 529100, 793650], std: 33200, lt: [102100, 633600] },
+    hoh: { b: [18250, 69650, 109100, 208300, 264550, 661350], std: 24925, lt: [68350, 598400] },
+    mfs: { b: [12800, 52025, 109125, 208325, 264550, 396825], std: 16600, lt: [51050, 316800] },
   },
 };
 const RATES = [0.10, 0.12, 0.22, 0.24, 0.32, 0.35, 0.37];
@@ -68,8 +75,9 @@ export function stateRate(state, taxable, filing = 'single') {
   let r = t[0][1]; for (const [min, rate] of t) if (taxable >= min * mult) r = rate;
   return { rate: r, note: 'Your bracket (approximate; local taxes such as New York City are extra)' };
 }
+export const thisYear = (t = Date.now()) => +nyTime(t).day.slice(0, 4);
 // The rates for this profile in a year.
-export function ratesFor({ state = 'NY', filing = 'single', income = 75000 } = {}, year = new Date().getFullYear()) {
+export function ratesFor({ state = 'NY', filing = 'single', income = 75000 } = {}, year = thisYear()) {
   filing = FILING[filing] ? filing : 'single';
   const T = federalTable(year), t = T[filing], taxable = Math.max(0, (+income || 0) - t.std);
   let i = t.b.findIndex(x => taxable <= x); if (i < 0) i = 6;
@@ -79,7 +87,7 @@ export function ratesFor({ state = 'NY', filing = 'single', income = 75000 } = {
 }
 
 // Apply to the user's account (the rates the tax pages and estimates use).
-export async function applyFor(userId, year = new Date().getFullYear()) {
+export async function applyFor(userId, year = thisYear()) {
   const p = await getSetting(userId, 'taxProfile', null);
   if (!p || p.auto === false) return null;
   const r = ratesFor(p, year);
@@ -87,11 +95,11 @@ export async function applyFor(userId, year = new Date().getFullYear()) {
   await setSetting(userId, 'taxProfile', { ...p, appliedYear: year, applied: { federal: r.federal, state: r.stateRate, estimated: r.estimated } });
   return r;
 }
-// Each January: move everyone on automatic rates to the new year's tables.
+// Each January: move everyone on automatic rates to the new year's tables, and off an estimate once the real table is here.
 export async function yearlyUpdate(t = Date.now()) {
-  const year = new Date(t).getUTCFullYear(); let n = 0;
+  const year = thisYear(t); let n = 0;
   for (const row of await all("SELECT user_id, v FROM user_settings WHERE k = 'taxProfile'")) {
-    const p = JSON.parse(row.v); if (p.auto === false || p.appliedYear === year) continue;
+    const p = JSON.parse(row.v); if (p.auto === false || (p.appliedYear === year && !(p.applied?.estimated && FEDERAL[year]))) continue;
     await applyFor(row.user_id, year).catch(() => {}); n++;
   }
   return n;

@@ -14,10 +14,19 @@ export function cleanPreset(p) {
   if (!name || !(qty || notional || riskPct) || (exits && !riskPct && !Number.isInteger(qty)) || (type === 'trailing_stop' && !trail)) return null;
   return { name, side: p.side === 'sell' ? 'sell' : 'buy', type, ...(riskPct ? { riskPct } : qty ? { qty } : { notional }), ...(exits || {}), ...(p.walk === true && type === 'limit' ? { walk: true } : {}), ...(trail ? { trail } : {}), ...(type === 'market' && !exits ? {} : { tif: p.tif === 'gtc' ? 'gtc' : 'day' }) };
 }
+/** E-10: the size a ticket starts with for a symbol: { AAPL: { qty: 10 }, 'BTC/USD': { notional: 50 } }. */
+export const MAX_SIZES = 100, SYMBOL = /^[A-Z][A-Z0-9.]{0,9}(\/[A-Z]{2,5})?$/;
+export function cleanSize(z) { const qty = num(z?.qty, 1e6), notional = qty ? null : num(z?.notional, 1e7); return qty ? { qty } : notional ? { notional } : null; }
+function cleanSizes(v) {
+  const out = {}; for (const [k, z] of Object.entries(v && typeof v === 'object' && !Array.isArray(v) ? v : {})) { const s = k.trim().toUpperCase(), x = cleanSize(z); if (x && SYMBOL.test(s) && Object.keys(out).length < MAX_SIZES) out[s] = x; }
+  return out;
+}
+export const sizeText = z => (z.qty ? `${z.qty.toLocaleString('en-US', { maximumFractionDigits: 4 })} ${z.qty === 1 ? 'share' : 'shares'}` : '$' + z.notional.toLocaleString('en-US'));
 export function cleanOrders(v) {
   const seen = new Set(), presets = [];
   for (const x of Array.isArray(v?.presets) ? v.presets : []) { const p = cleanPreset(x); if (p && !seen.has(p.name.toLowerCase()) && presets.length < MAX_PRESETS) { seen.add(p.name.toLowerCase()); presets.push(p); } }
-  return { oneTap: v?.oneTap === true, mute: Object.keys(NOTICES).filter(k => Array.isArray(v?.mute) && v.mute.includes(k)), presets };
+  const sizes = cleanSizes(v?.sizes);
+  return { ...(Object.keys(sizes).length ? { sizes } : {}), oneTap: v?.oneTap === true, mute: Object.keys(NOTICES).filter(k => Array.isArray(v?.mute) && v.mute.includes(k)), presets };
 }
 /** One tap sends without the review: only on practice or test money, and only when no serious notice shows. */
 export const canTap = (p, acct, look = []) => !!(p?.oneTap && acct && acct.live === false && !acct.viewOnly && !acct.manual && !shown(p, look).some(w => w.level === 'stop'));

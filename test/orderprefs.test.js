@@ -3,7 +3,7 @@ import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { serve } from './client.js';
-import { cleanOrders, cleanPreset, presetText, canTap, shown, NOTICES, MAX_PRESETS } from '../public/orderprefs.js';
+import { cleanOrders, cleanPreset, presetText, canTap, shown, NOTICES, MAX_PRESETS, MAX_SIZES, sizeText } from '../public/orderprefs.js';
 import { warningsOf } from '../public/order-core.js';
 import { cleanPrefs } from '../public/pages/posgroup.js';
 const srv = await serve(); after(() => srv.close());
@@ -36,6 +36,11 @@ test('E-18 and X-10: a saved buy keeps its stop, target and size rule; a limit c
   for (const x of [{ stopPct: 60 }, { targetPct: 0 }, { side: 'sell' }, { type: 'stop' }, { qty: 1.5 }, { riskPct: 11 }, { walk: true, type: 'limit' }]) assert.equal(cleanPreset({ ...b, ...x }), null, JSON.stringify(x));
   assert.equal(cleanPreset({ name: 'x', riskPct: 1 }), null, 'risk needs a stop');
   assert.deepEqual(cleanPreset({ name: 'W', type: 'limit', qty: 5, walk: true }), { name: 'W', side: 'buy', type: 'limit', qty: 5, walk: true, tif: 'day' }); assert.equal(cleanPreset({ name: 'W', qty: 5, walk: true }).walk, undefined, 'only a limit walks');
+});
+test('E-10: a starting size per symbol, checked; none saved leaves the settings as they were', () => {
+  assert.deepEqual(cleanOrders({ sizes: { aapl: { qty: '10', notional: 5 }, 'BTC/USD': { notional: 50 }, '<b>': { qty: 1 }, KO: { qty: -1 }, PEP: null } }).sizes, { AAPL: { qty: 10 }, 'BTC/USD': { notional: 50 } });
+  assert.equal('sizes' in cleanOrders({ sizes: {} }), false); assert.equal('sizes' in cleanOrders({ sizes: [{ qty: 1 }] }), false); assert.equal(Object.keys(cleanOrders({ sizes: Object.fromEntries(Array.from({ length: 150 }, (_, i) => ['A' + i, { qty: 1 }])) }).sizes).length, MAX_SIZES);
+  assert.equal(cleanOrders(JSON.parse('{"sizes":{"__proto__":{"qty":3}}}')).sizes, undefined); assert.deepEqual([sizeText({ qty: 1 }), sizeText({ qty: 10 }), sizeText({ notional: 250 })], ['1 share', '10 shares', '$250']);
 });
 test('the settings are kept with the account, one member never sees another\'s', async () => {
   const a = srv.client(), b = srv.client(); await a.signup('op-a@example.com'); await b.signup('op-b@example.com');

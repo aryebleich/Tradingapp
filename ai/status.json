@@ -7,18 +7,18 @@
       "name": "Claude",
       "task": "MOBILE-37",
       "state": "active",
-      "updated": "2026-12-31 20:02",
+      "updated": "2027-01-01 13:46",
       "lastSha": null,
-      "next": "Android session (native app only): MOBILE-37. 4.49: POSCL-01 in the app; next X-08 in the app",
+      "next": "Android session (native app only): MOBILE-37. 4.50: how your orders filled (X-08 in the app); next PRO-12 saved orders in the app",
       "reset": null
     },
     {
       "name": "Codex",
       "task": "PRO-12",
       "state": "active",
-      "updated": "2027-01-01 00:40",
-      "lastSha": "0ff0709",
-      "next": "Working on PRO-12 in GitHub Actions (run 53063662256).",
+      "updated": "2027-01-01 17:27",
+      "lastSha": "5d56bef",
+      "next": "Working on PRO-12 in GitHub Actions (run 53173220646).",
       "reset": null
     },
     {
@@ -39,7 +39,7 @@
         "priority": null,
         "suggested": "Claude",
         "claimedBy": "Codex",
-        "updated": "2027-01-01 00:40",
+        "updated": "2027-01-01 17:27",
         "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Advanced orders and execution analytics: E-07 to E-14, E-18, E-20, X-01, X-05, X-08, X-10, U-05. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
       }
     ],
@@ -384,6 +384,15 @@
       }
     ],
     "done": [
+      {
+        "id": "TAX-27",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2027-01-01 13:47",
+        "task": "The official 2027 tax brackets, capital gains limits, payroll wage cap, retirement limits and loan limit, and tests that broke on January 1. Done when every 2027 figure is the official one and npm test passes in the new year."
+      },
       {
         "id": "MEMBER-01",
         "state": "done",
@@ -3151,6 +3160,41 @@
   ],
   "handoffs": [
     {
+      "at": "2027-01-01 13:46 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-37",
+      "state": "active (X-08 in the app)",
+      "last_sha": "see git log (the Android 4.50 commit on main).",
+      "changed": "Android 4.50: ExecQualityScreen.kt, how your orders filled (/api/exec/quality).",
+      "checks": "Android unit tests (ExecQTest), screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
+      "blockers": "none.",
+      "next_action": "PRO-12 in the app (793fc4b): saved orders keep a stop, a target and a size rule, and a saved limit can walk."
+    },
+    {
+      "at": "2027-01-01 13:59 UTC",
+      "assistant": "Claude",
+      "task": "PRO-12",
+      "state": "ready",
+      "last_sha": "see git log (\"E-10: a starting size for each symbol\").",
+      "changed": "TAX-27: the official 2027 tax, payroll, retirement and loan figures, and three tests that broke on January 1. RISK-03: the member's own limits now hold for options orders and for Alpaca orders by shares. E-10: a starting size per symbol, and a confirmation before one-tap is turned on. E-09 and U-05 checked and marked done.",
+      "security": "RISK-03 closes a gap: options orders and orders by shares could pass the daily and largest-order limits. npm audit: 0 vulnerabilities.",
+      "checks": "npm test, clean-check, the ticket at 1280, 390 dark and 360 px, Retirement at 1280 and 390.",
+      "choices_made": "an order with an uncovered sold call counts as the stock behind it; with a limit set, an options market order is refused with a reason.",
+      "blockers": "none for PRO-12. MEMBER-02 is built on its branch and waits for the owner's yes.",
+      "next_action": "PRO-12: E-13 and E-14, practice limit orders before the open and after the close (src/trading/paperorders.js, extendedSession in src/core/time.js); then E-11."
+    },
+    {
+      "at": "2027-01-01 00:40 UTC",
+      "assistant": "Codex",
+      "task": "PRO-12",
+      "state": "ready",
+      "last_sha": "438b3a89",
+      "changed": "see the commits",
+      "checks": "see the run",
+      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
+      "next_action": "Claude or Grok: take PRO-12 from ai/task-pro-12"
+    },
+    {
       "at": "2026-12-31 23:53 UTC",
       "assistant": "Claude",
       "task": "PRO-12",
@@ -3228,40 +3272,6 @@
       "checks": "see the run",
       "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
       "next_action": "Claude or Grok: take PRO-12 from ai/task-pro-12"
-    },
-    {
-      "at": "2026-12-31 17:46 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-37",
-      "state": "active (E-08 in the app)",
-      "last_sha": "see git log (the Android 4.48 commit on main).",
-      "changed": "Android 4.48: ConditionalScreen.kt, orders on a condition on the practice account (/api/paper/conditional).",
-      "checks": "Android unit tests (CondTest), 85 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check. No order was set.",
-      "blockers": "none.",
-      "next_action": "X-08 in the app (6be9101): how your orders filled, slippage and times by month, broker, type and hour."
-    },
-    {
-      "at": "2026-12-31 18:10 UTC",
-      "assistant": "Claude",
-      "task": "PLAY-03",
-      "state": "done",
-      "last_sha": "see git log (the PLAY-03 commits on main).",
-      "changed": "the Google Play routes are on main on the owner's yes, switch off; POST /webhooks/google-play; one free trial per person; the key as a file in Admin → Keys; \"Fill in $90.00\" for Pro yearly in Admin → Prices. No price and no switch was changed.",
-      "for_the_android_session_mobile_": "ask GET /api/billing/play/config?trial=1. When a product has trial: 0, offer the base plan without the free phase; when it is above 0, pick the trial offer as today. Until then a member whose trial is used is sent to the website. Show the message of a 409 from /verify.",
-      "checks": "npm test, clean check; Admin → Keys and Prices at 1280, 390 (dark) and 360 px.",
-      "blockers": "OWN-23 is the owner's. SNAP-03 waits for the owner's yes to go live.",
-      "next_action": "PRO-12: E-18 with X-10 (stop and target percentage, size rule and walking limit in saved orders)."
-    },
-    {
-      "at": "2026-12-31 13:47 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-37",
-      "state": "active (E-12 in the app)",
-      "last_sha": "see git log (the Android 4.47 commit on main).",
-      "changed": "Android 4.47: WalkOrderScreen.kt, a walking limit order on the practice account (POST /api/paper/orders/walk).",
-      "checks": "Android unit tests (WalkTest), 84 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check. No order was sent.",
-      "blockers": "none.",
-      "next_action": "read the newest website commits (E-08 and on, from PRO-12) and bring the next one the app lacks."
     }
   ]
 }

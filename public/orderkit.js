@@ -8,12 +8,14 @@ const clock = t => new Date(t).toLocaleString([], { month: 'short', day: 'numeri
 
 // ---------- a dialog ----------
 // Resolves with the form's fields, or null.
-export function ask({ title, html = '', ok = 'OK', cancel = 'Cancel', danger = false, onOpen = null, focusNo = false }) {
+export function ask({ title, html = '', ok = 'OK', cancel = 'Cancel', danger = false, onOpen = null, focusNo = false, enter = false }) {
   return new Promise(resolve => {
     const d = document.createElement('dialog'); d.className = 'secure okdlg'; d.setAttribute('aria-labelledby', 'okH');
     d.innerHTML = `<form method="dialog"><h2 id="okH">${esc(title)}</h2>${html}<div class="row okbtns"><button class="ghost" value="no" formnovalidate>${esc(cancel)}</button>${ok ? `<button value="yes" class="${danger ? 'danger' : ''}">${esc(ok)}</button>` : ''}</div></form>`;
     document.body.append(d);
     d.onclose = () => { const f = Object.fromEntries(new FormData(d.querySelector('form'))); resolve(d.returnValue === 'yes' ? f : null); d.remove(); };
+    // enter: Enter in a field saves (the browser would press the first button, Cancel). Settings only, never a dialog that changes an order.
+    if (enter) d.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.repeat && !e.isComposing && e.target.matches('input:not([type=checkbox]):not([type=radio])')) { e.preventDefault(); d.querySelector('button[value=yes]').click(); } });
     d.showModal(); if (focusNo) d.querySelector('button[value=no]').focus(); onOpen?.(d);
   });
 }
@@ -55,28 +57,39 @@ export async function confirmPrice(api, text) {
 // ---------- order settings and saved orders (EXEC-01) ----------
 export async function settings(api) {
   const p = await loadMine(api, true), row = (k, t) => `<label class="check"><input type="checkbox" name="show" value="${k}"${p.mute.includes(k) ? '' : ' checked'}> ${esc(t)}</label>`;
-  const save = f => saveMine(api, { oneTap: !!f.querySelector('[name=oneTap]').checked, mute: [...f.querySelectorAll('[name=show]:not(:checked)')].map(x => x.value), presets: p.presets.filter((_, i) => f.querySelector(`[data-pre="${i}"]`)) });
+  const save = f => saveMine(api, { oneTap: !!f.querySelector('[name=oneTap]').checked, mute: [...f.querySelectorAll('[name=show]:not(:checked)')].map(x => x.value), presets: p.presets.filter((_, i) => f.querySelector(`[data-pre="${i}"]`)), sizes: Object.fromEntries(Object.entries(p.sizes || {}).filter(([s]) => f.querySelector(`[data-size="${s}"]`))) });
   let done = false;
   await ask({ title: 'Order settings', ok: 'Save', html: `<fieldset><legend>Sending</legend><label class="check"><input type="checkbox" name="oneTap"${p.oneTap ? ' checked' : ''}> One-tap orders on practice and test money</label><p class="mu small-print">The order is sent without the review, unless a serious notice shows. Real-money orders always open the review. There, Ctrl or ⌘ with Enter sends the order.</p></fieldset>
     <fieldset><legend>Notices to show</legend><div class="okset">${Object.entries(OP.NOTICES).map(([k, t]) => row(k, t)).join('')}</div><p class="mu small-print">Notices never stop an order. A halt in trading always shows.</p></fieldset>
-    <fieldset><legend>Saved orders</legend>${p.presets.length ? `<ul class="okpresets">${p.presets.map((x, i) => `<li data-pre="${i}"><span><b data-no-tr>${esc(x.name)}</b><small class="mu">${esc(OP.presetText(x))}</small></span><button type="button" class="ghost small" data-rmpre aria-label="Remove ${esc(x.name)}">Remove</button></li>`).join('')}</ul>` : '<p class="mu small-print">None yet. Fill in a ticket and choose "Save this order".</p>'}</fieldset><p class="mu small-print"><a href="#/active">Keyboard shortcuts</a> are on the Active trading desk.</p><p class="err" role="alert"></p>`,
+    <fieldset><legend>Saved orders</legend>${p.presets.length ? `<ul class="okpresets">${p.presets.map((x, i) => `<li data-pre="${i}"><span><b data-no-tr>${esc(x.name)}</b><small class="mu">${esc(OP.presetText(x))}</small></span><button type="button" class="ghost small" data-rmpre aria-label="Remove ${esc(x.name)}">Remove</button></li>`).join('')}</ul>` : '<p class="mu small-print">None yet. Fill in a ticket and choose "Save this order".</p>'}</fieldset>${p.sizes ? `
+    <fieldset><legend>Starting sizes</legend><ul class="okpresets">${Object.entries(p.sizes).map(([s, z]) => `<li data-size="${esc(s)}"><span><b data-no-tr>${esc(s)}</b><small class="mu">${esc(OP.sizeText(z))}</small></span><button type="button" class="ghost small" data-rmpre aria-label="Remove the size for ${esc(s)}">Remove</button></li>`).join('')}</ul></fieldset>` : ''}<p class="mu small-print"><a href="#/active">Keyboard shortcuts</a> are on the Active trading desk.</p><p class="err" role="alert"></p>`,
     onOpen: d => { const f = d.querySelector('form'); d.querySelectorAll('[data-rmpre]').forEach(b => (b.onclick = () => b.closest('li').remove())); d.querySelectorAll('a').forEach(a => a.addEventListener('click', () => d.close('no')));
-      f.onsubmit = async e => { if (e.submitter?.value !== 'yes') return; e.preventDefault(); try { await save(f); done = true; d.close('yes'); } catch (x) { f.querySelector('.err').textContent = x.message; } }; } });
+      f.onsubmit = async e => { if (e.submitter?.value !== 'yes') return; e.preventDefault(); if (f.oneTap.checked && !p.oneTap && !(await ask({ title: 'Turn on one-tap orders?', ok: 'Turn on', focusNo: true, html: '<p>On practice and test money, one tap on the Buy or Sell button sends the order at once, with no review. Your risk limits still apply, and a serious notice still opens the review.</p><p>Real-money orders always open the review.</p>' }))) return; try { await save(f); done = true; d.close('yes'); } catch (x) { f.querySelector('.err').textContent = x.message; } }; } });
   return done;
 }
 /** The row under a ticket's side buttons: saved orders, "Save this order", settings. get(): the ticket as a preset (no name); use(preset) fills it. */
 export const presetSlot = () => '<div class="okpre" role="group" aria-label="Saved orders"></div>';
-export function wirePresets(el, api, get, use) {
+/** E-10: the size this member starts a symbol with, or null. */
+export const sizeFor = s => MINE.sizes?.[String(s || '').trim().toUpperCase()] || null;
+async function askSize(api, s, now) {
+  const has = sizeFor(s), v = has || OP.cleanSize(now) || {};
+  const f = await ask({ title: `Starting size for ${s}`, ok: 'Save', enter: true, html: `<p class="mu">The ticket fills this in each time you open it for ${esc(s)}. You can still change it before you send.</p><div class="row"><label>Shares<input name="qty" type="number" step="any" min="0" value="${v.qty || ''}"></label><label>or Dollars<input name="notional" type="number" step="any" min="0" value="${v.notional || ''}"></label></div>${has ? '<label class="check"><input type="checkbox" name="off"> No starting size for this symbol</label>' : ''}` }); if (!f) return;
+  const { [s]: _, ...rest } = MINE.sizes || {}, z = f.off ? null : OP.cleanSize(f); if (!z && !f.off) return ask({ title: 'Nothing saved', html: '<p>Enter shares or dollars.</p>', ok: '', cancel: 'Close' });
+  if (z && Object.keys(rest).length >= OP.MAX_SIZES) return ask({ title: `You have ${OP.MAX_SIZES} starting sizes`, html: '<p>Remove one in Order settings first.</p>', ok: '', cancel: 'Close' });
+  try { await saveMine(api, { sizes: z ? { ...rest, [s]: z } : rest }); } catch (e) { ask({ title: 'Not saved', html: `<p>${esc(e.message)}</p>`, ok: '', cancel: 'Close' }); }
+}
+export function wirePresets(el, api, get, use, symbol = null) {
   if (!el) return; const draw = () => {
     if (!el.isConnected) return document.removeEventListener('qp:orderprefs', draw);
-    el.innerHTML = `${MINE.presets.map((p, i) => `<button type="button" class="ghost small" data-use="${i}" title="${esc(OP.presetText(p))}" data-no-tr>${esc(p.name)}</button>`).join('')}<button type="button" class="ghost small" data-savepre>Save this order</button><button type="button" class="ghost small" data-oset>Order settings</button>`;
+    el.innerHTML = `${MINE.presets.map((p, i) => `<button type="button" class="ghost small" data-use="${i}" title="${esc(OP.presetText(p))}" data-no-tr>${esc(p.name)}</button>`).join('')}<button type="button" class="ghost small" data-savepre>Save this order</button>${symbol ? '<button type="button" class="ghost small" data-startsize>Starting size</button>' : ''}<button type="button" class="ghost small" data-oset>Order settings</button>`;
     el.querySelectorAll('[data-use]').forEach(b => (b.onclick = () => use(MINE.presets[+b.dataset.use])));
     el.querySelector('[data-oset]').onclick = () => settings(api);
+    const sz = el.querySelector('[data-startsize]'); if (sz) sz.onclick = () => { const s = String(symbol() || '').trim().toUpperCase(); if (OP.SYMBOL.test(s)) askSize(api, s, get()); };
     el.querySelector('[data-savepre]').onclick = async () => {
       const p = { ...get(), name: 'x' }, ok = OP.cleanPreset(p); if (!ok) return ask({ title: 'Nothing to save yet', html: `<p>${p.stopPct || p.targetPct ? 'Enter a whole number of shares, and a target above and a stop below the price.' : 'Enter how many shares or dollars first.'}</p>`, ok: '', cancel: 'Close' });
       const more = ok.stopPct ? `<label>Size by risk, % of the account (optional)<input name="riskPct" type="number" step="any" min="0.05" max="10" inputmode="decimal" placeholder="1"></label><p class="mu small-print">With a percent, the shares are worked out each time from the distance to the stop, never more than your cash allows. After a gap a stop can fill at a worse price, so the loss can be larger.</p>`
         : ok.type === 'limit' && p.canWalk ? '<label class="check"><input type="checkbox" name="walk"> Walk the price: start in the middle and move in small steps until it fills (practice account)</label>' : '';
-      const f = await ask({ title: 'Save this order', ok: 'Save', html: `<p class="mu">${esc(OP.presetText(ok))}</p><label>Name<input name="name" maxlength="24" required autocomplete="off" placeholder="Small buy"></label>${more}<p class="mu small-print">Works for any symbol. The price is not kept: a limit starts at the middle of the bid and ask. A name you already use is replaced.</p>` }); if (!f?.name?.trim()) return;
+      const f = await ask({ title: 'Save this order', ok: 'Save', enter: true, html: `<p class="mu">${esc(OP.presetText(ok))}</p><label>Name<input name="name" maxlength="24" required autocomplete="off" placeholder="Small buy"></label>${more}<p class="mu small-print">Works for any symbol. The price is not kept: a limit starts at the middle of the bid and ask. A name you already use is replaced.</p>` }); if (!f?.name?.trim()) return;
       const name = f.name.trim(), rest = MINE.presets.filter(x => x.name.toLowerCase() !== name.toLowerCase()); if (rest.length >= OP.MAX_PRESETS) return ask({ title: `You have ${OP.MAX_PRESETS} saved orders`, html: '<p>Remove one in Order settings first.</p>', ok: '', cancel: 'Close' });
       try { await saveMine(api, { presets: [...rest, OP.cleanPreset({ ...p, name, riskPct: +f.riskPct || undefined, walk: !!f.walk }) || { ...ok, name }] }); } catch (e) { ask({ title: 'Not saved', html: `<p>${esc(e.message)}</p>`, ok: '', cancel: 'Close' }); }
     };
