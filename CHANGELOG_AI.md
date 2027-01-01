@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2027-01-01 · Claude · Your own limits now hold for options and for orders by shares (RISK-03)
+
+- **A bug fix:** the largest order, daily and weekly buying limits read an options order without its 100 shares a contract, and read an order of several legs as almost nothing. They now count what the order can lose at expiry. An options order without a limit price is asked to use one when such a limit is set.
+- A blocked or allowed stock now covers the options on it.
+- Alpaca orders by number of shares, and orders of several legs, were logged as $0, so they didn't count toward the daily and weekly limits. They do now.
+- An order that only closes its legs is treated as a sale: no limit or kill switch holds it back. Members with no limits set see no change. src/trading/option-worth.js, test/option-limits.test.js.
+
 ## 2027-01-01 · Claude · The official 2027 tax figures (TAX-27)
 
 - Tax rates, payroll, Retirement & IRAs and the mortgage page used 2026 figures or an estimate once the year changed. They now use the official 2027 ones: brackets, standard deduction and capital gains limits (IRS Rev. Proc. 2026-35), retirement limits (IRS Notice 2026-66), the Social Security wage cap of $192,300 (SSA) and the loan limit of $855,400 (FHFA).

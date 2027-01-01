@@ -127,7 +127,7 @@ export async function stepIncomeBot(b) {
   const l = best.legs[0];
   // Every rule in Risk controls also holds for this order: the account lock, paused days and the automatic order limits (X-05).
   try {
-    const c = await checkOrder(b.user_id, 'alpaca', { symbol: l.symbol, side: 'sell', qty: cfg.contracts, limitPrice: l.premium * 100, autoId: `income:${b.id}`, why: `Options income on ${b.underlying}: would sell the ${kind.replaceAll('_', ' ')}.` }, 'income', riskDeps(b.user_id));
+    const c = await checkOrder(b.user_id, 'alpaca', { symbol: l.symbol, side: 'sell', qty: cfg.contracts, limitPrice: l.premium, autoId: `income:${b.id}`, why: `Options income on ${b.underlying}: would sell the ${kind.replaceAll('_', ' ')}.` }, 'income', riskDeps(b.user_id));
     if (c.auto) await countAuto(b.user_id, c.auto, { account: 'alpaca', symbol: l.symbol, side: 'sell' });
   } catch (e) { if (e.risk) return 'hold: ' + e.message; throw e; }
   const o = await t.placeOrder({ symbol: l.symbol, qty: String(cfg.contracts), side: 'sell', type: 'limit', limit_price: l.premium.toFixed(2), time_in_force: 'day', position_intent: 'sell_to_open' });

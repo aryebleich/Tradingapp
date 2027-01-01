@@ -10,6 +10,7 @@ import { entryRules } from './riskpreview.js';
 import { noticeBlocked, recentBlocks } from './blocked.js';
 import { checkPaused, pauseView, savePause } from './pausedays.js';
 import { checkAuto, autoView, saveAuto } from './autosafe.js';
+import { closesOnly, namesOf, optionWorth } from './option-worth.js';
 
 export const DEFAULTS = {
   maxOrderUsd: 0,        // largest single buy, $ (0 = no limit)
@@ -108,7 +109,7 @@ async function check(userId, account, order, source, { summarize, price, volatil
   const lock = await getSetting(userId, 'lock');
   if (lock?.on) throw Object.assign(bad('Your account is locked: orders and withdrawals are frozen. Unlock it under Security.'), { locked: true });
   const s = await getRisk(userId);
-  const side = order.side === 'sell' ? 'sell' : 'buy', symbol = String(order.symbol || '').toUpperCase();
+  const side = order.side === 'sell' || closesOnly(order) ? 'sell' : 'buy', symbol = String(order.symbol || '').toUpperCase();
   if (s.kill && (side === 'buy' || !(MANUAL.has(source) || RESTING.test(source || '')))) throw bad('Kill switch is on: new orders are blocked (you can still sell by hand). Turn it off under Risk controls.', 'kill');
   // Days the member paused automation (PAUSE-01): nothing new from an automation; closing sells still run.
   await checkPaused(userId, account, order, source, summarize);
@@ -143,11 +144,13 @@ async function check(userId, account, order, source, { summarize, price, volatil
     if (why) throw bad(why, 'trade');
   }
   if (side === 'buy') {
-    if (s.denySymbols.includes(symbol)) throw bad(`${symbol} is on your blocked list`, 'deny');
-    if (s.allowSymbols.length && !s.allowSymbols.includes(symbol)) throw bad(`${symbol} is not on your allowed list`, 'allow');
+    const names = namesOf(order), no = names.find(x => s.denySymbols.includes(x)); // an option counts as its stock too (RISK-03)
+    if (no) throw bad(`${no} is on your blocked list`, 'deny');
+    if (s.allowSymbols.length && !names.some(x => s.allowSymbols.includes(x))) throw bad(`${names.at(-1) || symbol} is not on your allowed list`, 'allow');
     const needsPrice = s.maxOrderUsd || s.maxPositionPct || s.maxBuyUsdDay || s.maxBuyUsdWeek || s.tiered;
-    const px = needsPrice && !(+order.notional > 0) ? (+order.limitPrice > 0 ? +order.limitPrice : await price(symbol).catch(() => null)) : null;
-    const value = +order.notional > 0 ? +order.notional : +order.qty * (px || 0);
+    const worth = optionWorth(order), px = worth === undefined && needsPrice && !(+order.notional > 0) ? (+order.limitPrice > 0 ? +order.limitPrice : await price(symbol).catch(() => null)) : null;
+    if (worth === null && (s.maxOrderUsd || s.maxPositionPct || s.maxBuyUsdDay || s.maxBuyUsdWeek)) throw bad('Use a limit price for this options order, so your own limits can be checked.', 'size');
+    const value = worth !== undefined ? worth || 0 : +order.notional > 0 ? +order.notional : +order.qty * (px || 0);
     if (s.maxOrderUsd && value > s.maxOrderUsd + 1e-6) throw bad(`Order of $${value.toFixed(2)} is over your $${s.maxOrderUsd} limit per order`, 'size');
     // Capital deployment quotas.
     for (const [cap, days, label] of [[s.maxBuyUsdDay, 1, 'today'], [s.maxBuyUsdWeek, 7, 'this week']]) {
@@ -158,10 +161,10 @@ async function check(userId, account, order, source, { summarize, price, volatil
     }
     if (s.maxPositionPct || s.maxDailyLossUsd || s.maxDailyLossPct || s.tiered) {
       const a = await summarize(userId, account);
-      if (s.maxPositionPct && a.equity > 0 && symbol) {
+      if (s.maxPositionPct && a.equity > 0 && (symbol || worth > 0)) {
         const held = a.positions.find(p => p.symbol === symbol)?.value || 0;
         const pct = (held + value) / a.equity * 100;
-        if (pct > s.maxPositionPct + 1e-6) throw bad(`${symbol} would be ${pct.toFixed(1)}% of the account (limit ${s.maxPositionPct}%)`, 'position');
+        if (pct > s.maxPositionPct + 1e-6) throw bad(`${symbol || 'This options order'} would be ${pct.toFixed(1)}% of the account (limit ${s.maxPositionPct}%)`, 'position');
       }
       if (s.maxDailyLossUsd || s.maxDailyLossPct) {
         const start = await dayStart(userId, account, a.equity), loss = start - a.equity;
@@ -184,7 +187,7 @@ async function check(userId, account, order, source, { summarize, price, volatil
         }
       }
     }
-    out.value = value;
+    out.value = out.resize ? Math.min(value, out.resize.notional ?? out.resize.qty * (px || 0)) : value;
   }
   // X-05: the safeguards for automatic orders come last, so a dry run lists only what every other rule allows.
   out.auto = await checkAuto(userId, account, { ...order, ...(out.resize ? { qty: 0, notional: 0, ...out.resize } : {}) }, source, { summarize, price });

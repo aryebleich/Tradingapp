@@ -2,6 +2,7 @@
 // orders. Limits for all of them together and for one automation, and a dry run that writes down what would have been sent.
 // checkAuto runs inside checkOrder (src/trading/risk.js), after every other rule; countAuto runs just before the order
 // leaves, in one statement, so a burst of signals can't pass a daily limit. An order that closes a position is never held back.
+import { optionWorth } from './option-worth.js';
 import { one, all, run, now } from '../core/db.js';
 import { getSetting, setSetting } from '../core/settings.js';
 import { nyTime } from '../core/time.js';
@@ -52,8 +53,9 @@ export async function checkAuto(userId, account, order, source, { summarize, pri
   const closing = order.side === 'sell' ? held === null || held > 0 : held < 0 && qty > 0 && qty <= -held + 1e-6;
   if (closing && !(L.dry && REBALANCE.test(String(source)))) return null;
   const px = +order.notional > 0 ? null : +order.limitPrice || +order.limit_price || (L.maxUsd || L.dry ? await price(symbol).catch(() => null) : null);
-  const value = +order.notional > 0 ? +order.notional : px ? qty * px : null;
+  const worth = optionWorth({ ...order, limitPrice: order.limitPrice || order.limit_price }), value = worth !== undefined ? worth : +order.notional > 0 ? +order.notional : px ? qty * px : null;
   if (!closing) {
+    if (L.maxUsd && worth === null) throw stop('Automatic options orders need a limit price, so your limit for one order can be checked.', 'auto');
     if (L.maxUsd && value > L.maxUsd + 1e-6) throw stop(`This automatic order of $${value.toFixed(2)} is over your limit of $${L.maxUsd} for one automatic order.`, 'auto');
     const day = nyTime(t).day;
     if (!order.counted && L.each && (await one(COUNT + ONE, userId, day, key)).n >= L.each) throw overOne(L.each);

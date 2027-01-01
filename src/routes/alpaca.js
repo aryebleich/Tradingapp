@@ -11,6 +11,7 @@ import { connections, tradingFor, requireTrading, saveCred, oauthEnabled, oauthS
 import { sseHandler, streamEnabled } from '../alpaca/stream.js';
 import { syncAlpacaFills, accountSummary, riskDeps } from '../trading/brokers.js';
 import { breaker, chaos } from '../core/reliability.js';
+import { closesOnly, optionOf } from '../trading/option-worth.js';
 import { quoteAt, auditAppend } from '../trading/execution.js';
 import { getSetting, setSetting } from '../core/settings.js';
 import { encrypt, tryDecrypt } from '../core/crypto.js';
@@ -266,7 +267,8 @@ export async function placeAlpacaOrder(user, t, input, { ip, source = 'web' } = 
   catch (e) { await auditAppend(user.id, 'order', { event: 'rejected', orderRef: ref, venue: 'alpaca', symbol: body.symbol || 'mleg', reason: String(e.message).slice(0, 200), at: Date.now() }); throw e; }
   await auditAppend(user.id, 'order', { event: 'accepted', orderRef: ref, brokerOrderId: String(o.id), venue: 'alpaca', symbol: o.symbol || 'mleg', side: o.side, status: o.status, at: Date.now() });
   if (t.type === 'broker') await recordCommission(user.id, o, quote?.ask || quote?.price).catch(() => {});
-  await logOrder(user.id, 'alpaca', { symbol: body.symbol || 'mleg', side: body.side, value: +body.notional || 0 }, source);
+  await logOrder(user.id, 'alpaca', { symbol: body.symbol || 'mleg', side: body.side || (closesOnly(body) ? 'sell' : 'buy'),
+    value: chk?.value || +body.notional || (optionOf(body.symbol) || body.legs ? 0 : (+body.qty || 0) * (+body.limit_price || quote?.ask || quote?.price || 0)) }, source); // RISK-03: orders by shares count toward the daily limits too
   await audit(user.id, 'alpaca_order', { id: o.id, symbol: o.symbol || 'mleg', side: o.side, type: o.type, class: o.order_class, live: t.live, source }, ip);
   if (chk?.notes?.length) o.notes = chk.notes;
   if (body.extended_hours && isAtsOnly()) o.notes = [...(o.notes || []), ATS_ONLY_NOTE]; // 8-9 PM ET: thinnest liquidity

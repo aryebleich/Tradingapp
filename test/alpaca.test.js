@@ -266,6 +266,10 @@ test('API keys: every order type, modify/cancel, positions, portfolio, watchlist
   for (const o of orders) { const r = await call('/alpaca/orders', o); assert.equal(r.status, 200, JSON.stringify(r.body)); ids.push(r.body.id); }
   assert.equal((await call('/alpaca/orders', { symbol: 'AAPL', qty: 1, type: 'limit' })).status, 400);
   assert.equal((await call('/alpaca/orders?status=open')).body.length, orders.length);
+  // RISK-03: orders by shares and orders with legs are in the log with their dollars, so the daily limits count them.
+  const logged = (await (await import('../src/core/db.js')).all("SELECT detail FROM risk_log WHERE kind = 'order' ORDER BY id DESC LIMIT 6")).map(r => JSON.parse(r.detail));
+  assert.deepEqual([logged[0].side, logged[0].value], ['buy', 150]); assert.ok(logged.find(x => x.symbol === 'AAPL' && x.side === 'buy').value > 0);
+  await call('/risk', { maxBuyUsdDay: 200 }, 'PUT'); assert.match((await call('/alpaca/orders', orders[5])).body.error, /over your \$200 quota/); await call('/risk', { maxBuyUsdDay: 0 }, 'PUT');
   const rep = await call('/alpaca/orders/' + ids[1], { stop_price: 145 }, 'PATCH');
   assert.equal(rep.body.replaces, ids[1]);
   // The risk preview knows crypto pairs, with their own price and history.
