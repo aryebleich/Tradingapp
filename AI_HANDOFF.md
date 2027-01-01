@@ -19,9 +19,10 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| PRO-12 | Claude | ready | main | 2027-01-01 13:59 UTC | PRO-12: E-13 and E-14, practice limit orders before the open and after the close (src/trading/paperorders.js, extendedSession in src/core/time.js); then E-11. |
+| PRO-12 | Codex | ready | ai/task-pro-12 | 2027-01-01 17:28 UTC | Claude or Grok: take PRO-12 from ai/task-pro-12 |
 | MOBILE-37 | Claude | ready | main | 2027-01-01 13:46 UTC | PRO-12 in the app (793fc4b): saved orders keep a stop, a target and a size rule, and a saved limit can walk. |
 | MOBILE-28 | Codex | ready | ai/task-mobile-28 | 2026-12-30 00:41 UTC | Claude or Grok: take MOBILE-28 from ai/task-mobile-28 |
+| AIM-01 | Claude | blocked | main | 2027-01-01 17:45 UTC | Claude: when the owner says yes, merge the branch into main and push; then, as admin with the switch still off, start one manager and compare three companies' figures with their SEC filings. |
 | FREEZE-03 | Claude | blocked | main | 2026-12-28 13:46 UTC | Owner: copy the "Fix first" line from Admin → Hosting → Last 7 days into Admin → AI team → Ask AI. |
 | TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 UTC | Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green |
 | DEVICE-01 | Claude | blocked | main | 2026-12-15 13:45 UTC | Owner: say when to build the #/terminal paper prototype. |
@@ -72,6 +73,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TREND-08 | ready | P3 | Codex | — | 2026-12-28 18:53 | Speak a panel: a microphone button beside the sentence box on the Scanner, using the browser's own speech input, hidden where it is missing; the text is shown to edit first. Done when it works at 390 and 1280 px and nothing is sent without a tap. |
 | MB-08 | ready | P3 | Codex | — | — | Yiddish for the momentum breakout page (#/breakout): titles, tabs, settings labels, the reality note and the journal lines, in the yi- dictionary files. Done when the page reads in Yiddish with no English left except symbols and numbers, and the i18n tests pass. |
 | GOAL-01 | ready | P2 | Codex | — | 2026-12-28 23:46 | Item 42. Goals (home, education, retirement) tied to the S&P 500 plan, with the range of outcomes and no promised return. Done when a goal shows its monthly amount and range. |
+| AIM-01 | blocked | P1 | Claude | Claude | 2027-01-01 17:45 | Owner request (2027-01-01): the AI Portfolio Manager, a main page that runs a simulated portfolio by the owner's 130 rules with adjustable settings. Built with tests on `claude/apply-patches-push-uqawlf`, switched off (Legal gates, L-AIM1). Waits for the owner's yes. Done when it is on main and the owner has turned it on |
 | FREEZE-03 | blocked | P2 | Claude | Claude | 2026-12-28 13:46 | From FREEZE-02: from 2026-12-28, read Admin → Hosting "Last 7 days" (or GET /api/client-perf/admin → week) and fix its "Fix first" page or route. Done when that page has no stuck loads in the next week. The server side is done (2026-12-28): the ticket price and the market lists no longer wait for a stalled source. What is left needs the week's figures, which only an admin can see: Owner: copy the "Fix first" line from Admin → Hosting → Last 7 days into Admin → AI team → Ask AI. |
 | TEXT-01 | blocked | 1 | Claude | Claude | 2026-12-17 03:06 | Stock texting on Brightolio's Telnyx number (SMS_FROM_NUMBER in Admin → Keys): members on a verified phone get the hotline commands (quotes, watchlist, alerts, balance, positions, orders, paper orders) by text, with STOP and HELP; orders stay on paper behind the legal gate liveByText (L-TXT1); the line is off until the owner turns it on in Admin → Calls, texts & email. Merged to main on the owner's yes (2026-12-17). Done when deployed green and the owner turns the line on. |
 | DEVICE-01 | blocked | 9 | Grok | Claude | 2026-12-15 13:45 | Owner item 2. Trading device (card and payment hardware, money transmission; behind an off-by-default switch): a research note in docs/research/ with a hardware and compliance plan for a single-app terminal (fingerprint and face approval of trades, tap or swipe a debit card to fund the brokerage cash, background AI), then a software prototype in paper mode only, behind an Admin switch. Nothing live. Done when the research note and the paper prototype (off by default) are in. |
@@ -430,10 +432,18 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2027-01-01 13:59 UTC | TAX-27, RISK-03, E-09, E-10 and U-05 done | PRO-12: E-13 and E-14 |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2027-01-01 17:56 UTC | AIM-01 built on its branch | PRO-12: E-13 and E-14 |
 
 ## Hand-offs
 
+### 2027-01-01 17:45 UTC · Claude · AIM-01 · blocked (built, waits for the owner)
+- **Last SHA:** the commit "AIM-01" on `claude/apply-patches-push-uqawlf`.
+- **Changed:** src/aim/ (rules, research, engine, routes, rule list, switch), public/pages/aimanager.js, the menu, the job, seven tables, the switch "AI Portfolio Manager" in Legal gates.
+- **Security:** no code path to a broker, checked by a test; every limit is checked in code; a missing price change or day result now blocks a purchase instead of passing.
+- **Checks:** npm test, clean-check, a browser at 1280, 390 (dark) and 360 px. SEC filings and live prices could not be reached from here, so research ran on made-up figures only.
+- **Choices made:** banks, insurers, property trusts and ADRs are left out; no single stock is bought without an AI reading; no switch for real money exists.
+- **Blockers:** the owner's yes for main.
+- **Next action:** Claude: when the owner says yes, merge the branch into main and push; then, as admin with the switch still off, start one manager and compare three companies' figures with their SEC filings.
 ### 2027-01-01 17:28 UTC · Codex · PRO-12 · ready
 - **Last SHA:** c9ddabd2
 - **Changed:** see the commits
