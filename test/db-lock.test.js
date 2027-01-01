@@ -28,7 +28,9 @@ test('a lock held by another process is waited for, and the server goes on meanw
   const code = `import { createClient } from '@libsql/client'; const d = createClient({ url: ${JSON.stringify('file:' + file)} }), t = await d.transaction('write'); await t.execute('INSERT INTO lock_t VALUES (107)'); console.log('locked'); setTimeout(async () => { await t.commit(); process.exit(0); }, 700);`;
   const p = spawn(process.execPath, ['--input-type=module', '-e', code], { cwd: new URL('..', import.meta.url).pathname, stdio: ['ignore', 'pipe', 'inherit'] });
   await new Promise(r => p.stdout.once('data', r));
-  let beats = 0; const beat = setInterval(() => beats++, 5), t0 = Date.now(); await run('INSERT INTO lock_t VALUES (108)'); clearInterval(beat);
+  // Reads go on all the while, and none fails when the writer starts on a fresh connection (LOCK-02).
+  let beats = 0, reads = 0; const failed = [], beat = setInterval(() => { beats++; one('SELECT COUNT(*) n FROM lock_t').then(() => reads++, e => failed.push(e.message)); }, 5), t0 = Date.now(); await run('INSERT INTO lock_t VALUES (108)'); clearInterval(beat);
+  assert.deepEqual(failed, []); assert.ok(reads > 0);
   assert.ok(Date.now() - t0 > 100, 'it waited'); assert.ok(beats >= 2, 'other work ran in between');
   assert.equal((await one('SELECT COUNT(*) n FROM lock_t WHERE x IN (107, 108)')).n, 2);
 });

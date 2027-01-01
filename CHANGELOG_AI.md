@@ -4,6 +4,11 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2027-01-01 · Claude · A save no longer gets stuck after the database was busy (LOCK-02)
+
+- **A bug fix:** when the other server process held the database for a moment, a refused save could keep its connection on the old view of the data. Every new try on it was then refused too, and after 5 seconds the save failed with "database is locked". Each new try now starts on a fresh connection, and reads go on meanwhile.
+- Found because test/db-lock.test.js failed now and then under load: 3 of 6 runs before, 0 of 14 after. The test now also reads all the while. src/core/db.js `patient`.
+
 ## 2027-01-01 · Claude · How your orders filled in the Android app (Android 4.50)
 
 - Scheduled run. The website's X-08 (6be9101) as ExecQualityScreen.kt (Markets → How your orders filled): brokerage or practice, a month at a time, the orders filled, the difference against the price expected when each was sent (in dollars and basis points, better or worse), the usual time to fill and to answer, sums by broker, order type and time of day, and the latest fills with the price expected and where it came from. What the server could not measure stays "-". GET /api/exec/quality.

@@ -432,10 +432,16 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2027-01-01 17:56 UTC | AIM-01 built on its branch | PRO-12: E-13 and E-14 |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2027-01-01 18:12 UTC | AIM-01 built on its branch, LOCK-02 done | PRO-12: E-13 and E-14 |
 
 ## Hand-offs
 
+### 2027-01-01 18:12 UTC · Claude · LOCK-02 · done
+- **Last SHA:** see `git log` ("LOCK-02").
+- **Changed:** src/core/db.js: a save that met a busy database tries again on a fresh connection, so it no longer stays refused after the lock is gone.
+- **Checks:** npm test, clean-check, test/db-lock.test.js 14 times under load.
+- **Blockers:** none.
+- **Next action:** PRO-12: E-13 and E-14, practice limit orders before the open and after the close (src/trading/paperorders.js, extendedSession in src/core/time.js); then E-11.
 ### 2027-01-01 17:45 UTC · Claude · AIM-01 · blocked (built, waits for the owner)
 - **Last SHA:** the commit "AIM-01" on `claude/apply-patches-push-uqawlf`.
 - **Changed:** src/aim/ (rules, research, engine, routes, rule list, switch), public/pages/aimanager.js, the menu, the job, seven tables, the switch "AI Portfolio Manager" in Legal gates.

@@ -3172,6 +3172,17 @@
   ],
   "handoffs": [
     {
+      "at": "2027-01-01 18:12 UTC",
+      "assistant": "Claude",
+      "task": "LOCK-02",
+      "state": "done",
+      "last_sha": "see git log (\"LOCK-02\").",
+      "changed": "src/core/db.js: a save that met a busy database tries again on a fresh connection, so it no longer stays refused after the lock is gone.",
+      "checks": "npm test, clean-check, test/db-lock.test.js 14 times under load.",
+      "blockers": "none.",
+      "next_action": "PRO-12: E-13 and E-14, practice limit orders before the open and after the close (src/trading/paperorders.js, extendedSession in src/core/time.js); then E-11."
+    },
+    {
       "at": "2027-01-01 17:45 UTC",
       "assistant": "Claude",
       "task": "AIM-01",
@@ -3275,17 +3286,6 @@
       "checks": "npm test, clean check.",
       "blockers": "none. On for members since 2026-12-31 20:10. MEMBER-01 and POSCL-01 still wait on claude/apply-patches-push-uqawlf for the owner's yes.",
       "next_action": "PRO-12: X-05."
-    },
-    {
-      "at": "2026-12-31 19:27 UTC",
-      "assistant": "Claude",
-      "task": "PRO-12",
-      "state": "ready",
-      "last_sha": "60dcb21 on main.",
-      "changed": "taken over from Codex. E-18 and X-10 (saved orders keep a stop, a target and a size rule; a saved limit can walk) and X-01 (hotkeys close or reverse the stock on screen, change the size, ? lists every key) are done and marked in docs/PRO_SPEC.md.",
-      "checks": "npm test and the clean check before each push, browser runs at 1280, 390 and 360 px, npm audit: 0 vulnerabilities.",
-      "blockers": "none. Separate from this row, MEMBER-01, LETF-02 and POSCL-01 are built on branch claude/apply-patches-push-uqawlf and wait for the owner's yes.",
-      "next_action": "build X-05, the safeguards every automatic order passes, and set its status in docs/PRO_SPEC.md; then E-09, E-10, E-11, E-13, E-14, E-20 and U-05."
     }
   ]
 }
