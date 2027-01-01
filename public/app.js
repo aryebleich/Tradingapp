@@ -620,7 +620,7 @@ const ADDON_PAGES = { brief: 'brief', taxpilot: 'taxPilot' };
 // The menu (U-02): Home and its few pages always show, then one group per job. A tool is in one group only.
 // Trading tools starts open; the others open with their arrow. A group with a single page is a plain link.
 const EVERYDAY = ['dashboard', 'trade', 'positions', 'orders', 'workspace']; // loaded first in the background
-const CORE = [['dashboard', 'Home'], ['start', 'Get started'], ['trade', 'Trade'], ['positions', 'Positions'], ['workspace', 'Workspace'], ['brokers', 'Brokers'], ['chart', 'Charts'], ['options', 'Options'], ['funding', 'Plans & billing']]; // always shown, never in a folded group (owner requests, NAV-01); every single page stands here, so only groups follow (NAV-02)
+const CORE = [['dashboard', 'Home'], ['start', 'Get started'], ['trade', 'Trade'], ['positions', 'Positions'], ['aimanager', 'AI Portfolio Manager'], ['workspace', 'Workspace'], ['brokers', 'Brokers'], ['chart', 'Charts'], ['options', 'Options'], ['funding', 'Plans & billing']]; // always shown, never in a folded group (owner requests, NAV-01); every single page stands here, so only groups follow (NAV-02)
 // The owner's own business books (Admin only): payroll, invoices, bookkeeping and the rest.
 const BIZ_NAV = ['My business', [['business', 'Business dashboard'], ['bizbooks', 'Business Books'], ['bizbank', 'Transactions & tax year'], ['bizinvest', 'Investments'], ['bizpending', 'Pending receipts'], ['invoices', 'Invoices & payments'], ['books', 'Bookkeeping'], ['bank', 'Bank & receipts'], ['inventory', 'Inventory'], ['payroll', 'Payroll'], ['bizreports', 'Financial reports']]];
 // The menu is organized by what members want to do (docs/archive/STRUCTURE_AUDIT.md). Pages that do one job
@@ -744,7 +744,7 @@ const RELATED = (() => {
     ...g(['text', 'hotline'], ['security', 'settings']), ...g(['security', 'protection'], ['learn', 'settings']),
     chart: ['options', 'scanner', 'watchlists', 'analyze'], watchlists: ['scanner', 'chart', 'research'], calendar: ['analyze', 'research'],
     tradetools: ['riskview', 'risk', 'chart'], workspace: ['chart', 'watchlists'], values: ['portfolios', 'risk'], learn: ['security', 'wealth'],
-    brief: ['insights', 'money'],
+    brief: ['insights', 'money'], aimanager: ['portfolios', 'robo', 'strategies', 'riskview'],
   };
 })();
 // One "Related" row. Each item is [route, label]; a route of the current page or its tab is left out.
@@ -782,6 +782,7 @@ function addHubTabs(view, page) {
 }
 // Simple line icons (24x24 paths) for the menu.
 const ICONS = {
+  aimanager: '<circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.4 6.4"/><path d="M15.5 6l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z"/>',
   active: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
   tradetools: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 19h8"/>',
   aimarket: '<path d="M3 9l2-5h14l2 5M3 9v11h18V9"/><circle cx="12" cy="15" r="2.5"/>', sharedstrategies: '<path d="M4 18l5-6 4 3 7-9"/><path d="M3 21h18"/>', sharedportfolios: '<circle cx="12" cy="12" r="9"/><path d="M12 3v9l7 4"/>', signalchannels: '<path d="M5 12a7 7 0 0 1 14 0M8 12a4 4 0 0 1 8 0"/><circle cx="12" cy="14" r="1.5"/><path d="M12 16v5"/>',
@@ -2513,6 +2514,7 @@ lazyRoutes(() => import('./pages/sponsored.js'), 'registerSponsored', shared, ["
 lazyRoutes(() => import('./pages/aitrade.js'), 'registerAiTrade', shared, ["agenthub", "aibots", "aisignals", "intel"]);
 lazyRoutes(() => import('./pages/invest.js'), 'registerInvest', shared, ["analyze", "lowcost", "earnings", "leaders", "short", "margin", "aifunds"]);
 lazyRoutes(() => import('./pages/stock.js'), 'registerStock', shared, ["compare", "valuescan", "rates"]);
+lazyRoutes(() => import('./pages/aimanager.js'), 'registerAimanager', shared, ['aimanager']); // AIM-01
 lazyRoutes(() => import('./pages/highdiv.js'), 'registerHighdiv', shared, ["highdiv"]);
 lazyRoutes(() => import('./pages/divscan.js'), 'registerDivscan', shared, ["divscan"]);
 lazyRoutes(() => import('./pages/divreceived.js'), 'registerDivreceived', shared, ["divreceived"]);

@@ -14,6 +14,18 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 - **A bug fix:** when the other server process held the database for a moment, a refused save could keep its connection on the old view of the data. Every new try on it was then refused too, and after 5 seconds the save failed with "database is locked". Each new try now starts on a fresh connection, and reads go on meanwhile.
 - Found because test/db-lock.test.js failed now and then under load: 3 of 6 runs before, 0 of 14 after. The test now also reads all the while. src/core/db.js `patient`.
 
+## 2027-01-01 · Claude · The AI Portfolio Manager, switched off until the owner turns it on (AIM-01)
+
+- A new main page, #/aimanager: the owner's prompt with its [brackets] to fill in (amount, years, risk level, what to leave out, funds only or funds and stocks). It then runs a simulated portfolio every trading day by the 130 rules.
+- **The limits are code, not a prompt** (src/aim/rules.js). Every order passes one function that checks each limit, and one that fails any line is not sent. The member's settings choose inside the limits and can't widen them. The AI only reads a company that already passed: it explains, argues against and can stop a purchase. Without an AI provider no single stock is bought.
+- **No path to real money:** src/aim/ keeps its own book, imports no order code, and a test checks that. There is no "go live" switch.
+- Research from SEC filings, daily prices, at least two ways to value a company, a score of five parts, the funds looked through by sector. Missing data means no trade; records that don't match stop it.
+- Every decision is logged in the owner's format, the decisions not to trade included, with each check, source and time. Daily and weekly reports compare it with the S&P 500 with dividends, and show losses plainly.
+- Stops at a 15% fall, on a mismatch or when the member presses STOP; it goes on only when the member presses Resume.
+- Behind the new Legal gates switch "AI Portfolio Manager" (L-AIM1), off. The owner asked for it to go live the same day.
+- Honest gaps are on the page, rule by rule: no second source for company figures; banks, insurers, property trusts and ADRs are left out; SEC data could not be reached from here, so the research was tested on made-up figures only.
+- test/aim-rules.test.js and test/aim-engine.test.js. Checked in a browser at 1280, 390 (dark) and 360 pixels.
+
 ## 2027-01-01 · Claude · How your orders filled in the Android app (Android 4.50)
 
 - Scheduled run. The website's X-08 (6be9101) as ExecQualityScreen.kt (Markets → How your orders filled): brokerage or practice, a month at a time, the orders filled, the difference against the price expected when each was sent (in dollars and basis points, better or worse), the usual time to fill and to answer, sums by broker, order type and time of day, and the latest fills with the price expected and where it came from. What the server could not measure stays "-". GET /api/exec/quality.
@@ -42,6 +54,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 - **LOCK-01, a bug fix:** practice orders, card holds and other saved changes that arrived in the same moment could fail with "database is locked". Writes in one process now wait their turn, a lock held by the other process is waited for without stopping the server, and the wait is set on every connection (it was set on one of them). src/core/db.js, test/db-lock.test.js.
 - **X-05:** Risk controls has a card for orders nobody presses a button for: orders a day for all automations together, for each one, and for one of them; the largest automatic order; and a dry run that writes down what would have been sent and sends nothing new. Closing a position is never held back. A rebalance in a dry run sells nothing either, so it can't end up in cash.
 - **Security:** the daily limit is counted in one statement as the order leaves, so a burst of webhooks can't pass it. The options income bot checked only the kill switch and paused days; it now passes the account lock and every other rule before it sells a contract.
+
+## 2026-12-31 · Claude · The site promises only what members can use (MEMBER-02)
+
+- Home page: "Works today with Alpaca, tastytrade, Tradier", and "Not open yet: Schwab, TradeStation" apart from them. The FAQ says the same.
+- Plans, the comparison table and the home page say "(coming soon)" beside trading and alerts by text and phone. The note goes away by itself when a number is open to members.
+- Stock card: only the figures we have. When they are slow, the card asks again instead of staying empty, and an unknown dividend is no longer shown as "none".
+- Credits: no "Buy credits" part while no pack has a price. "Place a practice trade" on Home opens the Trade page.
 
 ## 2026-12-31 · Claude · The longer leveraged ETF card is on for members (LETF-02)
 

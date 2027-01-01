@@ -12,11 +12,11 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 418 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 419 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
-| 1. Professional trading terminal | 54 | 9 | 0 |
+| 1. Professional trading terminal | 54 | 10 | 0 |
 | 2. Brightolio AI | 19 | 1 | 0 |
 | 3. Advanced market scanners | 18 | 6 | 0 |
 | 4. Automated trading ecosystem | 20 | 4 | 0 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 418 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 26 | 8 | 1 |
-| **All** | **268** | **110** | **40** |
+| **All** | **268** | **111** | **40** |
 
 ### The 20 biggest gaps
 
@@ -106,6 +106,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | T-31 | (ASSIST-01) Brightolio Assist: guides members through Alpaca's pages, explains every step and word, copies answers; the page script and contract for typing in the Android app | partial | public/assist.js (#/assist), public/assist-core.js, public/assist-page.js, src/alpaca/assistant.js (/explain), docs/ASSIST.md, test/assist.test.js, test/e2e/run.mjs | The Android screen; Alpaca's OK for typing | Terminal | Free | — | 5/4 |
 | T-32 | (ASSIST-03) Assist guides: two-factor, bank linking, payday deposits, tax forms, statements, transfers, options and crypto, support letter, Schwab and TradeStation; OPEN text link; one next-day message | done | public/assist-guides.js, public/assist-tools.js, public/assist.js, src/alpaca/assist-care.js (/api/open-assistant/reminders, /month, /text-ok), docs/ASSIST_PLAN.md, test/assist-care.test.js | — | Terminal | Free | — | 5/4 |
 | T-63 | (RISK-03) The member's limits on options orders: what they can lose, by contract size and by the stock | done | src/trading/option-worth.js, src/trading/risk.js, src/routes/alpaca.js, test/option-limits.test.js | — | Terminal | Free | — | 4/2 |
+| T-64 | (AIM-01) AI Portfolio Manager: a simulated portfolio for each member, run every trading day by the owner's 130 rules, with every limit checked in code, every decision logged, and daily and weekly reports against the S&P 500 | partial | src/aim/rules.js, src/aim/research.js, src/aim/engine.js, src/aim/routes.js, src/aim/rulebook.js, src/aim/gate.js, public/pages/aimanager.js, /api/aimanager, #/aimanager, job aimanager, tables aim_managers, aim_orders, aim_decisions, aim_days, aim_events, aim_reports and aim_research, test/aim-rules.test.js, test/aim-engine.test.js | The owner's yes, then the switch (Legal gates, L-AIM1). Paper only: no code path to real money. Banks, insurers, property trusts and ADRs are left out; a second source for company figures is not connected | Portfolio | Free | legal | 5/4 |
 | T-62 | Safeguards for automatic orders (X-05): orders a day for all or one automation, largest automatic order, a dry run that lists what would have been sent | done | src/trading/autosafe.js, src/trading/risk.js, public/pages/analytics.js (#/risk), GET/PUT /api/risk/auto, test/autosafe.test.js | — | Terminal | Free | — | 4/2 |
 | T-33 | (RISK-02) One inbox and push message a day per rule when a rule stops an automated order; the latest stops on Risk controls | done | src/trading/blocked.js, src/trading/risk.js, public/pages/analytics.js (#/risk), test/automation-notices.test.js | — | Terminal | Free | — | 4/2 |
 | T-34 | (LEV-11) Longest-hold reminder for leveraged ETFs; never sells | done | src/trading/levhold.js, public/pages/tradetools.js (#/tradetools), /api/tools/decay/remind, test/automation-notices.test.js | — | Terminal | Free | — | 4/2 |
@@ -665,6 +666,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | #/backtest | AT-04 |
 | #/breakout | MB-01 |
 | #/levorb | LEV-01 |
+| #/aimanager | T-64 |
 | #/highdiv | T-43 |
 | #/inbox | AL-15 |
 | #/bots | AT-02 |
@@ -858,6 +860,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | playbooks.js | AT-01 |
 | breakout.js | MB-01 |
 | levorb.js | LEV-01 |
+| aimanager.js | T-64 |
 | highdiv.js | T-43 |
 | sections.js | SEC-22 |
 | accountcheck.js | SEC-24 |

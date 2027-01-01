@@ -32,7 +32,17 @@
     }
   ],
   "queue": {
-    "active": [],
+    "active": [
+      {
+        "id": "AIM-01",
+        "state": "active",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2027-01-01 18:40",
+        "task": "Owner request (2027-01-01): the AI Portfolio Manager. Part 1 (simulated money) is on main with its switch off. Part 2: real money on a member's own linked account, off for everyone, at most 10% of an account (an owner setting), a switch that stops it all, members' own AI keys, and sign-in where a provider allows it. Done when part 2 is on main, tested, with its switches off for the owner to turn on"
+      }
+    ],
     "paused": [],
     "ready": [
       {
@@ -163,15 +173,6 @@
       }
     ],
     "blocked": [
-      {
-        "id": "AIM-01",
-        "state": "blocked",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2027-01-01 17:45",
-        "task": "Owner request (2027-01-01): the AI Portfolio Manager, a main page that runs a simulated portfolio by the owner's 130 rules with adjustable settings. Built with tests on claude/apply-patches-push-uqawlf, switched off (Legal gates, L-AIM1). Waits for the owner's yes. Done when it is on main and the owner has turned it on"
-      },
       {
         "id": "FREEZE-03",
         "state": "blocked",
@@ -3059,10 +3060,6 @@
     ]
   },
   "blockers": [
-    {
-      "id": "AIM-01",
-      "task": "Owner request (2027-01-01): the AI Portfolio Manager, a main page that runs a simulated portfolio by the owner's 130 rules with adjustable settings. Built with tests on claude/apply-patches-push-uqawlf, switched off (Legal gates, L-AIM1). Waits for the owner's yes. Done when it is on main and the owner has turned it on"
-    },
     {
       "id": "FREEZE-03",
       "task": "From FREEZE-02: from 2026-12-28, read Admin → Hosting \"Last 7 days\" (or GET /api/client-perf/admin → week) and fix its \"Fix first\" page or route. Done when that page has no stuck loads in the next week. The server side is done (2026-12-28): the ticket price and the market lists no longer wait for a stalled source. What is left needs the week's figures, which only an admin can see: Owner: copy the \"Fix first\" line from Admin → Hosting → Last 7 days into Admin → AI team → Ask AI."

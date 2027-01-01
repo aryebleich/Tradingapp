@@ -53,11 +53,11 @@ const split = syms => ({ stocks: syms.filter(s => !isCrypto(s)), crypto: syms.fi
 export const TIMEFRAMES = ['1Min', '5Min', '15Min', '30Min', '1Hour', '4Hour', '1Day', '1Week', '1Month'];
 
 // OHLCV bars for any mix of stock and crypto symbols, keyed by symbol.
-export async function bars(symbols, { timeframe = '1Day', start, end, limit = 1000, adjustment = 'all' } = {}) {
+export async function bars(symbols, { timeframe = '1Day', start, end, limit = 1000, adjustment = 'all', feed: from = null } = {}) { // feed: 'sip' reads the whole market's past days (free once they are 15 minutes old)
   if (!TIMEFRAMES.includes(timeframe) && !/^([1-9]|[1-5]\d)Min$|^([1-9]|1\d|2[0-3])Hour$/.test(timeframe)) throw Object.assign(new Error('Unknown timeframe'), { status: 400 });
   const { stocks, crypto } = split(list(symbols)), out = {};
   const q = { timeframe, start, end, limit: Math.min(+limit || 1000, 10000) };
-  if (stocks.length) Object.assign(out, await getPaged('/v2/stocks/bars', { ...q, symbols: stocks, adjustment, feed: feed() }, 'bars', 5));
+  if (stocks.length) Object.assign(out, await getPaged('/v2/stocks/bars', { ...q, symbols: stocks, adjustment, feed: from === 'sip' ? 'sip' : feed() }, 'bars', 5));
   if (crypto.length) Object.assign(out, await getPaged('/v1beta3/crypto/us/bars', { ...q, symbols: crypto }, 'bars', 5));
   return out;
 }

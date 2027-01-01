@@ -11,7 +11,7 @@ import { rateLimit } from '../core/auth.js';
 const KEY = 'sections_off';
 // [group, [[entry, name, [[page, name], ...tabs]]]]. An entry without tabs is one page.
 export const SECTIONS = [
-  ['Home', [['dashboard', 'Home'], ['start', 'Get started'], ['trade', 'Trade'], ['positions', 'Positions'], ['workspace', 'Workspace', [['workspace', 'Workspace (several charts)'], ['watchlists', 'Watchlists']]], ['brokers', 'Brokers', [['brokers', 'My brokers'], ['allbrokers', 'Every broker'], ['brightcash', 'Bright Cash']]], ['chart', 'Charts', [['chart', 'Chart'], ['marketreplay', 'Market replay']]], ['options', 'Options', [['options', 'Options desk'], ['optionslab', 'Options lab']]], ['funding', 'Plans & billing'], ['extras', 'My tools']]],
+  ['Home', [['dashboard', 'Home'], ['start', 'Get started'], ['trade', 'Trade'], ['positions', 'Positions'], ['aimanager', 'AI Portfolio Manager'], ['workspace', 'Workspace', [['workspace', 'Workspace (several charts)'], ['watchlists', 'Watchlists']]], ['brokers', 'Brokers', [['brokers', 'My brokers'], ['allbrokers', 'Every broker'], ['brightcash', 'Bright Cash']]], ['chart', 'Charts', [['chart', 'Chart'], ['marketreplay', 'Market replay']]], ['options', 'Options', [['options', 'Options desk'], ['optionslab', 'Options lab']]], ['funding', 'Plans & billing'], ['extras', 'My tools']]],
   ['Trading tools', [
     ['orders', 'Orders'],
     ['daytrader', 'Day trading hub'],

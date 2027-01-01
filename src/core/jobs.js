@@ -140,6 +140,8 @@ export const JOBS = [
   ['divscan', 1440, async t => (await import('../market/divscan.js')).runDivScan(t)],
   // The high-dividend paper strategy (HOME-02E): rebuilt on the month's first trading day, valued after each close.
   ['highdiv', 30, async t => (await import('../trading/highdiv.js')).tick(t), 'tradingDay'],
+  // The AI Portfolio Manager (AIM-01): research, the day's simulated orders, and the summary after the close.
+  ['aimanager', 5, async t => (await import('../aim/engine.js')).tick(t), 'tradingDay'],
   // Dividends received (DIV-01): every connected Alpaca account's DIV and DIVNRA activities, once a day.
   ['dividends', 1440, async () => (await import('../wealth/divtrack.js')).syncAll()],
   // Scheduled exports (EXPORT-01): weekly on Saturday, monthly on the 1st, from 7:00 New York time.
