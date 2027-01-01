@@ -3,6 +3,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { serve } from './client.js';
 const P = await import('../src/trading/paperorders.js'), L = await import('../public/pages/linked.js');
+P.deps.status = () => 'open'; // the clock of the computer never decides a test (E-13)
 const { all, run } = await import('../src/core/db.js');
 
 let srv; before(async () => { srv = await serve(); await srv.client().signup('lk-owner@example.com'); }); after(() => srv.close());

@@ -16,10 +16,10 @@
       "name": "Codex",
       "task": "PRO-12",
       "state": "ready",
-      "updated": "2027-01-01 17:28",
-      "lastSha": "c9ddabd2",
-      "next": "Claude or Grok: take PRO-12 from ai/task-pro-12",
-      "reset": null
+      "updated": "P2",
+      "lastSha": "Claude",
+      "next": null,
+      "reset": "2027-01-01 19:30"
     },
     {
       "name": "Grok",
@@ -3187,6 +3187,18 @@
       "next_action": "PRO-12: E-13 and E-14, practice limit orders before the open and after the close (src/trading/paperorders.js, extendedSession in src/core/time.js); then E-11."
     },
     {
+      "at": "2027-01-01 19:30 UTC",
+      "assistant": "Claude",
+      "task": "PRO-12",
+      "state": "paused (E-13 and E-14 done, E-11 left)",
+      "last_sha": "see git log (\"E-13, E-14\").",
+      "changed": "practice limit orders can also trade before the open and after the close; without that box a waiting practice order now waits for the open (src/trading/paperorders.js).",
+      "checks": "npm test, clean-check, test/paper-hours.test.js (5), a browser at 1280, 390 and 360 px.",
+      "choices_made": "practice market orders still fill at any hour; no overnight practice trading.",
+      "blockers": "none.",
+      "next_action": "E-11: show the member's working orders and position on their price rows in public/pages/ladder.js, then let an order be dragged to a new price (PATCH /api/paper/orders/:id, with the review on real accounts)."
+    },
+    {
       "at": "2027-01-01 19:10 UTC",
       "assistant": "Claude",
       "task": "AIM-01",
@@ -3278,17 +3290,6 @@
       "checks": "Android unit tests (HeldSyncTest), screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
       "blockers": "none.",
       "next_action": "X-08 in the app (6be9101): how your orders filled, slippage and times by month, broker, type and hour."
-    },
-    {
-      "at": "2026-12-31 19:43 UTC",
-      "assistant": "Claude",
-      "task": "MEMBER-01 and POSCL-01",
-      "state": "done",
-      "last_sha": "the commits \"MEMBER-01\" and \"POSCL-01\" on main, with the owner's yes.",
-      "changed": "see the changelog.",
-      "checks": "npm test, clean check, the live build.",
-      "blockers": "none. Nothing waits on claude/apply-patches-push-uqawlf any more.",
-      "next_action": "PRO-12: X-05."
     }
   ]
 }

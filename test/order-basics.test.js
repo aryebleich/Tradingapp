@@ -5,6 +5,7 @@ import { serve } from './client.js';
 import * as OC from '../public/order-core.js';
 const DS = await import('../src/market/datasources.js');
 const P = await import('../src/trading/paperorders.js');
+P.deps.status = () => 'open'; // the clock of the computer never decides a test (E-13)
 const DB = await import('../src/core/db.js');
 const H = await import('../src/market/halts.js');
 

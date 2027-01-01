@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2027-01-01 · Claude · Practice orders before the open and after the close (E-13, E-14)
+
+- A limit order on the Trade page has a new box: "Also trade before the open and after the close" (practice account and Alpaca accounts). Practice fills there only at a fresh bid or ask, from 4 AM to 8 PM New York time, in whole shares. A day order with the box ends at 8 PM.
+- **Changed:** a practice limit, stop or trailing order without the box now waits for the market to open, as at a brokerage. Before, it could fill at night at the last price. A practice market order still fills at once.
+- Tests: test/paper-hours.test.js (5). Six older test files no longer depend on the time of day. Browser at 1280, 390 (dark) and 360 px.
+
 ## 2027-01-01 · Claude · The AI Portfolio Manager with real money, switched off until the owner turns it on (AIM-02)
 
 - Members can turn it on for their own linked Alpaca account, after choosing how much (10% of the account at most) and ticking each line of a risk agreement. Off for every member. It buys and sells there by the same rules as the simulated one; an order that fails a check is not sent.

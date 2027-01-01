@@ -19,7 +19,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| PRO-12 | Codex | ready | ai/task-pro-12 | 2027-01-01 17:28 UTC | Claude or Grok: take PRO-12 from ai/task-pro-12 |
+| PRO-12 | Claude | ready | main | 2027-01-01 19:30 UTC | E-11: show the member's working orders and position on their price rows in public/pages/ladder.js, then let an order be dragged to a new price (PATCH /api/paper/orders/:id, with the review on real accounts). |
 | MOBILE-37 | Claude | ready | main | 2027-01-01 17:47 UTC | E-10 in the app (263aead): the ticket starts with the member's saved size for each symbol (/api/prefs/orders sizes). |
 | MOBILE-28 | Codex | ready | ai/task-mobile-28 | 2026-12-30 00:41 UTC | Claude or Grok: take MOBILE-28 from ai/task-mobile-28 |
 | AIM-01 | Claude | blocked | main | 2027-01-01 19:10 UTC | Claude: after the switches are on, check the first trading day's decisions and fills in Admin → Security, and compare three companies' figures with their SEC filings. |
@@ -50,7 +50,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
 | Claude | MOBILE-37 | active | 2027-01-01 17:47 | — | Android session (native app only): MOBILE-37. 4.51: saved orders in the ticket (PRO-12 in the app); next E-10 starting sizes in the app | — |
-| Codex | PRO-12 | ready | 2027-01-01 17:28 | c9ddabd2 | Claude or Grok: take PRO-12 from ai/task-pro-12 | — |
+| Codex | PRO-12 | ready | P2 | Claude | — | 2027-01-01 19:30 | Owner request (2026-12-29), docs/PRO_SPEC.md. Advanced orders and execution analytics. Left: E-11, the price ladder (working orders and the position on their rows, dragging an order). Branch ai/task-pro-12 holds only a progress note. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
 ## Queue
@@ -433,7 +433,7 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2027-01-01 19:10 UTC | LOCK-02, AIM-01 and AIM-02 on main, switches off | PRO-12: E-13 and E-14 |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2027-01-01 19:30 UTC | LOCK-02, AIM-01 and AIM-02 (switches off), E-13 and E-14 on main | PRO-12: E-13 and E-14 |
 
 ## Hand-offs
 
@@ -443,6 +443,14 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 - **Checks:** npm test, clean-check, test/db-lock.test.js 14 times under load.
 - **Blockers:** none.
 - **Next action:** PRO-12: E-13 and E-14, practice limit orders before the open and after the close (src/trading/paperorders.js, extendedSession in src/core/time.js); then E-11.
+### 2027-01-01 19:30 UTC · Claude · PRO-12 · paused (E-13 and E-14 done, E-11 left)
+- **Last SHA:** see `git log` ("E-13, E-14").
+- **Changed:** practice limit orders can also trade before the open and after the close; without that box a waiting practice order now waits for the open (src/trading/paperorders.js).
+- **Checks:** npm test, clean-check, test/paper-hours.test.js (5), a browser at 1280, 390 and 360 px.
+- **Choices made:** practice market orders still fill at any hour; no overnight practice trading.
+- **Blockers:** none.
+- **Next action:** E-11: show the member's working orders and position on their price rows in public/pages/ladder.js, then let an order be dragged to a new price (PATCH /api/paper/orders/:id, with the review on real accounts).
+
 ### 2027-01-01 19:10 UTC · Claude · AIM-01 · blocked (on main, waits for the owner's switches)
 - **Last SHA:** see `git log` ("AIM-02").
 - **Changed:** AIM-01 (simulated) is on main. AIM-02: real money in a member's own Alpaca account (src/aim/live.js), the 10% limit and the stop for everyone in Admin → Security, members' own AI keys and the OpenRouter sign-in (src/ai/memberkeys.js).

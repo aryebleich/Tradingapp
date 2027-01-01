@@ -11,6 +11,8 @@ import { one, all, run, tx, now, audit } from '../core/db.js';
 import { requireUser } from '../core/auth.js';
 import { placeOrder, lastPrice, validSymbol } from './brokers.js';
 import { nyTime } from '../core/time.js';
+import { marketStatus, earlyClose, isTradingDay, nextTradingDay, AFTER_END_MIN, EARLY_AFTER_END_MIN } from '../market/market-calendar.js';
+import { fillAt } from '../../public/walk-core.js';
 import { orderDay, closeMin, reservedSells } from './desk.js';
 import { isOutage } from '../core/reliability.js';
 import { logEvent, eventsOf } from './orderlog.js';
@@ -19,6 +21,19 @@ import { widensStop } from './riskpreview.js';
 
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });
 export const TYPES = ['limit', 'stop', 'stop_limit', 'trailing_stop'];
+
+// When a waiting order may fill (E-13, E-14), as at a brokerage: crypto always; stocks in regular hours; a limit order
+// marked `extended` also from 4 AM to the open and from the close to 8 PM (5 PM after an early close), and there only
+// at a fresh bid or ask. A market order on the practice account fills at the last price at any hour, as before.
+export const deps = { status: () => marketStatus(Date.now()).status, quote: async (userId, symbol) => (await import('./walk.js')).goodQuote(userId, symbol) }; // replaced in tests
+async function look(o, px) {
+  const s = o.symbol.includes('/') || o.type === 'market' ? 'open' : deps.status(); if (s === 'open') return { px };
+  if (!o.extended || !['pre-market', 'after-hours'].includes(s)) return null;
+  const at = fillAt({ side: o.side, limit: o.limit_price }, await deps.quote(o.user_id, o.symbol)); return at ? { px: at, at } : null;
+}
+const lateEnd = day => (earlyClose(day) != null ? EARLY_AFTER_END_MIN : AFTER_END_MIN);
+/** The day a day order works: one that trades after hours still has today until 8 PM. */
+export function dayOf(extended, t = now()) { if (!extended) return orderDay(t); const n = nyTime(t); return isTradingDay(n.day) && n.minutes < lateEnd(n.day) ? n.day : nextTradingDay(n.day); }
 
 // What happens to an order at a price: 'fill', 'trigger' (a stop-limit becomes a limit) or null.
 export function evaluate(o, px) {
@@ -48,7 +63,7 @@ export async function place(userId, b) {
   // A pair and a walk have their own checks (placePair, walk.js): never taken from a plain order.
   const made = await insert(userId, { ...b, pair: null, walk: null }), px = await lastPrice(made.symbol, userId).catch(() => null);
   // A marketable order fills right away.
-  if (px) await check(made, px);
+  const see = px && await look(made, px); if (see) await check(made, see.px, { at: see.at });
   const o = await one('SELECT * FROM paper_orders WHERE id = ?', made.id);
   if (o.status === 'rejected') throw bad(o.note || 'The order was refused', 409);
   return parse(o);
@@ -70,6 +85,9 @@ export async function insert(userId, b) {
   const symbol = String(b.symbol || '').trim().toUpperCase(), side = b.side === 'sell' ? 'sell' : 'buy', type = b.type;
   if (!validSymbol(symbol)) throw bad('Check the symbol');
   if (!(b.bracket ? ['market', 'limit'] : TYPES).includes(type)) throw bad(b.bracket ? 'A bracket order starts with a market or limit order' : 'Pick limit, stop, stop limit or trailing stop');
+  const extended = (b.extended === true || [true, 'true'].includes(b.extended_hours)) && !symbol.includes('/');
+  if (extended && (type !== 'limit' || b.bracket || b.pair || b.walk)) throw bad('Outside regular hours only a plain limit order trades');
+  if (extended && !Number.isInteger(+b.qty)) throw bad('Outside regular hours only whole shares trade');
   const qty = +b.qty; if (!(qty > 0)) throw bad('Enter how many shares (dollar amounts are for market orders)');
   const limit = type.includes('limit') ? toTick(b.limit_price, symbol) : null; let stop = ['stop', 'stop_limit'].includes(type) ? toTick(b.stop_price, symbol) : null, trail = null;
   if ((type === 'limit' || type === 'stop_limit') && !(limit > 0)) throw bad('Enter the limit price');
@@ -96,7 +114,7 @@ export async function insert(userId, b) {
   }
   // The entry and its exits are saved together, so an entry can never fill without them.
   const id = await tx(async t => {
-    const add = async o => Number((await t.run('INSERT INTO paper_orders (user_id, symbol, side, qty, type, limit_price, stop_price, tif, day, why, created_at, status, parent_id, role, trail_price, trail_pct, water, source) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', userId, symbol, o.side, qty, o.type, o.limit || null, o.stop || null, tif, orderDay(), o.why ? String(o.why).slice(0, 400) : null, now(), o.status || 'open', o.parent || null, o.role || null, o.trail?.amount || null, o.trail?.pct || null, o.trail?.water || null, b.source ? String(b.source).slice(0, 40) : null)).lastInsertRowid);
+    const add = async o => Number((await t.run('INSERT INTO paper_orders (user_id, symbol, side, qty, type, limit_price, stop_price, tif, day, why, created_at, status, parent_id, role, trail_price, trail_pct, water, source, extended) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', userId, symbol, o.side, qty, o.type, o.limit || null, o.stop || null, tif, dayOf(extended), o.why ? String(o.why).slice(0, 400) : null, now(), o.status || 'open', o.parent || null, o.role || null, o.trail?.amount || null, o.trail?.pct || null, o.trail?.water || null, b.source ? String(b.source).slice(0, 40) : null, extended ? 1 : null)).lastInsertRowid);
     const entry = await add({ side, type, limit, stop, trail, why: b.why, role: exits ? 'entry' : null });
     if (b.walk) await t.run('UPDATE paper_orders SET walk = ?, walk_at = ? WHERE id = ?', JSON.stringify(b.walk), now(), entry);
     if (b.pair) {
@@ -110,7 +128,7 @@ export async function insert(userId, b) {
     }
     return entry;
   });
-  await logEvent(userId, id, 'accepted', { qty, note: 'Waiting for its price' });
+  await logEvent(userId, id, 'accepted', { qty, note: 'Waiting for its price' + (extended ? ', also outside regular hours' : symbol.includes('/') || type === 'market' || deps.status() === 'open' ? '' : '. It can fill once the market is open') });
   return one('SELECT * FROM paper_orders WHERE id = ?', id);
 }
 const get = (userId, id) => one('SELECT * FROM paper_orders WHERE id = ? AND user_id = ?', +id, userId);
@@ -165,7 +183,8 @@ export async function modify(userId, id, b = {}) {
   if (o.parent_id && kids[0]) { const tp = o.role === 'target' ? n.limit : kids[0].limit_price, sl = o.role === 'stop' ? n.stop : kids[0].stop_price; if (!(tp > sl)) throw bad(`The target (${usd(tp)}) must stay above the stop (${usd(sl)})`); }
   const d = o.role === 'entry' && n.limit && o.limit_price ? n.limit - o.limit_price : 0, moved = k => ({ limit: k.limit_price ? toTick(k.limit_price + d, o.symbol) : null, stop: k.stop_price ? toTick(k.stop_price + d, o.symbol) : null });
   if (d && kids.some(k => k.stop_price && !(k.stop_price + d > 0))) throw bad('That price would push the stop below zero');
-  const stamp = n.tif === 'day' ? orderDay() : o.day;
+  if (o.extended && !Number.isInteger(n.qty)) throw bad('Outside regular hours only whole shares trade');
+  const stamp = n.tif === 'day' ? dayOf(o.extended) : o.day;
   await tx(async t => {
     const x = await t.run('UPDATE paper_orders SET qty = ?, limit_price = ?, stop_price = ?, trail_price = ?, trail_pct = ?, tif = ?, day = ?, triggered = CASE WHEN stop_price IS NOT ? THEN 0 ELSE triggered END, walk = CASE WHEN ? THEN NULL ELSE walk END WHERE id = ? AND status = ?', n.qty, n.limit, n.stop, n.tp, n.tpct, n.tif, stamp, n.stop, stops ? 1 : 0, o.id, o.status);
     if (!x.changes) throw bad('That order filled or ended just now, so it was not changed', 409);
@@ -174,7 +193,7 @@ export async function modify(userId, id, b = {}) {
   await logEvent(userId, o.id, 'modified', { note: `Changed: ${said.join(', ')}`, qty: n.qty });
   if (d) for (const k of kids) { const m = moved(k); await logEvent(userId, k.id, 'modified', { note: `Moved with the entry: ${k.role} ${usd(k.role === 'stop' ? k.stop_price : k.limit_price)} to ${usd(k.role === 'stop' ? m.stop : m.limit)}` }); }
   const now2 = await get(userId, o.id), px = now2.status === 'open' ? await lastPrice(o.symbol, userId).catch(() => null) : null;
-  if (px) await check(now2, px);
+  const see = px && await look(now2, px); if (see) await check(now2, see.px, { at: see.at });
   return parse(await get(userId, o.id));
 }
 // A member's own orders: a fill, a refusal or an expiry that happens later goes to the inbox, fills and refusals also to
@@ -224,7 +243,7 @@ export async function check(o, px, { later = false, at = null } = {}) {
       qty = Math.min(qty, held);
     }
     // byHand: the order was allowed when it was placed, so a paused day doesn't refuse it now.
-    const f = await placeOrder(o.user_id, 'paper', { symbol: o.symbol, side: o.side, qty, why: o.why, byHand: true, ...(at ? { fillAt: at } : {}) }, at ? 'paper-walk' : 'paper-' + o.type);
+    const f = await placeOrder(o.user_id, 'paper', { symbol: o.symbol, side: o.side, qty, why: o.why, byHand: true, ...(at ? { fillAt: at } : {}) }, at ? (o.walk ? 'paper-walk' : 'paper-extended') : 'paper-' + o.type);
     await run("UPDATE paper_orders SET status = 'filled', qty = ?, fill_price = ?, filled_at = ? WHERE id = ?", f.qty || qty, f.price, now(), o.id);
     await logEvent(o.user_id, o.id, 'filled', { qty: f.qty || qty, price: f.price, note: `${f.qty || qty} at ${usd(f.price)}` });
     if (later) await tell(o, 'Practice order filled', `${lineOf(o, f.qty || qty)} filled at ${usd(f.price)}. Practice money.`);
@@ -244,8 +263,8 @@ export async function check(o, px, { later = false, at = null } = {}) {
 // Every minute: fill what reached its price; Day orders end at the close, GTC after 90 days.
 export async function runPaperOrders(t = now()) {
   const n = nyTime(t); let done = 0;
-  for (const o of await all("SELECT * FROM paper_orders WHERE status = 'open' AND ((tif = 'day' AND (day < ? OR (day = ? AND ?))) OR created_at < ?) LIMIT 2000", n.day, n.day, n.minutes >= closeMin(n.day) ? 1 : 0, t - 90 * 864e5)) {
-    const why = o.tif === 'day' ? 'A day order ends at the close' : 'Orders stay open for up to 90 days';
+  for (const o of await all("SELECT * FROM paper_orders WHERE status = 'open' AND ((tif = 'day' AND (day < ? OR (day = ? AND CASE WHEN extended = 1 THEN ? ELSE ? END))) OR created_at < ?) LIMIT 2000", n.day, n.day, n.minutes >= lateEnd(n.day) - 1 ? 1 : 0, n.minutes >= closeMin(n.day) ? 1 : 0, t - 90 * 864e5)) {
+    const why = o.tif === 'day' ? (o.extended ? 'A day order that trades after hours ends at 8 PM New York time' : 'A day order ends at the close') : 'Orders stay open for up to 90 days';
     if (await end([o], 'expired', why, ['open'])) await tell(o, 'Practice order ended without a fill', `${lineOf(o)} did not reach its price. ${why}.`, false);
   }
   await settleBrackets(t);
@@ -254,18 +273,20 @@ export async function runPaperOrders(t = now()) {
   // Exits whose shares were sold another way must not sell shares bought later.
   await end(await all(`SELECT id, user_id FROM paper_orders WHERE status = 'open' AND parent_id IS NOT NULL
     AND NOT EXISTS (SELECT 1 FROM positions p WHERE p.user_id = paper_orders.user_id AND p.account = 'paper' AND p.symbol = paper_orders.symbol AND p.qty > 0)`), 'cancelled', 'The shares were already sold', ['open']);
-  const open = await all("SELECT * FROM paper_orders WHERE status = 'open' ORDER BY id LIMIT 500");
+  // (the last minute before 8 PM counts as the end: the job doesn't run after it on a Friday)
+  // With the market closed only the orders that can fill are read, so the waiting ones never crowd them out.
+  const st = deps.status(), open = await all(`SELECT * FROM paper_orders WHERE status = 'open'${st === 'open' ? '' : ` AND (symbol LIKE '%/%' OR type = 'market'${['pre-market', 'after-hours'].includes(st) ? ' OR extended = 1' : ''})`} ORDER BY id LIMIT 500`);
   const prices = new Map();
   if (open.some(o => o.walk)) await (await import('./walk.js')).runWalks();
   for (const o of open) {
     if (o.walk) continue;
     if (!prices.has(o.symbol)) prices.set(o.symbol, await lastPrice(o.symbol, o.user_id).catch(() => null));
     const px = prices.get(o.symbol); if (!px) continue;
-    if (await check(o, px, { later: true }) === 'filled') done++;
+    const see = await look(o, px); if (see && await check(o, see.px, { later: true, at: see.at }) === 'filled') done++;
   }
   return done;
 }
-export const parse = o => o && ({ id: o.id, symbol: o.symbol, side: o.side, qty: o.qty, type: o.type, limitPrice: o.limit_price, stopPrice: o.stop_price, tif: o.tif, status: o.status === 'filling' ? 'open' : o.status, triggered: !!o.triggered, fillPrice: o.fill_price, note: o.note, at: o.created_at, filledAt: o.filled_at, ...(o.type === 'trailing_stop' ? { trailPct: o.trail_pct, trailPrice: o.trail_price, best: o.water } : {}), ...(o.role ? { role: o.role, parentId: o.parent_id } : {}), ...(o.oco ? { pair: o.oco } : {}), ...(o.walk ? { walk: JSON.parse(o.walk) } : {}) });
+export const parse = o => o && ({ id: o.id, symbol: o.symbol, side: o.side, qty: o.qty, type: o.type, limitPrice: o.limit_price, stopPrice: o.stop_price, tif: o.tif, status: o.status === 'filling' ? 'open' : o.status, triggered: !!o.triggered, fillPrice: o.fill_price, note: o.note, at: o.created_at, filledAt: o.filled_at, ...(o.type === 'trailing_stop' ? { trailPct: o.trail_pct, trailPrice: o.trail_price, best: o.water } : {}), ...(o.role ? { role: o.role, parentId: o.parent_id } : {}), ...(o.oco ? { pair: o.oco } : {}), ...(o.extended ? { extended: true } : {}), ...(o.walk ? { walk: JSON.parse(o.walk) } : {}) });
 export async function openOrders(userId, { held = false } = {}) { return (await all(`SELECT * FROM paper_orders WHERE user_id = ? AND status IN ('open', 'filling'${held ? ", 'held'" : ''}) ORDER BY id DESC`, userId)).map(parse); }
 
 // One order with every step it went through.

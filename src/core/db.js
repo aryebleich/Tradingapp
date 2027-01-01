@@ -1300,6 +1300,7 @@ const MIGRATIONS = [
   'ALTER TABLE paper_orders ADD COLUMN oco INTEGER',
   'CREATE INDEX IF NOT EXISTS paper_orders_oco ON paper_orders (oco)',
   // E-12: a limit order that walks: {step, secs, worst} and when it moved last (src/trading/walk.js).
+  'ALTER TABLE paper_orders ADD COLUMN extended INTEGER', // E-13, E-14: may also fill before the open and after the close
   'ALTER TABLE paper_orders ADD COLUMN walk TEXT',
   'ALTER TABLE paper_orders ADD COLUMN walk_at INTEGER',
   'ALTER TABLE strategies ADD COLUMN freq TEXT',

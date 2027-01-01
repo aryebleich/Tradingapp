@@ -8,6 +8,7 @@ import { ruleValues, strategyWhy, reasonOf, byHand, cleanWhy, weekAutos } from '
 import { verdictHistory } from '../src/rotation/reality.js';
 import { placeOrder, recordFill, saveIntent } from '../src/trading/brokers.js';
 import { all, one } from '../src/core/db.js';
+(await import('../src/trading/paperorders.js')).deps.status = () => 'open'; // the clock of the computer never decides a test (E-13)
 
 test('rule values: only the lines that were true, with their numbers', () => {
   const up = Array.from({ length: 30 }, (_, i) => 100 + i);

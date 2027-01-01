@@ -447,11 +447,11 @@ async function sendOrder(userId, account, symbol, side, q, n, source, order) {
   if (lim) {
     // Practice account: the limit order stays open until the price reaches it (checked every minute).
     const qty = q > 0 ? q : +(n / lim.price).toFixed(6);
-    const po = await (await import('./paperorders.js')).place(userId, { symbol, side, qty, type: 'limit', limit_price: lim.price, time_in_force: lim.tif, why: order.why, source });
+    const po = await (await import('./paperorders.js')).place(userId, { symbol, side, qty, type: 'limit', limit_price: lim.price, time_in_force: lim.tif, extended: lim.extended, why: order.why, source });
     return { id: 'po' + po.id, status: po.status === 'filled' ? 'filled' : 'open', symbol, side, qty, broker: 'paper', live: false, type: 'limit', limitPrice: lim.price, ...(po.fillPrice ? { price: po.fillPrice } : {}) };
   }
-  // A walking order (E-12) fills at the bid or ask its limit reached; only src/trading/walk.js sends that source.
-  const price = source === 'paper-walk' && order.fillAt > 0 ? order.fillAt : await lastPrice(symbol, userId);
+  // A walking order (E-12) fills at the bid or ask its limit reached; and so does one filled outside regular hours (E-13); only src/trading/paperorders.js and walk.js send those sources.
+  const price = ['paper-walk', 'paper-extended'].includes(source) && order.fillAt > 0 ? order.fillAt : await lastPrice(symbol, userId);
   const qty = q > 0 ? q : +(n / price).toFixed(6);
   if (!(qty > 0)) throw new Error('Amount is too small');
   const margin = await marginOn(userId, 'paper');
@@ -518,7 +518,7 @@ export async function listOrders(userId, account) {
   }
   const rows = await all("SELECT * FROM paper_orders WHERE user_id = ? AND status IN ('open', 'filling', 'held') ORDER BY id DESC", userId), held = rows.filter(o => o.status === 'held');
   // A bracket's exits show inside their waiting entry, and as orders of their own once it fills.
-  const bracketText = o => { if (o.walk) { const w = JSON.parse(o.walk); return o.limit_price === w.worst ? ' · walked to your worst price, waiting there' : ` · walking to $${w.worst}, $${w.step} every ${w.secs} seconds`; } if (o.oco) return ' · linked: one fills, the other is cancelled'; if (o.parent_id) return ` · bracket ${o.role}`; const x = held.filter(h => h.parent_id === o.id); return x.length ? ` · bracket: target ${x.find(h => h.role === 'target')?.limit_price}, stop ${x.find(h => h.role === 'stop')?.stop_price}` : ''; };
+  const bracketText = o => { if (o.extended) return ' · also before the open and after the close'; if (o.walk) { const w = JSON.parse(o.walk); return o.limit_price === w.worst ? ' · walked to your worst price, waiting there' : ` · walking to $${w.worst}, $${w.step} every ${w.secs} seconds`; } if (o.oco) return ' · linked: one fills, the other is cancelled'; if (o.parent_id) return ` · bracket ${o.role}`; const x = held.filter(h => h.parent_id === o.id); return x.length ? ` · bracket: target ${x.find(h => h.role === 'target')?.limit_price}, stop ${x.find(h => h.role === 'stop')?.stop_price}` : ''; };
   const open = rows.filter(o => o.status !== 'held').map(o => ({ id: 'po' + o.id, orderId: o.id, bookId: o.id, symbol: o.symbol, side: o.side, qty: o.qty, price: o.limit_price || o.stop_price, status: 'open', type: o.type, limitPrice: o.limit_price, stopPrice: o.stop_price, tif: o.tif, triggered: !!o.triggered, role: o.role || undefined, ...(o.type === 'trailing_stop' ? { trailPct: o.trail_pct, trailPrice: o.trail_price } : {}), source: `${o.type.replace('_', ' ')}${o.limit_price ? ' @ ' + o.limit_price : ''}${o.stop_price ? ' stop ' + o.stop_price : ''} · ${o.tif.toUpperCase()}${bracketText(o)}`, bracket: bracketText(o).slice(3) || undefined, at: o.created_at }));
   // What ended without a fill is listed too, with its reason, and a fill of a waiting order knows its order (E-16).
   const [fills, ended] = await Promise.all([

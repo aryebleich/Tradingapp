@@ -6,6 +6,7 @@ import { one, all } from '../src/core/db.js';
 import { nyAt } from '../src/core/time.js';
 import { auditAppend } from '../src/trading/execution.js';
 const Q = await import('../src/trading/execquality.js');
+(await import('../src/trading/paperorders.js')).deps.status = () => 'open'; // the clock of the computer never decides a test (E-13)
 const srv = await serve(); after(() => srv.close());
 const T = Date.now(), quote = (bid, ask, x = {}) => ({ bid, ask, capturedAt: T, quoteTime: new Date(T - 500).toISOString(), ...x });
 const S = (x = {}) => ({ event: 'sent', side: 'buy', symbol: 'AAPL', venue: 'alpaca', type: 'market', at: T, quote: quote(99.98, 100), ...x }), F = (x = {}) => ({ event: 'filled', side: 'buy', symbol: 'AAPL', venue: 'alpaca', qty: 10, price: 100.05, at: T + 900, filledAt: 'x', ...x });

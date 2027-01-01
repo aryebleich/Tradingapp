@@ -124,8 +124,8 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 | E-10 | One-click trading | done | One-tap orders on practice and test money, off by default, turned on after a confirmation in Order settings; a starting size per symbol (public/orderprefs.js, public/orderkit.js). Real money always opens the review (owner rule), where Ctrl or ⌘ with Enter sends. Keyboard shortcuts for buy, sell and cancel all: public/pages/hotkeys.js |
 | E-11 | Price ladder | partial | public/pages/ladder.js: bid and ask sizes, a click fills the ticket. Missing: working orders and the position on their rows, dragging an order; stock depth needs the M-09 license |
 | E-12 | Price-walking limit orders | partial | Practice account done: src/trading/walk.js, public/pages/walk.js. Brokerage accounts wait for their own limits and an Admin switch |
-| E-13 | Pre-market trading | partial | Alpaca accounts done: limit only, session label and risk note on the ticket. Missing: practice orders outside regular hours |
-| E-14 | After-hours trading | partial | Same as E-13. A practice day order still ends at the close |
+| E-13 | Pre-market trading | done | Alpaca accounts and the practice account: limit only, marked on the ticket, with the risk note. Practice fills only at a fresh bid or ask, whole shares (src/trading/paperorders.js `look`, test/paper-hours.test.js). Overnight practice trading (8 PM to 4 AM) is not offered |
+| E-14 | After-hours trading | done | Same as E-13. A day order that trades after hours ends at 8 PM (5 PM after an early close), the others at the close |
 | E-15 | Order modification and cancellation | done | Practice and Alpaca accounts; other brokerages: in their own app |
 | E-16 | Real-time order status | done | Not tried with a real brokerage account yet |
 | E-17 | Trade execution history | done | Fees are an estimate |

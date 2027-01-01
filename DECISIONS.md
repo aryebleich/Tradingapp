@@ -2,6 +2,12 @@
 
 > **Update 2026-11-16:** the feature flag system was removed and the flagged features are permanently on (CHANGELOG_AI.md). Rows below that mention a flag describe the earlier design.
 
+## 2027-01-01 · Practice orders keep market hours (E-13, E-14, Claude)
+
+- Waiting practice orders fill only in regular hours unless the member ticks the box. Practice that fills at night at yesterday's close teaches something a brokerage never does.
+- Market orders on the practice account still fill at any hour, so a new member can try one in the evening. The ticket already says so.
+- No fill without a fresh bid and ask outside regular hours: the last price can be hours old.
+
 ## 2027-01-01 · Real money for the AI Portfolio Manager: Alpaca only, off until the owner turns it on (AIM-02, Claude)
 
 - The owner asked for it. It is a second, separate portfolio with its own book, so simulated and real results never mix.

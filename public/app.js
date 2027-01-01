@@ -2102,6 +2102,7 @@ const ticketHtml = (a, symbol = 'SPY', { tools = false } = {}) => a.viewOnly ? v
       <p class="tkovn" id="qOvn" aria-live="polite"></p><div id="qHold"></div>
       <div class="row"><label>Shares<input name="qty" type="number" step="any" min="0"></label><label class="qnot">or Dollars${OD.amountField('step="any" min="0"')}</label></div>${OD.fracChips()}<p class="mu small-print amtnote" id="qMaxNote" aria-live="polite"></p>${OK.sizeHtml()}
       <div class="row qpx"><label class="qlim" hidden>Limit price<input name="limit_price" type="number" step="any" min="0"></label><label class="qstp" hidden>Stop price<input name="stop_price" type="number" step="any" min="0"></label><label class="qtrl" hidden>Trail %<input name="trail_percent" type="number" step="any" min="0" placeholder="5"></label><label class="qtrl" hidden>or Trail $<input name="trail_price" type="number" step="any" min="0"></label><label class="qtif" hidden>Good for<select name="time_in_force"><option value="day">Today (Day)</option><option value="gtc">Until cancelled (GTC)</option></select></label></div>
+      <label class="check qext" hidden><input type="checkbox" name="extended_hours"> Also trade before the open and after the close</label><p class="mu small-print qextn" hidden>Fewer people trade then, so prices can jump and the gap between buying and selling is wider. It fills only at your limit or better.${state.account === 'paper' ? ' From 4 AM to 8 PM New York time, whole shares. A day order ends at 8 PM.' : ''}</p>
       ${OK.priceChips()}
       ${bracketHtml()}
       <label class="check qshort" hidden><input type="checkbox" name="allow_short"> ${state.account === 'paper' ? 'Sell short (practice money: no minimum balance)' : 'Sell short (I do not own it; margin account with $2,000+ needed)'}</label>
@@ -2162,6 +2163,8 @@ function wireQuickTicket(t, view, a) {
   const schedule = () => { clearTimeout(tmr); st.stale = true; tmr = setTimeout(refresh, 300); checks(); };
   // The target and the stop sent with a buy, and the saved templates (BRKT-01).
   const B = wireBracket(t, { api, account: () => state.account, side: () => st.side, type: () => st.type, price: () => st.last, equity: () => +a.equity || 0, money: () => +a.cash || 0, onFill: () => schedule(), onLayout: () => layout() });
+  // E-13, E-14: a plain limit order for a stock can also trade outside regular hours, on the practice account and at Alpaca.
+  const extBox = () => { const on = st.type === 'limit' && !B.on() && (state.account === 'paper' || /^alpaca(:|$)/.test(state.account)) && !t.symbol.value.includes('/'); $('.qext', t).hidden = !on; if (!on) t.extended_hours.checked = false; $('.qextn', t).hidden = !t.extended_hours.checked; };
   const layout = () => {
     const ty = st.type, lim = ty === 'limit' || ty === 'stop_limit', stp = ty === 'stop' || ty === 'stop_limit';
     $('.qlim', t).hidden = !lim; $('.qstp', t).hidden = !stp;
@@ -2171,12 +2174,12 @@ function wireQuickTicket(t, view, a) {
     B.refresh(); const br = B.on();
     $('.qtif', t).hidden = ty === 'market' || br; $('.qnot', t).hidden = ty !== 'market' || br;
     if (ty !== 'market' || br) t.notional.value = '';
-    if ($('.qshort', t)) $('.qshort', t).hidden = st.side !== 'sell';
+    extBox(); if ($('.qshort', t)) $('.qshort', t).hidden = st.side !== 'sell';
     $('#qPlace', t).className = st.side === 'sell' ? 'danger' : '';
   };
   $$('#qSide button', t).forEach(b => (b.onclick = () => { st.side = b.dataset.s; t.side.value = st.side; $$('#qSide button', t).forEach(x => x.classList.toggle('on', x === b)); layout(); schedule(); }));
   t.type.onchange = () => { st.type = t.type.value; layout(); schedule(); };
-  t.oninput = e => { if (e.target.name === 'limit_price') st.auto = null; if (e.target.name === 'trail_percent' && e.target.value) t.trail_price.value = ''; if (e.target.name === 'trail_price' && e.target.value) t.trail_percent.value = ''; if (e.target.name !== 'type') schedule(); if (e.target.name === 'notional' || e.target.name === 'qty') $('#qMaxNote', t).textContent = ''; B.refresh(); };
+  t.oninput = e => { extBox(); if (e.target.name === 'limit_price') st.auto = null; if (e.target.name === 'trail_percent' && e.target.value) t.trail_price.value = ''; if (e.target.name === 'trail_price' && e.target.value) t.trail_percent.value = ''; if (e.target.name !== 'type') schedule(); if (e.target.name === 'notional' || e.target.name === 'qty') $('#qMaxNote', t).textContent = ''; B.refresh(); };
   OD.wireMax(t, { api, account: () => state.account, side: () => st.side, hold: () => st.hold, price: () => st.last, note: $('#qMaxNote', t),
     onFill: v => { t.qty.value = ''; t.notional.value = v.toFixed(2); schedule(); } });
   OK.wirePresets($('.okpre', t), api, () => { const f = form(t); return { side: st.side, type: st.type, qty: f.qty, notional: f.notional, trail: f.trail_percent, tif: B.on() ? f.brk_tif : f.time_in_force, ...(B.percents() || {}), canWalk: state.account === 'paper' }; }, async p => {
@@ -2218,11 +2221,11 @@ function wireQuickTicket(t, view, a) {
       if (br) throw new Error('To schedule a bracket, use the Scheduled trades page.');
       if (!['market', 'limit'].includes(st.type)) throw new Error('Only market and limit orders can be scheduled from here.');
       const what = `${f.side.toUpperCase()} ${f.qty ? f.qty + ' shares of' : money(+f.notional) + ' of'} ${f.symbol} · ${OD.ORDER_TYPES[st.type].name}${f.limit_price ? (st.type === 'limit' ? ' ' : ' limit ') + money(+f.limit_price) : ''}`;
-      const msg = await reviewAndSchedule(api, W, { account: state.account, symbol: f.symbol, side: st.side, qty: +f.qty || undefined, notional: +f.notional || undefined, orderType: st.type, limitPrice: +f.limit_price || undefined }, { what, live: a.live });
+      const msg = await reviewAndSchedule(api, W, { account: state.account, symbol: f.symbol, side: st.side, qty: +f.qty || undefined, notional: +f.notional || undefined, orderType: st.type, limitPrice: +f.limit_price || undefined, extended: !!f.extended_hours }, { what, live: a.live });
       return msg;
     }
     if (st.side === 'sell' && !f.allow_short && st.hold && +f.qty > (st.hold.available ?? st.hold.qty) + 1e-9) throw new Error(st.hold.qty > 0 ? `You can sell up to ${st.hold.available ?? st.hold.qty} ${f.symbol}` : `You do not own ${f.symbol} in this account`);
-    const what = `${f.side.toUpperCase()} ${f.qty ? f.qty + ' shares of' : money(+f.notional) + ' of'} ${f.symbol} · ${OD.ORDER_TYPES[st.type].name}${f.limit_price ? (st.type === 'limit' ? ' ' : ' limit ') + money(+f.limit_price) : ''}${f.stop_price ? ' stop ' + money(+f.stop_price) : ''}${f.trail_percent ? ` trail ${+f.trail_percent}%` : f.trail_price ? ' trail ' + money(+f.trail_price) : ''}${st.type !== 'market' || br ? ' · ' + (f.time_in_force === 'gtc' ? 'GTC' : 'Day') : ''}`;
+    const what = `${f.side.toUpperCase()} ${f.qty ? f.qty + ' shares of' : money(+f.notional) + ' of'} ${f.symbol} · ${OD.ORDER_TYPES[st.type].name}${f.limit_price ? (st.type === 'limit' ? ' ' : ' limit ') + money(+f.limit_price) : ''}${f.stop_price ? ' stop ' + money(+f.stop_price) : ''}${f.trail_percent ? ` trail ${+f.trail_percent}%` : f.trail_price ? ' trail ' + money(+f.trail_price) : ''}${st.type !== 'market' || br ? ' · ' + (f.time_in_force === 'gtc' ? 'GTC' : 'Day') : ''}${f.extended_hours ? ' · also outside regular hours' : ''}`;
     // A dialog of ours, not the browser's confirm, so the costs, fees and price source sit next to the button.
     const look = lookNow();
     if (!(await reviewOrder({ account: state.account, title: 'Review order', rows: [['Order', what], ...(br ? [['Target', money(br.take_profit.limit_price)], ['Stop', money(br.stop_loss.stop_price)]] : []), ['Mode', a.live ? 'Live: real money' : state.account === 'paper' ? 'Paper: practice money' : 'Test money at your brokerage']], html: OD.reviewCosts(st.desk?.sym === f.symbol ? st.desk : null, st.side) + riskSlot(api, { account: state.account, symbol: f.symbol, side: st.side, qty: +f.qty || undefined, notional: +f.qty ? undefined : +f.notional || undefined, price: +f.limit_price || +f.stop_price || undefined, ...(br ? { stop: br.stop_loss.stop_price, target: br.take_profit.limit_price } : {}) }), okText: 'Place order', look, tap: true }))) return '';

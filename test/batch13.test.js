@@ -95,7 +95,7 @@ test('trading desk: session with holidays and early closes, costs, holdings and 
 });
 
 test('paper orders: limit, stop and stop-limit wait for their price; sells never exceed holdings', async () => {
-  const P = await import('../src/trading/paperorders.js');
+  const P = await import('../src/trading/paperorders.js'); P.deps.status = () => 'open'; // the clock of the computer never decides a test (E-13)
   const o = { side: 'buy', type: 'limit', limit_price: 100 };
   assert.equal(P.evaluate(o, 101), null); assert.equal(P.evaluate(o, 99.5), 'fill');
   assert.equal(P.evaluate({ side: 'sell', type: 'stop', stop_price: 90 }, 89), 'fill');
